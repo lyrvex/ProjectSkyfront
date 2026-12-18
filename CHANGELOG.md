@@ -3,4 +3,4 @@ UE-Grundprojekt mit Build-Skript angelegt.
 SF-22 Testmodell und C++-Test ergänzt.
 Ersten Längsflugtest bestanden. Einmaligen Build nach Epic-Registrierung vorbereitet.
 Steam als mögliche Plattform in Arbeitsregeln und Roadmap aufgenommen.
-Arbeitsweise für die 3D-Modellierung festgelegt.
+Werkzeugwahl für 3D-Modelle flexibel gehalten.

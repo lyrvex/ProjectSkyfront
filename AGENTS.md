@@ -119,4 +119,4 @@ Die langfristigen Ziele sind eine Vision. Der erste spielbare Prototyp hat immer
 Bei der Auswahl von Assets, Musik, Schriftarten und Plugins die kommerziellen Nutzungsrechte prüfen und im ASSET_REGISTER.md dokumentieren. Steam bleibt eine Option. Der erste spielbare Prototyp hat Vorrang.
 
 ## 3D-Modelle
-Alle 3D-Modelle ausschließlich über Codex mit lokalem Blender erstellen und weiterentwickeln. ChatGPT Workspace ist für die Modellierung nicht vorgesehen.
+Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.

@@ -2,4 +2,4 @@ D für Quelldaten, Engine und Werkzeuge. Lokales Git mit LFS für Binärdateien.
 
 Steam als möglichen Vertriebsweg für Project Skyfront offenhalten. Die Entscheidung über eine Veröffentlichung steht noch aus.
 
-Für die spätere Modellierung ausschließlich Codex mit lokalem Blender verwenden.
+Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
