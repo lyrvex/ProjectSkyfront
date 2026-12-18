@@ -4,3 +4,4 @@ Stand und Startvoraussetzungen siehe PROJECT_STATUS.md. Die vollständige Vorgab
 
 ## Wiederherstellung
 Mit git log --oneline einen Stand wählen. Mit git worktree add --detach D:\GameDev\SkyfrontRestore <Commit-ID> in einen freien Ordner auschecken. Lokale LFS-Objekte müssen vorhanden sein. Git ersetzt kein externes Backup.
+UE 5.7 C++-Grundprojekt vorbereitet. Nach Installation in PowerShell .\Tools\BuildEditor.ps1 ausführen, anschließend Unreal\Skyfront\Skyfront.uproject öffnen. Die leere Entry-Karte dient dem ersten Starttest.

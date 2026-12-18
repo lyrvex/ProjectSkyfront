@@ -1,1 +1,2 @@
 Phase 0 begonnen. System geprüft, Projektbaum, Arbeitsregeln und Designunterlagen aus der Übergabe erstellt.
+UE-Grundprojekt mit Build-Skript angelegt.
