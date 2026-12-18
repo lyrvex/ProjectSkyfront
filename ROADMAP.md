@@ -84,3 +84,6 @@
 ---
 
 
+
+## Option für Phase 7 – Steam
+Vor einer Entscheidung über Steam die dann geltenden Anforderungen und Kosten prüfen, die Rechte an allen Inhalten klären und eine Windows-Version auf einem sauberen System testen. Veröffentlichung und Ausgaben separat freigeben lassen.
