@@ -564,7 +564,7 @@ void ASkyJet::Tick(float Dt)
         Flight={};
         Wheels={};
         BankVelocity=CameraHeading=CameraBank=Ground=0;
-        CameraPitch=-10;
+        FollowAttitude=FQuat::Identity;
         LookYaw=LookPitch=0;
         OrbitZoom=1;
         LookBlend=Mist=TrimAngle=Differential=0;
@@ -614,7 +614,7 @@ void ASkyJet::Tick(float Dt)
         Flight.Height=560.;
         Flight.Speed=155.;
         Flight.Grounded=false;
-        CameraPitch=-10;
+        FollowAttitude=FQuat::Identity;
         Bank=BankVelocity=Heading=CameraHeading=CameraBank=East=North=Accumulator=0.;
         Mouse.Center();
         LookYaw=132.;
@@ -638,14 +638,14 @@ void ASkyJet::Tick(float Dt)
         Flight.Grounded=false;
         Failed=false;
         East=North=Heading=CameraHeading=CameraBank=BankVelocity=Bank=Accumulator=0.;
-        CameraPitch=-10;
+        FollowAttitude=FQuat::Identity;
         Mouse.Center();
         Mouse.Move(VisualFrame==3061?-127.:127.,-127.);
     }
 
     if(HUDTest && VisualFrame==301) SetCockpit(true);
     if(HUDTest && VisualFrame==361) SetCockpit(false);
-    // Replay a rapid change along the rim at 50% sensitivity, already banked.
+    // Replay a diagonal push at 50% sensitivity, already banked.
     // These are simulated mouse deltas, not interpolated attitude keyframes.
     const int BankFrame=VisualFrame-3661;
     const bool BankTest=HUDTest && BankFrame>=0 && BankFrame<720;
@@ -656,26 +656,36 @@ void ASkyJet::Tick(float Dt)
             Flight.TurnRate=-.09;
             Sensitivity=.5; Power=1.; Failed=false;
             East=North=Heading=CameraHeading=BankVelocity=Accumulator=0.;
-            CameraPitch=-10.; Bank=-76.; CameraBank=Bank*.78;
+            Bank=-68.; FollowAttitude=FRotator(0.,0.,Bank).Quaternion();
             Wheels.Down=false; Wheels.Extension=0.;
             Mouse.Center();
-            Mouse.Move(-360.*Sensitivity,0.);
+            // Centred stick now holds the established bank.
         }
         auto MoveToRim=[&](double Up){
             const double Right=-std::sqrt(1.-Up*Up);
             Mouse.Move((Right-Mouse.Right)*360.*Sensitivity,(Up-Mouse.Up)*360.*Sensitivity);
         };
         if(BankFrame==96) MoveToRim(-.76);
-        if(BankFrame==132) MoveToRim(0.);
-        if(BankFrame==186) MoveToRim(-.31);
-        if(BankFrame==312) MoveToRim(-.56);
-        if(BankFrame==396) MoveToRim(0.);
-        if(BankFrame==438) MoveToRim(.68);
+        if(BankFrame==132) Mouse.Center();
+        if(BankFrame==186) Mouse.Move(0.,-180.*Sensitivity);
+        if(BankFrame==312) Mouse.Move(0.,-40.*Sensitivity);
+        if(BankFrame==396) Mouse.Center();
+        if(BankFrame==438) Mouse.Move(176.*Sensitivity,314.*Sensitivity);
         if(BankFrame==596) Mouse.Center();
     }
-    if(HUDTest && VisualFrame>=4381){
+    const int RollFrame=VisualFrame-4381;
+    const bool RollTest=HUDTest && RollFrame>=0 && RollFrame<720;
+    if(RollTest && RollFrame==0){
+        Flight={}; Flight.Speed=150.; Flight.Height=1200.; Flight.Grounded=false;
+        Failed=false; Power=.4; Sensitivity=1.;
+        East=North=Heading=CameraHeading=BankVelocity=Bank=Accumulator=0.;
+        FollowAttitude=FQuat::Identity;
+        Mouse.Center(); Mouse.Move(180.,0.);
+    }
+    if(RollTest && RollFrame==516) Mouse.Center();
+    if(HUDTest && VisualFrame>=5101){
         // Fixed-step demonstration of the same actuator, isolated from the flight test.
-        const int T=VisualFrame-4381;
+        const int T=VisualFrame-5101;
         Exhaust->SetScalarParameterValue(TEXT("Boost"),0.f);
         Exhaust->SetScalarParameterValue(TEXT("Power"),0.f);
         if(T==0){
@@ -735,9 +745,11 @@ void ASkyJet::Tick(float Dt)
     if(HUDTest && VisualFrame==961){
         Mouse.Center();
         Mouse.Move(0,-150);
+        Bank=BankVelocity=0.;
+        Flight.TurnRate=0.;
         Flight.Height=Ground+54.;
         Flight.Climb=-12.;
-        Flight.Pitch=-.046;
+        Flight.Pitch=-.046; Flight.Axes.Reset(Heading,Flight.Pitch);
         Flight.PitchRate=Flight.Incidence=0.;
     }
     if(VisualFrame==991 && Visual){
@@ -783,7 +795,9 @@ void ASkyJet::Tick(float Dt)
     while(Accumulator>=Step && !Failed){
         Accumulator-=Step;
         Power=Brake?0:std::clamp(Power+Step*.4*(Key(EKeys::W)-Key(EKeys::S)),0.,1.);
-        SkyfrontSim::RollStep(Step,Flight.Grounded?0.:RollInput,Bank,BankVelocity);
+        const double V=std::hypot(Flight.Speed,Flight.Climb);
+        if(Flight.Grounded){Bank=BankVelocity=0.;}
+        else SkyfrontSim::RollStep(Step,RollInput,Bank,BankVelocity,V);
         const double Rad=FMath::DegreesToRadians(Bank);
         const bool OnRunway=East>=-50 && East<=2450 && std::abs(North)<30;
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
@@ -797,15 +811,19 @@ void ASkyJet::Tick(float Dt)
             if(T==1640) Mouse.Move(0,-180);
             Brake=HasFlown && Flight.Grounded;
         }
-        SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch(),Brake,Rad,Burner,Ground);
+        const double Pedal=Key(EKeys::E)-Key(EKeys::Q);
+        SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch(),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
         Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
-        const double Rudder=(Key(EKeys::E)-Key(EKeys::Q))*(Flight.Grounded?.24:.045);
-        Heading+=Step*(Flight.TurnRate+Rudder*std::min(1.,std::abs(Flight.Speed)/10));
+        const auto& Axes=Flight.Axes;
+        if(std::hypot(Axes.North(),Axes.East())>.0001)
+            Heading=std::atan2(Axes.North(),Axes.East());
         East+=std::cos(Heading)*Flight.Speed*Step;
         North+=std::sin(Heading)*Flight.Speed*Step;
+        const double WingUp=Axes.UpZ()*std::cos(Rad)+Axes.RightZ()*std::sin(Rad);
+        if(WasAirborne && Flight.Height-Ground<5.4*std::abs(Axes.UpZ()*std::sin(Rad)-Axes.RightZ()*std::cos(Rad))-.7)Failed=true;
         const bool OnStrip=East>=-50 && East<=2450 && std::abs(North)<30;
         if(!Flight.Grounded){ HasFlown=true; Landed=false; }
-        if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>6 || Flight.Speed<0 || std::abs(Bank)>18)))) Failed=true;
+        if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>6 || WingUp<.951)))) Failed=true;
         if(Flight.Grounded && HasFlown && Flight.Speed<1 && !Failed) Landed=true;
         if(!OnStrip && Flight.Height<=SkyfrontSim::GroundAt(East,North)) Failed=true;
         if(std::abs(East-1200)>SkyfrontSim::Half || std::abs(North)>SkyfrontSim::Half) Failed=true;
@@ -816,29 +834,22 @@ void ASkyJet::Tick(float Dt)
     }
     const double Yaw=FMath::RadiansToDegrees(Heading);
     const FVector P(East*100,North*100,160+Flight.Height*100);
-    // Keep the 8 m tail and 6.7 m half-span clear near the ground.
-    const double BankLimit=FMath::RadiansToDegrees(std::asin(std::min(1.,(.7+Flight.Height-Ground)/6.7)));
-    const double VisibleBank=std::clamp(Bank,-BankLimit,BankLimit);
-    const double TailRoom=.78+Flight.Height-Ground-1.6*std::abs(std::sin(FMath::DegreesToRadians(VisibleBank)));
-    const double PitchLimit=std::asin(std::clamp(TailRoom/8.35,0.,1.));
-    // The fuselage can pitch relative to the velocity vector. Rotate about
-    // the banked wing axis, not world Y. The cockpit inherits this transform.
-    const bool Clear=Flight.Height-Ground>11. || Flight.Speed<0.;
-    const double VisiblePitch=Clear?Flight.Pitch:std::clamp(Flight.Pitch,-PitchLimit,PitchLimit);
+    const auto& Basis=Flight.Axes;
+    const double VisibleBank=Bank;
+    const double VisiblePitch=Flight.Pitch;
     const double LocalPitch=FMath::RadiansToDegrees(Flight.Incidence)*
         std::clamp((Flight.Height-Ground-3.)/8.,0.,1.);
-    const FQuat Track=FRotator(FMath::RadiansToDegrees(VisiblePitch),Yaw,VisibleBank).Quaternion();
+    const FQuat Track=Flight.Grounded?
+        FRotator(std::clamp(FMath::RadiansToDegrees(Flight.Pitch),-5.,5.),Yaw,0.).Quaternion():
+        FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion();
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
     const double CameraDt=DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:Dt;
     const double Ease=1.-std::exp(-6.3*CameraDt);
     // Follow the trajectory. The chase camera must not cancel elevator deflection.
-    CameraHeading+=(Yaw-CameraHeading)*(1.-std::exp(-8.*CameraDt));
-    CameraPitch+=FMath::UnwindDegrees(-10.+FMath::RadiansToDegrees(VisiblePitch)-CameraPitch)
-        *(1.-std::exp(-4.3*CameraDt));
-    CameraBank+=(VisibleBank*.78-CameraBank)*Ease;
-    // Apply chase elevation around the camera's local right axis, even at 90 degrees.
-    const FQuat Chase=FRotator(CameraPitch+10.,CameraHeading,CameraBank).Quaternion()
-                   *FRotator(-10.,0.,0.).Quaternion();
+    CameraHeading+=FMath::UnwindDegrees(Yaw-CameraHeading)*(1.-std::exp(-8.*CameraDt));
+    FollowAttitude=FQuat::Slerp(FollowAttitude,Track,Ease).GetNormalized();
+    CameraBank=FollowAttitude.Rotator().Roll;
+    const FQuat Chase=FollowAttitude*FRotator(-10.,0.,0.).Quaternion();
     const FQuat Orbit=FRotator(-9.+LookPitch,CameraHeading+LookYaw,0.).Quaternion();
     LookBlend+=((FreeLook?1.:0.)-LookBlend)*Ease;
     const double Weight=LookBlend;
@@ -870,7 +881,14 @@ void ASkyJet::Tick(float Dt)
     double Extension=Wheels.Extension;
     Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
-    if(BankTest){
+    if(RollTest){
+        if(RollFrame==162 || RollFrame==290 || RollFrame==565 || RollFrame==719)
+            UE_LOG(LogTemp,Display,TEXT("SKYHUD FreeRoll frame=%d bank=%.2f up=%.3f rate=%.2f"),RollFrame,Bank,GetActorUpVector().Z,BankVelocity);
+        if(RollFrame%4==0 && FParse::Param(FCommandLine::Get(),TEXT("SkyRollMovie"))){
+            const auto Name=FString::Printf(TEXT("RollMovie/F%04d.png"),RollFrame/4);
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/Name),false,false);
+        }
+    }else if(BankTest){
         const int Pass=BankFrame<96?25:BankFrame<132?26:BankFrame<438?27:28;
         if(BankFrame==24 || BankFrame==99 || BankFrame==203 || BankFrame==458)VisualPass.store(Pass);
         const auto Capture=[&](const FString& Label){
@@ -888,8 +906,8 @@ void ASkyJet::Tick(float Dt)
         if(VisualFrame==3300 || VisualFrame==3600 || VisualFrame==950 || VisualFrame==350 || VisualFrame==1880 || VisualFrame==2340 || VisualFrame==3050 || VisualFrame==300 || VisualFrame==900 || VisualFrame==1031 || VisualFrame==1260 || VisualFrame==1310 || VisualFrame==1740){
             VisualPass.store(0);
             const FString Label=SceneNames[Pass];
-            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s ground=%d boost=%.2f altitude=%.1f stick=%.2f,%.2f yaw=%.1f bank=%.1f camera=%.1f pitch=%.1f horizontal=%.1f climb=%.1f"),
-                *Label,int(Flight.Grounded),Flight.Boost,Flight.Height-Ground,Mouse.Right,Mouse.Up,Yaw,VisibleBank,CameraBank,FMath::RadiansToDegrees(VisiblePitch),Flight.Speed,Flight.Climb);
+            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s ground=%d boost=%.2f altitude=%.1f stick=%.2f,%.2f yaw=%.1f bank=%.1f camera=%.1f pitch=%.1f eastSpeed=%.1f climb=%.1f"),
+                *Label,int(Flight.Grounded),Flight.Boost,Flight.Height-Ground,Mouse.Right,Mouse.Up,Yaw,VisibleBank,CameraBank,FMath::RadiansToDegrees(VisiblePitch),Flight.Speed*Basis.East(),Flight.Climb);
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
 
@@ -958,7 +976,7 @@ void ASkyHUD::DrawHUD()
     Super::DrawHUD();
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
-    if(!Jet || !Canvas || Jet->VisualFrame>=4381) return;
+    if(!Jet || !Canvas || Jet->VisualFrame>=5101) return;
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
     const float S=FMath::Clamp(FMath::Min(W/1280.f,H/720.f),.65f,1.65f);
@@ -1184,7 +1202,7 @@ void ASkyHUD::DrawHUD()
 
     FString Hint=Jet->Failed?TEXT("Flug beendet    /    R zum Neustart"):
         Jet->Landed?TEXT("Landung geschafft    /    R zum Neustart"):
-        !F.Grounded?TEXT("Maus zum Steuern    /    Leertaste zum Zentrieren"):
+        !F.Grounded?TEXT("Maus steuert    /    A und D rollen    /    Leertaste zentriert"):
         Jet->HasFlown?TEXT("B bis zum Stillstand halten"):
         F.Speed>74?TEXT("Zum Abheben die Maus nach oben bewegen"):TEXT("W bis 100 % halten    /    Ab 270 km/h Maus nach oben");
     if(Jet->Cockpit){

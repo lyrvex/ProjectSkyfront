@@ -19,7 +19,8 @@ public:
     SkyfrontSim::FlightState Flight;
     SkyfrontSim::MouseStick Mouse;
     double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
-    double BankVelocity=0, CameraHeading=0, CameraPitch=-10, CameraBank=0;
+    double BankVelocity=0, CameraHeading=0, CameraBank=0;
+    FQuat FollowAttitude=FQuat::Identity;
     bool Cockpit=false;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Interior;
     double LookYaw=0, LookPitch=0, OrbitZoom=1;

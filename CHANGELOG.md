@@ -27,3 +27,5 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · Naval E mit neuem Blender-Außenmodell, 4K-Lackierung, Pilot, Cockpit, beweglichen Höhenleitwerken, separaten Rädern und Trägern unter den Flügeln. Sonnenlicht und Haubenreflexion angepasst. Looping per Maus, gedämpfter Kurvenwechsel und gleichzeitiges Drücken und Rollen. Tests für die unteren Diagonalen und durchgehenden Looping hinzugefügt.
 
 19.12.2026 · Nickbefehl von seitlicher Last getrennt. Der Jet kann in einer bereits geflogenen Steilkurve sichtbar die Nase senken. Verfolgerkamera, Lageanzeige und Empfindlichkeit am seitlichen Anschlag angepasst. Regressionstests für kurze Eingaben und Gegensteuern ergänzt.
+
+19.12.2026 · Die bisherige Rollgrenze entfällt. Maus und A/D steuern die Drehgeschwindigkeit. Volle Rollen, Rückenflug, positive und negative Loopings sowie kombinierte Manöver sind möglich. Q/E wirken in der Luft als Seitenruder. Luftwiderstand, Nachlauf, Kamera, Bodenkontakt und die automatische Manöverprüfung wurden angepasst.

@@ -2,12 +2,18 @@ param(
     [ValidateSet(720,1080)][int]$Height=720,
     [switch]$Orbit,
     [switch]$Hud,
+    [switch]$RollMovie,
     [switch]$BankMovie
 )
 $width=if($Height -eq 1080){1920}else{1280}
 $extra=if($Orbit){'-SkyOrbit'}else{''}
 $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
+if($RollMovie){
+    $Hud=$true
+    $extra="-SkyRollMovie"
+    New-Item -ItemType Directory -Force "$PSScriptRoot/../Builds/RollMovie" |Out-Null
+}
 if($BankMovie){
     $Hud=$true
     $extra='-SkyBankMovie'
@@ -58,6 +64,17 @@ if($Hud){
         $sign=if($side -eq 'DiveLeft'){-1}else{1}
         if((ReadFlightValue $side yaw)*$sign -lt 3 -or (ReadFlightValue $side climb) -gt -25 -or (ReadFlightValue $side pitch) -gt -12 -or (ReadFlightValue $side altitude) -gt 1170){throw "Diagonale fehlt $side"}
     }
+    function RollSample($frame,$field){
+        $line=$metrics | Where-Object {$_ -match "SKYHUD FreeRoll frame=$frame "} |Select-Object -First 1
+        if($line -notmatch "$field=(-?[0-9.]+)"){throw "Messwert fehlt Rolle $frame $field"}
+        [double]::Parse($Matches[1],[cultureinfo]::InvariantCulture)
+    }
+    if([math]::Abs((RollSample 162 up)) -gt .15 -or (RollSample 290 up) -gt -.98 -or
+       [math]::Abs((RollSample 719 bank)-360) -gt 6 -or (RollSample 719 up) -lt .99 -or
+       [math]::Abs((RollSample 719 rate)) -gt .1){throw 'Volle Rolle oder Abbremsen nicht verifiziert'}
+    if($RollMovie -and @(Get-ChildItem Builds/RollMovie/F????.png | Where-Object LastWriteTime -ge $started).Count -ne 180){
+        throw 'Unvollständige Rollenaufnahme'
+    }
     # Pixel positions normalized to a 720-line frame. Require both a change
     # in framing and an actual dip relative to the engine exhausts.
     $nose=(ReadFlightValue BankPush noseY)-(ReadFlightValue BankEntry noseY)
@@ -72,10 +89,10 @@ if($Hud){
         $frames=Get-ChildItem Builds/BankMovie/F????.png | Where-Object LastWriteTime -ge $started
         if($frames.Count -ne 180){throw "Unvollständige Aufnahme. $($frames.Count) von 180 Bildern"}
     }
-    if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=(8|9)\d\.\d horizontal=-?\d{1,2}\.\d climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
+    if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=(8|9)\d\.\d eastSpeed=-?\d{1,2}\.\d climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
     if(!($metrics -match 'SKYSTATION 9 sections')){throw 'Blender-Cockpit fehlt'}
-    if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*horizontal=-')){throw 'Rückenflug fehlt'}
-    if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*horizontal=[12]\d\d')){throw 'Looping nicht beendet'}
+    if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*eastSpeed=-')){throw 'Rückenflug fehlt'}
+    if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*eastSpeed=[12]\d\d')){throw 'Looping nicht beendet'}
     if(!($metrics -match 'SKYNAVAL 17 sections')){throw 'Naval E fehlt'}
     foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
         if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}

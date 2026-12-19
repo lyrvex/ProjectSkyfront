@@ -4,11 +4,33 @@
 
 namespace SkyfrontSim
 {
+// Transported flight-path axes. No Euler-angle singularity at the poles.
+struct FlightAxes
+{
+    double x=0,y=0,z=0,w=1;
+    double East() const {return 1.-2.*(y*y+z*z);}
+    double North() const {return 2.*(x*y+w*z);}
+    double Rise() const {return 2.*(x*z-w*y);}
+    double RightZ() const {return 2.*(y*z+w*x);}
+    double UpZ() const {return 1.-2.*(x*x+y*y);}
+    void Advance(double pitch,double yaw){
+        const double a=-.5*pitch,b=.5*yaw;
+        const double k=1./std::sqrt(1.+a*a+b*b);
+        *this={(x+y*b-z*a)*k,(y+w*a-x*b)*k,(z+w*b+x*a)*k,(w-y*a-z*b)*k};
+    }
+    void Reset(double heading,double pitch){
+        const double c=std::cos(.5*heading),s=std::sin(.5*heading);
+        const double u=std::cos(.5*pitch),v=std::sin(.5*pitch);
+        *this={s*v,-c*v,s*u,c*u};
+    }
+};
 struct FlightState
 {
     double Distance=0, Height=0, Speed=0, Climb=0, Pitch=0;
     double TouchdownRate=0, Load=1, Boost=0, TurnRate=0;
     double PitchRate=0., Incidence=0.;
+    FlightAxes Axes;
+    bool Tracking=false;
     bool Grounded=true, Stall=false;
 
     // SI units, lateral acceleration from the tilted lift vector.

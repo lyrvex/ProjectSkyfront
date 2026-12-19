@@ -28,3 +28,5 @@ Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gel�
 3. Geländemuster und Bewölkung abwechslungsreicher machen. Vor Veröffentlichung einen gepackten Build mit beiden FlightData-Dateien und allen dynamisch geladenen Materialien prüfen. Rechte für Beschriftungen prüfen.
 
 19.12.2026 · Für weitere Rückmeldungen zum Nickverhalten den Test BankEntry, BankPush, BankHold und BankRecover verwenden. Die 50-%-Empfindlichkeit ist Teil der Testsequenz. Im Spiel bleibt die Empfindlichkeit per Mausrad verstellbar. Vor weiteren Änderungen die reale Mauseingabe mit dem Ablauf vergleichen.
+
+19.12.2026 · Rollenprüfung unter Builds/Visual/20261219-183358. Bei weiteren Änderungen den Wechsel zwischen Normalflug und Rückenlage in beiden Rollrichtungen und das Ziehen in Rückenlage prüfen. Bei Änderungen am Landeanflug den Bodenübergang nach einer halben Schleife mit anschließender halber Rolle mitprüfen.
