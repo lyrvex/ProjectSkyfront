@@ -21,3 +21,5 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · Skalierbare Instrumente für Kurs, Richtung zur Bahnmitte, Geschwindigkeit, Höhe, Schub und Sinkrate. Höhenwarnung und zusätzliche Grafikprüfungen mit aktivem HUD.
 19.12.2026 · Fahrwerk animiert. Maussteuerung mit Senkrechtflug, direkteren Kurven, mitrollender Kamera und Gesamtgeschwindigkeit im HUD. Zwei neue Manöver im Grafiktest.
 19.12.2026 · Ziehen in Schräglage verstärkt die Kurve und erhöht bei hoher Last den Geschwindigkeitsverlust. C wechselt zwischen Außenansicht und einem ersten 3D-Cockpit mit drei Live-Anzeigen.
+
+19.12.2026 · SF-22 v4 mit detaillierteren Flügeln, Einlässen und Leitwerken. Eigene Blender-Innenansicht mit drei aktualisierten Displays, grüner Kurs- und Fluglageanzeige, gewölbtem Rahmen und Konsolen. Freier Blick mit rechter Maustaste und einstellbare Entfernung außen. L erlaubt kontinuierliches Nicken durch den Scheitelpunkt. Bergkämme, Waldverteilung, Felder, Straßen und Kondensation über den Tragflächen ergänzt. Automatische Tests um freie Sicht, Rückenflug und Abfangen erweitert.

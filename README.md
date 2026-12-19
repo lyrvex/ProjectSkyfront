@@ -14,6 +14,11 @@ Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die
 ## Cockpit und Außenansicht
 C wechselt zwischen Verfolgerkamera und Cockpit. Links stehen Geschwindigkeit, Schub und Lastvielfaches, in der Mitte Kurs und Fluglage, rechts Höhe über Grund, Steiggeschwindigkeit, Entfernung zur Bahnmitte und Fahrwerk. Die Anzeigen sind noch nicht anklickbar. Die Maussteuerung bleibt in beiden Ansichten gleich.
 
+Halte die rechte Maustaste und bewege die Maus, um dich umzusehen. Außen dreht sich die Kamera frei um den Jet. Mit dem Mausrad veränderst du dabei den Abstand. Im Cockpit schaust du vom Pilotensitz aus zur Seite und nach oben oder unten. Der letzte Steuerbefehl bleibt währenddessen erhalten. Lasse die Taste los, um wieder nach vorn zu schauen.
+
+## Looping
+Ein erprobter Einstieg sind 1.200 m über der Bahn, etwa 630 km/h, waagerechte Tragflächen, voller Schub und Shift. Halte L und ziehe die Maus ganz nach oben. Der Jet fliegt über den Scheitelpunkt in Rückenlage und dann durch den Sturzflug wieder nach vorn. Kurz vor dem Horizont L loslassen und mit der Leertaste zentrieren. Die Höhe nach dem Manöver hängt von der Eintrittsgeschwindigkeit und vom Schub ab. Die Flughilfe prüft den Abstand zu Bergen beim Abfangen nicht.
+
 ## Steilflug und Kurven
 Über 26 m Bodenabstand bei ausreichendem Tempo den Pfeil ganz nach oben ziehen und dort lassen. Der Jet geht bis 90° in den Senkrechtflug. Mit Shift bei vollem Schub hält er das Tempo länger. Leertaste zentriert den Pfeil und leitet das Ausrichten ein. Plane dafür mehrere Sekunden ein, besonders im Sturzflug. Für eine enge Kurve den Pfeil waagerecht nach rechts oder links ziehen. Die Kamera kippt mit dem Flugzeug. Ziehe in der Kurve zusätzlich nach oben, um enger zu drehen. Für eine steile Kurve kannst du A oder D halten und mit der Maus ziehen. Hohe Last kostet Geschwindigkeit. Kleine Ausschläge eignen sich für Kurskorrekturen.
 
@@ -28,9 +33,10 @@ Links stehen Geschwindigkeit und Schub. Rechts zeigt die Anzeige die Höhe über
 
 ## Entwicklung
 In PowerShell im Projektordner mit .\Tools\BuildEditor.ps1 neu kompilieren. Danach .\Tools\TestFlight.ps1 für einen automatischen Test ohne Grafik starten. Die Szene entsteht beim Spielstart auf der Entry-Karte. Beim Öffnen im Editor auf Play klicken.
-Die aktuelle SF-22 liegt in Blender/Aircraft/SF22_v3.blend. Für eine Neuerzeugung aus der erhaltenen Vorversion im Projektordner folgenden Befehl ausführen. Dabei werden das v3-Modell, GLB und Ghost.inl neu geschrieben.
+Die aktuelle SF-22 liegt in Blender/Aircraft/SF22_v4.blend. Die Instrumentenkonsole liegt in Blender/Aircraft/SF22_Station.blend. Für eine Neuerzeugung aus der erhaltenen Vorversion im Projektordner folgenden Befehl ausführen. Dabei werden das v4-Modell, die Konsole, Station.bin, GLB und Ghost.inl neu geschrieben.
 
-    C:\blender.exe -b Blender/Aircraft/SF22_v2.blend --python-exit-code 1 -P Blender/Scripts/ghost_v3.py
+    C:\blender.exe -b Blender/Aircraft/SF22_v3.blend --python-exit-code 1 -P Blender/Scripts/ghost_v4.py
+    C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/station.py
 
 ## Grafik prüfen
 Mit .\Tools\TestVisual.ps1 die sieben Standardaufnahmen in 1280 × 720 erzeugen. Für Full HD und einen zusätzlichen 60-Sekunden-Rundflug folgenden Befehl nutzen.

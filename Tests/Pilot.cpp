@@ -42,6 +42,37 @@ int main(){
         std::printf("bank %d level %.1f pulled %.1f height %.1f speed %.1f\n",dir,a*57.29578,b*57.29578,pulled.Height,std::hypot(pulled.Speed,pulled.Climb));
         if((b-a)*dir<.3 || pulled.Height>570 || pulled.Height<=500) return 5;
     }
+    FlightState loop;
+    loop.Grounded=false;
+    loop.Speed=175;
+    loop.Height=1200;
+    double rotation=0,previous=0;
+    bool inverted=false;
+    for(int i=0;i<3600;i++){
+        PilotStep(loop,dt,1,1,false,0,true,0,true);
+        rotation+=std::remainder(loop.Pitch-previous,6.28318530718);
+        previous=loop.Pitch;
+        inverted|=loop.Speed< -80;
+        if(loop.Grounded || !std::isfinite(loop.Height)) return 6;
+        if(i==720) std::printf("Loop t6 pitch %.1f forward %.1f height %.1f\n",loop.Pitch*57.29578,loop.Speed,loop.Height);
+        if(rotation>=6.28318530718){
+            std::printf("360 degrees %.3f s speed %.1f altitude %.1f\n",(i+1)*dt,loop.Speed,loop.Height);
+            break;
+        }
+    }
+    if(!inverted || rotation<6.28 || loop.Speed<80) return 7;
+    // Release during each quadrant, then allow the assist to settle.
+    for(int tick:{240,650,840,1150,1440}){
+        FlightState f;
+        f.Grounded=false;
+        f.Speed=175;
+        f.Height=1200;
+        for(int i=0;i<tick+2100;++i){
+            PilotStep(f,dt,1,i<tick?1:0,false,0,true,0,i<tick);
+            if(f.Grounded || !std::isfinite(f.Pitch)) return 8;
+        }
+        if(f.Speed<70 || std::abs(f.Climb)>.1) return 9;
+    }
     FlightState launch;
     for(int i=0;i<2400;i++){
         PilotStep(launch,dt,std::min(i/300.,1.),i>1300?1.:0.,false,0,false,0);

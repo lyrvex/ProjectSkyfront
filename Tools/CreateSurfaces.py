@@ -69,3 +69,6 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52),("Shut
     lib.recompile_material(m)
     assert assets.save_loaded_asset(m,False)
     ue.log("SKYMAT saved "+path)
+
+if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"Vapour"):
+    exec(Path(__file__).with_name("CreateVapour.py").read_text())

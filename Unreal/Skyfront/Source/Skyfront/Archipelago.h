@@ -3,7 +3,7 @@
 #include <algorithm>
 namespace SkyfrontSim
 {
-constexpr int Cell=100, Half=15000;
+constexpr int Cell=75, Half=15000;
 constexpr double Sea=-22;
 inline double Ridge(double X,double Y,double A,double B,double W,double H)
 {
@@ -23,7 +23,20 @@ inline double Elevation(double X,double Y)
     const double Detail=.82+.14*Shore+.085*std::sin(.006*X+.002*Y)*std::cos(.004*Y)
         +.038*std::sin(.017*X+.011*Y);
     const double Clear=std::clamp((std::abs(Y)-550.)/1250.,0.,1.);
-    return -.15+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
+    // Keep an approach corridor, but break up the far skyline with glacial ridges.
+    const double Fold=Y+540.*std::sin(.0013*X)+170.*std::sin(.0031*X+.0005*Y);
+    const double Peaks=1160.*Ridge(X,Fold,8600,-1550,1800,2750)
+        +850.*Ridge(X,Y,9650,1900,1650,2150)
+        +615.*Ridge(X,Y,7350,3400,2100,1400)
+        +640.*Ridge(X,Y,2300,-3850,3200,1060)
+        +850.*Ridge(X,Y,-5500,2300,1600,2600);
+    const double Warp=Fold+132.*std::sin(.0041*X+.0023*Y)+71.*std::cos(.0062*Y-.0035*X);
+    const double Crags=.95-.11*std::abs(std::sin(.0048*X+.0022*Warp))
+        +.072*std::sin(.007*X-.0053*Warp)*std::cos(.0028*Y)
+        -.045*std::abs(std::sin(.011*X-.009*Warp))+.064*Shore
+        +.13*std::cos(.002*Y+.001*X);
+    const double Buffer=std::clamp((std::hypot((X-1200.)*.6,Y)-1400.)/1200.,0.,1.);
+    return -.15+Peaks*Crags*Buffer+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
 }
 // Match the two triangles used for each rendered cell.
 inline double GroundAt(double X,double Y)

@@ -13,7 +13,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -75,6 +75,15 @@ ASkyJet::ASkyJet()
     View->SetupAttachment(Body);
     View->SetAbsolute(true,true,false);
     View->SetFieldOfView(75);
+    auto& Grade=View->PostProcessSettings;
+    Grade.bOverride_AutoExposureBias=true;
+    Grade.AutoExposureBias=-.52f;
+    Grade.bOverride_ColorContrast=true;
+    Grade.ColorContrast=FVector4(1.,1.,1.,1.09);
+    Grade.bOverride_ColorSaturation=true;
+    Grade.ColorSaturation=FVector4(1.,1.,1.,1.08);
+    Grade.bOverride_VignetteIntensity=true;
+    Grade.VignetteIntensity=.34f;
 }
 
 void ASkyJet::BeginPlay()
@@ -150,7 +159,7 @@ void ASkyJet::BeginPlay()
         }
     };
 #include "Ghost.inl"
-    BuildCockpit(Cube,Base);
+    BuildCockpit(Base);
     // Additive geometry stays inside the nozzle lip and casts no shadow.
     auto* Plume=NewObject<UProceduralMeshComponent>(this);
     Plume->SetupAttachment(Body);
@@ -185,13 +194,41 @@ void ASkyJet::BeginPlay()
     }
     Plume->CreateMeshSection(0,V,I,N,Profile,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
     Plume->SetMaterial(0,Exhaust);
+    auto* Film=NewObject<UProceduralMeshComponent>(this);
+    Film->SetupAttachment(Body);
+    Film->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Film->SetCastShadow(false);
+    Film->RegisterComponent();
+    Vapour=UMaterialInstanceDynamic::Create(Surface(TEXT("Vapour"),Base),this);
+    V.Reset(); I.Reset(); N.Reset(); Profile.Reset();
+    for(double Side:{-1.,1.}){
+        for(int Layer=0;Layer<3;++Layer){
+            const int Start=V.Num();
+            for(int J=0;J<=12;++J){
+                for(int K=0;K<=8;++K){
+                    const double U=J/12.,Span=K/8.;
+                    const double Y=110.+512.*Span;
+                    const double Bow=std::sin(U*PI)*std::sin(Span*PI);
+                    V.Emplace(283.-Y-(645.-292.*Span)*U,Side*Y,24.+Layer*13+Bow*(35.+Layer*8.));
+                    N.Add(FVector::UpVector);
+                    Profile.Emplace(U,Span);
+                    if(J && K){
+                        const int T=Start+J*9+K;
+                        I.Append({T-10,T-9,T,T-10,T,T-1});
+                    }
+                }
+            }
+        }
+    }
+    Film->CreateMeshSection(0,V,I,N,Profile,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+    Film->SetMaterial(0,Vapour);
     UWorld* World=GetWorld();
     auto* Sun=World->SpawnActor<ADirectionalLight>(FVector(0,0,5000),FRotator(-19,112,0));
     auto* Light=CastChecked<UDirectionalLightComponent>(Sun->GetLightComponent());
     Light->SetMobility(EComponentMobility::Movable);
     Light->SetAtmosphereSunLight(true);
         Light->SetIntensity(7.f);
-    Light->SetLightColor(FLinearColor(1.f,.805f,.614f));
+    Light->SetLightColor(FLinearColor(1.f,.903f,.79f));
     Light->SetDynamicShadowDistanceMovableLight(48000.f);
     auto* Field=World->SpawnActor<AActor>();
     auto* Root=NewObject<USceneComponent>(Field);
@@ -305,7 +342,7 @@ void ASkyJet::BeginPlay()
     auto* Haze=NewObject<UExponentialHeightFogComponent>(Field);
     Haze->SetupAttachment(Root);
     Haze->RegisterComponent();
-    Haze->SetFogDensity(.011f);
+    Haze->SetFogDensity(.0082f);
     Haze->SetFogHeightFalloff(.085f);
     Haze->SetStartDistance(20000.f);
     // The Blender meshes have a 16 m crown tip and a buried trunk base.
@@ -330,10 +367,10 @@ void ASkyJet::BeginPlay()
         FRandomStream Groves(914),Rand(773+Species);
         for(int Grove=0;Grove<340;Grove++){
             const double GX=Groves.FRandRange(-4000,6800),GY=Groves.FRandRange(-3300,3300);
-            const double Radius=Groves.FRandRange(54,184),Aspect=Groves.FRandRange(.45,1.);
-            const double Mature=Groves.FRandRange(13,23);
+            const double Radius=Groves.FRandRange(56,158),Aspect=Groves.FRandRange(.45,1.);
+            const double Mature=Groves.FRandRange(15,25);
             const double Axis=Groves.FRand()*PI;
-            const int Count=Grove%3==Species?132:78;
+            const int Count=Grove%3==Species?188:105;
             for(int T=0;T<Count;T++){
                 const double Angle=Rand.FRand()*2*PI;
                 // Loose outliers, a meandering centreline and lobed edges avoid circular stands.
@@ -342,14 +379,14 @@ void ASkyJet::BeginPlay()
                 const double W=Aspect*R*std::sin(Angle)+.23*Radius*std::sin(.032*U+Axis);
                 const double X=GX+U*std::cos(Axis)-W*std::sin(Axis);
                 const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
-                if(std::abs(Y)<240) continue;
+                if(std::abs(Y)<240 || (std::abs(X-1200.)<4800 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
                 const double Z=SkyfrontSim::GroundAt(X,Y);
                 if(Z<-6 || Z>350) continue;
                 const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
                 if(Occupied.Contains(CellKey)) continue;
                 Occupied.Add(CellKey);
                 const double Height=Mature*Rand.FRandRange(.56,1.15)/16.;
-                const double Crown=Height*Rand.FRandRange(.85,1.42);
+                const double Crown=Height*Rand.FRandRange(1.02,1.71);
                 Instances.Emplace(FQuat(FVector::UpVector,Rand.FRand()*2*PI),
                     FVector(X,Y,Z)*100,FVector(Crown,Crown,Height));
             }
@@ -496,6 +533,9 @@ void ASkyJet::Tick(float Dt)
         Wheels={};
         BankVelocity=CameraHeading=CameraBank=Ground=0;
         CameraPitch=-10;
+        LookYaw=LookPitch=0;
+        OrbitZoom=1;
+        LookBlend=Mist=0;
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
     }
@@ -503,6 +543,12 @@ void ASkyJet::Tick(float Dt)
     const bool HUDTest=FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest"));
     if(Visual || HUDTest) ++VisualFrame;
     if(!Visual && !HUDTest && PC->WasInputKeyJustPressed(EKeys::C)) SetCockpit(!Cockpit);
+    if(HUDTest && VisualFrame==901){
+        SetCockpit(true);
+        LookYaw=18.;
+        LookPitch=-6.;
+    }
+    if(HUDTest && VisualFrame==961) SetCockpit(false);
     if(HUDTest && VisualFrame==1261) SetCockpit(true);
     if(HUDTest && VisualFrame==1321) SetCockpit(false);
     if(HUDTest && VisualFrame==361){
@@ -530,10 +576,37 @@ void ASkyJet::Tick(float Dt)
         if(VisualFrame==1081) Mouse.Move(180,0);
         else Mouse.Move(0,180);
     }
-    if(HUDTest && VisualFrame>=1801){
+    const bool TestLoop=HUDTest && VisualFrame>=1901 && VisualFrame<=2750;
+    if(HUDTest && VisualFrame==1801){
+        Flight={};
+        Flight.Height=560.;
+        Flight.Speed=155.;
+        Flight.Grounded=false;
+        CameraPitch=-10;
+        Bank=BankVelocity=Heading=CameraHeading=CameraBank=East=North=Accumulator=0.;
+        Mouse.Center();
+        LookYaw=128.;
+        LookPitch=-13.;
+        OrbitZoom=.77;
+    }
+    if(HUDTest && VisualFrame==1901){
+        Flight={};
+        Flight.Height=1200.;
+        Flight.Speed=175.;
+        Flight.Grounded=false;
+        East=North=Accumulator=LookYaw=LookPitch=0.;
+        OrbitZoom=1.;
+        Mouse.Move(0,180);
+    }
+    if(HUDTest && VisualFrame==2751) Mouse.Center();
+
+    if(HUDTest && VisualFrame==301) SetCockpit(true);
+    if(HUDTest && VisualFrame==361) SetCockpit(false);
+    if(HUDTest && VisualFrame>=2801){
         // Fixed-step demonstration of the same actuator, isolated from the flight test.
-        const int T=VisualFrame-1801;
+        const int T=VisualFrame-2801;
         if(T==0){
+            Vapour->SetScalarParameterValue(TEXT("Boost"),0.f);
             Wheels={};
             Wheels.Toggle(false);
             SetActorLocationAndRotation(FVector(0,0,900),FRotator::ZeroRotator);
@@ -602,16 +675,28 @@ void ASkyJet::Tick(float Dt)
     }
     auto Key=[PC,Visual,HUDTest](FKey K){return !Visual && !HUDTest && PC->IsInputKeyDown(K)?1.:0.;};
     const bool Testing=FParse::Param(FCommandLine::Get(),TEXT("SkyTest"));
-    if(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Sensitivity=std::min(2.,Sensitivity+.1);
-    if(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Sensitivity=std::max(.3,Sensitivity-.1);
+    FreeLook=Key(EKeys::RightMouseButton)>0 || (HUDTest && VisualFrame>=901 && VisualFrame<961) || (HUDTest && VisualFrame>=1801 && VisualFrame<1901);
+    const int Wheel=int(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp))-int(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown));
+    if(FreeLook && !Cockpit) OrbitZoom=std::clamp(OrbitZoom-Wheel*.08,.64,2.);
+    if(!FreeLook) Sensitivity=std::clamp(Sensitivity+Wheel*.1,.3,2.);
     const bool Center=PC->IsInputKeyDown(EKeys::SpaceBar) ||
         PC->WasInputKeyJustPressed(EKeys::SpaceBar) ||
         PC->WasInputKeyJustPressed(EKeys::MiddleMouseButton) ||
         PC->WasInputKeyJustPressed(EKeys::R);
     if(!Visual && !HUDTest && !Testing && !Failed && PC->PlayerInput){
         if(Center) Mouse.Center();
-        else Mouse.Move(Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseX),
-                        Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseY));
+        const double DX=PC->PlayerInput->GetRawKeyValue(EKeys::MouseX);
+        const double DY=PC->PlayerInput->GetRawKeyValue(EKeys::MouseY);
+        if(FreeLook){
+            LookYaw=FMath::UnwindDegrees(LookYaw+.22*DX);
+            if(Cockpit) LookYaw=std::clamp(LookYaw,-58.,58.);
+            LookPitch=std::clamp(LookPitch+.22*DY,Cockpit?-30.:-78.,Cockpit?45.:78.);
+        }else if(!Center) Mouse.Move(Sensitivity*DX,Sensitivity*DY);
+    }
+    if(!FreeLook){
+        const double Return=std::exp(-13.*FMath::Min(Dt,.15f));
+        LookYaw*=Return;
+        LookPitch*=Return;
     }
     const double KeyboardRoll=Key(EKeys::D)-Key(EKeys::A);
     const double RollInput=Flyby?.32:(KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll());
@@ -620,7 +705,7 @@ void ASkyJet::Tick(float Dt)
         Wheels.Toggle(Flight.Grounded);
     bool Brake=Key(EKeys::B)>0;
     constexpr double Step=1./120;
-    Accumulator+=(Flyby || HUDTest)?Step:FMath::Min(Dt,.15f);
+    Accumulator+=TestLoop?Step*2.:(Flyby || HUDTest)?Step:FMath::Min(Dt,.15f);
     while(Accumulator>=Step && !Failed){
         Accumulator-=Step;
         Power=Brake?0:std::clamp(Power+Step*.4*(Key(EKeys::W)-Key(EKeys::S)),0.,1.);
@@ -638,7 +723,7 @@ void ASkyJet::Tick(float Dt)
             if(T==1640) Mouse.Move(0,-180);
             Brake=HasFlown && Flight.Grounded;
         }
-        SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch(),Brake,Rad,Burner,Ground);
+        SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch(),Brake,Rad,Burner,Ground,TestLoop || Key(EKeys::L)>0);
         Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         const double Rudder=(Key(EKeys::E)-Key(EKeys::Q))*(Flight.Grounded?.24:.045);
         Heading+=Step*(Flight.TurnRate+Rudder*std::min(1.,Flight.Speed/10));
@@ -646,7 +731,7 @@ void ASkyJet::Tick(float Dt)
         North+=std::sin(Heading)*Flight.Speed*Step;
         const bool OnStrip=East>=-50 && East<=2450 && std::abs(North)<30;
         if(!Flight.Grounded){ HasFlown=true; Landed=false; }
-        if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>6 || std::abs(Bank)>18)))) Failed=true;
+        if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>6 || Flight.Speed<0 || std::abs(Bank)>18)))) Failed=true;
         if(Flight.Grounded && HasFlown && Flight.Speed<1 && !Failed) Landed=true;
         if(!OnStrip && Flight.Height<=SkyfrontSim::GroundAt(East,North)) Failed=true;
         if(std::abs(East-1200)>SkyfrontSim::Half || std::abs(North)>SkyfrontSim::Half) Failed=true;
@@ -662,30 +747,46 @@ void ASkyJet::Tick(float Dt)
     const double VisibleBank=std::clamp(Bank,-BankLimit,BankLimit);
     const double TailRoom=.78+Flight.Height-Ground-1.6*std::abs(std::sin(FMath::DegreesToRadians(VisibleBank)));
     const double PitchLimit=std::asin(std::clamp(TailRoom/8.1,0.,1.));
-    const double VisiblePitch=std::clamp(Flight.Pitch,-PitchLimit,PitchLimit);
+    const double VisiblePitch=Flight.Speed<0. ? Flight.Pitch : std::clamp(Flight.Pitch,-PitchLimit,PitchLimit);
     SetActorLocationAndRotation(P,FRotator(FMath::RadiansToDegrees(VisiblePitch),Yaw,VisibleBank));
     const double Ease=1.-std::exp(-11.*((Flyby || HUDTest)?Step:Dt));
     CameraHeading+=(Yaw-CameraHeading)*Ease;
-    CameraPitch+=(-10.+FMath::RadiansToDegrees(VisiblePitch)-CameraPitch)*Ease;
+    CameraPitch+=FMath::UnwindDegrees(-10.+FMath::RadiansToDegrees(VisiblePitch)-CameraPitch)*Ease;
     CameraBank+=(VisibleBank*.90-CameraBank)*Ease;
     // Apply chase elevation around the camera's local right axis, even at 90 degrees.
-    const FQuat Cam=FRotator(CameraPitch+10.,CameraHeading,CameraBank).Quaternion()
+    const FQuat Chase=FRotator(CameraPitch+10.,CameraHeading,CameraBank).Quaternion()
                    *FRotator(-10.,0.,0.).Quaternion();
+    const FQuat Orbit=FRotator(-9.+LookPitch,CameraHeading+LookYaw,0.).Quaternion();
+    LookBlend+=((FreeLook?1.:0.)-LookBlend)*Ease;
+    const double Weight=LookBlend;
+    const FQuat Cam=FQuat::Slerp(Chase,Orbit,Weight);
     const double Pace=std::clamp(std::hypot(Flight.Speed,Flight.Climb)/260.,0.,1.);
     View->SetFieldOfView(75.f+float(7*Pace+3*Flight.Boost));
-    FVector Eye=P+Cam.RotateVector(FVector(-2550-310*Pace,0,205));
-    Eye.Z=std::max(Eye.Z,300.+100.*SkyfrontSim::GroundAt(Eye.X/100,Eye.Y/100));
+    FVector Eye=P+Cam.RotateVector(FVector((-2550-310*Pace)*(1.+Weight*(OrbitZoom-1.)),0,205));
+    const double FloorZ=300.+100.*SkyfrontSim::GroundAt(Eye.X/100,Eye.Y/100);
+    FQuat ViewAngle=Cam;
+    if(Eye.Z<FloorZ){
+        Eye.Z=FloorZ;
+        // Correct the line of sight if terrain lifted the orbit camera.
+        const FVector Aim=P+Cam.RotateVector(FVector(0,0,205));
+        ViewAngle=FQuat::FindBetweenNormals(Cam.GetForwardVector(),(Aim-Eye).GetSafeNormal())*Cam;
+    }
     if(Cockpit){
         View->SetFieldOfView(90.f);
-        View->SetWorldLocationAndRotation(GetActorTransform().TransformPosition({380,0,85}),GetActorQuat());
-    }else View->SetWorldLocationAndRotation(Eye,Cam);
+        View->SetWorldLocationAndRotation(GetActorTransform().TransformPosition({380,0,85}),
+             GetActorQuat()*FRotator(LookPitch,LookYaw,0).Quaternion());
+    }else View->SetWorldLocationAndRotation(Eye,ViewAngle);
+    const double Condense=Flight.Grounded?0.:std::clamp((std::abs(Flight.Load)-3.)/4.5,0.,1.);
+    Mist+=(Condense-Mist)*Ease;
+    Vapour->SetScalarParameterValue(TEXT("Boost"),Cockpit?0.f:float(Mist));
+    Vapour->SetScalarParameterValue(TEXT("Power"),float(std::clamp((Pace-.29)*3.,0.,1.)));
     double Extension=Wheels.Extension;
     Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
     if(HUDTest){
-        const int Pass=VisualFrame<=360?9:VisualFrame<=960?10:VisualFrame<=1080?11:VisualFrame<=1260?15:VisualFrame<=1320?17:16;
-        if(VisualFrame==120 || VisualFrame==540 || VisualFrame==971 || VisualFrame==1100 || VisualFrame==1265 || VisualFrame==1340) VisualPass.store(Pass);
-        if(VisualFrame==300 || VisualFrame==900 || VisualFrame==1031 || VisualFrame==1260 || VisualFrame==1310 || VisualFrame==1740){
+        const int Pass=VisualFrame>=2701?20:VisualFrame>=1901?19:VisualFrame>=1801?18:VisualFrame<=300?9:VisualFrame<=360?21:VisualFrame<=900?10:VisualFrame<=960?22:VisualFrame<=1080?11:VisualFrame<=1260?15:VisualFrame<=1320?17:16;
+        if(VisualFrame==910 || VisualFrame==310 || VisualFrame==1810 || VisualFrame==1920 || VisualFrame==2705 || VisualFrame==120 || VisualFrame==540 || VisualFrame==971 || VisualFrame==1100 || VisualFrame==1265 || VisualFrame==1340) VisualPass.store(Pass);
+        if(VisualFrame==950 || VisualFrame==350 || VisualFrame==1880 || VisualFrame==2260 || VisualFrame==2795 || VisualFrame==300 || VisualFrame==900 || VisualFrame==1031 || VisualFrame==1260 || VisualFrame==1310 || VisualFrame==1740){
             VisualPass.store(0);
             const FString Label=SceneNames[Pass];
             UE_LOG(LogTemp,Display,TEXT("SKYHUD %s ground=%d boost=%.2f altitude=%.1f stick=%.2f,%.2f yaw=%.1f bank=%.1f camera=%.1f pitch=%.1f horizontal=%.1f climb=%.1f"),
@@ -749,7 +850,7 @@ void ASkyHUD::DrawHUD()
     Super::DrawHUD();
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
-    if(!Jet || !Canvas || Jet->VisualFrame>=1801) return;
+    if(!Jet || !Canvas || Jet->VisualFrame>=2801) return;
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
     const float S=FMath::Clamp(FMath::Min(W/1280.f,H/720.f),.65f,1.65f);
@@ -759,6 +860,10 @@ void ASkyHUD::DrawHUD()
     auto Caption=[&](const FString& Text,float X,float Y,float Size,FLinearColor Color,bool Centered=false){
         float TW=0,TH=0;
         if(Centered) GetTextSize(Text,TW,TH,nullptr,Size*S);
+        if(Jet->Cockpit && Y<H*.61f){
+            for(const auto& Bias:{FVector2D(-1,0),FVector2D(1,0),FVector2D(0,-1),FVector2D(0,1)})
+                DrawText(Text,{0,.016f,.007f,.76f},X-TW*.5f+Bias.X*S,Y+Bias.Y*S,nullptr,Size*S);
+        }
         DrawText(Text,Color,X-TW*.5f,Y,nullptr,Size*S);
     };
     auto Panel=[&](float X,float Y,float Width,float Height){
@@ -767,7 +872,7 @@ void ASkyHUD::DrawHUD()
     };
     const double Altitude=F.Height-Jet->Ground;
     const double Distance=std::hypot(Jet->East-1200,Jet->North);
-    const double Heading=FMath::RadiansToDegrees(Jet->Heading);
+    const double Heading=FMath::RadiansToDegrees(Jet->Heading)+(F.Speed<0.?180.:0.);
     const double Bearing=FMath::RadiansToDegrees(std::atan2(-Jet->North,1200.-Jet->East));
     const double Delta=FMath::UnwindDegrees(Bearing-Heading);
     auto Wrap=[](int Degrees){return (Degrees%360+360)%360;};
@@ -776,45 +881,75 @@ void ASkyHUD::DrawHUD()
     if(Jet->VisualFrame==1031 && FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
         UE_LOG(LogTemp,Display,TEXT("SKYHUD low_warning=%d"),int(Low && !Jet->Failed && !F.Stall));
     if(Jet->Cockpit){
-        // Use the physical bezels as anchors so resizing keeps the displays aligned.
-        auto Screen=[&](double Side,double Z){
-            return Project(Jet->GetActorTransform().TransformPosition({453.,Side,85.+Z}));
+        // Project each instrument to its Blender bezel, including during free look.
+        const FLinearColor Phosphor(.17f,1.f,.49f),Dim(.045f,.38f,.25f);
+        auto Screen=[&](double Side,double Vertical){
+            return Project(Jet->GetActorTransform().TransformPosition({459.,Side,58.2-Vertical}));
         };
-        const FVector Centre=Screen(0,-32.);
-        const float U=float(Screen(1,-32.).X-Centre.X);
-        const float X=Centre.X,Yc=Centre.Y;
-        const FLinearColor Phosphor(.22f,1.f,.55f),Dim(.045f,.32f,.23f);
         auto Label=[&](FString T,float A,float B,float Size,FLinearColor Tint){
-            Caption(T,X+A*U,Yc+B*U,Size*U/(8.75f*S),Tint,true);
+            const auto Q=Screen(A,B);
+            if(Q.Z<=0 || Q.X<0 || Q.X>W || Q.Y<0 || Q.Y>H) return;
+            const float Scale=FMath::Clamp(float(Screen(A+1,B).X-Q.X)/(8.1f*S),.55f,1.35f);
+            Caption(T,Q.X,Q.Y,Size*Scale,Tint,true);
         };
-        for(float A:{-28.f,0.f,28.f}){
-            DrawRect({.002f,.015f,.018f,1},X+(A-11.6f)*U,Yc-8*U,23.2f*U,16*U);
-            DrawRect(Dim,X+(A-11.6f)*U,Yc-8*U,23.2f*U,.12f*U);
-        }
-        Label(TEXT("AIR SPEED     KM/H"),-28,-7,.95f,Soft);
-        Label(FString::Printf(TEXT("%.0f"),std::hypot(F.Speed,F.Climb)*3.6),-28,-5,2.25f,Phosphor);
-        Label(FString::Printf(TEXT("THR   %.0f %%     %+.1f G"),Jet->Power*100,F.Load),-28,-.35f,1.f,White);
+        auto Stroke=[&](double A,double B,double D,double E,FLinearColor Tint,float Width=1.f){
+            const auto Q=Screen(A,B),R=Screen(D,E);
+            if(Q.Z>0 && R.Z>0) DrawLine(Q.X,Q.Y,R.X,R.Y,Tint,S*Width);
+        };
+        Label(TEXT("SPD     KM/H"),-25,-6.8f,.9f,Soft);
+        Label(FString::Printf(TEXT("%.0f"),std::hypot(F.Speed,F.Climb)*3.6),-25,-5.1f,2.1f,Phosphor);
+        Label(FString::Printf(TEXT("THR %.0f%%  %+.1f G"),Jet->Power*100,F.Load),-25,-.6f,.87f,White);
         for(int J=0;J<20;++J)
-            DrawRect(J<Jet->Power*20?(F.Boost>.3?Amber:Phosphor):Dim,X+(-38+J)*U,Yc+2*U,.76f*U,U);
-        Label(FString::Printf(TEXT("RAD ALT      %.0f M"),Altitude),28,-6.8f,1.05f,Phosphor);
-        Label(FString::Printf(TEXT("V/S    %+.1f M/S"),F.Climb),28,-4.2f,1.f,White);
-        Label(FString::Printf(TEXT("RWY    %.1f KM"),Distance/1000),28,-1.7f,1.f,Soft);
-        Label(Jet->Wheels.Extension>.99?TEXT("GEAR   DOWN"):Jet->Wheels.Extension<.01?TEXT("GEAR   UP"):TEXT("GEAR   TRANSIT"),28,1.f,1.f,Amber);
-        const double A=FMath::DegreesToRadians(Jet->Bank);
+            Stroke(-32.+J*.72,2.,-32.+J*.72,3.2,J<Jet->Power*20?(F.Boost>.3?Amber:Phosphor):Dim,3.6);
+        Label(F.Boost>.3?TEXT("AUGMENT"):TEXT("MIL   /   AUTO"),-25,4.1f,.88f,F.Boost>.3?Amber:Dim);
+        Label(FString::Printf(TEXT("AGL   %.0f M"),Altitude),25,-6.8f,1.1f,Phosphor);
+        Label(FString::Printf(TEXT("V/S  %+.1f M/S"),F.Climb),25,-4.f,.86f,White);
+        Label(FString::Printf(TEXT("RWY  %.1f KM"),Distance/1000),25,-1.7f,.92f,Soft);
+        Stroke(18,.55,32,.55,Dim);
+        Label(Jet->Wheels.Extension>.99?TEXT("GEAR   DOWN"):Jet->Wheels.Extension<.01?TEXT("GEAR   UP"):TEXT("GEAR   TRANSIT"),25,1.3f,.93f,Amber);
+        Label(FString::Printf(TEXT("BRG     %03d"),Wrap(FMath::RoundToInt(Bearing))),25,4.f,.91f,Phosphor);
+        const double A=FMath::DegreesToRadians(Jet->Bank)+(F.Speed<0?PI:0.);
         const float C=std::cos(A),Sn=std::sin(A);
         for(int J=0;J<48;++J){
             const double T=J*PI/24.;
-            DrawLine(X+6*U*std::cos(T),Yc+6*U*std::sin(T),X+6*U*std::cos(T+PI/24.),Yc+6*U*std::sin(T+PI/24.),Dim,1.4*S);
+            Stroke(5.65*std::cos(T),5.65*std::sin(T),5.65*std::cos(T+PI/24.),5.65*std::sin(T+PI/24.),Dim);
+            if(J%4==0) Stroke(5.*std::cos(T),5.*std::sin(T),5.6*std::cos(T),5.6*std::sin(T),Phosphor);
         }
-        const float Shift=FMath::Clamp(float(F.Pitch*6),-4.f,4.f);
+        const float Shift=FMath::Clamp(float(std::sin(F.Pitch)*6),-3.f,3.f);
         for(float Sign:{-1.f,1.f}){
-            DrawLine(X+U*(Sn*Shift+Sign*C),Yc+U*(C*Shift-Sign*Sn),
-                X+U*(Sn*Shift+Sign*5*C),Yc+U*(C*Shift-Sign*5*Sn),Phosphor,2*S);
-            DrawLine(X+Sign*U,Yc,X+Sign*3*U,Yc,Amber,2*S);
+            Stroke(Sn*Shift+Sign*C,C*Shift-Sign*Sn,Sn*Shift+Sign*4*C,C*Shift-Sign*4*Sn,Phosphor,1.6f);
+            Stroke(Sign,0,Sign*3,0,Amber,2);
+            for(int J=0;J<9;J++) Stroke(Sign*8,J-4,Sign*(J%4==0?7:7.6),J-4,Dim);
         }
-        Label(FString::Printf(TEXT("%03d"),Wrap(FMath::RoundToInt(Heading))),0,-7.2f,1.f,White);
-        DrawRect(Ink,CX-150*S,37*S,300*S,28*S);
-        Caption(FString::Printf(TEXT("%.0f km/h     %03d     %.0f m AGL"),std::hypot(F.Speed,F.Climb)*3.6,Wrap(FMath::RoundToInt(Heading)),Altitude),CX,42*S,1.12f,Phosphor,true);
+        Label(FString::Printf(TEXT("%03d"),Wrap(FMath::RoundToInt(Heading))),0,-7.3f,.94f,White);
+        if(!Jet->FreeLook){
+            const float Mid=H*.42f;
+            // Collimated pitch marks, sparse enough to keep terrain visible.
+            for(int J=-3;J<=3;J++){
+                const float PitchDeg=FMath::RadiansToDegrees(std::asin(std::sin(F.Pitch)));
+                const int Mark=FMath::RoundToInt(PitchDeg/5)*5+J*5;
+                const float Off=(PitchDeg-Mark)*7.f;
+                if(std::abs(Off)>90 || std::abs(Mark)>90) continue;
+                for(float Sign:{-1.f,1.f}){
+                    const float X=CX+(Sn*Off+Sign*C*60)*S,Y=Mid+(C*Off-Sign*Sn*60)*S;
+                    DrawLine(X,Y,X+Sign*22*C*S,Y-Sign*22*Sn*S,Ink,2.4f*S);
+                    DrawLine(X,Y,X+Sign*22*C*S,Y-Sign*22*Sn*S,Phosphor,1.2f*S);
+                    if(Mark%10==0) Caption(FString::FromInt(Mark),X+Sign*34*C*S,Y-Sign*34*Sn*S-6*S,.82f,Phosphor,true);
+                }
+            }
+            for(int J=-4;J<=4;++J){
+                const int Value=FMath::RoundToInt(Heading/5)*5+J*5;
+                const float X=CX+(Value-Heading)*6*S;
+                DrawLine(X,H*.18f,X,H*.18f+S*(Value%10==0?8:4),Ink,2.7f*S);
+                DrawLine(X,H*.18f,X,H*.18f+S*(Value%10==0?8:4),Phosphor,1.3f*S);
+                if(Value%10==0) Caption(FString::Printf(TEXT("%03d"),Wrap(Value)),X,H*.18f-16*S,.94f,Phosphor,true);
+            }
+            Caption(TEXT("^"),CX,H*.18f+6*S,1.15f,Phosphor,true);
+            Caption(FString::Printf(TEXT("%.0f km/h"),std::hypot(F.Speed,F.Climb)*3.6),CX-198*S,Mid-11*S,1.17f,Phosphor,true);
+            Caption(FString::Printf(TEXT("%.0f m"),Altitude),CX+198*S,Mid-11*S,1.17f,Phosphor,true);
+            Caption(FString::Printf(TEXT("%+.1f G"),F.Load),CX-198*S,Mid+10*S,.94f,Phosphor,true);
+            Caption(FString::Printf(TEXT("%+.1f m/s"),F.Climb),CX+198*S,Mid+10*S,.94f,Phosphor,true);
+        }
     }else{
     // Heading in the simulation's coordinate system. Amber points to runway centre.
     DrawRect(Ink,CX-178*S,18*S,356*S,51*S);
@@ -872,8 +1007,11 @@ void ASkyHUD::DrawHUD()
         DrawRect({.29f,.014f,.008f,.91f},CX-150*S,82*S,300*S,34*S);
         Caption(Message,CX,89*S,1.19f,White,true);
     }
+    if(Jet->FreeLook) return;
+    if(Jet->IsLocallyControlled() && PlayerOwner && PlayerOwner->IsInputKeyDown(EKeys::L))
+        Caption(TEXT("LOOP   /   NICKRATE"),CX,H*.105f,1.1f,Amber,true);
     // Anchor above the canopy. Dark stroke keeps the arrow visible on bright sky.
-    const FVector2D Origin(W*.5,H*.395);
+    const FVector2D Origin(W*.5,H*(Jet->Cockpit?.42:.395));
     const double Radius=FMath::Min(W,H)*.205;
     const FVector2D Offset(Jet->Mouse.Right,-Jet->Mouse.Up);
     const auto Line=[this,S](FVector2D A,FVector2D B,FLinearColor Tint,float Width){
@@ -910,12 +1048,12 @@ void ASkyHUD::DrawHUD()
         F.Speed>74?TEXT("Zum Abheben die Maus nach oben bewegen"):TEXT("W bis 100 % halten    /    Ab 270 km/h Maus nach oben");
     if(Jet->Cockpit){
         if(F.Grounded || Jet->Failed){
-            DrawRect(Ink,CX-245*S,H*.61f,490*S,28*S);
-            Caption(Hint,CX,H*.61f+5*S,1.05f,Mint,true);
+            DrawRect(Ink,CX-245*S,H*.60f,490*S,28*S);
+            Caption(Hint,CX,H*.60f+5*S,1.05f,Mint,true);
         }
         return;
     }
     DrawRect(Ink,CX-316*S,H-75*S,632*S,56*S);
     Caption(Hint,CX,H-69*S,1.22f,Mint,true);
-    Caption(TEXT("W/S  Schub     Shift  Nachbrenner     C  Cockpit     Mausrad  Empfindlichkeit     B  Bremse     R  Neustart"),CX,H-43*S,1.f,White,true);
+    Caption(TEXT("W/S  Schub     Shift  Nachbrenner     C  Cockpit     RMB  Blick    L  Looping    B  Bremse    R  Neustart"),CX,H-43*S,1.f,White,true);
 }

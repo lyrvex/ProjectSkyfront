@@ -21,12 +21,16 @@ public:
     double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
     double BankVelocity=0, CameraHeading=0, CameraPitch=-10, CameraBank=0;
     bool Cockpit=false;
-    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> Interior;
+    UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Interior;
+    double LookYaw=0, LookPitch=0, OrbitZoom=1;
+    bool FreeLook=false;
     void SetCockpit(bool Enabled);
-    void BuildCockpit(UStaticMesh* Cube,UMaterialInterface* Base);
+    void BuildCockpit(UMaterialInterface* Base);
     double Ground=0, Sensitivity=1;
     int32 VisualFrame=0;
     UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> Exhaust;
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> Vapour;
+    double Mist=0, LookBlend=0;
     SkyfrontSim::LandingGear Wheels;
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Legs;
     void PoseGear(double Extension);

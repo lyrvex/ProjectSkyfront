@@ -3,3 +3,5 @@ D für Quelldaten, Engine und Werkzeuge. Lokales Git mit LFS für Binärdateien.
 Steam als möglichen Vertriebsweg für Project Skyfront offenhalten. Die Entscheidung über eine Veröffentlichung steht noch aus.
 
 Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
+
+19.12.2026 · Die normale Maussteuerung behält den Senkrechtflug bei vollem Ausschlag. L aktiviert zusätzlich eine kontinuierliche Nickrate. Der freie Blick ist in beiden Kameras nur während der rechten Maustaste aktiv. Das erlaubt den Blickwechsel bei gleichbleibendem Steuerbefehl. Die Außengeometrie und die Pilotensicht bleiben getrennte Blender-Modelle, damit Instrumentendetails nur im Cockpit gezeichnet werden müssen.

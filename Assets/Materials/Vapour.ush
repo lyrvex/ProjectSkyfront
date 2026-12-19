@@ -1,0 +1,6 @@
+float2 uv=Profile;
+float2 flow=float2(uv.x*3.-Clock*4.,uv.y*3.);
+float veil=.56*s.n(flow)+.31*s.n(flow*2.7+Clock)+.13*s.n(flow*7.);
+float feather=smoothstep(0.,.21,uv.x)*(1.-smoothstep(.37,1.,uv.x));
+feather*=smoothstep(.01,.26,uv.y)*(1.-smoothstep(.67,1.,uv.y));
+return float3(.68,.77,.89)*Boost*Power*feather*smoothstep(.16,.88,veil)*(.24+.08*Rim);

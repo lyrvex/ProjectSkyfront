@@ -9,7 +9,7 @@ $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
-if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHUD','LookHUD','OrbitHUD','LoopHUD','LevelHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
@@ -22,7 +22,7 @@ if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))
 New-Item $dir -ItemType Directory -Force | Out-Null
-$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
+$metrics=Select-String $log -Pattern 'Description : NVIDIA|degenerate triangles|SKYSTATION |SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
 foreach($scene in $scenes){
@@ -35,7 +35,7 @@ foreach($scene in $scenes){
     "$scene PNG ${w}x${h}"|Add-Content "$dir/Metrics.txt"
     if($w -ne $width -or $h -ne $Height){throw "Bildgröße $scene ${w}x${h} weicht vom Soll ab"}
 }
-if($metrics -match 'Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used'){throw "Grafikfehler. Siehe $dir/Metrics.txt"}
+if($metrics -match 'degenerate triangles|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used'){throw "Grafikfehler. Siehe $dir/Metrics.txt"}
 if(!$Hud -and !($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überflug fehlgeschlagen'}
 if($Orbit -and !($metrics -match 'SKYORBIT .* 60\.\d+ seconds')){throw 'Dauertest unvollständig'}
 if($Hud -and (!($metrics -match 'SKYHUD GroundHUD ground=1') -or !($metrics -match 'SKYHUD AirHUD ground=0 boost=1.00'))){throw 'HUD-Szenen nicht erreicht'}
@@ -43,6 +43,9 @@ if($Hud -and !($metrics -match 'SKYHUD low_warning=1')){throw 'Höhenwarnung feh
 if($Hud){
     if(!($metrics -match 'SKYHUD TurnHUD ground=0 .*yaw=([2-9]\d)\.\d bank=76\.0 camera=68\.4')){throw 'Kurve oder Kamerarolle fehlt'}
     if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=90\.0 horizontal=0\.0 climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
+    if(!($metrics -match 'SKYSTATION 9 sections')){throw 'Blender-Cockpit fehlt'}
+    if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*horizontal=-')){throw 'Rückenflug fehlt'}
+    if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*horizontal=2\d\d')){throw 'Looping nicht beendet'}
     foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
         if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}
     }
