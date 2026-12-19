@@ -29,7 +29,11 @@ inline void PilotStep(FlightState& F,double Dt,double Power,double Input,bool Br
     // Allow slight lateral mouse jitter at full deflection.
     const double Command=std::abs(Input)>.995 ? std::copysign(Vertical,Input)
                                               : Vertical*Input*(.18+.82*std::abs(Input));
-    const double Target=Authority*Command-(1.-Authority)*.55;
+    const double Side=std::sin(Bank);
+    // Tilt the pull vector with the airframe. At high bank, back pressure
+    // produces mostly a heading change, with little world-up acceleration.
+    const double Upright=std::cos(Bank);
+    const double Target=Authority*Command*Upright*Upright-(1.-Authority)*.55;
     const double Limit=std::min(.78,8.*G/std::max(V,1.));
     const double Error=Target-Path;
     // Settle exactly at the command instead of creeping towards it forever.
@@ -37,12 +41,14 @@ inline void PilotStep(FlightState& F,double Dt,double Power,double Input,bool Br
     const double Delta=std::clamp(Demand,-Limit*Dt,Limit*Dt);
     const double Angle=Path+Delta;
     const double Curvature=std::clamp(1.65*G*std::tan(Bank)/std::max(V,75.),-.68,.68);
-    F.TurnRate=Curvature*Authority*std::cos(Angle);
+    const double Pull=Input*Side*Limit;
+    const double TurnLimit=std::min(.82,9.*G/std::max(V,75.));
+    F.TurnRate=std::clamp(Curvature+Pull,-TurnLimit,TurnLimit)*Authority*std::cos(Angle);
     const double Normal=std::cos(Angle)+V*Delta/(G*Dt);
     F.Load=std::copysign(std::hypot(Normal,V*F.TurnRate/G),Normal);
     F.Boost+=((Burner && Power>.94 && !Brake ? 1.:0.)-F.Boost)*std::min(1.,Dt*4.);
     const double Thrust=(115000.+56000.*F.Boost)*Power;
-    const double Drag=29.4*V*V*.028+1200.*F.Load*F.Load;
+    const double Drag=29.4*V*V*.028+1800.*F.Load*F.Load;
     const double Next=std::max(0.,V+Dt*((Thrust-Drag)/Mass-G*std::sin(Angle)));
     F.Pitch=Angle;
     F.Speed=std::abs(Angle)>=Vertical ? 0. : Next*std::cos(Angle);

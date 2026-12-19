@@ -9,7 +9,7 @@ $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
-if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'

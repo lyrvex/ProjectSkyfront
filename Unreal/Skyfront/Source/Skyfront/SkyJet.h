@@ -20,6 +20,10 @@ public:
     SkyfrontSim::MouseStick Mouse;
     double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
     double BankVelocity=0, CameraHeading=0, CameraPitch=-10, CameraBank=0;
+    bool Cockpit=false;
+    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> Interior;
+    void SetCockpit(bool Enabled);
+    void BuildCockpit(UStaticMesh* Cube,UMaterialInterface* Base);
     double Ground=0, Sensitivity=1;
     int32 VisualFrame=0;
     UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> Exhaust;
