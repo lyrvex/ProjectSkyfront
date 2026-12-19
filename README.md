@@ -20,7 +20,7 @@ Halte die rechte Maustaste und bewege die Maus, um dich umzusehen. Außen dreht 
 Beginne etwa 1.200 m über der Bahn, mit waagerechten Flügeln, rund 630 km/h, vollem Schub und gehaltenem Shift für den Nachbrenner. Ziehe den Pfeil gerade bis an den oberen Anschlag und lasse ihn dort. Die Nase steigt über die Senkrechte, der Jet fliegt in Rückenlage und taucht wieder ab. Nimm kurz vor dem Horizont den Ausschlag zurück oder zentriere mit der Leertaste. Das Flugzeug dreht noch etwas nach. Wenn du weiter voll ziehst, beginnt der nächste Looping. Die Flughilfe prüft den Abstand zu Bergen beim Abfangen nicht.
 
 ## Steilflug und Kurven
-Seitlicher Ausschlag baut die Schräglage allmählich auf. Die Kamera rollt gedämpft mit. Für eine engere Kurve ziehe schräg nach oben. Schräg nach unten leitet gleichzeitig Sinkflug und Kurve ein. A und D sind eine Alternative für die Querneigung. Wenn du einen steilen Steigflug halten willst, nimm den vollen Ausschlag rechtzeitig zurück. Bei wenig Tempo lässt die Steuerwirkung nach.
+Seitlicher Ausschlag baut die Schräglage allmählich auf. Die Kamera rollt gedämpft mit. Für eine engere Kurve ziehe schräg nach oben. Du kannst den Pfeil am Rand des Steuerkreises von links nach links unten bewegen. Die Nase senkt sich dabei um die Querachse des Jets. Die Flugbahn folgt mit Verzögerung. Aus schnellem Steigflug kann der Jet dabei zunächst noch Höhe gewinnen. Bewege den Pfeil wieder etwas nach oben, um abzufangen. A und D sind eine Alternative für die Querneigung. Wenn du einen steilen Steigflug halten willst, nimm den vollen Ausschlag rechtzeitig zurück. Bei wenig Tempo lässt die Steuerwirkung nach.
 
 ## 0.2 · Inselkarte
 Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
@@ -42,7 +42,7 @@ Das spielbare Modell liegt in Blender/Aircraft/Naval_E.blend, die Pilotensicht i
 Tools/PaintNaval.py erzeugt bei Bedarf die 4K-Textur mit Pillow. Nach einer Änderung die PNG in Unreal unter /Game/Skyfront/Materials/NavalPaint reimportieren und speichern. Tools/CreateLivery.ps1 baut mit dem gespeicherten Asset die vier Materialien auf. Bei einer geänderten PNG auch das Außenmodell neu exportieren.
 
 ## Grafik prüfen
-Mit .\Tools\TestVisual.ps1 -Hud -Height 1080 die 16 Szenen für Steuerung, Anzeigen und Fahrwerk prüfen. Mit .\Tools\TestVisual.ps1 die sieben Standardaufnahmen in 1280 × 720 erzeugen. Für Full HD und einen zusätzlichen 60-Sekunden-Rundflug folgenden Befehl nutzen.
+Mit .\Tools\TestVisual.ps1 -Hud -Height 1080 die 20 Szenen für Steuerung, Anzeigen und Fahrwerk prüfen. Mit -BankMovie zusätzlich 180 Bilder der Steilkurve für eine Wiedergabe mit 30 Bildern pro Sekunde nach Builds/BankMovie schreiben. Mit .\Tools\TestVisual.ps1 die sieben Standardaufnahmen in 1280 × 720 erzeugen. Für Full HD und einen zusätzlichen 60-Sekunden-Rundflug folgenden Befehl nutzen.
 
     .\Tools\TestVisual.ps1 -Height 1080 -Orbit
 

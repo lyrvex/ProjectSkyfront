@@ -26,3 +26,5 @@ Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gel�
 1. Im regulären Spiel kleine Ausschläge und das Abfangen aus dem Kurvenflug bei unterschiedlichen Geschwindigkeiten erproben. Dazu die Messungen unter Builds/Visual/20261219-173420 als Ausgangspunkt nutzen.
 2. Querruder und Vorflügel getrennt animieren. Details an den Flügelwurzeln, Spiegeln, Instrumenten und am Übergang von Haube zu Rumpf nacharbeiten. Den unteren Rand des Rettungspfeils höher setzen.
 3. Geländemuster und Bewölkung abwechslungsreicher machen. Vor Veröffentlichung einen gepackten Build mit beiden FlightData-Dateien und allen dynamisch geladenen Materialien prüfen. Rechte für Beschriftungen prüfen.
+
+19.12.2026 · Für weitere Rückmeldungen zum Nickverhalten den Test BankEntry, BankPush, BankHold und BankRecover verwenden. Die 50-%-Empfindlichkeit ist Teil der Testsequenz. Im Spiel bleibt die Empfindlichkeit per Mausrad verstellbar. Vor weiteren Änderungen die reale Mauseingabe mit dem Ablauf vergleichen.

@@ -15,7 +15,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD"),TEXT("DiveLeft"),TEXT("DiveRight")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD"),TEXT("DiveLeft"),TEXT("DiveRight"),TEXT("BankEntry"),TEXT("BankPush"),TEXT("BankHold"),TEXT("BankRecover")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -645,9 +645,37 @@ void ASkyJet::Tick(float Dt)
 
     if(HUDTest && VisualFrame==301) SetCockpit(true);
     if(HUDTest && VisualFrame==361) SetCockpit(false);
-    if(HUDTest && VisualFrame>=3661){
+    // Replay a rapid change along the rim at 50% sensitivity, already banked.
+    // These are simulated mouse deltas, not interpolated attitude keyframes.
+    const int BankFrame=VisualFrame-3661;
+    const bool BankTest=HUDTest && BankFrame>=0 && BankFrame<720;
+    if(BankTest){
+        if(BankFrame==0){
+            Flight={};
+            Flight.Height=850.; Flight.Speed=236.; Flight.Grounded=false;
+            Flight.TurnRate=-.09;
+            Sensitivity=.5; Power=1.; Failed=false;
+            East=North=Heading=CameraHeading=BankVelocity=Accumulator=0.;
+            CameraPitch=-10.; Bank=-76.; CameraBank=Bank*.78;
+            Wheels.Down=false; Wheels.Extension=0.;
+            Mouse.Center();
+            Mouse.Move(-360.*Sensitivity,0.);
+        }
+        auto MoveToRim=[&](double Up){
+            const double Right=-std::sqrt(1.-Up*Up);
+            Mouse.Move((Right-Mouse.Right)*360.*Sensitivity,(Up-Mouse.Up)*360.*Sensitivity);
+        };
+        if(BankFrame==96) MoveToRim(-.76);
+        if(BankFrame==132) MoveToRim(0.);
+        if(BankFrame==186) MoveToRim(-.31);
+        if(BankFrame==312) MoveToRim(-.56);
+        if(BankFrame==396) MoveToRim(0.);
+        if(BankFrame==438) MoveToRim(.68);
+        if(BankFrame==596) Mouse.Center();
+    }
+    if(HUDTest && VisualFrame>=4381){
         // Fixed-step demonstration of the same actuator, isolated from the flight test.
-        const int T=VisualFrame-3661;
+        const int T=VisualFrame-4381;
         Exhaust->SetScalarParameterValue(TEXT("Boost"),0.f);
         Exhaust->SetScalarParameterValue(TEXT("Power"),0.f);
         if(T==0){
@@ -793,12 +821,20 @@ void ASkyJet::Tick(float Dt)
     const double VisibleBank=std::clamp(Bank,-BankLimit,BankLimit);
     const double TailRoom=.78+Flight.Height-Ground-1.6*std::abs(std::sin(FMath::DegreesToRadians(VisibleBank)));
     const double PitchLimit=std::asin(std::clamp(TailRoom/8.35,0.,1.));
-    const double Nose=Flight.Pitch+Flight.Incidence;
-    const double VisiblePitch=Flight.Height-Ground>11. || Flight.Speed<0. ? Nose : std::clamp(Nose,-PitchLimit,PitchLimit);
-    SetActorLocationAndRotation(P,FRotator(FMath::RadiansToDegrees(VisiblePitch),Yaw,VisibleBank));
-    const double Ease=1.-std::exp(-6.3*(DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:Dt));
-    CameraHeading+=(Yaw-CameraHeading)*Ease;
-    CameraPitch+=FMath::UnwindDegrees(-10.+FMath::RadiansToDegrees(VisiblePitch)-CameraPitch)*Ease;
+    // The fuselage can pitch relative to the velocity vector. Rotate about
+    // the banked wing axis, not world Y. The cockpit inherits this transform.
+    const bool Clear=Flight.Height-Ground>11. || Flight.Speed<0.;
+    const double VisiblePitch=Clear?Flight.Pitch:std::clamp(Flight.Pitch,-PitchLimit,PitchLimit);
+    const double LocalPitch=FMath::RadiansToDegrees(Flight.Incidence)*
+        std::clamp((Flight.Height-Ground-3.)/8.,0.,1.);
+    const FQuat Track=FRotator(FMath::RadiansToDegrees(VisiblePitch),Yaw,VisibleBank).Quaternion();
+    SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
+    const double CameraDt=DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:Dt;
+    const double Ease=1.-std::exp(-6.3*CameraDt);
+    // Follow the trajectory. The chase camera must not cancel elevator deflection.
+    CameraHeading+=(Yaw-CameraHeading)*(1.-std::exp(-8.*CameraDt));
+    CameraPitch+=FMath::UnwindDegrees(-10.+FMath::RadiansToDegrees(VisiblePitch)-CameraPitch)
+        *(1.-std::exp(-4.3*CameraDt));
     CameraBank+=(VisibleBank*.78-CameraBank)*Ease;
     // Apply chase elevation around the camera's local right axis, even at 90 degrees.
     const FQuat Chase=FRotator(CameraPitch+10.,CameraHeading,CameraBank).Quaternion()
@@ -822,7 +858,11 @@ void ASkyJet::Tick(float Dt)
         View->SetFieldOfView(95.f);
         View->SetWorldLocationAndRotation(GetActorTransform().TransformPosition({451,0,149}),
              GetActorQuat()*FRotator(LookPitch-3.1,LookYaw,0).Quaternion());
-    }else View->SetWorldLocationAndRotation(Eye,ViewAngle);
+    }else{
+        // Let the jet move in frame while the camera catches up. Keep free look independent.
+        const double Framing=std::clamp(-LocalPitch*.46,-1.7,3.8)*(1.-Weight);
+        View->SetWorldLocationAndRotation(Eye,ViewAngle*FRotator(Framing,0.,0.).Quaternion());
+    }
     const double Condense=Flight.Grounded?0.:std::clamp((std::abs(Flight.Load)-3.)/4.5,0.,1.);
     Mist+=(Condense-Mist)*Ease;
     Vapour->SetScalarParameterValue(TEXT("Boost"),Cockpit?0.f:float(Mist));
@@ -830,7 +870,19 @@ void ASkyJet::Tick(float Dt)
     double Extension=Wheels.Extension;
     Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
-    if(HUDTest){
+    if(BankTest){
+        const int Pass=BankFrame<96?25:BankFrame<132?26:BankFrame<438?27:28;
+        if(BankFrame==24 || BankFrame==99 || BankFrame==203 || BankFrame==458)VisualPass.store(Pass);
+        const auto Capture=[&](const FString& Label){
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
+        };
+        if(BankFrame==91 || BankFrame==131 || BankFrame==307 || BankFrame==587){
+            VisualPass.store(0);
+            Capture(SceneNames[Pass]);
+        }else if(BankFrame%4==0 && FParse::Param(FCommandLine::Get(),TEXT("SkyBankMovie"))){
+            Capture(FString::Printf(TEXT("BankMovie/F%04d"),BankFrame/4));
+        }
+    }else if(HUDTest){
         const int Pass=VisualFrame>=3361?24:VisualFrame>=3061?23:VisualFrame>=2800?20:VisualFrame>=1901?19:VisualFrame>=1801?18:VisualFrame<=300?9:VisualFrame<=360?21:VisualFrame<=900?10:VisualFrame<=960?22:VisualFrame<=1080?11:VisualFrame<=1260?15:VisualFrame<=1320?17:16;
         if(VisualFrame==3080 || VisualFrame==3380 || VisualFrame==910 || VisualFrame==310 || VisualFrame==1810 || VisualFrame==1920 || VisualFrame==2815 || VisualFrame==120 || VisualFrame==540 || VisualFrame==971 || VisualFrame==1100 || VisualFrame==1265 || VisualFrame==1340) VisualPass.store(Pass);
         if(VisualFrame==3300 || VisualFrame==3600 || VisualFrame==950 || VisualFrame==350 || VisualFrame==1880 || VisualFrame==2340 || VisualFrame==3050 || VisualFrame==300 || VisualFrame==900 || VisualFrame==1031 || VisualFrame==1260 || VisualFrame==1310 || VisualFrame==1740){
@@ -906,7 +958,7 @@ void ASkyHUD::DrawHUD()
     Super::DrawHUD();
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
-    if(!Jet || !Canvas || Jet->VisualFrame>=3661) return;
+    if(!Jet || !Canvas || Jet->VisualFrame>=4381) return;
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
     const float S=FMath::Clamp(FMath::Min(W/1280.f,H/720.f),.65f,1.65f);
@@ -934,6 +986,17 @@ void ASkyHUD::DrawHUD()
     auto Wrap=[](int Degrees){return (Degrees%360+360)%360;};
     const double Edge=SkyfrontSim::Half-std::max(std::abs(Jet->East-1200),std::abs(Jet->North));
     const bool Low=!F.Grounded && Altitude<65 && F.Climb< -6.;
+    if(Jet->VisualFrame>=3661 && Jet->VisualFrame<4381){
+        const int T=Jet->VisualFrame-3661;
+        if(T==91 || T==131 || T==307 || T==587){
+            const FVector Tip=Project(Jet->GetActorTransform().TransformPosition({1015.,0.,16.}));
+            const FVector Tail=Project(Jet->GetActorTransform().TransformPosition({-769.,0.,4.}));
+            const int Pass=T==91?25:T==131?26:T==307?27:28;
+            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s ground=%d yaw=%.1f bank=%.1f noseY=%.2f tailY=%.2f pitch=%.2f climb=%.2f incidence=%.2f"),
+                SceneNames[Pass],int(F.Grounded),Heading,Jet->Bank,Tip.Y/H*720.,Tail.Y/H*720.,
+                Jet->GetActorRotation().Pitch,F.Climb,FMath::RadiansToDegrees(F.Incidence));
+        }
+    }
     if(Jet->VisualFrame==1031 && FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
         UE_LOG(LogTemp,Display,TEXT("SKYHUD low_warning=%d"),int(Low && !Jet->Failed && !F.Stall));
     if(Jet->Cockpit){
@@ -953,9 +1016,10 @@ void ASkyHUD::DrawHUD()
             if(Q.Z>0 && R.Z>0) DrawLine(Q.X,Q.Y,R.X,R.Y,Tint,S*Width);
         };
         // Left DDI: attitude and energy. Right DDI: bearing to the runway centre.
-        const double A=FMath::DegreesToRadians(Jet->Bank)+(F.Speed<0?PI:0.);
+        const double A=std::atan2(-Jet->GetActorRightVector().Z,Jet->GetActorUpVector().Z);
+        const double NoseHeight=std::clamp(Jet->GetActorForwardVector().Z,-1.,1.);
         const float C=std::cos(A),Sn=std::sin(A);
-        const float Tilt=FMath::Clamp(float(std::sin(F.Pitch)*5.),-2.9f,2.9f);
+        const float Tilt=FMath::Clamp(float(NoseHeight*5.),-2.9f,2.9f);
         const float Left=-20.58f,Right=20.58f;
         const double Az=FMath::DegreesToRadians(Delta);
         const FLinearColor Lime(.35f,1.f,.095f),Pale(.16f,.66f,.058f);
@@ -1004,7 +1068,7 @@ void ASkyHUD::DrawHUD()
             const float Mid=H*.412f;
             // Collimated pitch marks, sparse enough to keep terrain visible.
             for(int J=-3;J<=3;J++){
-                const float PitchDeg=FMath::RadiansToDegrees(std::asin(std::sin(F.Pitch)));
+                const float PitchDeg=FMath::RadiansToDegrees(std::asin(NoseHeight));
                 const int Mark=FMath::RoundToInt(PitchDeg/5)*5+J*5;
                 const float Off=(PitchDeg-Mark)*7.f;
                 if(std::abs(Off)>90 || std::abs(Mark)>90) continue;

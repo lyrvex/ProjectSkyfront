@@ -18,6 +18,45 @@ struct Trial {
 };
 int main(){
     for(int dir:{-1,1}){
+        // Steady 850 km/h turn first. Deflect the stick around the rim
+        // without passing through centre, like the short pulses in the clip.
+        for(int y:{-24,-56,-135}){
+            Trial turn(236.);
+            turn.bank=dir*76.;
+            turn.f.TurnRate=dir*.09;
+            turn.m.Move(dir*180.,0.);
+            const double x=std::sqrt(180.*180.-y*y);
+            turn.m.Move(dir*(x-180.),y);
+            for(int i=0;i<36;i++)turn.tick();
+            const double dip=turn.f.Incidence*deg;
+            std::printf("bank %d y %d 300ms incidence %.2f path %.2f vs %.2f ",dir,y,dip,turn.total,turn.f.Climb);
+            for(int i=0;i<84;i++)turn.tick();
+            std::printf("1s vs %.2f yaw %.2f\n",turn.f.Climb,turn.yaw);
+            if(y==-56 && (dip> -3. || turn.f.Climb> -14.))return 7;
+            if(y==-135 && (dip> -5. || turn.f.Climb> -30.))return 8;
+            if(y==-24 && (dip> -.6 || turn.f.Climb> -3.))return 9;
+            if(dir*turn.yaw<2.)return 10;
+            turn.m.Move(0.,-2.*y);
+            for(int i=0;i<60;i++)turn.tick();
+            if(turn.f.Incidence<=0. || turn.f.PitchRate<=0.)return 11;
+        }
+        // Change from an established climbing turn to a diagonal push.
+        // The nose should lead the vertical velocity through the reversal.
+        Trial climb(250.);
+        climb.f.Climb=55.;
+        climb.f.Pitch=std::atan2(climb.f.Climb,climb.f.Speed);
+        climb.f.PitchRate=.054;
+        climb.f.Incidence=.055;
+        climb.f.TurnRate=dir*.15;
+        climb.bank=dir*67.;
+        climb.m.Move(dir*156.,90.);
+        climb.m.Move(0.,-180.);
+        for(int i=0;i<36;i++)climb.tick();
+        if(climb.f.Climb<=0. || climb.f.PitchRate>=0. || climb.f.Incidence>-.04)return 12;
+        std::printf("climb reversal %d 300ms incidence %.2f vs %.2f ",dir,climb.f.Incidence*deg,climb.f.Climb);
+        for(int i=36;i<300;i++)climb.tick();
+        std::printf("2.5s vs %.2f yaw %.2f\n",climb.f.Climb,climb.yaw);
+        if(climb.f.Climb>=0. || dir*climb.yaw<=5.)return 13;
         Trial roll,down,up;
         roll.m.Move(dir*180,0);
         down.m.Move(dir*127,-127);

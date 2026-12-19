@@ -27,7 +27,17 @@ struct MouseStick
         const double T=std::clamp((std::abs(Value)-DeadZone)/(1.-DeadZone),0.,1.);
         return std::copysign(T*(.68+.32*T),Value);
     }
-    double Pitch() const { return std::clamp(Axis(Up)*(1.+.38*Right*Right),-1.,1.); }
+    double Pitch() const
+    {
+        // At the rim a small motion along the tangent is intentional. Keep the
+        // full centre dead zone, but narrow it across an established turn.
+        const double Across=Right*Right;
+        const double Dead=DeadZone-.041*Across;
+        const double T=std::clamp((std::abs(Up)-Dead)/(1.-Dead),0.,1.);
+        const double Shape=T*(.68+.32*T);
+        const double Rim=1.-(1.-T)*(1.-T);
+        return std::copysign(Shape+(Rim-Shape)*Across,Up);
+    }
     double Roll() const { return Axis(Right); }
 };
 }

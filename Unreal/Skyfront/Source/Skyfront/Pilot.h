@@ -40,22 +40,26 @@ inline void PilotStep(FlightState& F,double Dt,double Power,double Input,bool Br
     const double Push=std::min(0.,Input);
     // Negative stick retains vertical authority at bank and cannot cancel
     // the turn. Back pressure progressively tightens the turn.
-    const double VerticalG=Pull*7.1*Upright+Push*4.2*(.76+.24*Upright);
+    const double VerticalG=Pull*7.1*Upright+Push*4.65*(.9+.1*Upright);
     const double SideG=Side*(1.55+.72*std::abs(Side)+5.15*Pull);
-    const double Trim=std::max(0.,1.-std::abs(Input)*7.);
+    // Do not trim against a pilot holding a slight downward input in a turn.
+    const double Trim=std::max(0.,1.-std::abs(Input)*12.)*Upright*Upright;
     const double Gravity=std::cos(Path);
     const double Level=std::clamp(-1.06*std::sin(Path)*Gravity,-.255,.255);
     const double Desired=std::clamp((VerticalG*Authority-(1.-Authority)*Gravity)*G/Speed
         +Authority*Trim*Level,-.46,.60);
-    F.PitchRate+=Dt*std::clamp(4.5*(Desired-F.PitchRate),-1.09,1.09);
+    const double Response=4.5+4.*Side*Side;
+    F.PitchRate+=Dt*std::clamp(Response*(Desired-F.PitchRate),-1.65,1.65);
     const double Angle=Path+F.PitchRate*Dt;
     const double Turn=G*SideG*Authority*std::cos(Angle)/Speed;
     F.TurnRate+=Dt*std::clamp(4.1*(Turn-F.TurnRate),-.66,.66);
     const double Normal=std::cos(Angle)+V*F.PitchRate/G;
     F.Load=std::copysign(std::hypot(Normal,V*F.TurnRate/G),Normal);
-    // Aerodynamic incidence separates nose and velocity during a pull.
-    const double AoA=std::clamp((F.Load-Gravity)*.013*std::clamp(160./Speed,.55,1.65),-.09,.147);
-    F.Incidence+=(AoA-F.Incidence)*std::min(1.,Dt*7.);
+    // Local angle of attack is signed. Lateral load belongs in the drag
+    // budget, never in the elevator response. The airframe leads the path.
+    const double Demand=Input*(Input<0. ? .161 : .139)*Authority;
+    const double AoA=Demand*std::clamp(205./Speed,.78,1.12);
+    F.Incidence+=(AoA-F.Incidence)*(1.-std::exp(-10.*Dt));
     F.Boost+=((Burner && Power>.94 && !Brake ? 1.:0.)-F.Boost)*std::min(1.,Dt*4.);
     const double Thrust=(115000.+56000.*F.Boost)*Power;
     const double Drag=29.4*V*V*.031+2450.*F.Load*F.Load;

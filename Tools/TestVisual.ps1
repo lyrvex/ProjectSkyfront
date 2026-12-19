@@ -1,15 +1,21 @@
 param(
     [ValidateSet(720,1080)][int]$Height=720,
     [switch]$Orbit,
-    [switch]$Hud
+    [switch]$Hud,
+    [switch]$BankMovie
 )
 $width=if($Height -eq 1080){1920}else{1280}
 $extra=if($Orbit){'-SkyOrbit'}else{''}
 $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
+if($BankMovie){
+    $Hud=$true
+    $extra='-SkyBankMovie'
+    New-Item -ItemType Directory -Force "$PSScriptRoot/../Builds/BankMovie" |Out-Null
+}
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
-if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHUD','LookHUD','DiveLeft','DiveRight','OrbitHUD','LoopHUD','LevelHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHUD','LookHUD','DiveLeft','DiveRight','BankEntry','BankPush','BankHold','BankRecover','OrbitHUD','LoopHUD','LevelHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
@@ -51,6 +57,20 @@ if($Hud){
     foreach($side in 'DiveLeft','DiveRight'){
         $sign=if($side -eq 'DiveLeft'){-1}else{1}
         if((ReadFlightValue $side yaw)*$sign -lt 3 -or (ReadFlightValue $side climb) -gt -25 -or (ReadFlightValue $side pitch) -gt -12 -or (ReadFlightValue $side altitude) -gt 1170){throw "Diagonale fehlt $side"}
+    }
+    # Pixel positions normalized to a 720-line frame. Require both a change
+    # in framing and an actual dip relative to the engine exhausts.
+    $nose=(ReadFlightValue BankPush noseY)-(ReadFlightValue BankEntry noseY)
+    $tail=(ReadFlightValue BankPush tailY)-(ReadFlightValue BankEntry tailY)
+    if((ReadFlightValue BankEntry bank) -gt -65 -or $nose -lt 28 -or ($nose-$tail) -lt 25 -or
+       (ReadFlightValue BankPush incidence) -gt -4 -or (ReadFlightValue BankPush pitch) -gt -2 -or
+       (ReadFlightValue BankHold climb) -gt -12 -or (ReadFlightValue BankRecover incidence) -lt 3 -or
+       (ReadFlightValue BankRecover climb) -le (ReadFlightValue BankHold climb)){
+        throw "Fehlende Nickbewegung im Kurvenflug. Nase $nose, Heck $tail"
+    }
+    if($BankMovie){
+        $frames=Get-ChildItem Builds/BankMovie/F????.png | Where-Object LastWriteTime -ge $started
+        if($frames.Count -ne 180){throw "Unvollständige Aufnahme. $($frames.Count) von 180 Bildern"}
     }
     if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=(8|9)\d\.\d horizontal=-?\d{1,2}\.\d climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
     if(!($metrics -match 'SKYSTATION 9 sections')){throw 'Blender-Cockpit fehlt'}
