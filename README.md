@@ -1,5 +1,35 @@
 # Project Skyfront · First Flight
 
+## Willkommen bei Skyfront, nodearray!
+
+Stell dir vor, du startest von einer Insel. Neben dir setzt ein anderer Jet zur Landung an. Als du später zurückkommst, ist die Bahn beschädigt und du musst einen anderen Flugplatz finden. Das ist unsere Vision für Skyfront. In dieser Welt läuft der Konflikt auch ohne dich weiter. Du entscheidest, welche Einsätze du fliegst. Die Steuerung soll mit der Maus leicht zu lernen sein, und in engen Kurven sollst du Gewicht und Tempo des Jets spüren.
+
+**Heute spielbar auf Windows** ist der Flugprototyp mit dem einsitzigen Naval E, einer 30 × 30 km großen Inselkarte, Cockpit, Außenkamera, Nachbrenner und beweglichen Steuerflächen. Du kannst starten, Rollen fliegen und landen. KI-Verkehr, dynamische Fronten und Einsätze sind Zukunftspläne. Mehr im [Spielkonzept](GAME_DESIGN.md).
+
+### Dein Einstieg am Mac
+
+1. Nimm die GitHub-Einladung als nodearray an. Installiere Git und Git LFS oder verwende GitHub Desktop. Klone das private Repository mit deinem GitHub-Konto. Für das Terminal mit installiertem Git LFS kannst du diese Befehle verwenden.
+
+~~~sh
+git lfs install
+git clone https://github.com/lyrvex/ProjectSkyfront.git
+cd ProjectSkyfront
+git lfs pull
+~~~
+
+2. Öffne den Ordner ProjectSkyfront in Codex. Für Spielkonzept, Dokumentation und die Arbeit an vorhandenen Blender-Dateien brauchst du keinen Unreal-Build. Für Blender-Dateien brauchst du Blender.
+3. Für einen ersten Mac-Build brauchst du eine passende Unreal-5.7-Installation (bei uns 5.7.4) und Xcode. Das C++-Projekt liegt unter Unreal/Skyfront/Skyfront.uproject. Die Windows-Startdatei, DX11 und die bisherigen Build-Skripte sind für den Windows-PC ausgelegt. Ein Mac-Build ist noch ungeprüft.
+
+**Erster Auftrag für dein Codex**
+
+> Lies AGENTS.md, PROJECT_STATUS.md, NEXT_TASKS.md und KNOWN_ISSUES.md. Ich bin nodearray und arbeite auf macOS. Prüfe meine lokalen Werkzeuge und die Plattformabhängigkeiten von Skyfront. Erkläre mir, was für einen ersten Mac-Build fehlt. Ändere dabei noch keine Dateien.
+
+### So arbeiten wir zusammen
+
+Wählt vor dem Start eine Aufgabe in GitHub Issues und tragt dort ein, wer sie übernimmt. Aktualisiert main und erstellt pro Aufgabe einen eigenen Branch. Sprecht euch ab, bevor ihr dieselbe Blender-Datei, Unreal-Map oder dasselbe Material bearbeitet. Schickt Änderungen als Pull Request mit einer kurzen Testnotiz. Nach der Prüfung führt ihr sie in main zusammen.
+
+## Windows-Start
+
 Im Projektordner **Skyfront.cmd** doppelklicken. UE 5.7.4 startet ein 1280 × 720 großes Spielfenster mit DirectX 11. Beim ersten Start kann der Shader-Aufbau dauern. Ins Fenster klicken. Alt+F4 beendet das Spiel.
 
 ## Maussteuerung

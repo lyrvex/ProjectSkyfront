@@ -120,3 +120,5 @@ Bei der Auswahl von Assets, Musik, Schriftarten und Plugins die kommerziellen Nu
 
 ## 3D-Modelle
 Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
+
+Auf macOS im lokalen Klon arbeiten. Die Vorgabe für D:\GameDev und die Windows-Skripte gilt nur unter Windows. Änderungen im Team auf einem Aufgabenbranch vorbereiten und über Pull Requests zusammenführen.

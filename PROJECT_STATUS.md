@@ -49,3 +49,5 @@ Nach dem letzten Bodenfix den Editor erneut erfolgreich gebaut. Tools/TestFlight
 ## 19.12.2026 · Gedämpfter Mauspfeil und bewegliche Flügel
 Der Mauspfeil und die Flugsteuerung nutzen dieselbe gedämpfte Eingabe. Gemessen wurden 72,18 % des Wegs nach 100 ms und 95,48 % nach 200 ms. Die Leertaste zentriert sofort. Das Modell hat getrennte Querruder und Vorflügel. Bei vollem Rechtsausschlag in TurnHUD lagen 17,45° Querruderausschlag an, am Boden 13° Vorflügelausschlag.
 Sechs MSVC-Tests bestanden. UE-Editor-Build erfolgreich. Tools/TestVisual.ps1 -RollMovie -Height 1080 mit 20 Aufnahmen, Kontrolle der Steuereingabe und Rollenfilm in Builds/Visual/20261219-184459 und Builds/RollMovie. Am Ende des zeitgesteuerten Rollversuchs 363,45° und 0°/s. Tools/TestFlight.ps1 landete mit 2,54 m/s nach 1.832 m. Start per Skyfront.cmd.
+
+19.12.2026 · Privates Team-Repository lyrvex/ProjectSkyfront angelegt. README enthält Spielkonzept und Einstieg für macOS. Mac-Build ungeprüft.

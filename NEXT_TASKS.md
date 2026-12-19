@@ -32,3 +32,5 @@ Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gel�
 19.12.2026 · Rollenprüfung unter Builds/Visual/20261219-183358. Bei weiteren Änderungen den Wechsel zwischen Normalflug und Rückenlage in beiden Rollrichtungen und das Ziehen in Rückenlage prüfen. Bei Änderungen am Landeanflug den Bodenübergang nach einer halben Schleife mit anschließender halber Rolle mitprüfen.
 
 19.12.2026 · Dämpfung und Flügelmechanik eingebaut. Als Nächstes Landeklappen und Seitenruder mit eigenen Scharnieren ausarbeiten. Danach Kabinenbeschriftung und Details an den Flügelwurzeln weiter verbessern.
+
+19.12.2026 · Teamaufgabe auf macOS. Werkzeuge und Plattformabhängigkeiten prüfen und ersten Editor-Build dokumentieren.
