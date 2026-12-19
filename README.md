@@ -20,7 +20,7 @@ cd ProjectSkyfront
 
 ### Skyfront auf dem Mac starten
 
-Falls du die DMG verwendest, kopiere zuerst ProjectSkyfront nach Dokumente und wirf die DMG aus. Siehe [Mac-Anleitung](Documentation/Mac-Start.txt). Doppelklicke im lokalen Projektordner auf **Skyfront.command**. Beim ersten Start kann das Kompilieren und Laden der Shader länger dauern. Das Terminal zeigt den Fortschritt. Der Starter prüft bei jedem Start den Build und startet nach erfolgreicher Kompilierung das Spiel im Fenster ohne Ton.
+Falls du die DMG verwendest, kopiere zuerst ProjectSkyfront nach Dokumente und wirf die DMG aus. Siehe [Mac-Anleitung](Documentation/Mac-Start.txt). Doppelklicke im lokalen Projektordner auf **Skyfront.command**. Beim ersten Start kann das Kompilieren und Laden der Shader länger dauern. Das Terminal zeigt den Fortschritt. Der Starter prüft bei jedem Start den Build und startet nach erfolgreicher Kompilierung das Spiel im Fenster mit Ton.
 
 Falls die Datei kein Ausführungsrecht hat, im Projektordner im Terminal ausführen:
 
@@ -57,9 +57,23 @@ Beim Start fährt die Kamera fünf Sekunden um den Jet. Mit Enter, Leertaste, Es
 
 - **Flug starten** bringt dich auf die Startbahn. Halte W für Schub und bewege die Maus ab 270 km/h nach oben.
 - **Steuerung** zeigt die wichtigsten Tasten. Mit Esc kommst du zurück.
-- **Esc im Flug** hält die Flugbewegung an. Wähle Weiterfliegen, Steuerung, Neu starten oder Beenden. Ein zweites Esc setzt den Flug fort.
+- **Esc im Flug** hält die Flugbewegung an. Wähle Weiterfliegen, Steuerung, Einstellungen, Neu starten oder Beenden. Ein zweites Esc setzt den Flug fort.
 
-Für Entwicklung und Tests überspringt der Startparameter `-SkyQuickStart` Intro und Menü. Unter Windows erzeugt `Tools/TestMenu.ps1` sechs Vergleichsbilder in `Builds/Menu`.
+Für Entwicklung und Tests überspringt der Startparameter `-SkyQuickStart` Intro und Menü. Unter Windows erzeugt `Tools/TestMenu.ps1` sieben Vergleichsbilder in `Builds/Menu`.
+
+## Sound und Einstellungen · 0.3
+
+![Einstellungen im Spiel](Documentation/Settings.png)
+
+Im Startmenü und in der Flugpause öffnest du **Einstellungen**. Mit W/S oder den Pfeiltasten wechselst du die Zeile. Mit A/D, Links/Rechts oder den Minus- und Plus-Schaltflächen änderst du den Wert. Esc oder **Speichern und zurück** übernimmt die Auswahl für den nächsten Start auf diesem Rechner.
+
+- **Gesamtlautstärke**, **Menümusik** und **Fluggeräusche** steuern den Ton. Die Fluggeräusche umfassen auch die Warnsignale. Null schaltet den jeweiligen Kanal stumm.
+- **Mausempfindlichkeit** lässt sich zwischen 30 und 200 % einstellen.
+- **Renderauflösung** skaliert das 3D-Bild von 60 bis 100 %. Kleinere Werte können die Grafikkarte entlasten. Die Fenstergröße bleibt gleich.
+
+Im Flug verändert sich der Turbinenklang mit dem Schub. Halte bei Vollgas Shift für den Nachbrenner. Mit C hörst du den Unterschied zwischen Außenansicht und Cockpit. Wind, Fahrwerk, Bodenlauf und Aufsetzen reagieren auf den Flugzustand. Zwei kurze Töne pro Sekunde warnen beim schnellen Sinken in Bodennähe. Eine schnellere Tonfolge begleitet die Stall-Warnung. Das Pausenmenü blendet die Fluggeräusche aus.
+
+In der Developer PowerShell von Visual Studio erzeugt `Tools/TestAudio.ps1` eine 23-sekündige Hörprobe unter `Builds/Skyfront-Audio.wav`. Die Probe enthält synthetische Testmanöver und endet mit Pause und Stummschaltung.
 
 ## Maussteuerung
 Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil folgt schnellen Bewegungen mit leichtem Widerstand. Bei vollem Ausschlag aus der Mitte erreicht er nach 0,1 s etwa 72 % und nach 0,2 s etwa 95 %. Die Flugsteuerung folgt dem sichtbaren Pfeil. Danach bleibt der Pfeil stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Das Zentrieren bremst die Drehbewegung ab. Die Flughilfe stabilisiert die Flugbahn, die Schräglage steuerst du selbst.
@@ -87,7 +101,7 @@ Beginne etwa 1.200 m über der Bahn, mit waagerechten Flügeln, rund 630 km/h, v
 Die Rollgeschwindigkeit nimmt bei niedrigem Tempo und bei hohem Luftwiderstand ab. Rollen, Seitenruderausschlag und hohe Last kosten Fahrt. In Bodennähe können die Flügel den Boden berühren.
 
 ## 0.2 · Inselkarte
-Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
+Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Beim Speichern im Einstellungsmenü wird der aktuelle Wert übernommen. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
 
 ## Fahrwerk
 Beim Steigen über 35 m fährt das Fahrwerk automatisch ein. Beim Sinken unter 60 m und weniger als 486 km/h fährt es automatisch aus. Mit G übernimmst du in der Luft die Steuerung des Fahrwerks bis zum nächsten Aufsetzen. Im bodennahen Sinkflug hilft die Automatik auch nach einem manuellen Befehl. Am Boden bleibt das Fahrwerk unten. R setzt auch die Automatik zurück. Die Bewegung dauert zwei Sekunden. Das Fahrwerk ist momentan eine optische Funktion ohne eigenen Einfluss auf die Flugphysik.

@@ -1,4 +1,4 @@
-Skyfront für Mac | Entwicklerpaket
+Skyfront 0.3 für Mac | Entwicklerpaket
 
 1. Ziehe den Ordner ProjectSkyfront aus diesem Fenster in deinen Dokumente-Ordner.
    Wähle einen neuen Ordner, wenn du schon eine Arbeitskopie hast.
@@ -7,6 +7,8 @@ Skyfront für Mac | Entwicklerpaket
    Öffne Xcode einmal und schließe die Einrichtung ab.
 3. Doppelklicke in der Kopie auf Skyfront.command. Der erste Start kompiliert
    das C++-Projekt. Lass das Terminal offen. Hinweise stehen in README.md.
+4. Enter überspringt das Intro. In Einstellungen regelst du Ton, Maus und
+   Renderauflösung. Esc speichert die Werte. Im Flug öffnet Esc die Pause.
    Die Mac-Version des Spiels ist noch nicht auf Spielbarkeit getestet.
 
 Dieses Paket enthält den Quellcode und die Spieldaten. Es enthält keine

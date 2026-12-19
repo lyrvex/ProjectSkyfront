@@ -1,0 +1,57 @@
+#include "../Unreal/Skyfront/Source/Skyfront/SkySound.h"
+#include <cassert>
+#include <cstdio>
+#include <vector>
+using namespace SkySound;
+
+int main(){
+    Synth synth;
+    Mix m;
+    std::vector<int16_t> pcm(Rate);
+    auto* sample=std::fopen("Builds/SkySound.pcm","wb");
+    assert(sample);
+    auto play=[&](const char* name,int seconds=1){
+        double rms=0;
+        int peak=0;
+        for(int t=0;t<seconds;t++){
+            synth.render(m,pcm.data(),Rate);
+            m.latch=false; m.landing=0;
+            rms=0;
+            for(int16_t v:pcm){
+                peak=std::max(peak,std::abs(int(v)));
+                rms+=double(v)*v/Rate;
+            }
+            std::fwrite(pcm.data(),sizeof(int16_t),pcm.size(),sample);
+        }
+        rms=std::sqrt(rms);
+        std::printf("%s RMS %.0f peak %d\n",name,rms,peak);
+        assert(peak<31000);
+        return rms;
+    };
+    m.menu=true;
+    assert(play("Music",5)>200);
+    m.menu=false;
+    const auto idle=play("Idle",2);
+    m.power=1; m.speed=85; m.rolling=true;
+    assert(play("Runway",2)>idle);
+    m.rolling=false; m.gear=true;
+    play("Gear");
+    m.gear=false; m.latch=true; play("Latch");
+    const auto dry=play("Dry");
+    m.boost=1;
+    const auto boost=play("Burner");
+    assert(boost>dry);
+    m.inside=true;
+    assert(play("Cockpit")<boost);
+    m.power=0; m.boost=0; m.speed=280;
+    assert(play("Wind",2)>idle);
+    m.speed=60; m.warning=1;
+    assert(play("Terrain")>idle);
+    m.warning=2;
+    assert(play("Stall")>idle);
+    m.warning=0; m.landing=.85; m.rolling=true; play("Landing");
+    m.paused=true; assert(play("Pause",2)==0);
+    m.paused=false; m.master=0; m.menu=true;
+    assert(play("Mute",2)==0);
+    std::fclose(sample);
+}

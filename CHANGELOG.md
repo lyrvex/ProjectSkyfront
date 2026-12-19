@@ -33,3 +33,5 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · Mauspfeil und Steuereingabe gedämpft. Sofortige Zentrierung beibehalten. Bewegliche Querruder und Vorflügel eingebaut. Zeitverlauf, gegensinnige Steuerbefehle und Wing-Export im visuellen Test ergänzt.
 
 20.12.2026 · Überspringbares Intro, Startmenü, Steuerungshilfe und Flugpause mit Rückkehr zum HUD ergänzt.
+
+20.12.2026 · 0.3 · Prozeduraler Sound mit eigener Menümusik, Triebwerk, Nachbrenner, Fahrtwind, Fahrwerk, Bodenlauf, Aufsetzen und Warnsignalen. Einstellungen für drei Lautstärken, Maus und Renderauflösung. Ton in beiden Startdateien aktiv.

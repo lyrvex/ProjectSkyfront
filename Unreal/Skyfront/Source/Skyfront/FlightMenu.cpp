@@ -8,7 +8,8 @@
 namespace {
 constexpr float IntroLength=5.f;
 constexpr float Row=59.f;
-constexpr float Top=316.f;
+constexpr float Top=291.f;
+constexpr float OptionsTop=225.f;
 constexpr float Left=70;
 constexpr float Width=335.f;
 float ScaleFor(float W,float H){return FMath::Max(.01f,FMath::Min(W/1280.f,H/720.f));}
@@ -25,18 +26,19 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         case 165: Shot=TEXT("Intro"); break;
         case 350: Shot=TEXT("Start"); break;
         case 400: Shot=TEXT("Controls"); break;
-        case 470: Shot=TEXT("Flight"); break;
-        case 520: Shot=TEXT("Pause"); break;
-        case 590: Shot=TEXT("Resume"); break;
-        case 620: FPlatformMisc::RequestExit(false); break;
+        case 461: Shot=TEXT("Settings"); break;
+        case 490: Shot=TEXT("Flight"); break;
+        case 550: Shot=TEXT("Pause"); break;
+        case 620: Shot=TEXT("Resume"); break;
+        case 650: FPlatformMisc::RequestExit(false); break;
         }
         if(Shot) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
             FPaths::ProjectDir()/TEXT("../../Builds/Menu")/(FString(Shot)+TEXT(".png"))),false,false);
         Dt=1.f/60;
     }
-    const bool Escape=Press(EKeys::Escape) || MenuFrame==420 || MenuFrame==490 || MenuFrame==550;
+    const bool Escape=Press(EKeys::Escape) || MenuFrame==420 || MenuFrame==470 || MenuFrame==520 || MenuFrame==580;
     const bool Click=Press(EKeys::LeftMouseButton);
-    const bool Accept=Press(EKeys::Enter) || Press(EKeys::SpaceBar) || MenuFrame==370 || MenuFrame==435;
+    const bool Accept=Press(EKeys::Enter) || Press(EKeys::SpaceBar) || MenuFrame==370 || MenuFrame==440 || MenuFrame==480;
     auto Cursor=[PC](bool Show){
         PC->bShowMouseCursor=Show;
         if(Show) PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
@@ -68,31 +70,56 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         }
     }
     const bool Pause=Screen==Paused;
-    const int Count=Help?1:(Pause?4:3);
+    const int Count=OptionsOpen?6:Help?1:(Pause?5:4);
     int W=0,H=0;
     PC->GetViewportSize(W,H);
     float X=0,Y=0;
     int Hover=-1;
+    float Pointer=0;
     if(PC->GetMousePosition(X,Y)){
         const float S=ScaleFor(W,H);
-        const float LocalX=X/S-Left, LocalY=(Y-H*.5f)/S+360-(Help?531:Top);
+        const float LocalX=X/S-Left, LocalY=(Y-H*.5f)/S+360-(OptionsOpen?OptionsTop:Help?531:Top);
+        Pointer=LocalX;
         const int I=FMath::FloorToInt(LocalY/Row);
-        if(LocalX>=0 && LocalX<=Width && I>=0 && I<Count && LocalY-I*Row<49) Hover=I;
+        if(LocalX>=0 && LocalX<=(OptionsOpen?425.f:Width) && I>=0 && I<Count && LocalY-I*Row<49) Hover=I;
         if(Hover>=0 && (X!=LastX || Y!=LastY || Click)) Selection=Hover;
         LastX=X; LastY=Y;
     }
-    if(Press(EKeys::Down) || Press(EKeys::S) || MenuFrame==365) Selection=(Selection+1)%Count;
+    if(Press(EKeys::Down) || Press(EKeys::S) || MenuFrame==365 || MenuFrame==427 || MenuFrame==433) Selection=(Selection+1)%Count;
     if(Press(EKeys::Up) || Press(EKeys::W)) Selection=(Selection+Count-1)%Count;
+    if(OptionsOpen){
+        const bool Pick=Click && Hover>=0;
+        if(Escape || (Selection==5 && (Accept || Pick))){
+            Settings(true);
+            OptionsOpen=false;
+            Selection=0;
+        }else if(Selection<5){
+            int Delta=int(Press(EKeys::Right) || Press(EKeys::D) || MenuFrame==450)
+                -int(Press(EKeys::Left) || Press(EKeys::A));
+            if(Pick) Delta=Pointer<298?-1:1;
+            if(Delta){
+                int& Level=Options[Selection];
+                Level=FMath::Clamp(Level+Delta*(Selection==3?10:5),MinSetting(Selection),MaxSetting(Selection));
+            }
+        }
+        return true;
+    }
     if(!Accept && !(Click && Hover>=0) && !Escape) return true;
     if(Help){Help=false;Selection=0;return true;}
     if(Escape && !Pause) return true;
     const int Action=Escape?0:Selection;
     if(Action==1){Help=true;Selection=0;return true;}
+    if(Action==2){
+        Options[3]=FMath::RoundToInt(Sensitivity*100.);
+        OptionsOpen=true;
+        Selection=0;
+        return true;
+    }
     if(Action==Count-1){
         UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
         return true;
     }
-    RestartFromMenu=Pause && Action==2;
+    RestartFromMenu=Pause && Action==3;
     Screen=Flying;
     Cursor(false);
     return false;
@@ -144,7 +171,26 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
     Box(Left,71,31,3,Mint);
     Text(Pause?TEXT("FLUGPAUSE"):TEXT("NAVAL  E     /     FREIER FLUG"),Left+46,62,1.12f,Mint);
     Logo(Left,122,5.6f);
-    const TCHAR* Items[]={Pause?TEXT("Weiterfliegen"):TEXT("Flug starten"),TEXT("Steuerung"),Pause?TEXT("Neu starten"):TEXT("Beenden"),TEXT("Beenden")};
+    const TCHAR* Items[]={Pause?TEXT("Weiterfliegen"):TEXT("Flug starten"),TEXT("Steuerung"),TEXT("Einstellungen"),Pause?TEXT("Neu starten"):TEXT("Beenden"),TEXT("Beenden")};
+    if(J.OptionsOpen){
+        const TCHAR* Labels[]={TEXT("Gesamtlautstärke"),TEXT("Menümusik"),TEXT("Fluggeräusche"),TEXT("Mausempfindlichkeit"),TEXT("Renderauflösung"),TEXT("Speichern und zurück")};
+        for(int I=0;I<6;++I){
+            const float Y=OptionsTop+I*Row;
+            const bool Active=J.Selection==I;
+            const auto FG=Active?Ink:Ice;
+            Box(Left,Y,425,49,Active?Mint:FLinearColor(.017f,.039f,.059f,.97f));
+            Text(Labels[I],Left+15,Y+10,1.42f,FG);
+            if(I==5) continue;
+            const float Ratio=float(J.Options[I]-J.MinSetting(I))/(J.MaxSetting(I)-J.MinSetting(I));
+            Box(Left+15,Y+40,190,2,Active?FLinearColor(.04f,.47f,.4f):Muted);
+            Box(Left+15,Y+40,190*Ratio,2,Active?Ink:Mint);
+            Text(TEXT("-"),Left+241,Y+7,1.8f,FG);
+            Text(FString::Printf(TEXT("%3d %%"),J.Options[I]),Left+282,Y+10,1.4f,FG);
+            Text(TEXT("+"),Left+387,Y+7,1.8f,FG);
+        }
+        Text(TEXT("A / D   ÄNDERN       ESC   SPEICHERN UND ZURÜCK"),Left,612,1.05f,Ice);
+        return;
+    }
     if(J.Help){
         const TCHAR* Keys[]={TEXT("W / S"),TEXT("MAUS"),TEXT("LEERTASTE"),TEXT("A / D"),TEXT("Q / E"),TEXT("SHIFT"),TEXT("C / RMB"),TEXT("G / B"),TEXT("R / ESC")};
         const TCHAR* Functions[]={TEXT("Schub erhöhen / senken"),TEXT("Nicken und rollen"),TEXT("Steuerung zentrieren"),TEXT("Rollen"),TEXT("Seitenruder"),TEXT("Nachbrenner bei Vollgas"),TEXT("Cockpit / freier Blick"),TEXT("Fahrwerk / Bremse"),TEXT("Neustart / Pause")};
@@ -155,7 +201,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
     }else{
         Text(Pause?TEXT("Flug angehalten"):TEXT("Inselgruppe    /    Startbahn  2 500 m"),Left,203,1.24f,Muted);
     }
-    for(int I=0;I<(J.Help?1:(Pause?4:3));++I){
+    for(int I=0;I<(J.Help?1:(Pause?5:4));++I){
         const bool Active=J.Selection==I;
         const float Y=(J.Help?531:Top)+I*Row;
         auto Color=Active?Ink:Ice;

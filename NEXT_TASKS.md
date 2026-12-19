@@ -40,3 +40,5 @@ Auf macOS Skyfront.command aus dem Klon starten, Kompilierung, Shader, Spielstar
 Mac-Test aus einer beschreibbaren Kopie des DMG-Inhalts durchführen.
 
 20.12.2026 · Menü mit echter Maus und Tastatur testen, insbesondere Fokuswechsel, Neustart und Beenden. Auf dem Mac aktuellen main verwenden. Die DMG ebedf49 ist älter als das Menü.
+
+20.12.2026 · 0.3 auf Windows und Mac manuell anhören. Beim Wechsel mit C und Shift sowie bei Bodenwarnung und Landung die Balance beurteilen. Speichern und Laden der Einstellungen prüfen. Danach Landeklappen und Seitenruder animieren.

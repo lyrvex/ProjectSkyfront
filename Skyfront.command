@@ -25,4 +25,4 @@ xcodebuild -version >/dev/null 2>&1 || fail "Xcode installieren, öffnen und als
 printf 'Skyfront wird für macOS kompiliert. Der erste Start kann länger dauern.\n'
 /bin/bash "$build" SkyfrontEditor Mac Development "-Project=$project" -WaitMutex || fail "Kompilierung fehlgeschlagen. Siehe Meldungen oben."
 printf 'Skyfront startet.\n'
-"$editor" "$project" -game -windowed -ResX=1280 -ResY=720 -NoSplash -NoSound -NoLiveCoding || fail "Unreal wurde mit einem Fehler beendet. Siehe Unreal/Skyfront/Saved/Logs."
+"$editor" "$project" -game -windowed -ResX=1280 -ResY=720 -NoSplash -NoLiveCoding || fail "Unreal wurde mit einem Fehler beendet. Siehe Unreal/Skyfront/Saved/Logs."

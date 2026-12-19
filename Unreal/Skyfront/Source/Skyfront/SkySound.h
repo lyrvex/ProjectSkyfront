@@ -1,0 +1,90 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace SkySound {
+constexpr int Rate=32000;
+constexpr double Tau=6.283185307179586;
+struct Mix {
+    double master=.65, music=.55, effects=.85;
+    double power=0, boost=0, speed=0;
+    bool menu=false, paused=false, inside=false, gear=false, rolling=false;
+    int warning=0; // 1 terrain, 2 stall
+    double landing=0;
+    bool latch=false;
+};
+
+class Synth {
+    uint32_t seed=3171;
+    double low=0, mid=0, high=0, mod=0, fan=0, hiss=0;
+    double master=0, music=0, effects=0, rpm=0, burner=0, air=0, wheels=0, servo=0;
+    double impact=0, lock=0, alarm=0, tone=0, cab=0;
+    int beat=0, alarmTick=0, warning=0;
+    static double glide(double& x,double target,double k=.002){
+        return x+=(target-x)*k;
+    }
+    static double sine(double cycles){return std::sin(Tau*cycles);}
+    static double advance(double& phase,double hz){
+        phase+=hz/Rate;
+        phase-=std::floor(phase);
+        return phase;
+    }
+    // Eight bars in D minor. Two slowly detuned voices, bass and a glassy motif.
+    double score(){
+        static constexpr double chords[][4]={
+            {73.416,146.83,220,329.63},{58.27,174.61,220,293.66},
+            {87.31,130.81,220,261.63},{65.41,164.81,196,293.66}};
+        static constexpr double notes[]={440,0,523.25,392,349.23,0,329.63,293.66,
+            440,659.26,587.33,0,523.25,392,0,329.63};
+        constexpr int Bar=Rate*5;
+        const double t=double(beat%Bar)/Rate;
+        const auto& c=chords[beat/Bar];
+        const double env=std::min({1.,t*1.6,(5.-t)*1.6});
+        double pad=.14*sine(c[0]*t)+.04*sine(2*c[0]*t);
+        for(int i=1;i<4;i++) pad+=.047*(sine(t*c[i])+sine(t*(c[i]+.37)));
+        const double u=std::fmod(t,1.25), n=notes[beat/(Bar/4)];
+        const double pluck=.105*std::exp(-3.3*u)*std::min({1.,u*55,(1.25-u)*40});
+        beat=(beat+1)%(4*Bar);
+        return pad*env+pluck*(sine(n*u)+.3*sine(n*2.002*u));
+    }
+public:
+    void render(const Mix& m,int16_t* out,int count){
+        if(m.landing>0) impact=m.landing;
+        if(m.latch) lock=1;
+        if(warning!=m.warning){warning=m.warning;alarmTick=0;}
+        for(int i=0;i<count;++i){
+            glide(master,m.master);
+            glide(music,m.menu?m.music:0.,.00024);
+            glide(effects,m.paused?0.:m.effects*(m.menu?.15:1.),.0008);
+            glide(rpm,m.power,.000075);
+            glide(burner,m.boost,.0005);
+            glide(air,std::clamp(m.speed/285.,0.,1.),.0003);
+            glide(cab,m.inside?1.:0.,.0006);
+            glide(wheels,m.rolling?std::min(1.,m.speed/65.):0.);
+            glide(servo,m.gear?1.:0.);
+            seed=1664525u*seed+1013904223u;
+            const double noise=double(seed>>8)/8388608.-1.;
+            glide(low,noise,.026); glide(mid,noise,.16); glide(high,noise,.49);
+            glide(mod,noise,.00065);
+            const double phase=advance(fan,41+rpm*84+mod*8);
+            const double whine=advance(hiss,485+rpm*1030+mod*180);
+            const double thrust=(.18+.82*rpm)*(.67*low+.22*mid+.039*sine(phase)
+                +.019*sine(whine)+.012*sine(2*whine));
+            const double jet=thrust+burner*(1.16*low+.23*mid+.046*sine(phase*2));
+            const double wind=air*air*(.48*mid+.16*(high-mid));
+            double fx=(jet+wind)*(1.-.56*cab)+wheels*(.38*low+.07*mid);
+            fx+=servo*(.035*sine(advance(tone,238+mod*130))+.16*mid);
+            fx+=impact*(1.75*low+.35*high)+lock*(.76*mid+.27*noise);
+            impact*=.99972;lock*=.9981;
+            const int pos=alarmTick%(Rate/4);
+            const bool pulse=warning && pos<Rate/8 && (warning==2 || alarmTick<Rate/2);
+            glide(alarm,pulse?.10:0.,.009);
+            fx+=alarm*sine(double(alarmTick)*(warning==2?880:640)/Rate);
+            alarmTick=(alarmTick+1)%Rate;
+            const double mix=master*(effects*fx+(music>.00001?music*score():0.));
+            out[i]=static_cast<int16_t>(31000*std::tanh(mix));
+        }
+    }
+};
+}

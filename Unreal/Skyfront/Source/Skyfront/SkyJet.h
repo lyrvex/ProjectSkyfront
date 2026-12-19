@@ -19,6 +19,16 @@ public:
     bool Help=false, MenuInitialized=false, RestartFromMenu=false;
     float MenuTime=0, LastX=-1, LastY=-1;
     int Selection=0, MenuFrame=0;
+    bool OptionsOpen=false;
+    int Options[5]={65,55,85,100,100};
+    static int MinSetting(int I){return I==3?30:I==4?60:0;}
+    static int MaxSetting(int I){return I==3?200:100;}
+    void Settings(bool Save);
+    TSharedPtr<struct FSkyAudioState,ESPMode::ThreadSafe> AudioState;
+    UPROPERTY() TObjectPtr<class UAudioComponent> AudioPlayer;
+    void StartAudio();
+    void UpdateAudio();
+    void EndPlay(const EEndPlayReason::Type Reason) override;
     bool HandleMenu(APlayerController* PC,float Dt);
     void BeginPlay() override;
     void Tick(float DeltaSeconds) override;

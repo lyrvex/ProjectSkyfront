@@ -541,6 +541,12 @@ void ASkyJet::BeginPlay()
                 Box({Mark,Side*11.5+Offset,.025},{20,1.2,.04},White);
     }
     SetActorLocation({0,0,160});
+    if(!FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
+       !FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")) &&
+       !FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))){
+        Settings(false);
+        StartAudio();
+    }
     UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections"),Index);
 }
 
@@ -564,7 +570,9 @@ void ASkyJet::Tick(float Dt)
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC) return;
-    if(HandleMenu(PC,Dt)) return;
+    const bool InMenu=HandleMenu(PC,Dt);
+    UpdateAudio();
+    if(InMenu) return;
     if(RestartFromMenu || PC->WasInputKeyJustPressed(EKeys::R)){
         RestartFromMenu=false;
         Mouse={};

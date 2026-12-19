@@ -30,3 +30,5 @@ Die Darstellung orientiert sich an Fotos. Cockpitschalter und Spiegel sind optis
 19.12.2026 · Die Dämpfung ist eine eigene Abstimmung, per Testeingaben in Unreal geprüft. Die neuen Flügelflächen zeigen die Ausschläge optisch. Die Luftkräfte des Flugmodells werden nicht einzeln an jeder Fläche simuliert.
 
 20.12.2026 · Menütest simuliert die Auswahl intern. Echte Maus, Tastatur, macOS und abweichende Seitenverhältnisse bleiben zu prüfen. Die Pause hält die Flugbewegung an, die Welt wird weiter gerendert.
+
+20.12.2026 · Der Mixer meldete beim Laden vor dem ersten Spielton einmal einen leeren Audiopuffer. Klang über Lautsprecher, gespeicherte Einstellungen nach Neustart und Mac-Build sind noch manuell zu prüfen. Der Menütest ändert keine lokalen Einstellungsdateien.

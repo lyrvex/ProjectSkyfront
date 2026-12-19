@@ -23,3 +23,5 @@ Außenmodell, Cockpit, Abzeichen und Lackierung im Projekt erstellt. Als Anschau
 - Tools/PaintNaval.py erzeugt Assets/Materials/NavalPaint.png mit 4096 × 4096 Pixeln. Unreal nutzt NavalPaint.uasset und die unter Tools/CreateLivery.py aufgebauten Materialien. Blender/Scripts/naval_preview.py erzeugt Studioansichten.
 
 19.12.2026 · Ergänzung Naval E aus eigener Modellierung. Blender/Scripts/naval_wing.py erzeugt die Flügelprofile und getrennten Steuerflächen. Aktualisierte Exporte in Blender/Aircraft/Naval_E.blend, Assets/Models/Naval_E.glb und Unreal/Skyfront/Content/FlightData/NavalPaint.bin. Neutralstellung im Blender-Modell, Animation durch Unreal.
+
+20.12.2026 · Sound und Musik für 0.3. Eigene prozedurale Synthese in Unreal/Skyfront/Source/Skyfront/SkySound.h. D-Moll-Motiv, Turbine, Strömung, Mechanik, Bodenlauf und Warntöne werden zur Laufzeit erzeugt. Keine externen Samples, Aufnahmen oder Musikdateien.

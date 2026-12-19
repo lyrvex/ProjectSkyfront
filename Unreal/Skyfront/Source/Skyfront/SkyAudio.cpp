@@ -1,0 +1,92 @@
+#include "SkyJet.h"
+#include "SkySound.h"
+#include "Misc/CommandLine.h"
+#include "Sound/SoundWaveProcedural.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/ConfigCacheIni.h"
+#include "HAL/IConsoleManager.h"
+
+struct FSkyAudioState {
+    FCriticalSection Guard;
+    SkySound::Mix Mix;
+    SkySound::Synth Synth;
+    bool Started=false;
+};
+
+void ASkyJet::Settings(bool Save)
+{
+    const TCHAR* Section=TEXT("Skyfront.Options");
+    const TCHAR* Keys[]={TEXT("Master"),TEXT("Music"),TEXT("Effects"),TEXT("Mouse"),TEXT("ResolutionScale")};
+    const bool Test=FParse::Param(FCommandLine::Get(),TEXT("SkyMenuTest"));
+    if(!Test){
+        for(int I=0;I<5;I++){
+            if(Save) GConfig->SetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
+            else GConfig->GetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
+        }
+        if(Save) GConfig->Flush(false,GGameUserSettingsIni);
+    }
+    for(int I=0;I<5;I++) Options[I]=FMath::Clamp(Options[I],MinSetting(I),MaxSetting(I));
+    Sensitivity=Options[3]*.01;
+    if(auto* CVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+        CVar->Set(float(Options[4]),ECVF_SetByCode);
+}
+
+void ASkyJet::StartAudio()
+{
+    if(FParse::Param(FCommandLine::Get(),TEXT("NoSound"))) return;
+    AudioState=MakeShared<FSkyAudioState,ESPMode::ThreadSafe>();
+    UpdateAudio();
+    auto* Wave=NewObject<USoundWaveProcedural>(this);
+    Wave->SetSampleRate(SkySound::Rate);
+    Wave->NumChannels=1;
+    Wave->Duration=INDEFINITELY_LOOPING_DURATION;
+    Wave->bLooping=false;
+    // The audio thread owns the oscillators and never reads the pawn.
+    Wave->OnSoundWaveProceduralUnderflow.BindLambda([State=AudioState](USoundWaveProcedural* Stream,int32 Count){
+        SkySound::Mix Snapshot;
+        {
+            FScopeLock Scope(&State->Guard);
+            Snapshot=State->Mix;
+            State->Mix.latch=false;
+            State->Mix.landing=0.;
+        }
+        TArray<int16,TInlineAllocator<4096>> Samples;
+        Samples.SetNumUninitialized(Count);
+        State->Synth.render(Snapshot,Samples.GetData(),Count);
+        Stream->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Count*sizeof(int16));
+        if(!State->Started){
+            State->Started=true;
+            UE_LOG(LogTemp,Display,TEXT("SKYAUDIO first buffer %d samples"),Count);
+        }
+    });
+    AudioPlayer=UGameplayStatics::SpawnSound2D(this,Wave,1.f,1.f,0.f,nullptr,false,false);
+}
+
+void ASkyJet::UpdateAudio()
+{
+    if(!AudioState) return;
+    FScopeLock Scope(&AudioState->Guard);
+    auto& M=AudioState->Mix;
+    M.master=.01*Options[0]; M.music=.01*Options[1]; M.effects=.01*Options[2];
+    M.menu=Screen==Intro || Screen==Start;
+    M.paused=Screen==Paused;
+    M.inside=Cockpit;
+    M.speed=std::hypot(Flight.Speed,Flight.Climb);
+    M.power=Failed?0.:Power;
+    M.boost=Failed?0.:Flight.Boost;
+    M.warning=Failed || Flight.Grounded?0:Flight.Stall?2:(Flight.Height-Ground<65 && Flight.Climb< -6.)?1:0;
+    const bool Moving=Wheels.Extension>0. && Wheels.Extension<1.;
+    if(M.gear && !Moving) M.latch=true;
+    M.gear=Moving;
+    if(!M.rolling && Flight.Grounded && HasFlown)
+        M.landing=std::clamp(.3+Flight.TouchdownRate*.13,.3,1.);
+    M.rolling=Flight.Grounded;
+}
+
+void ASkyJet::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if(AudioPlayer) AudioPlayer->Stop();
+    AudioState.Reset();
+    Super::EndPlay(Reason);
+}
