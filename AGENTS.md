@@ -1,126 +1,36 @@
-Zuerst PROJECT_STATUS.md, NEXT_TASKS.md und KNOWN_ISSUES.md lesen. Auf Deutsch arbeiten, D:\GameDev nutzen. Ziele siehe Documentation/Projektuebergabe.md. Aktuelle Befunde haben Vorrang vor früheren Annahmen.
-# 21. Arbeitsweise und Selbstständigkeit
+# Arbeitsregeln für Skyfront
 
-Dieser Abschnitt ist besonders wichtig.
+Zu Beginn jeder Sitzung zuerst [Projektstand](PROJECT_STATUS.md), [nächste Aufgaben](NEXT_TASKS.md) und [bekannte Probleme](KNOWN_ISSUES.md) lesen. Weitere relevante Projektdateien einbeziehen. Aktuelle Befunde haben Vorrang. Ziele und Einstieg stehen in der [Projektübergabe](Documentation/Projektuebergabe.md).
 
-Ich möchte, dass du tatsächlich an meinem Spiel arbeitest und möglichst viele technische Aufgaben selbst übernimmst.
+## Arbeitsweise
 
-Wenn deine lokale Umgebung es erlaubt, sollst du selbstständig:
+- Auf Deutsch arbeiten und Schritte für Einsteiger verständlich erklären. Unter Windows `D:\GameDev` und die Windows-Skripte nutzen, unter macOS den lokalen Klon.
+- Technische Aufgaben selbstständig übernehmen, soweit die Umgebung es erlaubt. Dazu gehören die Prüfung installierter Werkzeuge, Datei- und Projektverwaltung, PowerShell, Python, Blender, Modellierung und Export, Unreal, C++, Kompilierung, Tests und Dokumentation.
+- Fehler untersuchen und geeignete Lösungen ausprobieren. Bei technischen Grenzen genau erklären, welche Eingaben oder Klicks nötig sind. Für zu aufwendige Ziele realistische Alternativen vorschlagen.
+- Der spielbare Prototyp hat Vorrang. Auf verständlichen, erweiterbaren Code, Stabilität, Leistung, Flugphysik, glaubwürdige Proportionen, hochwertige Modelle, einheitliche Gestaltung und Bedienbarkeit achten. Regelmäßig testen.
+- Für 3D-Modelle Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen.
 
-- Dateien erstellen und bearbeiten.
-- Projektordner anlegen.
-- Programme und installierte Versionen überprüfen.
-- PowerShell-Befehle ausführen.
-- Python-Skripte schreiben und testen.
-- Blender über die Kommandozeile ausführen.
-- 3D-Modelle erstellen und exportieren.
-- Unreal-Engine-Projekte erstellen.
-- C++-Code schreiben.
-- Projekte kompilieren.
-- Fehlermeldungen analysieren.
-- Fehler beheben.
-- Tests durchführen.
-- Dokumentationen aktualisieren.
-- Sinnvolle lokale Git-Commits erstellen.
+## Schutz von Daten und Arbeit
 
-Wenn etwas nicht funktioniert, untersuche die Ursache und versuche geeignete Lösungen.
+- Funktionierende Arbeit sichern. Keine persönlichen Dateien löschen oder unnötige Änderungen am Betriebssystem vornehmen.
+- Keine Passwörter oder Zugangsdaten verlangen. Keine Sicherheitsfunktionen deaktivieren. Keine ungeprüften Programme aus unbekannten Quellen installieren.
+- Ohne Zustimmung keine kostenpflichtigen Programme kaufen oder kostenpflichtigen Assets herunterladen.
+- Keine privaten Projekte öffentlich hochladen. Keine Zugangsdaten, privaten Dateien oder lokalen Build-Verzeichnisse hochladen. Keine Passwörter oder sensiblen persönlichen Informationen in der Dokumentation speichern.
+- Keine Testergebnisse erfinden. Offen benennen, was funktioniert, was geprüft wurde und was offen ist.
 
-Wenn du eine Aufgabe technisch nicht selbst ausführen kannst, erkläre mir genau und verständlich, was ich anklicken oder eingeben muss.
+## Dokumentation und Git
 
-## Wichtige Regeln
+Die Projektdateien im Hauptordner pflegen. Nach jedem abgeschlossenen Entwicklungsschritt `PROJECT_STATUS.md` und `NEXT_TASKS.md` aktualisieren. Änderungen, Testergebnisse und verbleibende Fehler nachvollziehbar dokumentieren.
 
-- Keine persönlichen Dateien löschen.
-- Keine unnötigen Änderungen an meinem Betriebssystem.
-- Keine kostenpflichtigen Programme ohne meine Zustimmung kaufen.
-- Keine kostenpflichtigen Assets ohne meine Zustimmung herunterladen.
-- Keine privaten Projekte öffentlich hochladen.
-- Keine Passwörter oder Zugangsdaten verlangen.
-- Keine Sicherheitsfunktionen deaktivieren.
-- Keine ungeprüften Programme aus unbekannten Quellen installieren.
-- Bereits funktionierende Arbeit sichern.
-- Keine Testergebnisse erfinden.
-- Offen kommunizieren, welche Funktionen tatsächlich funktionieren.
-
----
-
-
-# 22. Langfristiges Projektgedächtnis
-
-Da dieses Projekt voraussichtlich viele Monate oder Jahre dauern wird, musst du eine zuverlässige Projektdokumentation aufbauen.
-
-Erstelle folgende Dateien im Hauptprojektordner.
-
-| Datei | Inhalt |
-|---|---|
-| `AGENTS.md` | Dauerhafte Arbeitsanweisungen für Codex |
-| `README.md` | Projektübersicht und Startanleitung |
-| `PROJECT_STATUS.md` | Aktueller Entwicklungsstand |
-| `ROADMAP.md` | Entwicklungsphasen und Zukunftspläne |
-| `GAME_DESIGN.md` | Vollständiges Spielkonzept |
-| `TECHNICAL_DESIGN.md` | Technische Architektur |
-| `CHANGELOG.md` | Durchgeführte Änderungen |
-| `KNOWN_ISSUES.md` | Bekannte Fehler |
-| `DECISIONS.md` | Wichtige technische und gestalterische Entscheidungen |
-| `NEXT_TASKS.md` | Nächste konkrete Aufgaben |
+| Dateien | Inhalt |
+| --- | --- |
+| `AGENTS.md`, `README.md` | Dauerhafte Arbeitsregeln, Übersicht und Startanleitung |
+| `PROJECT_STATUS.md`, `KNOWN_ISSUES.md`, `NEXT_TASKS.md` | Entwicklungsstand, Tests, Fehler und konkrete nächste Schritte |
+| `GAME_DESIGN.md`, `ROADMAP.md` | Vollständiges Spielkonzept und Entwicklungsphasen |
+| `TECHNICAL_DESIGN.md`, `HARDWARE.md` | Architektur, Hardware und Softwareversionen |
+| `CHANGELOG.md`, `DECISIONS.md` | Änderungen und Gründe für technische und gestalterische Entscheidungen |
 | `ASSET_REGISTER.md` | Modelle, Texturen, Herkunft und Lizenzen |
-| `HARDWARE.md` | Relevante Hardware und Softwareversionen |
 
-Lies zu Beginn jeder neuen Entwicklungssitzung die relevanten Projektdateien.
+Bei der Auswahl von Assets, Musik, Schriftarten und Plugins die kommerziellen Nutzungsrechte prüfen und im `ASSET_REGISTER.md` dokumentieren. Steam bleibt eine Option.
 
-Aktualisiere nach jedem abgeschlossenen Entwicklungsschritt den Projektstand und die nächsten Aufgaben.
-
-Dokumentiere insbesondere:
-
-- Was wurde bereits entwickelt?
-- Was funktioniert tatsächlich?
-- Was wurde getestet?
-- Welche Fehler bestehen noch?
-- Welche Änderungen wurden vorgenommen?
-- Warum wurden bestimmte Entscheidungen getroffen?
-- Was ist als Nächstes zu tun?
-- Wie lässt sich das Projekt starten?
-- Wie lässt sich das Projekt wiederherstellen?
-
-Speichere keine Passwörter oder sensiblen persönlichen Informationen in diesen Dateien.
-
----
-
-
-# 23. Qualitätsanspruch
-
-Ich möchte langfristig ein hochwertiges Indie-Spiel entwickeln.
-
-Behandle das Projekt wie ein ernsthaftes Softwareentwicklungsprojekt.
-
-Achte auf:
-
-- Sauberen und verständlichen Quellcode
-- Erweiterbarkeit
-- Performance
-- Stabilität
-- Gute Flugphysik
-- Glaubwürdige Größenverhältnisse
-- Hochwertige Modelle
-- Einheitliche Designsprache
-- Gute Benutzerfreundlichkeit
-- Nachvollziehbare Dokumentation
-- Regelmäßige Funktionstests
-- Sinnvolle Versionsverwaltung
-
-Sei ehrlich, wenn eine meiner Vorstellungen technisch zu aufwendig ist, und schlage eine realistische Umsetzung vor.
-
-Die langfristigen Ziele sind eine Vision. Der erste spielbare Prototyp hat immer Vorrang.
-
----
-
-
-
-## Mögliche Veröffentlichung auf Steam
-Bei der Auswahl von Assets, Musik, Schriftarten und Plugins die kommerziellen Nutzungsrechte prüfen und im ASSET_REGISTER.md dokumentieren. Steam bleibt eine Option. Der erste spielbare Prototyp hat Vorrang.
-
-## 3D-Modelle
-Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
-
-Auf macOS im lokalen Klon arbeiten. Die Vorgabe für D:\GameDev und die Windows-Skripte gilt nur unter Windows. Änderungen im Team auf einem Aufgabenbranch vorbereiten und über Pull Requests zusammenführen.
-
-Bei Skyfront-Aufgaben am Ende eigene abgeschlossene Änderungen samt Dokumentation auf GitHub aktualisieren und die Synchronisierung prüfen. Keine Zugangsdaten, privaten Dateien oder lokalen Build-Verzeichnisse hochladen.
+Die [Anleitung zur Wiederherstellung](Documentation/Projektuebergabe.md) aktuell halten. Sinnvolle lokale Git-Commits erstellen. Änderungen im Team auf einem Aufgabenbranch vorbereiten und über Pull Requests zusammenführen. Am Ende eigene abgeschlossene Änderungen samt Dokumentation auf GitHub aktualisieren und die Synchronisierung prüfen.

@@ -1,0 +1,53 @@
+# Flughandbuch für den Naval E
+
+[Spiel starten und abheben](../README.md) · [Bekannte Probleme](../KNOWN_ISSUES.md)
+
+Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit Enter, Leertaste oder Linksklick. Mit Esc gehst du zurück.
+
+## Ton, Maus und Grafik
+
+Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S die Zeile und ändere den Wert mit A/D oder den Plus- und Minus-Schaltflächen. **Esc** oder **Speichern und zurück** speichert deine Auswahl auf diesem Rechner.
+
+- **Ton** – Regle Gesamtlautstärke, Menümusik und Fluggeräusche getrennt. Bei stummen Fluggeräuschen entfallen auch die Warntöne. Zwei kurze Töne pro Sekunde warnen vor dem Boden, eine schnellere Folge vor Strömungsabriss.
+- **Maus** – Wenn du im Flug die Empfindlichkeit mit dem Mausrad änderst, kannst du diesen Wert hier speichern.
+- **Renderauflösung** – Zwischen 60 und 100 % bleibt die Fenstergröße gleich. Ein kleinerer Wert entlastet die Grafikkarte.
+
+![Die fünf Einstellungen im Spiel](Settings.png)
+
+## Steuerung im Flug
+
+| Eingabe | Wirkung |
+| --- | --- |
+| W / S | Schub erhöhen oder senken. Beim Loslassen bleibt der Wert erhalten. |
+| Shift halten | Bei mindestens 95 % Schub den Nachbrenner zuschalten |
+| Maus hoch / runter | Nase heben oder senken |
+| Maus seitlich oder A / D | Nach links oder rechts rollen |
+| Q / E | Seitenruder, auch zum Lenken am Boden |
+| Leertaste oder Mausrad drücken | Mauspfeil zentrieren |
+| Mausrad drehen | Empfindlichkeit von 30 bis 200 % ändern |
+| C | Zwischen Cockpit und Verfolgerkamera wechseln |
+| Rechte Maustaste halten | Umsehen. In der Außenansicht regelt das Mausrad dabei den Abstand. |
+| G | Fahrwerk in der Luft ein- oder ausfahren |
+| B | Schub auf null setzen und am Boden bremsen |
+| Esc | Flugpause öffnen oder fortsetzen |
+| R | Jet, Mauspfeil und Fahrwerksautomatik zurücksetzen |
+
+Der Ring markiert die Mitte des Steuerknüppels. Der Pfeil zeigt Richtung und Stärke deines Befehls. Er bleibt ausgelenkt, bis du ihn zurückbewegst oder zentrierst. Auch beim Umsehen bleibt der Befehl aktiv. **Zentrieren stoppt den Steuerbefehl.** Der Jet dreht noch kurz nach und kann in Rückenlage bleiben.
+
+## Manöver üben
+
+Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfangen selbst auf das Gelände.
+
+- **Rolle** – Halte bei rund 540 km/h A oder D. Lass kurz vor der gewünschten Lage los und zentriere. Steuere zum Korrigieren kurz gegen.
+- **Kurve** – Rolle in Schräglage, nimm den seitlichen Ausschlag zurück und ziehe nach oben. In Rückenlage bewegt sich die Nase dabei zum Boden.
+- **Looping** – Fliege mit rund 630 km/h, vollem Schub und Nachbrenner. Ziehe den Pfeil bis zum oberen Anschlag. Zentriere kurz bevor die Nase nach dem Abtauchen wieder den Horizont erreicht.
+
+## Anflug und Warnungen
+
+Die orange Markierung im Kursband weist zur **Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
+
+Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei weniger als 486 km/h aus. Die Bewegung dauert zwei Sekunden. Nach **G** steuerst du es bis zur Landung selbst. In Bodennähe kann die Automatik es beim Sinken trotzdem ausfahren.
+
+- **STALL** – Senke die Nase und erhöhe den Schub.
+- **BODEN** – Unter 65 m über Grund sinkst du mit mehr als 6 m/s. Verringere die Sinkrate und richte die Flügel aus.
+- **Kartenrand** – Kehre zur Insel zurück. Nach Verlassen der Karte oder einer missglückten Landung startest du mit **R** neu.
