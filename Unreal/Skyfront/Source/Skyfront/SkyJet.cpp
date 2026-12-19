@@ -13,7 +13,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -80,7 +80,7 @@ ASkyJet::ASkyJet()
 void ASkyJet::BeginPlay()
 {
     Super::BeginPlay();
-    if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual")))
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual")) || FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
         FCoreDelegates::OnEndFrameRT.AddStatic(&MeasureRenderFrames);
     auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     auto* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -448,7 +448,15 @@ void ASkyJet::Tick(float Dt)
         HasFlown=Failed=Landed=false;
     }
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
-    if(Visual) ++VisualFrame;
+    const bool HUDTest=FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest"));
+    if(Visual || HUDTest) ++VisualFrame;
+    if(HUDTest && VisualFrame==361){
+        Flight.Height=165;
+        Flight.Speed=149;
+        Flight.Grounded=false;
+        Power=1.;
+        Mouse.Move(85,65);
+    }
 #if WITH_EDITOR
     // Wait for newly generated materials before starting the first timing window.
     if(VisualFrame==15 && GShaderCompilingManager){
@@ -486,15 +494,22 @@ void ASkyJet::Tick(float Dt)
         if(Finish && Now-Finish>.6) FPlatformMisc::RequestExit(false);
         return;
     }
-    const bool Flyby=VisualFrame>990;
-    if(VisualFrame==991){
+    const bool Flyby=Visual && VisualFrame>990;
+    if(HUDTest && VisualFrame==961){
+        Mouse.Center();
+        Mouse.Move(0,-150);
+        Flight.Height=Ground+54.;
+        Flight.Climb=-12.;
+        Flight.Pitch=-.046;
+    }
+    if(VisualFrame==991 && Visual){
         Flight.Height=110;
         Flight.Speed=158;
         Flight.Grounded=false;
         Power=1.;
         Accumulator=0;
     }
-    auto Key=[PC,Visual](FKey K){return !Visual && PC->IsInputKeyDown(K)?1.:0.;};
+    auto Key=[PC,Visual,HUDTest](FKey K){return !Visual && !HUDTest && PC->IsInputKeyDown(K)?1.:0.;};
     const bool Testing=FParse::Param(FCommandLine::Get(),TEXT("SkyTest"));
     if(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Sensitivity=std::min(2.,Sensitivity+.1);
     if(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Sensitivity=std::max(.3,Sensitivity-.1);
@@ -502,7 +517,7 @@ void ASkyJet::Tick(float Dt)
         PC->WasInputKeyJustPressed(EKeys::SpaceBar) ||
         PC->WasInputKeyJustPressed(EKeys::MiddleMouseButton) ||
         PC->WasInputKeyJustPressed(EKeys::R);
-    if(!Visual && !Testing && !Failed && PC->PlayerInput){
+    if(!Visual && !HUDTest && !Testing && !Failed && PC->PlayerInput){
         if(Center) Mouse.Center();
         else Mouse.Move(Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseX),
                         Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseY));
@@ -522,7 +537,7 @@ void ASkyJet::Tick(float Dt)
         const double Rad=FMath::DegreesToRadians(Bank);
         const bool OnRunway=East>=-50 && East<=2450 && std::abs(North)<30;
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
-        const bool Burner=Flyby || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
+        const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         bool WasAirborne=!Flight.Grounded;
         if (Testing) {
             const int32 T=TestTicks++;
@@ -571,6 +586,18 @@ void ASkyJet::Tick(float Dt)
     bool ShowGear=Flight.Height-Ground<25.;
     Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
+    if(HUDTest){
+        const int Pass=VisualFrame<=360?9:VisualFrame<=960?10:11;
+        if(VisualFrame==120 || VisualFrame==540 || VisualFrame==971) VisualPass.store(Pass);
+        if(VisualFrame==300 || VisualFrame==900 || VisualFrame==1031){
+            VisualPass.store(0);
+            const FString Label=SceneNames[Pass];
+            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s ground=%d boost=%.2f altitude=%.1f stick=%.2f,%.2f"),
+                *Label,int(Flight.Grounded),Flight.Boost,Flight.Height-Ground,Mouse.Right,Mouse.Up);
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
+        }
+        if(VisualFrame>=1081) FPlatformMisc::RequestExit(false);
+    }
     if(Visual){
         const int Frame=VisualFrame;
         const bool AtSea=Frame>2640;
@@ -629,25 +656,84 @@ void ASkyHUD::DrawHUD()
     if(!Jet || !Canvas) return;
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
-    FLinearColor Mint(.35f,1,.77f);
-    DrawRect({.005f,.016f,.03f,.85f},18,18,460,95);
-    DrawText(TEXT("SKYFRONT    /    SF-22    GHOST      /      0.2"),Mint,32,28,nullptr,1.25f);
-    DrawText(FString::Printf(TEXT("%.0f km/h     %.0f m AGL     %+.1f m/s     %.0f %%"),F.Speed*3.6,F.Height-Jet->Ground,F.Climb,Jet->Power*100),FLinearColor::White,32,59,nullptr,1.35f);
-    DrawText(FString::Printf(TEXT("Kurs %03d     %+.1f G     Maus %.0f %%     Bahn %.1f km"),(FMath::RoundToInt(FMath::RadiansToDegrees(Jet->Heading))%360+360)%360,F.Load,Jet->Sensitivity*100,std::hypot(Jet->East-1200,Jet->North)/1000),Mint,32,87);
+    const float S=FMath::Clamp(FMath::Min(W/1280.f,H/720.f),.65f,1.65f);
+    const float CX=W*.5f;
+    const FLinearColor Mint(.30f,1.f,.76f),Ink(.004f,.013f,.022f,.79f),Soft(.56f,.74f,.79f);
+    const FLinearColor Amber(1.f,.46f,.085f),White=FLinearColor::White;
+    auto Caption=[&](const FString& Text,float X,float Y,float Size,FLinearColor Color,bool Centered=false){
+        float TW=0,TH=0;
+        if(Centered) GetTextSize(Text,TW,TH,nullptr,Size*S);
+        DrawText(Text,Color,X-TW*.5f,Y,nullptr,Size*S);
+    };
+    auto Panel=[&](float X,float Y,float Width,float Height){
+        DrawRect(Ink,X,Y,Width*S,Height*S);
+        DrawRect(Mint,X,Y,2*S,Height*S);
+    };
+    const double Altitude=F.Height-Jet->Ground;
+    const double Distance=std::hypot(Jet->East-1200,Jet->North);
+    const double Heading=FMath::RadiansToDegrees(Jet->Heading);
+    const double Bearing=FMath::RadiansToDegrees(std::atan2(-Jet->North,1200.-Jet->East));
+    const double Delta=FMath::UnwindDegrees(Bearing-Heading);
+    auto Wrap=[](int Degrees){return (Degrees%360+360)%360;};
     const double Edge=SkyfrontSim::Half-std::max(std::abs(Jet->East-1200),std::abs(Jet->North));
-    if(F.Boost>.12) DrawText(TEXT("NACHBRENNER"),FLinearColor(1,.43f,.09f),W-190,42,nullptr,1.35f);
-    if(F.Stall || Edge<1800 || Jet->Failed){
-        const FString Message=Jet->Failed?TEXT("R  /  NEUSTART"):F.Stall?TEXT("STALL  /  NASE SENKEN"):TEXT("KARTENRAND  /  UMKEHREN");
-        DrawRect({.28f,.02f,.01f,.9f},W-300,78,282,36);
-        DrawText(Message,FLinearColor::White,W-285,86,nullptr,1.2f);
+    const bool Low=!F.Grounded && Altitude<65 && F.Climb< -6.;
+    if(Jet->VisualFrame==1031 && FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
+        UE_LOG(LogTemp,Display,TEXT("SKYHUD low_warning=%d"),int(Low && !Jet->Failed && !F.Stall));
+    // Heading in the simulation's coordinate system. Amber points to runway centre.
+    DrawRect(Ink,CX-178*S,18*S,356*S,51*S);
+    const int First=FMath::FloorToInt(Heading/5.);
+    for(int K=First-8;K<=First+8;++K){
+        const float Offset=float(K*5-Heading)*4.2f;
+        if(FMath::Abs(Offset)>161) continue;
+        const bool Major=K%2==0;
+        DrawRect(Soft,CX+Offset*S,23*S,1.3f*S,(Major?10:5)*S);
+        if(Major && FMath::Abs(Offset)>34)
+            Caption(FString::Printf(TEXT("%03d"),Wrap(K*5)),CX+Offset*S,36*S,.92f,Soft,true);
+    }
+    DrawRect({.017f,.105f,.105f,1},CX-23*S,20*S,46*S,32*S);
+    Caption(FString::Printf(TEXT("%03d"),Wrap(FMath::RoundToInt(Heading))),CX,24*S,1.46f,Mint,true);
+    if(Distance>20){
+        const float Marker=CX+float(std::clamp(Delta*4.2,-166.,166.))*S;
+        for(float Sign:{-1.f,1.f})
+            DrawLine(Marker,54*S,Marker+Sign*6*S,61*S,Amber,2.4f*S);
+    }
+    Panel(22*S,20*S,196,48);
+    Caption(TEXT("SF-22   /   GHOST"),34*S,25*S,1.22f,White);
+    Caption(FString::Printf(TEXT("MAUS  %.0f %%     %+.1f G"),Jet->Sensitivity*100,F.Load),34*S,47*S,.95f,Soft);
+    Panel(W-218*S,20*S,196,48);
+    Caption(FString::Printf(TEXT("BAHN    %.1f km"),Distance/1000),W-205*S,25*S,1.22f,White);
+    FString Turn=Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
+        FString::Printf(TEXT("%s   %.0f Grad"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta));
+    Caption(Turn,W-205*S,47*S,.95f,Amber);
+
+    const float Y=H*.395f-40*S;
+    auto Gauge=[&](float X,const TCHAR* Unit,double Value,const FString& Detail,FLinearColor Tint){
+        Panel(X,Y,130,86);
+        Caption(Unit,X+12*S,Y+7*S,1.f,Soft);
+        Caption(FString::Printf(TEXT("%.0f"),Value),X+11*S,Y+24*S,2.38f,Tint);
+        Caption(Detail,X+12*S,Y+63*S,1.04f,White);
+    };
+    Gauge(22*S,TEXT("km/h"),F.Speed*3.6,FString::Printf(TEXT("SCHUB  %.0f %%"),Jet->Power*100),F.Stall?Amber:Mint);
+    Gauge(W-152*S,TEXT("m AGL"),Altitude,FString::Printf(TEXT("%+.1f m/s"),F.Climb),Low?Amber:Mint);
+    DrawRect(Ink,22*S,Y+89*S,130*S,5*S);
+    DrawRect(F.Boost>.12?Amber:Mint,22*S,Y+89*S,130*S*float(Jet->Power),5*S);
+    if(F.Boost>.12){
+        DrawRect(Ink,22*S,Y+97*S,130*S,24*S);
+        Caption(TEXT("NACHBRENNER"),87*S,Y+101*S,.98f,Amber,true);
+    }
+    if(F.Stall || Edge<1800 || Jet->Failed || Low){
+        const FString Message=Jet->Failed?TEXT("R  /  NEUSTART"):F.Stall?TEXT("STALL  /  NASE SENKEN"):
+            Low?TEXT("BODEN  /  HOCHZIEHEN"):TEXT("KARTENRAND  /  UMKEHREN");
+        DrawRect({.29f,.014f,.008f,.91f},CX-150*S,82*S,300*S,34*S);
+        Caption(Message,CX,89*S,1.19f,White,true);
     }
     // Anchor above the canopy. Dark stroke keeps the arrow visible on bright sky.
     const FVector2D Origin(W*.5,H*.395);
     const double Radius=FMath::Min(W,H)*.205;
     const FVector2D Offset(Jet->Mouse.Right,-Jet->Mouse.Up);
-    const auto Line=[this](FVector2D A,FVector2D B,FLinearColor Tint,float Width){
-        DrawLine(A.X,A.Y,B.X,B.Y,{.002f,.01f,.018f,.78f},Width+2);
-        DrawLine(A.X,A.Y,B.X,B.Y,Tint,Width);
+    const auto Line=[this,S](FVector2D A,FVector2D B,FLinearColor Tint,float Width){
+        DrawLine(A.X,A.Y,B.X,B.Y,{.002f,.01f,.018f,.78f},(Width+2)*S);
+        DrawLine(A.X,A.Y,B.X,B.Y,Tint,Width*S);
     };
     const FLinearColor Guide(.49f,.95f,.89f,.7f);
     const FLinearColor Arrow(.12f,1.f,.78f);
@@ -657,7 +743,7 @@ void ASkyHUD::DrawHUD()
         const FVector2D D(FMath::Cos(A),FMath::Sin(A));
         const FVector2D Next(FMath::Cos(B),FMath::Sin(B));
         Line(Origin+D*8.,Origin+Next*8.,Guide,1.3f);
-        if(N%4==0) Line(Origin+D*(Radius-4.),Origin+D*(Radius+3.),Guide,1.4f);
+        if(N%8==0) Line(Origin+D*(Radius-4.),Origin+D*(Radius+3.),Guide,1.4f);
     }
     for(double Sign:{-1.,1.})
         Line(Origin+FVector2D(12*Sign,0),Origin+FVector2D(25*Sign,0),Guide,1.7f);
@@ -672,12 +758,12 @@ void ASkyHUD::DrawHUD()
         DrawRect(Mint,Origin.X-2,Origin.Y-2,4,4);
     }
 
-    DrawRect({.005f,.016f,.03f,.85f},18,H-76,W-36,60);
-    FString Hint=Jet->Failed?TEXT("Bodenkontakt, harte Landung oder Kartenrand  |  R Neustart"):
-        Jet->Landed?TEXT("Landung geschafft!  |  R Neustart"):
-        !F.Grounded?TEXT("Maus hoch / runter: steigen / sinken    |    Links / rechts: Kurve"):
-        Jet->HasFlown?TEXT("B halten bis zum Stillstand"):
-        F.Speed>74?TEXT("Maus nach oben schieben zum Abheben"):TEXT("W halten bis 100 %  |  Ab 270 km/h Maus nach oben");
-    DrawText(Hint,Mint,32,H-67,nullptr,1.3f);
-    DrawText(TEXT("W/S Schub    Shift bei Vollgas: Nachbrenner    Mausrad: Empfindlichkeit    Leertaste: Mitte    B Bremse    R Reset"),FLinearColor::White,32,H-40);
+    FString Hint=Jet->Failed?TEXT("Flug beendet    /    R zum Neustart"):
+        Jet->Landed?TEXT("Landung geschafft    /    R zum Neustart"):
+        !F.Grounded?TEXT("Maus zum Steuern    /    Leertaste zum Zentrieren"):
+        Jet->HasFlown?TEXT("B bis zum Stillstand halten"):
+        F.Speed>74?TEXT("Zum Abheben die Maus nach oben bewegen"):TEXT("W bis 100 % halten    /    Ab 270 km/h Maus nach oben");
+    DrawRect(Ink,CX-316*S,H-75*S,632*S,56*S);
+    Caption(Hint,CX,H-69*S,1.22f,Mint,true);
+    Caption(TEXT("W/S  Schub     Shift  Nachbrenner     Mausrad  Empfindlichkeit     B  Bremse     R  Neustart"),CX,H-43*S,1.f,White,true);
 }

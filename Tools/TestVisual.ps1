@@ -1,11 +1,15 @@
 param(
     [ValidateSet(720,1080)][int]$Height=720,
-    [switch]$Orbit
+    [switch]$Orbit,
+    [switch]$Hud
 )
 $width=if($Height -eq 1080){1920}else{1280}
 $extra=if($Orbit){'-SkyOrbit'}else{''}
 $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
+if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
+$mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
@@ -13,12 +17,12 @@ ${env:UE-LocalDataCachePath}='D:\GameDev\Cache\DerivedData'
 $editor='D:\GameDev\UnrealEngine\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe'
 if(Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue){throw 'Unreal ist bereits aktiv. Kein paralleler Grafiktest.'}
 $started=Get-Date
-$p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$width -ResY=$Height -ForceRes -ExecCmds=`"r.ScreenPercentage 100`" $extra -dx11 -NoSplash -NoSound -NoLiveCoding -SkyVisual -unattended" -PassThru -Wait
+$p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$width -ResY=$Height -ForceRes -ExecCmds=`"r.ScreenPercentage 100`" $extra -dx11 -NoSplash -NoSound -NoLiveCoding $mode -unattended" -PassThru -Wait
 if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))
 New-Item $dir -ItemType Directory -Force | Out-Null
-$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYORBIT|ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
+$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
 foreach($scene in $scenes){
@@ -32,6 +36,8 @@ foreach($scene in $scenes){
     if($w -ne $width -or $h -ne $Height){throw "Bildgröße $scene ${w}x${h} weicht vom Soll ab"}
 }
 if($metrics -match 'Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used'){throw "Grafikfehler. Siehe $dir/Metrics.txt"}
-if(!($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überflug fehlgeschlagen'}
+if(!$Hud -and !($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überflug fehlgeschlagen'}
 if($Orbit -and !($metrics -match 'SKYORBIT .* 60\.\d+ seconds')){throw 'Dauertest unvollständig'}
+if($Hud -and (!($metrics -match 'SKYHUD GroundHUD ground=1') -or !($metrics -match 'SKYHUD AirHUD ground=0 boost=1.00'))){throw 'HUD-Szenen nicht erreicht'}
+if($Hud -and !($metrics -match 'SKYHUD low_warning=1')){throw 'Höhenwarnung fehlt'}
 Write-Host "Archiv $dir"

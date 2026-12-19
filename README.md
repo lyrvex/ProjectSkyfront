@@ -14,6 +14,9 @@ Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die
 ## 0.2 · Inselkarte
 Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
 
+## Fluginstrumente
+Links stehen Geschwindigkeit und Schub. Rechts zeigt die Anzeige die Höhe über Grund in Metern und die Steig- oder Sinkrate in Metern pro Sekunde. Das orange Zeichen am Kursband weist zur Bahnmitte. Oben rechts stehen Entfernung und Drehrichtung zur Bahnmitte. Der angezeigte Winkel führt direkt zur Mitte der Bahn und dient nur zur Orientierung. Für einen Anflug entlang der Bahn muss der Jet vorher ausgerichtet werden. Die Warnung „BODEN“ erscheint beim Sinken mit mehr als 6 m/s unter 65 m über Grund.
+
 ## Entwicklung
 In PowerShell im Projektordner mit .\Tools\BuildEditor.ps1 neu kompilieren. Danach .\Tools\TestFlight.ps1 für einen automatischen Test ohne Grafik starten. Die Szene entsteht beim Spielstart auf der Entry-Karte. Beim Öffnen im Editor auf Play klicken.
 Die aktuelle SF-22 liegt in Blender/Aircraft/SF22_v3.blend. Für eine Neuerzeugung aus der erhaltenen Vorversion im Projektordner folgenden Befehl ausführen. Dabei werden das v3-Modell, GLB und Ghost.inl neu geschrieben.
