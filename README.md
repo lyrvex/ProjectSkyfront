@@ -14,6 +14,9 @@ Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die
 ## 0.2 · Inselkarte
 Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
 
+## Fahrwerk
+Beim Steigen über 35 m fährt das Fahrwerk automatisch ein. Beim Sinken unter 60 m und weniger als 486 km/h fährt es automatisch aus. Mit G übernimmst du in der Luft die Steuerung des Fahrwerks bis zum nächsten Aufsetzen. Im bodennahen Sinkflug hilft die Automatik auch nach einem manuellen Befehl. Am Boden bleibt das Fahrwerk unten. R setzt auch die Automatik zurück. Die Bewegung dauert zwei Sekunden. Das Fahrwerk ist momentan eine optische Funktion ohne eigenen Einfluss auf die Flugphysik.
+
 ## Fluginstrumente
 Links stehen Geschwindigkeit und Schub. Rechts zeigt die Anzeige die Höhe über Grund in Metern und die Steig- oder Sinkrate in Metern pro Sekunde. Das orange Zeichen am Kursband weist zur Bahnmitte. Oben rechts stehen Entfernung und Drehrichtung zur Bahnmitte. Der angezeigte Winkel führt direkt zur Mitte der Bahn und dient nur zur Orientierung. Für einen Anflug entlang der Bahn muss der Jet vorher ausgerichtet werden. Die Warnung „BODEN“ erscheint beim Sinken mit mehr als 6 m/s unter 65 m über Grund.
 

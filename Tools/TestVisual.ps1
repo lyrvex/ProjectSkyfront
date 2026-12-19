@@ -9,7 +9,7 @@ $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
-if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD')}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','GearHalf','GearUp','GearDown')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
@@ -40,4 +40,9 @@ if(!$Hud -and !($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überf
 if($Orbit -and !($metrics -match 'SKYORBIT .* 60\.\d+ seconds')){throw 'Dauertest unvollständig'}
 if($Hud -and (!($metrics -match 'SKYHUD GroundHUD ground=1') -or !($metrics -match 'SKYHUD AirHUD ground=0 boost=1.00'))){throw 'HUD-Szenen nicht erreicht'}
 if($Hud -and !($metrics -match 'SKYHUD low_warning=1')){throw 'Höhenwarnung fehlt'}
+if($Hud){
+    foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
+        if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}
+    }
+}
 Write-Host "Archiv $dir"

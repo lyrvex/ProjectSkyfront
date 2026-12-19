@@ -4,6 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
 #include "FlightState.h"
+#include "LandingGear.h"
 #include "MouseStick.h"
 #include "SkyJet.generated.h"
 
@@ -22,7 +23,9 @@ public:
     double Ground=0, Sensitivity=1;
     int32 VisualFrame=0;
     UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> Exhaust;
-    TArray<int32> GearSections;
+    SkyfrontSim::LandingGear Wheels;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Legs;
+    void PoseGear(double Extension);
     int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;

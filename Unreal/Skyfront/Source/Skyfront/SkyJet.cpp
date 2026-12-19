@@ -13,7 +13,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -99,6 +99,13 @@ void ASkyJet::BeginPlay()
         if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
         return Asset?Asset:Fallback;
     };
+    for(int K=0;K<3;++K){
+        auto* Leg=NewObject<UProceduralMeshComponent>(this);
+        Leg->SetupAttachment(Body);
+        Leg->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Leg->RegisterComponent();
+        Legs.Add(Leg);
+    }
     auto Part=[&](const TCHAR* Name,const double* Data,int32 Count,const int32* Faces,int32 NumIndices,bool Gear){
         TArray<FVector2D> XY,ZH,Empty;
         V.Reset(); N.Reset(); I.Reset();
@@ -109,10 +116,38 @@ void ASkyJet::BeginPlay()
             XY.Emplace(Data[J]*.01,Data[J+1]*.01);
             ZH.Emplace(Data[J+2]*.01,0.);
         }
-        Body->CreateMeshSection(Index,V,I,N,XY,ZH,Empty,Empty,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
-        Body->SetMaterial(Index,Surface(Name,Base));
-        if(Gear) GearSections.Add(Index);
-        ++Index;
+        auto* Finish=Surface(Name,Base);
+        if(!Gear){
+            Body->CreateMeshSection(Index,V,I,N,XY,ZH,Empty,Empty,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+            Body->SetMaterial(Index++,Finish);
+            return;
+        }
+        // Blender batches by finish. Split each batch once at load time by leg.
+        for(int K=0;K<3;++K){
+            TArray<int32> FacesForLeg,Remap;
+            TArray<FVector> P,Normals;
+            TArray<FVector2D> UV,Height;
+            Remap.Init(INDEX_NONE,V.Num());
+            for(int J=0;J<V.Num();++J){
+                const int Group=V[J].X>0?0:(V[J].Y<0?1:2);
+                if(Group!=K) continue;
+                Remap[J]=P.Add(V[J]);
+                Normals.Add(N[J]);
+                UV.Add(XY[J]);
+                Height.Add(ZH[J]);
+            }
+            if(P.IsEmpty()) continue;
+            for(int J=0;J<I.Num();J+=3){
+                if(Remap[I[J]]==INDEX_NONE) continue;
+                for(int L=0;L<3;++L){
+                    check(Remap[I[J+L]]!=INDEX_NONE);
+                    FacesForLeg.Add(Remap[I[J+L]]);
+                }
+            }
+            const int Section=Legs[K]->GetNumSections();
+            Legs[K]->CreateMeshSection(Section,P,FacesForLeg,Normals,UV,Height,Empty,Empty,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+            Legs[K]->SetMaterial(Section,Finish);
+        }
     };
 #include "Ghost.inl"
     // Additive geometry stays inside the nozzle lip and casts no shadow.
@@ -435,6 +470,21 @@ void ASkyJet::BeginPlay()
     UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections"),Index);
 }
 
+void ASkyJet::PoseGear(double Extension)
+{
+    const double Fold=1.-Extension*Extension*(3.-2.*Extension);
+    for(int K=0;K<Legs.Num();++K){
+        auto* Leg=Legs[K].Get();
+        Leg->SetVisibility(Fold<.99999);
+        if(!Leg->IsVisible()) continue;
+        const double Side=K==0?0.:(K==1?-1.:1.);
+        const FVector Hinge=K==0?FVector(478,0,-43):FVector(-167,119*Side,-43);
+        const FQuat Rotation=FRotator(K==0?-95.*Fold:0.,0.,K==0?0.:Side*92.*Fold).Quaternion();
+        const FVector Travel(0,0,35.*Fold*Fold);
+        Leg->SetRelativeLocationAndRotation(Hinge-Rotation.RotateVector(Hinge)+Travel,Rotation);
+    }
+}
+
 void ASkyJet::Tick(float Dt)
 {
     Super::Tick(Dt);
@@ -442,6 +492,7 @@ void ASkyJet::Tick(float Dt)
     if(!PC) return;
     if(PC->WasInputKeyJustPressed(EKeys::R)){
         Flight={};
+        Wheels={};
         BankVelocity=CameraHeading=CameraBank=Ground=0;
         CameraPitch=-10;
         Power=Bank=Heading=East=North=Accumulator=0;
@@ -464,6 +515,31 @@ void ASkyJet::Tick(float Dt)
         UE_LOG(LogTemp,Display,TEXT("SKYVISUAL shaders ready"));
     }
 #endif
+    if(HUDTest && VisualFrame>=1081){
+        // Fixed-step demonstration of the same actuator, isolated from the flight test.
+        const int T=VisualFrame-1081;
+        if(T==0){
+            Wheels={};
+            Wheels.Toggle(false);
+            SetActorLocationAndRotation(FVector(0,0,900),FRotator::ZeroRotator);
+            const FVector Side(520,-1360,790);
+            View->SetFieldOfView(75.f);
+            View->SetWorldLocationAndRotation(Side,(FVector(50,0,850)-Side).Rotation());
+        }
+        if(T==270) Wheels.Toggle(false);
+        if(T<240 || T>=270) Wheels.Step(1./120.,false,120.,0.,105.);
+        PoseGear(Wheels.Extension);
+        const int Pass=T<135?12:(T<270?13:14);
+        if(T==25 || T==150 || T==310) VisualPass.store(Pass);
+        if(T==119 || T==249 || T==519){
+            VisualPass.store(0);
+            const FString Label=SceneNames[Pass];
+            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s extension=%.2f"),*Label,Wheels.Extension);
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
+        }
+        if(T>=560) FPlatformMisc::RequestExit(false);
+        return;
+    }
     // Optional real-time rendering benchmark. This path does not drive the flight model.
     if(VisualFrame>=3650 && FParse::Param(FCommandLine::Get(),TEXT("SkyOrbit"))){
         const double Now=FPlatformTime::Seconds();
@@ -475,7 +551,7 @@ void ASkyJet::Tick(float Dt)
         const FVector Air=Centre+FVector(170000*std::sin(Angle),-170000*std::cos(Angle),0);
         const double Yaw=FMath::RadiansToDegrees(Angle);
         SetActorLocationAndRotation(Air,FRotator(3,Yaw,62));
-        for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)) Body->SetMeshSectionVisible(Section,false);
+        PoseGear(0.);
         const FRotator Cam(-17,Yaw+12*std::sin(.37*T),10);
         View->SetFieldOfView(80.f);
         View->SetWorldLocationAndRotation(Air+Cam.RotateVector(FVector(-2450,0,160)),Cam);
@@ -525,6 +601,8 @@ void ASkyJet::Tick(float Dt)
     const double KeyboardRoll=Key(EKeys::D)-Key(EKeys::A);
     const double RollInput=Flyby?.32:(KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll());
 
+    if(!Visual && !Testing && !HUDTest && !Failed && PC->WasInputKeyJustPressed(EKeys::G))
+        Wheels.Toggle(Flight.Grounded);
     bool Brake=Key(EKeys::B)>0;
     constexpr double Step=1./120;
     Accumulator+=Flyby?Step:FMath::Min(Dt,.15f);
@@ -549,6 +627,7 @@ void ASkyJet::Tick(float Dt)
         }
         const double Stick=SkyfrontSim::AssistedStick(Flight,Mouse.Pitch(),Power,Rad,Ground);
         Flight.Step(Step,Power,Stick,Brake,Rad,Burner,Ground);
+        Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,Flight.Speed);
         const double Rudder=(Key(EKeys::E)-Key(EKeys::Q))*(Flight.Grounded?.24:.045);
         Heading+=Step*(Flight.TurnRate+Rudder*std::min(1.,Flight.Speed/10));
         East+=std::cos(Heading)*Flight.Speed*Step;
@@ -583,7 +662,7 @@ void ASkyJet::Tick(float Dt)
     FVector Eye=P+Cam.RotateVector(FVector(-2550-310*Pace,0,205));
     Eye.Z=std::max(Eye.Z,300.+100.*SkyfrontSim::GroundAt(Eye.X/100,Eye.Y/100));
     View->SetWorldLocationAndRotation(Eye,Cam);
-    bool ShowGear=Flight.Height-Ground<25.;
+    double Extension=Wheels.Extension;
     Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
     if(HUDTest){
@@ -596,7 +675,7 @@ void ASkyJet::Tick(float Dt)
                 *Label,int(Flight.Grounded),Flight.Boost,Flight.Height-Ground,Mouse.Right,Mouse.Up);
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
-        if(VisualFrame>=1081) FPlatformMisc::RequestExit(false);
+
     }
     if(Visual){
         const int Frame=VisualFrame;
@@ -604,22 +683,22 @@ void ASkyJet::Tick(float Dt)
         const bool AtHangar=Frame>2970;
         const bool AtCanopy=Frame>3300;
         if(AtCanopy){
-            ShowGear=true;
+            Extension=1.;
             SetActorLocationAndRotation(FVector(0,0,160),FRotator::ZeroRotator);
             const FVector Side(779,-539,401);
             View->SetFieldOfView(54.f);
             View->SetWorldLocationAndRotation(Side,(FVector(389,0,229)-Side).Rotation());
         }else if(AtHangar){
-            ShowGear=false;
+            Extension=0.;
             View->SetFieldOfView(75.f);
             View->SetWorldLocationAndRotation(FVector(14500,8200,430),FRotator(3,38,0));
         }else if(AtSea){
-            ShowGear=false;
+            Extension=0.;
             const FVector SurfaceEye(120000,450000,4200);
             View->SetFieldOfView(75.f);
             View->SetWorldLocationAndRotation(SurfaceEye,FRotator(-11,-18,0));
         }else if(Frame>330 && Frame<=660){
-            ShowGear=false;
+            Extension=0.;
             const FVector Air(-145000,156000,96000);
             SetActorLocationAndRotation(Air,FRotator(3,-23,18));
             const FRotator Angle(-20,-8,3);
@@ -645,7 +724,7 @@ void ASkyJet::Tick(float Dt)
         }
         if(Frame>=3650) FPlatformMisc::RequestExit(false);
     }
-    for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)!=ShowGear) Body->SetMeshSectionVisible(Section,ShowGear);
+    PoseGear(Extension);
 }
 
 void ASkyHUD::DrawHUD()
@@ -653,7 +732,7 @@ void ASkyHUD::DrawHUD()
     Super::DrawHUD();
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
-    if(!Jet || !Canvas) return;
+    if(!Jet || !Canvas || Jet->VisualFrame>=1081) return;
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
     const float S=FMath::Clamp(FMath::Min(W/1280.f,H/720.f),.65f,1.65f);
@@ -706,6 +785,13 @@ void ASkyHUD::DrawHUD()
         FString::Printf(TEXT("%s   %.0f Grad"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta));
     Caption(Turn,W-205*S,47*S,.95f,Amber);
 
+    const auto& Gear=Jet->Wheels;
+    const bool InTransit=Gear.Extension>.00001 && Gear.Extension<.99999;
+    if(InTransit || Gear.Manual || Gear.Down){
+        const TCHAR* State=InTransit?(Gear.Down?TEXT("FÄHRT AUS"):TEXT("FÄHRT EIN")):(Gear.Down?TEXT("UNTEN"):TEXT("OBEN"));
+        DrawRect(Ink,22*S,71*S,196*S,24*S);
+        Caption(FString::Printf(TEXT("G   FAHRWERK   %s"),State),34*S,75*S,.96f,InTransit?Amber:Mint);
+    }
     const float Y=H*.395f-40*S;
     auto Gauge=[&](float X,const TCHAR* Unit,double Value,const FString& Detail,FLinearColor Tint){
         Panel(X,Y,130,86);
