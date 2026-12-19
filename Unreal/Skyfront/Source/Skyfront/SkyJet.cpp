@@ -91,6 +91,8 @@ ASkyJet::ASkyJet()
 void ASkyJet::BeginPlay()
 {
     Super::BeginPlay();
+    for(const TCHAR* Mode:{TEXT("SkyTest"),TEXT("SkyVisual"),TEXT("SkyHUDTest"),TEXT("SkyQuickStart")})
+        if(FParse::Param(FCommandLine::Get(),Mode)) Screen=Flying;
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual")) || FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
         FCoreDelegates::OnEndFrameRT.AddStatic(&MeasureRenderFrames);
     auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
@@ -562,7 +564,10 @@ void ASkyJet::Tick(float Dt)
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC) return;
-    if(PC->WasInputKeyJustPressed(EKeys::R)){
+    if(HandleMenu(PC,Dt)) return;
+    if(RestartFromMenu || PC->WasInputKeyJustPressed(EKeys::R)){
+        RestartFromMenu=false;
+        Mouse={};
         Flight={};
         Wheels={};
         BankVelocity=CameraHeading=CameraBank=Ground=0;
@@ -1003,6 +1008,7 @@ void ASkyHUD::DrawHUD()
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
     if(!Jet || !Canvas || Jet->VisualFrame>=5101) return;
+    if(Jet->Screen!=ASkyJet::Flying){DrawMenu(*Jet);return;}
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
     const float S=FMath::Clamp(FMath::Min(W/1280.f,H/720.f),.65f,1.65f);
@@ -1240,5 +1246,5 @@ void ASkyHUD::DrawHUD()
     }
     DrawRect(Ink,CX-316*S,H-75*S,632*S,56*S);
     Caption(Hint,CX,H-69*S,1.22f,Mint,true);
-    Caption(TEXT("W/S  Schub     Shift  Nachbrenner     C  Cockpit     RMB  Blick    G  Fahrwerk    B  Bremse    R  Neustart"),CX,H-43*S,1.f,White,true);
+    Caption(TEXT("W/S  Schub     Shift  Nachbrenner     C  Cockpit     RMB  Blick    G  Fahrwerk    B  Bremse    R  Neustart    Esc  Menü"),CX,H-43*S,1.f,White,true);
 }

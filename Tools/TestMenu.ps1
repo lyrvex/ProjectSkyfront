@@ -1,0 +1,16 @@
+param([int]$Width=1280,[int]$Height=720)
+$ErrorActionPreference='Stop'
+Set-Location "$PSScriptRoot\.."
+${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
+${env:UE-LocalDataCachePath}='D:\GameDev\Cache\DerivedData'
+$editor='D:\GameDev\UnrealEngine\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe'
+if(Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue){throw 'Unreal ist bereits aktiv.'}
+New-Item -ItemType Directory -Force Builds/Menu | Out-Null
+$start=Get-Date
+$p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$Width -ResY=$Height -ForceRes -dx11 -NoSplash -NoSound -NoLiveCoding -SkyMenuTest -unattended" -PassThru -Wait -WindowStyle Hidden
+if($p.ExitCode){throw "SkyMenuTest $($p.ExitCode)"}
+foreach($shot in 'Intro','Start','Controls','Flight','Pause','Resume'){
+    $file=Get-Item "Builds/Menu/$shot.png"
+    if($file.LastWriteTime -lt $start){throw "Aufnahme fehlt: $shot"}
+    $file.FullName
+}

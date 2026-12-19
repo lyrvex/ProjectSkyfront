@@ -14,6 +14,12 @@ class ASkyJet : public APawn
     GENERATED_BODY()
 public:
     ASkyJet();
+    enum ScreenState { Intro, Start, Flying, Paused };
+    ScreenState Screen=Intro;
+    bool Help=false, MenuInitialized=false, RestartFromMenu=false;
+    float MenuTime=0, LastX=-1, LastY=-1;
+    int Selection=0, MenuFrame=0;
+    bool HandleMenu(APlayerController* PC,float Dt);
     void BeginPlay() override;
     void Tick(float DeltaSeconds) override;
     SkyfrontSim::FlightState Flight;
@@ -57,5 +63,6 @@ class ASkyHUD : public AHUD
 {
     GENERATED_BODY()
 public:
+    void DrawMenu(const ASkyJet& J);
     void DrawHUD() override;
 };

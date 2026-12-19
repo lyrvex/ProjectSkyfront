@@ -38,3 +38,5 @@ Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gel�
 Auf macOS Skyfront.command aus dem Klon starten, Kompilierung, Shader, Spielstart und Steuerung prüfen und Ergebnis in Issue 1 dokumentieren.
 
 Mac-Test aus einer beschreibbaren Kopie des DMG-Inhalts durchführen.
+
+20.12.2026 · Menü mit echter Maus und Tastatur testen, insbesondere Fokuswechsel, Neustart und Beenden. Auf dem Mac aktuellen main verwenden. Die DMG ebedf49 ist älter als das Menü.

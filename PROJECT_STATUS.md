@@ -55,3 +55,5 @@ Sechs MSVC-Tests bestanden. UE-Editor-Build erfolgreich. Tools/TestVisual.ps1 -R
 Skyfront.command für macOS ergänzt. Bash-Syntax, fehlende Engine, Build-Fehler und erfolgreicher Aufruf mit Leerzeichen in Pfaden unter Git Bash simuliert. Kein echter Mac-Build.
 
 Mac-Entwicklerpaket mit manuellem GitHub-Actions-Workflow für hdiutil und Dateivergleich ergänzt. Enthält keinen vorkompilierten Unreal-Build.
+
+20.12.2026 · Intro mit Kamerafahrt, Startmenü, Steuerung und Esc-Flugpause eingebaut. Win64-Editor-Build erfolgreich. Tools/TestMenu.ps1 unter DX11 1280×720 mit sechs Aufnahmen in Builds/Menu bestanden. Tools/TestFlight.ps1 landete mit 2,54 m/s nach 1832,0 m.

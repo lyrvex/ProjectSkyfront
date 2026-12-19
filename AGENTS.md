@@ -122,3 +122,5 @@ Bei der Auswahl von Assets, Musik, Schriftarten und Plugins die kommerziellen Nu
 Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
 
 Auf macOS im lokalen Klon arbeiten. Die Vorgabe für D:\GameDev und die Windows-Skripte gilt nur unter Windows. Änderungen im Team auf einem Aufgabenbranch vorbereiten und über Pull Requests zusammenführen.
+
+Bei Skyfront-Aufgaben am Ende eigene abgeschlossene Änderungen samt Dokumentation auf GitHub aktualisieren und die Synchronisierung prüfen. Keine Zugangsdaten, privaten Dateien oder lokalen Build-Verzeichnisse hochladen.

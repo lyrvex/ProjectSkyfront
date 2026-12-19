@@ -31,3 +31,5 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · Die bisherige Rollgrenze entfällt. Maus und A/D steuern die Drehgeschwindigkeit. Volle Rollen, Rückenflug, positive und negative Loopings sowie kombinierte Manöver sind möglich. Q/E wirken in der Luft als Seitenruder. Luftwiderstand, Nachlauf, Kamera, Bodenkontakt und die automatische Manöverprüfung wurden angepasst.
 
 19.12.2026 · Mauspfeil und Steuereingabe gedämpft. Sofortige Zentrierung beibehalten. Bewegliche Querruder und Vorflügel eingebaut. Zeitverlauf, gegensinnige Steuerbefehle und Wing-Export im visuellen Test ergänzt.
+
+20.12.2026 · Überspringbares Intro, Startmenü, Steuerungshilfe und Flugpause mit Rückkehr zum HUD ergänzt.

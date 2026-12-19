@@ -49,6 +49,18 @@ Wählt vor dem Start eine Aufgabe in GitHub Issues und tragt dort ein, wer sie �
 
 Im Projektordner **Skyfront.cmd** doppelklicken. UE 5.7.4 startet ein 1280 × 720 großes Spielfenster mit DirectX 11. Beim ersten Start kann der Shader-Aufbau dauern. Ins Fenster klicken. Alt+F4 beendet das Spiel.
 
+## Intro und Hauptmenü
+
+![Startmenü mit Naval E auf der Startbahn](Documentation/StartMenu.png)
+
+Beim Start fährt die Kamera fünf Sekunden um den Jet. Mit Enter, Leertaste, Esc oder Linksklick springst du direkt zum Menü. Wähle mit der Maus, den Pfeiltasten oder W und S. Bestätige mit Enter, Leertaste oder Linksklick.
+
+- **Flug starten** bringt dich auf die Startbahn. Halte W für Schub und bewege die Maus ab 270 km/h nach oben.
+- **Steuerung** zeigt die wichtigsten Tasten. Mit Esc kommst du zurück.
+- **Esc im Flug** hält die Flugbewegung an. Wähle Weiterfliegen, Steuerung, Neu starten oder Beenden. Ein zweites Esc setzt den Flug fort.
+
+Für Entwicklung und Tests überspringt der Startparameter `-SkyQuickStart` Intro und Menü. Unter Windows erzeugt `Tools/TestMenu.ps1` sechs Vergleichsbilder in `Builds/Menu`.
+
 ## Maussteuerung
 Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil folgt schnellen Bewegungen mit leichtem Widerstand. Bei vollem Ausschlag aus der Mitte erreicht er nach 0,1 s etwa 72 % und nach 0,2 s etwa 95 %. Die Flugsteuerung folgt dem sichtbaren Pfeil. Danach bleibt der Pfeil stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Das Zentrieren bremst die Drehbewegung ab. Die Flughilfe stabilisiert die Flugbahn, die Schräglage steuerst du selbst.
 
