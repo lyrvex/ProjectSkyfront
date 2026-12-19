@@ -13,7 +13,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -539,7 +539,14 @@ void ASkyJet::Tick(float Dt)
         const int Frame=VisualFrame;
         const bool AtSea=Frame>2640;
         const bool AtHangar=Frame>2970;
-        if(AtHangar){
+        const bool AtCanopy=Frame>3300;
+        if(AtCanopy){
+            ShowGear=true;
+            SetActorLocationAndRotation(FVector(0,0,160),FRotator::ZeroRotator);
+            const FVector Side(779,-539,401);
+            View->SetFieldOfView(54.f);
+            View->SetWorldLocationAndRotation(Side,(FVector(389,0,229)-Side).Rotation());
+        }else if(AtHangar){
             ShowGear=false;
             View->SetFieldOfView(75.f);
             View->SetWorldLocationAndRotation(FVector(14500,8200,430),FRotator(3,38,0));
@@ -561,8 +568,8 @@ void ASkyJet::Tick(float Dt)
             const FRotator Angle(-10,Yaw+29,0);
             View->SetWorldLocationAndRotation(P+Angle.RotateVector(FVector(-2130,0,130)),Angle);
         }
-        const int Pass=AtHangar?6:AtSea?5:(Flyby?4:1+(Frame-1)/330);
-        const int Local=AtHangar?Frame-2970:AtSea?Frame-2640:Frame-(Pass-1)*330;
+        const int Pass=AtCanopy?7:AtHangar?6:AtSea?5:(Flyby?4:1+(Frame-1)/330);
+        const int Local=AtCanopy?Frame-3300:AtHangar?Frame-2970:AtSea?Frame-2640:Frame-(Pass-1)*330;
         if(Local==120) VisualPass.store(Pass);
         if(Local==(Pass==4?1620:300)){
             VisualPass.store(0);
@@ -573,7 +580,7 @@ void ASkyJet::Tick(float Dt)
             const FString Label=SceneNames[Pass];
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
-        if(Frame>=3320) FPlatformMisc::RequestExit(false);
+        if(Frame>=3650) FPlatformMisc::RequestExit(false);
     }
     for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)!=ShowGear) Body->SetMeshSectionVisible(Section,ShowGear);
 }

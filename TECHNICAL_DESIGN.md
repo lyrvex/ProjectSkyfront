@@ -71,3 +71,6 @@ Die Wasseroberfläche ist ein eigenes flaches Raster auf −22 m mit der gleiche
 
 ## Flugplatz
 Tools/CreateSurfaces.ps1 -FieldOnly erzeugt die sechs Materialien für Bahn, Vorfeld, Markierungen, Fassaden, Tore und Leuchten. Die Hallen stehen je 90 m auseinander, die erste bei X = 200 m. Shutter.ush und Apron.ush verwenden diese Maße für Torfelder und Stellplätze. Die Giebeldreiecke liegen in einem gemeinsamen Mesh, weitere Bauteile sind nach Material instanziert. Die sechste Testkamera Hangar blickt vom Vorfeld aus auf die Hallen.
+
+## SF-22 v3
+C:\blender.exe -b Blender/Aircraft/SF22_v2.blend --python-exit-code 1 -P Blender/Scripts/ghost_v3.py erzeugt die neuen Modelle und Ghost.inl. Die Versionen 2 und 3 verwenden ghost_sections.py für die Umwandlung der Ecknormalen und die Gruppierung nach Material und Sichtbarkeit. Für Version 3 immer die erhaltene SF22_v2.blend als Eingabe nutzen. Anschließend Tools/CreateLivery.ps1, Tools/BuildEditor.ps1 und Tools/TestVisual.ps1 nacheinander ausführen. Die siebte Vergleichskamera Canopy zeigt die Kabine von schräg vorne. Die Transparenz des Visors steigt bei senkrechtem Blick auf das Glas.

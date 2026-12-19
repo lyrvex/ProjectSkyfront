@@ -1,1 +1,2 @@
-return lerp(float3(.009,.034,.057),float3(.27,.44,.55),saturate(Edge*1.6));
+float tint=saturate((Edge-.59)*2.44);
+return lerp(float3(.008,.037,.063),float3(.092,.151,.199),tint);

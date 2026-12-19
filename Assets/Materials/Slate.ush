@@ -1,12 +1,12 @@
 // Coordinates in metres relative to the airframe.
 float x=XY.x, y=abs(XY.y), z=ZH.x;
-float3 paint=float3(.093,.129,.162);
+float3 paint=float3(.033,.050,.073);
 float sweep=x+y;
 float flap=x+4.57-.173*(y-1);
 float seams=min(abs(flap-.61),abs(sweep-4.19));
 seams=min(seams,abs(y-4.67));
 seams=min(seams,abs(y-2.25));
-if(z>.36 && y>1.3){
+if(z>.36 && y>1.3 && x< -3.2){
     float rudder=x+6.72+.13*z;
     seams=min(abs(rudder-.46),abs(z-2.48));
     paint*=.80;
@@ -17,16 +17,28 @@ if(z>.36 && y>1.3){
         if(d<.185 && d>.095) paint=.45;
     }
 }else if(y>1.85){
-    paint*=flap<.61?.83:1;
+    float leading=abs(sweep-4.19);
+    float hinge=abs(flap-.61);
+    float access=max(abs(x+1.93)-.31,abs(y-2.95)-.48);
+    seams=min(seams,abs(access));
+    if(access<0) paint*=.76;
+    if(min(leading,hinge)<.064) paint*=.64;
+    if(flap<.61) paint*=.66;
+    if(abs(y-4.69)<.06) paint*=.48;
     paint*=sweep>4.19?1.32:1;
     if(y>6.04) paint*=.34;
     if(abs(y-6.15)<.045) paint=float3(.83,.31,.05);
     float mark=abs(x+1.83)+1.55*abs(y-4.05);
     if(mark<.61 && mark>.39) paint=float3(.38,.45,.48);
 }else{
-    seams=min(abs(abs(frac((x+.38)/1.52)-.5)*1.52),abs(y-.82));
+    seams=min(abs(abs(frac((x+.38)/1.52)-.5)*1.52),x>1.3?abs(z-.09):abs(y-.82));
     paint*=.90+.12*step(.5,frac((x+.38)/3.04));
-    if(x>7.23) paint*=.56;
+    if(x>7.23) paint*=.45;
+    if(x>1.25 && x<6.12 && z>.62 && y<.64) paint*=.72;
+    if(x< -3.6 && y<.53) paint*=.52;
+    if(y>.94 && y<1.38 && z>.56 && x<.45 && x> -1.32){
+        paint*=.45+.53*step(.48,frac(x*6.));
+    }
     if(x< -5.7) paint*=.57;
 }
 float w=max(.006,fwidth(seams));
