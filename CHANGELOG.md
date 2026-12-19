@@ -14,3 +14,4 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · SF-22 v2 mit 36 Düsenlamellen, Fahrwerk, gefasten Flächen, getönter Haube und vier eigenen Materialien. Fahrwerk vorläufig unter 25 m über Grund sichtbar. Flugmodell unverändert.
 19.12.2026 · Schubabhängiges Glühen der Düsen und Nachbrenner. Zwei zusätzliche Testkameras mit Blick auf die Räder und einem simulierten Kurvenflug. Frühere Vergleichsperspektiven beibehalten.
 19.12.2026 · Zwei eigene Blender-Nadelbäume, gemischte Haine und Einzelbäume mit variierenden Abmessungen, Nadelfarben und Astkonturen. TestVisual archiviert Baumzahlen.
+19.12.2026 · Wassertiefe aus dem Geländeraster, Wellennormalen, Schaum, Sand und Dunst überarbeitet. TestVisual.ps1 sichert eine fünfte Kamera an der Küste.

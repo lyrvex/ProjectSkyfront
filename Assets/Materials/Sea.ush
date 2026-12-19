@@ -1,12 +1,20 @@
+// Signed depth in metres interpolated over the same triangles as the island.
+float depth=max(0.,Bed.x);
 float2 q=float2(.8*p.x+.6*p.y,.8*p.y-.6*p.x);
 float2 drift=float2(Clock*.37,Clock*.22);
+float large=s.n(q*float2(.0021,.006)+drift*.056);
 float swell=s.n(q*float2(.017,.068)+drift*.19);
-float chop=s.n(q*float2(.1,.33)-drift*.55);
+float chop=s.n(q*float2(.10,.33)-drift*.55);
 float ripple=s.n(q*float2(.32,1.3)+drift);
-float wave=(swell-.5)*.51+(chop-.5)*.34+(ripple-.5)*.18;
+float wave=(large-.5)*.49+(swell-.5)*.56*saturate(28./px)
+           +(chop-.5)*.42*saturate(5./px)+(ripple-.5)*.27*saturate(.95/px);
 float fresnel=pow(1.-saturate(Eye.z),4.);
-float glint=smoothstep(.18,.37,wave)*saturate(9./px);
-float depth=smoothstep(0.,1.,s.n(p*.00044));
-float3 ocean=lerp(float3(.005,.055,.067),float3(.004,.023,.047),depth);
-float3 sky=float3(.12,.22,.31);
-return lerp(ocean,sky,fresnel*.71)*(1.+wave)+glint*float3(.058,.067,.068);
+float glint=smoothstep(.22,.38,wave)*saturate(8./px);
+float3 ocean=lerp(float3(.003,.051,.07),float3(.002,.016,.043),smoothstep(4.,38.,depth));
+float3 lagoon=float3(.008,.102,.107);
+float3 water=lerp(lagoon,ocean,smoothstep(.12,4.,depth+wave*2.));
+float surf=sin(depth*12.+Clock*1.6+wave*8.);
+float foam=(1.-smoothstep(.04,.94,depth))*smoothstep(.52,1.17,surf+.47*chop)*(.3+.7*ripple);
+float3 sky=float3(.066,.133,.204);
+return lerp(water*(1.+wave),sky,fresnel*.76)
+    +glint*float3(.067,.084,.093)+foam*float3(.34,.45,.46)*saturate(12./px);

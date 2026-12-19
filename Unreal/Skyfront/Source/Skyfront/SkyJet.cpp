@@ -10,7 +10,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -162,6 +162,7 @@ void ASkyJet::BeginPlay()
             TEXT("/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst")));
         Clouds->SetLayerBottomAltitude(1.65f);
         Clouds->SetLayerHeight(3.1f);
+        Clouds->SetTracingStartMaxDistance(42.f);
         Clouds->SetViewSampleCountScale(.5f);
         Clouds->SetReflectionViewSampleCountScale(.25f);
         Clouds->RegisterComponent();
@@ -220,11 +221,47 @@ void ASkyJet::BeginPlay()
     for(auto& Normal:N) if(!Normal.Normalize()) Normal=FVector::UpVector;
     Land->CreateMeshSection(0,V,I,N,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
     Land->SetMaterial(0,Surface(TEXT("Hills"),Paint({.10f,.16f,.06f})));
-    Box({1200,0,SkyfrontSim::Sea-1},{360000,360000,2},Surface(TEXT("Sea"),Paint({.012f,.106f,.18f})));
+    // Extend the island grid with one offshore ring. Signed depth in UV0
+    // preserves the exact shoreline even where land triangles cross sea level.
+    auto* Water=NewObject<UProceduralMeshComponent>(Field);
+    Water->SetupAttachment(Root);
+    Water->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Water->SetCastShadow(false);
+    Water->RegisterComponent();
+    constexpr int OceanWidth=Width+2;
+    TArray<FVector2D> Depth;
+    TArray<FVector> WaterVertices;
+    Depth.Reserve(OceanWidth*OceanWidth);
+    WaterVertices.Reserve(OceanWidth*OceanWidth);
+    I.Reset();
+    auto OceanAxis=[](int K)->double{
+        if(K<0) return -65000.;
+        if(K>=Width) return 65000.;
+        return K*Spacing-Extent;
+    };
+    for(int X=-1;X<=Width;++X){
+        for(int Y=-1;Y<=Width;++Y){
+            const bool Outer=X<0 || Y<0 || X>=Width || Y>=Width;
+            const double D=Outer?100.:SkyfrontSim::Sea-V[X*Width+Y].Z*.01;
+            Depth.Emplace(D,0);
+            WaterVertices.Emplace((1200+OceanAxis(X))*100,OceanAxis(Y)*100,SkyfrontSim::Sea*100);
+        }
+    }
+    for(int X=0;X<OceanWidth-1;++X){
+        for(int Y=0;Y<OceanWidth-1;++Y){
+            const int A=X*OceanWidth+Y,B=A+OceanWidth;
+            if(Depth[A].X<0 && Depth[A+1].X<0 && Depth[B].X<0 && Depth[B+1].X<0) continue;
+            I.Append({A,A+1,B,B+1,B,A+1});
+        }
+    }
+    N.Init(FVector::UpVector,WaterVertices.Num());
+    Water->CreateMeshSection(0,WaterVertices,I,N,Depth,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+    Water->SetMaterial(0,Surface(TEXT("Sea"),Paint({.012f,.106f,.18f})));
     auto* Haze=NewObject<UExponentialHeightFogComponent>(Field);
     Haze->SetupAttachment(Root);
     Haze->RegisterComponent();
-    Haze->SetFogDensity(.009f);
+    Haze->SetFogDensity(.011f);
+    Haze->SetFogHeightFalloff(.085f);
     Haze->SetStartDistance(20000.f);
     // The Blender meshes have a 16 m crown tip and a buried trunk base.
     auto* Needles=Surface(TEXT("Conifer"),Paint({.025f,.075f,.045f}));
@@ -431,7 +468,13 @@ void ASkyJet::Tick(float Dt)
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
     if(Visual){
         const int Frame=VisualFrame;
-        if(Frame>330 && Frame<=660){
+        const bool AtSea=Frame>2640;
+        if(AtSea){
+            ShowGear=false;
+            const FVector SurfaceEye(120000,450000,4200);
+            View->SetFieldOfView(75.f);
+            View->SetWorldLocationAndRotation(SurfaceEye,FRotator(-11,-18,0));
+        }else if(Frame>330 && Frame<=660){
             ShowGear=false;
             const FVector Air(-145000,156000,96000);
             SetActorLocationAndRotation(Air,FRotator(3,-23,18));
@@ -444,19 +487,19 @@ void ASkyJet::Tick(float Dt)
             const FRotator Angle(-10,Yaw+29,0);
             View->SetWorldLocationAndRotation(P+Angle.RotateVector(FVector(-2130,0,130)),Angle);
         }
-        const int Pass=Flyby?4:1+(Frame-1)/330;
-        const int Local=Frame-(Pass-1)*330;
+        const int Pass=AtSea?5:(Flyby?4:1+(Frame-1)/330);
+        const int Local=AtSea?Frame-2640:Frame-(Pass-1)*330;
         if(Local==120) VisualPass.store(Pass);
-        if(Local==(Flyby?1620:300)){
+        if(Local==(Pass==4?1620:300)){
             VisualPass.store(0);
-            if(Flyby){
+            if(Pass==4){
                 UE_LOG(LogTemp,Display,TEXT("SKYFLY airborne=%d distance=%.1f height=%.1f boost=%.2f"),
                     int(!Failed && !Flight.Grounded),Flight.Distance,Flight.Height,Flight.Boost);
             }
             const FString Label=SceneNames[Pass];
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
-        if(Frame>=2660) FPlatformMisc::RequestExit(false);
+        if(Frame>=2990) FPlatformMisc::RequestExit(false);
     }
     for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)!=ShowGear) Body->SetMeshSectionVisible(Section,ShowGear);
 }

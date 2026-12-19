@@ -13,7 +13,7 @@ New-Item $dir -ItemType Directory -Force | Out-Null
 $metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
-foreach($scene in 'Runway','Coast','Gear','Flyby'){
+foreach($scene in 'Runway','Coast','Gear','Flyby','Sea'){
     $shot=Get-Item "Builds/$scene.png"
     if($shot.LastWriteTime -lt $started -or !($metrics -match "SKYRENDER $scene ")){throw "Fehlende Aufnahme oder Messung $scene"}
     Copy-Item -LiteralPath $shot.FullName -Destination $dir

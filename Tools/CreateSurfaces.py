@@ -6,7 +6,9 @@ assets=ue.EditorAssetLibrary
 folder="/Game/Skyfront/Materials"
 if not assets.does_directory_exist(folder):
     assets.make_directory(folder)
-for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.26)]:
+for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52)]:
+    if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"SeaOnly") and stem!="Sea":
+        continue
     name="M_SF_"+stem
     path=folder+"/"+name
     m=assets.load_asset(path) if assets.does_asset_exist(path) else ue.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,ue.Material,ue.MaterialFactoryNew())
@@ -18,7 +20,7 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.26)]:
     pin.set_editor_property("input_name","Pos")
     pins=[pin]
     if stem=="Sea":
-        for param in ("Clock","Eye"):
+        for param in ("Clock","Eye","Bed"):
             data=ue.CustomInput()
             data.set_editor_property("input_name",param)
             pins.append(data)
@@ -36,6 +38,15 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.26)]:
         eye=lib.create_material_expression(m,ue.MaterialExpressionCameraVectorWS,-920,160)
         assert lib.connect_material_expressions(time,"",custom,"Clock")
         assert lib.connect_material_expressions(eye,"",custom,"Eye")
+        bed=lib.create_material_expression(m,ue.MaterialExpressionTextureCoordinate,-920,310)
+        assert lib.connect_material_expressions(bed,"",custom,"Bed")
+        normal=lib.create_material_expression(m,ue.MaterialExpressionCustom,-480,510)
+        normal.set_editor_property("inputs",pins[:2])
+        normal.set_editor_property("output_type",ue.CustomMaterialOutputType.CMOT_FLOAT3)
+        normal.set_editor_property("code",(src/"Noise.ush").read_text()+"\n"+(src/"SeaNormal.ush").read_text())
+        assert lib.connect_material_expressions(pos,"",normal,"Pos")
+        assert lib.connect_material_expressions(time,"",normal,"Clock")
+        assert lib.connect_material_property(normal,"",ue.MaterialProperty.MP_NORMAL)
     else:
         spec=lib.create_material_expression(m,ue.MaterialExpressionConstant,-390,420)
         spec.set_editor_property("r",.12)

@@ -65,3 +65,6 @@ Tools/TestVisual.ps1 behält Runway und Coast bei. Gear ist eine dritte statisch
 
 ## Wald
 C:\blender.exe -b --python-exit-code 1 -P Blender/Scripts/conifers.py erzeugt FBX und Blender-Datei. Tools/CreateForest.ps1 importiert fehlende Meshes in /Game/Skyfront/Forest und prüft die Höhe in Zentimetern. Vorhandene Meshes bleiben beim Materialdurchlauf erhalten. Bei Geometrieänderungen FBX erneut im Editor importieren. UV0 kodiert die Asthelligkeit und den Übergang zwischen Stamm und Nadeln. Die beiden Baumarten teilen sich das Material. Ein gemeinsamer Zufallsstrom setzt die Baumgruppen, getrennte Zufallsströme variieren Größe, Drehung und Position je Art. Pro Baum wird eine Instanz auf das gleiche Höhenfeld wie die Flugphysik gesetzt.
+
+## Küste und Meer
+Die Wasseroberfläche ist ein eigenes flaches Raster auf −22 m mit der gleichen Zellteilung und Diagonale wie das Gelände. UV0.x enthält die vorzeichenbehaftete Differenz zwischen Meeresspiegel und Geländehöhe in Metern. Flachwasser und Brandung folgen dadurch dem sichtbaren Ufer. Außerhalb der Inselkarte setzt ein Randstreifen die Wasserfläche fort. Sea.ush steuert Farbverlauf und Schaumbänder, SeaNormal.ush die bewegten Oberflächennormalen. Tools/CreateSurfaces.ps1 -SeaOnly erzeugt ausschließlich das Wassermaterial. Sea ist die fünfte Ansicht in TestVisual.ps1 mit 64 m Kameraabstand über dem Meer.
