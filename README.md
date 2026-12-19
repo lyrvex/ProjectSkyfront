@@ -8,13 +8,11 @@ Stell dir vor, du startest von einer Insel. Neben dir setzt ein anderer Jet zur 
 
 ### Dein Einstieg am Mac
 
-1. Nimm die GitHub-Einladung als nodearray an. Installiere Git und Git LFS oder verwende GitHub Desktop. Klone das private Repository mit deinem GitHub-Konto. Für das Terminal mit installiertem Git LFS kannst du diese Befehle verwenden.
+1. Nimm die GitHub-Einladung als nodearray an. Installiere Git oder verwende GitHub Desktop. Klone das private Repository mit deinem GitHub-Konto. Für das Terminal mit installiertem Git kannst du diese Befehle verwenden.
 
 ~~~sh
-git lfs install
 git clone https://github.com/lyrvex/ProjectSkyfront.git
 cd ProjectSkyfront
-git lfs pull
 ~~~
 
 2. Öffne den Ordner ProjectSkyfront in Codex. Für Spielkonzept, Dokumentation und die Arbeit an vorhandenen Blender-Dateien brauchst du keinen Unreal-Build. Für Blender-Dateien brauchst du Blender.
