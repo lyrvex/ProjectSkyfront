@@ -1,0 +1,5 @@
+float2 q=p+Pos.z*float2(.004,.009);
+float grain=s.n(q*2.7)*.4+s.n(q*.76)*.6;
+float3 needles=lerp(float3(.009,.037,.029),float3(.055,.098,.032),Tint);
+float3 bark=float3(.072,.044,.024);
+return lerp(bark,needles,Shade.y)*Shade.x*(.52+.96*grain);

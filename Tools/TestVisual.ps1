@@ -10,7 +10,7 @@ if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))
 New-Item $dir -ItemType Directory -Force | Out-Null
-$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface' | ForEach-Object Line
+$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
 foreach($scene in 'Runway','Coast','Gear','Flyby'){

@@ -226,35 +226,53 @@ void ASkyJet::BeginPlay()
     Haze->RegisterComponent();
     Haze->SetFogDensity(.009f);
     Haze->SetStartDistance(20000.f);
-    auto* PineMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cone.Cone"));
-    FRandomStream Rand(914);
-    for(int Shade=0;Shade<2;Shade++){
+    // The Blender meshes have a 16 m crown tip and a buried trunk base.
+    auto* Needles=Surface(TEXT("Conifer"),Paint({.025f,.075f,.045f}));
+    TSet<FIntPoint> Occupied;
+    for(int Species=0;Species<2;++Species){
+        auto* TreeMesh=LoadObject<UStaticMesh>(nullptr,Species?
+            TEXT("/Game/Skyfront/Forest/Fir.Fir"):TEXT("/Game/Skyfront/Forest/Spruce.Spruce"));
+        if(!TreeMesh){
+            UE_LOG(LogTemp,Error,TEXT("Missing forest mesh %d"),Species);
+            continue;
+        }
         auto* Forest=NewObject<UInstancedStaticMeshComponent>(Field);
         Forest->SetupAttachment(Root);
-        Forest->SetStaticMesh(PineMesh);
-        Forest->SetMaterial(0,Paint(Shade?FLinearColor(.025f,.075f,.045f):FLinearColor(.047f,.102f,.06f)));
+        Forest->SetStaticMesh(TreeMesh);
+        Forest->SetMaterial(0,Needles);
         Forest->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Forest->SetCastShadow(true);
         Forest->SetCullDistances(290000,410000);
+        Forest->InstancingRandomSeed=1581+Species;
         TArray<FTransform> Instances;
-        for(int Grove=0;Grove<260;Grove++){
-            const double GX=Rand.FRandRange(-4000,6800),GY=Rand.FRandRange(-3300,3300);
-            for(int T=0;T<44;T++){
-                const double X=GX+Rand.FRandRange(-180,180),Y=GY+Rand.FRandRange(-130,130);
+        FRandomStream Groves(914),Rand(773+Species);
+        for(int Grove=0;Grove<340;Grove++){
+            const double GX=Groves.FRandRange(-4000,6800),GY=Groves.FRandRange(-3300,3300);
+            const double Radius=Groves.FRandRange(54,184),Aspect=Groves.FRandRange(.45,1.);
+            const double Mature=Groves.FRandRange(13,23);
+            const double Axis=Groves.FRand()*PI;
+            const int Count=Grove%3==Species?132:78;
+            for(int T=0;T<Count;T++){
+                const double Angle=Rand.FRand()*2*PI;
+                // Loose outliers, a meandering centreline and lobed edges avoid circular stands.
+                const double R=Radius*std::sqrt(Rand.FRand())*(T%8==0?2.45:1.);
+                const double U=R*std::cos(Angle)*(1.26+.26*std::cos(Angle*3+Axis));
+                const double W=Aspect*R*std::sin(Angle)+.23*Radius*std::sin(.032*U+Axis);
+                const double X=GX+U*std::cos(Axis)-W*std::sin(Axis);
+                const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
                 if(std::abs(Y)<240) continue;
                 const double Z=SkyfrontSim::GroundAt(X,Y);
-                if(Z<-6 || Z>270) continue;
-                double Tree=Rand.FRandRange(10,24);
-                // Layered, tapered crowns with irregular spacing on slopes.
-                const double WidthFactor=.31+.055*std::sin(X*1.72+Y);
-                for(int Tier=0;Tier<3;Tier++){
-                    double Span=Tree*WidthFactor*(1.-Tier*.22);
-                    double Length=Tree*(.62-.08*Tier);
-                    double BaseZ=Z+Tree*(-.04+Tier*.29);
-                    Instances.Emplace(FQuat::Identity,FVector(X,Y,BaseZ+Length*.5)*100,FVector(Span,Span,Length));
-                }
+                if(Z<-6 || Z>350) continue;
+                const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
+                if(Occupied.Contains(CellKey)) continue;
+                Occupied.Add(CellKey);
+                const double Height=Mature*Rand.FRandRange(.56,1.15)/16.;
+                const double Crown=Height*Rand.FRandRange(.85,1.42);
+                Instances.Emplace(FQuat(FVector::UpVector,Rand.FRand()*2*PI),
+                    FVector(X,Y,Z)*100,FVector(Crown,Crown,Height));
             }
         }
+        UE_LOG(LogTemp,Display,TEXT("SKYFOREST %s instances %d"),*TreeMesh->GetName(),Instances.Num());
         Forest->AddInstances(Instances,false,false,false);
         Forest->RegisterComponent();
     }
