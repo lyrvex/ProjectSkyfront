@@ -1,0 +1,2 @@
+float t=saturate((-XY.x-7.35)*1.45);
+return lerp(float3(.29,.26,.23),float3(.10,.125,.17),t)*(.81+.19*cos(XY.x*55));

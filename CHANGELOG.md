@@ -11,3 +11,4 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · 0.2 Flugmodell und Inselkarte integriert. Regressionstest in UE bestanden.
 19.12.2026 · Wärmere tief stehende Sonne, Himmelslicht, Wolken und Dunst. Vergleichstest für Boden und Küste.
 19.12.2026 · 4 prozedurale Materialien, geglättetes Gelände, gestaffelte Baumkronen, Satteldächer, neue Turmverglasung und Aufsetzzonen. Vergleichstest ohne HUD, Renderthread-Messung mit Median und p95.
+19.12.2026 · SF-22 v2 mit 36 Düsenlamellen, Fahrwerk, gefasten Flächen, getönter Haube und vier eigenen Materialien. Fahrwerk vorläufig unter 25 m über Grund sichtbar. Flugmodell unverändert.

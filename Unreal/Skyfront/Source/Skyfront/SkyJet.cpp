@@ -83,15 +83,26 @@ void ASkyJet::BeginPlay()
     TArray<FVector> V,N;
     TArray<int32> I;
     int32 Index=0;
-    auto Part=[&](float R,float G,float B){
-        N.Init(FVector::ZeroVector,V.Num());
-        for(int32 J=0;J<I.Num();J+=3){
-            FVector Face=FVector::CrossProduct(V[I[J+2]]-V[I[J]],V[I[J+1]]-V[I[J]]).GetSafeNormal();
-            for(int K=0;K<3;++K) N[I[J+K]]+=Face;
+    auto Surface=[](const TCHAR* Name,UMaterialInterface* Fallback){
+        const FString Path=FString::Printf(TEXT("/Game/Skyfront/Materials/M_SF_%s.M_SF_%s"),Name,Name);
+        auto* Asset=LoadObject<UMaterialInterface>(nullptr,*Path);
+        if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
+        return Asset?Asset:Fallback;
+    };
+    auto Part=[&](const TCHAR* Name,const double* Data,int32 Count,const int32* Faces,int32 NumIndices,bool Gear){
+        TArray<FVector2D> XY,ZH,Empty;
+        V.Reset(); N.Reset(); I.Reset();
+        I.Append(Faces,NumIndices);
+        for(int32 J=0;J<Count;J+=6){
+            V.Emplace(Data[J],Data[J+1],Data[J+2]);
+            N.Emplace(Data[J+3],Data[J+4],Data[J+5]);
+            XY.Emplace(Data[J]*.01,Data[J+1]*.01);
+            ZH.Emplace(Data[J+2]*.01,0.);
         }
-        for(auto& Normal:N) Normal.Normalize();
-        Body->CreateMeshSection(Index,V,I,N,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
-        Body->SetMaterial(Index++,Paint({R,G,B}));
+        Body->CreateMeshSection(Index,V,I,N,XY,ZH,Empty,Empty,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+        Body->SetMaterial(Index,Surface(Name,Base));
+        if(Gear) GearSections.Add(Index);
+        ++Index;
     };
 #include "Ghost.inl"
     UWorld* World=GetWorld();
@@ -142,12 +153,6 @@ void ASkyJet::BeginPlay()
     auto* Road=Paint({.055f,.065f,.08f});
 
     auto* Orange=Paint({.95f,.25f,.025f});
-    auto Surface=[](const TCHAR* Name,UMaterialInterface* Fallback){
-        const FString Path=FString::Printf(TEXT("/Game/Skyfront/Materials/M_SF_%s.M_SF_%s"),Name,Name);
-        auto* Asset=LoadObject<UMaterialInterface>(nullptr,*Path);
-        if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
-        return Asset?Asset:Fallback;
-    };
     auto* Land=NewObject<UProceduralMeshComponent>(Field);
     Land->SetupAttachment(Root);
     Land->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -342,7 +347,7 @@ void ASkyJet::Tick(float Dt)
     }
     const double Yaw=FMath::RadiansToDegrees(Heading);
     const FVector P(East*100,North*100,160+Flight.Height*100);
-    // Keep the 8 m tail and 6.7 m half-span clear until the gear is modelled.
+    // Keep the 8 m tail and 6.7 m half-span clear near the ground.
     const double BankLimit=FMath::RadiansToDegrees(std::asin(std::min(1.,(.7+Flight.Height-Ground)/6.7)));
     const double VisibleBank=std::clamp(Bank,-BankLimit,BankLimit);
     const double TailRoom=.78+Flight.Height-Ground-1.6*std::abs(std::sin(FMath::DegreesToRadians(VisibleBank)));
@@ -359,12 +364,14 @@ void ASkyJet::Tick(float Dt)
     FVector Eye=P+Cam.RotateVector(FVector(-2550-310*Pace,0,205));
     Eye.Z=std::max(Eye.Z,300.+100.*SkyfrontSim::GroundAt(Eye.X/100,Eye.Y/100));
     View->SetWorldLocationAndRotation(Eye,Cam);
+    bool ShowGear=Flight.Height-Ground<25.;
     // Opt-in comparison shots. Wall clock includes the frame cap and viewport cost.
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))){
         static int Frame=0;
         static double Start=0;
         ++Frame;
         if(Frame>330){
+            ShowGear=false;
             const FVector Air(-145000,156000,96000);
             SetActorLocationAndRotation(Air,FRotator(3,-23,18));
             const FRotator Angle(-20,-8,3);
@@ -379,6 +386,7 @@ void ASkyJet::Tick(float Dt)
         }
         if(Frame>=680) FPlatformMisc::RequestExit(false);
     }
+    for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)!=ShowGear) Body->SetMeshSectionVisible(Section,ShowGear);
 }
 
 void ASkyHUD::DrawHUD()

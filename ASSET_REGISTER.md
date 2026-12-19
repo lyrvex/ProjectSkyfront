@@ -4,3 +4,5 @@ Die UE-Geometrie der SF-22 wird mit Blender/Scripts/export_ghost.py als Ghost.in
 0.2 · Eigenes prozedurales Gelände in Archipelago.h und SkyJet.cpp, Bäume und Bauten mit UE BasicShapes, keine externen Downloads.
 UE-EngineSky m_SimpleVolumetricCloud_Inst aus installierter UE 5.7.4, Nutzung im UE-Projekt. Keine externen Assets.
 19.12.2026 · M_SF_Runway, M_SF_Apron, M_SF_Hills und M_SF_Sea aus eigenem HLSL in Assets/Materials und Tools/CreateSurfaces.py. Mit UE 5.7 erzeugte lokale Materialien. Keine externen Texturen. Hangar- und Baumgeometrie auf Basis von UE BasicShapes.
+
+19.12.2026 · SF22_v2.blend und SF22_v2.glb mit eigenem Fahrwerk, Düsenlamellen, Kanzelrahmen und Flügelkanten aus der projektspezifischen SF22.blend abgeleitet. Eigene prozedurale Materialien Slate, Carbon, Titanium und Visor einschließlich der Rautenmarkierung. Keine externen Texturen, Markenzeichen oder Modelle hinzugefügt. GLB enthält nur die Blender-Grundmaterialien.
