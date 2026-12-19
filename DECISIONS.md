@@ -1,11 +1,7 @@
-D für Quelldaten, Engine und Werkzeuge. Lokales Git mit LFS für Binärdateien. C++-Build-Tools separat wegen defektem Community-Eintrag. Erstes Grafikprofil für die GTX 1070 mit 1080p, konventionellen Schatten und ohne Lumen. 60 FPS sind ein Messziel.
+# Projektentscheidungen
 
-Steam als möglichen Vertriebsweg für Project Skyfront offenhalten. Die Entscheidung über eine Veröffentlichung steht noch aus.
-
-Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
-
-19.12.2026 · Die normale Maussteuerung behält den Senkrechtflug bei vollem Ausschlag. L aktiviert zusätzlich eine kontinuierliche Nickrate. Der freie Blick ist in beiden Kameras nur während der rechten Maustaste aktiv. Das erlaubt den Blickwechsel bei gleichbleibendem Steuerbefehl. Die Außengeometrie und die Pilotensicht bleiben getrennte Blender-Modelle, damit Instrumentendetails nur im Cockpit gezeichnet werden müssen.
-
-19.12.2026 · Das neue Modell orientiert sich auf Wunsch des Nutzers an der F/A-18E. Das ältere Modell und dessen Quelldateien bleiben erhalten. Die volle Mauseingabe bewirkt kontinuierliches Nicken durch die Senkrechte. Wegen zu schneller Richtungswechsel begrenzen wir Rollbeschleunigung und Rollrate und prüfen beide unteren Diagonalen im Spiel. Der Nutzerclip dient zur visuellen und zeitlichen Orientierung. Es wurden keine Dateien aus dem Referenzspiel übernommen.
-
-19.12.2026 · Der Pilot kann in beliebiger Schräglage aufhören zu rollen. Deshalb zentriert die Leertaste den virtuellen Steuerknüppel und lässt die Drehung auslaufen. Ein automatisches Aufrichten der Tragflächen würde das gezielte Halten der Rückenlage verhindern.
+- **Fluggefühl** – Maus und Tastatur sollen für alle Grundmanöver ausreichen. Zentrieren lässt die Drehung auslaufen. So bleibt auch Rückenflug möglich. Der Jet kann durch anhaltendes Ziehen einen Looping fliegen.
+- **Flugzeug** – Der einsitzige Naval E orientiert sich an der F/A-18E. Außenmodell und Pilotensicht bleiben getrennt, damit feine Instrumentendetails nur im Cockpit gezeichnet werden müssen. Die frühere SF-22 bleibt mit ihren Quelldateien erhalten.
+- **Grafik** – Das erste Windows-Profil nutzt DirectX 11 und konventionelle Schatten. Ziel sind stabile 60 FPS in Full HD auf der [Testhardware](HARDWARE.md).
+- **Werkzeuge** – Modelle bevorzugt lokal in Blender erstellen. Die Binärdateien liegen direkt in Git, damit sich das Projekt ohne zusätzliche LFS-Einrichtung klonen lässt.
+- **Veröffentlichung** – Steam bleibt eine Option. Vor einer Entscheidung Kosten, Nutzungsrechte und einen Windows-Build auf einem sauberen System prüfen. Ausgaben und Veröffentlichung separat freigeben lassen.

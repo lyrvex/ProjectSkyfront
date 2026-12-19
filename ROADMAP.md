@@ -1,89 +1,16 @@
-# 19. Entwicklungsphasen
+# Roadmap
 
-## Phase 0 – Einrichtung
+Der erste Meilenstein ist eine vollständige, von Hand geflogene Platzrunde. Die [nächsten Aufgaben](NEXT_TASKS.md) beschreiben den Weg dorthin.
 
-- Computer überprüfen
-- Software überprüfen
-- Fehlende Entwicklungswerkzeuge einrichten
-- Unreal Engine installieren
-- Projektordner erstellen
-- Git einrichten
-- Dokumentation erstellen
-- Testprojekt kompilieren
+| Phase | Ziel | Stand |
+| --- | --- | --- |
+| 0 · Einrichtung | Unreal, C++, Blender und Git | Windows eingerichtet |
+| 1 · Freier Flug | Start, Manöver und Landung | Automatischer Geradeausflug bestanden |
+| 2 · Flugzeug | Detailliertes Modell, Cockpit, bewegliche Teile und Ton | Naval E in Arbeit |
+| 3 · Simulation | Treibstoff, Wetter, Schäden und Instrumente | Geplant |
+| 4 · Spielwelt | KI-Verkehr, weitere Flugplätze und Missionen | Geplant |
+| 5 · Kampagne | Fraktionen, Nachschub und speicherbare Welt | Langfristiges Ziel |
+| 6 · Mehrspieler | Koop, Server und synchronisierte Spielwelt | Langfristiges Ziel |
+| 7 · Veröffentlichung | Tutorials, Leistung, Tests und Lizenzprüfung | Offen |
 
-## Phase 1 – Erster fliegender Prototyp
-
-- Einfaches Jet-Modell
-- Testlandschaft
-- Landebahn
-- Flugphysik
-- Schubsteuerung
-- Rollen, Nicken und Gieren
-- Verfolgerkamera
-- Geschwindigkeitsanzeige
-- Höhenanzeige
-- Start und Landung
-- Neustartfunktion
-
-## Phase 2 – Erstes detailliertes Flugzeug
-
-- Hochwertiges Blender-Modell
-- Cockpit
-- Fahrwerk
-- Steuerflächen
-- Materialien
-- Texturen
-- Triebwerksanimationen
-- Soundeffekte
-
-## Phase 3 – Erweiterte Simulation
-
-- Verbessertes Flugmodell
-- Treibstoffsystem
-- Schadensmodell
-- Wetter
-- Cockpitinstrumente
-- Warnsysteme
-
-## Phase 4 – Spielwelt und KI
-
-- Erste größere Landschaft
-- Mehrere Flugplätze
-- KI-Flugzeuge
-- Bodenfahrzeuge
-- Dynamische Missionen
-- Spielinterne Kampfsysteme
-
-## Phase 5 – Dynamische Kampagne
-
-- Fraktionen
-- Ressourcen
-- Nachschub
-- Frontlinien
-- Persistente Spielwelt
-- Speichern und Laden
-
-## Phase 6 – Multiplayer
-
-- Netzwerkreplikation
-- Koop-Modus
-- Serververwaltung
-- Synchronisierung der Spielwelt
-- Netzwerkoptimierung
-
-## Phase 7 – Veröffentlichung
-
-- Hauptmenü
-- Einstellungen
-- Tutorials
-- Performanceoptimierung
-- Fehlerbehebung
-- Lizenzprüfung aller verwendeten Inhalte
-- Veröffentlichungsvorbereitung
-
----
-
-
-
-## Option für Phase 7 – Steam
-Vor einer Entscheidung über Steam die dann geltenden Anforderungen und Kosten prüfen, die Rechte an allen Inhalten klären und eine Windows-Version auf einem sauberen System testen. Veröffentlichung und Ausgaben separat freigeben lassen.
+[Spielkonzept](GAME_DESIGN.md) · [Projektentscheidungen](DECISIONS.md)

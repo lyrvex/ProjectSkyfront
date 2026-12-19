@@ -1,10 +1,22 @@
+# Unreal Engine
 Binaries/
 Intermediate/
 Saved/
 DerivedDataCache/
+
+# Lokale Werkzeuge
 .vs/
 *.sln
+*.xcodeproj/
+*.xcworkspace/
 *.blend[0-9]*
-Builds/*
-Exports/*
-!.gitkeep
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Ausgaben der Build-, Test- und Exportskripte
+/Builds/*
+!/Builds/.gitkeep
+/Exports/*
+!/Exports/.gitkeep

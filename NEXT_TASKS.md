@@ -1,44 +1,17 @@
-# Skyfront 0.2 · Nachtarbeit 19.12.2026
-Stand bei jedem Lauf zuerst prüfen. Keine parallelen Builds. Projekt auf D, Tools/BuildEditor.ps1 und Tools/TestFlight.ps1 nutzen. Nur die eigene für Tests gestartete Spielinstanz nach der Prüfung schließen. UE-Live-Coding kann sonst die nächste Kompilierung blockieren. Im Spiel keine fremden Sitzungen beenden. Das Ende der Nachtarbeit ist 11:00 Uhr Europe/Berlin.
+# Nächste Aufgaben
 
-1. Vorrang bis 11:00 hat realistischere Grafik mit Nuclear Option als visueller Referenz. Erst Himmel, Licht, Schatten, Oberflächen, Bäume, Meer und SF-22 verbessern. Szenen am Boden und im Flug vergleichen, FPS messen. Sound und KI erst nach der Grafik. Flug und Karte überprüfen. Auch automatischen Kurvenflug, Höhenwarnung, Orientierung zur Startbahn und Kamera testen. Grafikprofil auf GTX 1070 messen.
-2. SF-22 aus Blender weiterentwickeln. Fahrwerk mit G und Landebedingungen, bewegliche Steuerflächen, Nachbrennerdarstellung und Kondensstreifen. Modell vor Änderungen sichern. Boden- und Objektkollision prüfen.
-3. Landschaft mit Küstendetails, Wolken und besseren Materialien ausbauen. Performance vergleichen.
-4. Eigenen Triebwerks- und Windton entwickeln, Startskript erst nach Test auf Ton umstellen. Cockpitansicht per C mit Flugdaten.
-5. Wenn der Flug stabil bleibt, erste friedliche KI-Platzrunde und Trainingsmission. Details in Documentation/Projektuebergabe.md. Offene Aufgaben nach Priorität abarbeiten. Vor dem Ende geprüfte Änderungen, Grenzen und nächsten Einstieg dokumentieren.
+## Als Nächstes testen
 
-Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gelände, Rollfeld, Meer, Vegetation und Grafikmessung sind im zweiten Durchgang. Nächster Schwerpunkt SF-22. Zuerst Materialien in SkyJet.cpp vom jetzigen hellen Grundmaterial trennen, eigene matte dunkelgraue Hülle, metallische Düsen, reflektierende getönte Kanzel, eigene Markierungen. Tools/CreateSurfaces.py erzeugt über den Unreal-Python-Commandlet Materialien aus HLSL. Für den Jet lokale Koordinaten oder UVs einsetzen, keine im Flug wandernden Weltkoordinaten. Aktualisiere das Blender-Modell auf einer neuen Version und sichere die erste. Details an Düsen, Flächen und Fahrwerk. Anschließend Vegetation mit echten Baumkronen, Oberflächen aus der Nähe und einen bewegten Leistungsvergleich verbessern. Tools/TestVisual.ps1 sichert neue Vergleichsbilder selbst. Das nächste Ergebnis mit beiden Kameras ansehen, danach Regressionstest per Tools/TestFlight.ps1.
-07:05 · SF22_v2 und Materialien im Spiel. Nächster Schritt ist eine zusätzliche bodennahe Seitenkamera in Tools/TestVisual.ps1 und SkyJet.cpp für Radkontakt und Kanzel, dann Triebwerksglühen mit Flight.Boost und bewegter Flugtest samt FPS. Die beiden bisherigen Vergleichskameras erhalten. Meereshorizont, Flügelkanten, Lackhelligkeit, Bewuchs und Hangars nacharbeiten. Blender/Scripts/ghost_v2.py ersetzt den alten Exporter für Version 2.
-07:24 · Als Nächstes Vegetation im Flyby verbessern. In SkyJet.cpp sind zwei instanzierte Gruppen aus je drei Kegeln pro Baum. Eigene unregelmäßige Nadelbaumkronen mit Stämmen, Variationen und dichteren Gruppen einbauen und die vier Kameras vergleichen. Dann Meereshorizont in Coast, Lackhelligkeit und Hangar-/Bahndetails. Tools/TestVisual.ps1 enthält jetzt Gear und Flyby.
-07:43 · Bewuchs aktualisiert. Als Nächstes das Meer und den Horizont in Coast korrigieren. Vergleich in Builds/Visual/20261219-074213. Sichtbare helle Unterbrechungen am oberen Rand der Wasserfläche untersuchen. Wasser wirkt sehr glatt. Danach Gelände aus Bodennähe, Bahn und Hangars sowie Lackhelligkeit und Geometrie der SF-22 prüfen.
-08:03 · Nächster Schwerpunkt Bahn und Hangars aus der Nähe. Zusätzliche feste Kamera vor dem Vorfeld, Giebel und Fassaden prüfen, Markierungen, Beleuchtung und Randdetails verfeinern. Dann SF-22-Lackhelligkeit und Geometrie, Gelände im Tiefflug und längere Leistungsmessung. Vergleichsstand Builds/Visual/20261219-080217 mit fünf Ansichten.
-08:28 · Als Nächstes Lackhelligkeit, Kanzel und Geometrie der SF-22 aus der Nähe prüfen. Vergleich Builds/Visual/20261219-082719. In Gear sind noch kantige Übergänge am Rumpf zu erkennen, auf der Bahn wirkt die Oberseite fast weiß. Anschließend Untergrund und Gelände im Tiefflug sowie längeren Leistungstest in 1080p angehen. Vor 11 Uhr geprüfte Vergleichsbilder und Projektstart für den Nutzer bereitstellen.
-08:44 · Nächster Schritt längere Messung in 1920×1080 auf der GTX 1070. Tools/TestVisual.ps1 mit wählbarer Auflösung und längerem bewegten Test erweitern. Tatsächliche Screenshotgröße prüfen und p99 sowie langsame Frames erfassen. Sieben Vergleichskameras erhalten, Stand Builds/Visual/20261219-084229. Dann Boden und Umgebung im Tiefflug verbessern. Vor 11 Uhr geprüfte Vergleichsbilder und Startanleitung für den Nutzer bereitstellen.
-09:07 · Vergleichsarchiv Builds/Visual/20261219-090440. Als Nächstes Bodenansicht und tatsächlich sichtbares HUD im normalen Spiel prüfen. Bewegtes Fahrwerk statt Umschalten, sichtbare Steuerflächen und weicherer Übergang zwischen Wald und Gras sind noch offen. Flugmodell erhalten. Startanleitung und geprüfte Screenshots vor 11 Uhr im Ausgabeverzeichnis bereitstellen. Für den Abschluss auf deutsche Uhrzeit achten.
-09:25 · HUD getestet. Nächster Schritt animiertes Fahrwerk statt Umschalten, dabei automatische Landung und Steuereingaben erhalten. Danach ggf. bewegliche Steuerflächen und Umgebungsdetails, rechtzeitig aktuelle geprüfte Screenshots und Anleitung ins Ausgabeverzeichnis. Referenzen Builds/Visual/20261219-090440 und 20261219-092412. Grafik ohne HUD über TestVisual.ps1 -Height 1080 -Orbit, mit HUD separat -Height 1080 -Hud.
-19.12.2026 · Nach dem Steuerungsupdate die Übergänge beim manuellen Landeanflug und beim Abfangen aus dem Sturzflug beurteilen. Referenz für Kurve und Steilflug unter Builds/Visual/20261219-150821.
-19.12.2026 · Videoreferenz in GAME_DESIGN.md. Als Nächstes das Ziehen bei großer Querneigung um die Querachse des Jets erproben und Kurs, Höhe und Tempo messen. Cockpitansicht separat von der mitrollenden Verfolgerkamera entwickeln.
-19.12.2026 · Innenraum anhand Builds/Visual/20261219-152249/CockpitHUD.png in Blender ausarbeiten. Seitliche Rahmenanschlüsse und Displayeinfassungen zuerst. Vor Loopings Fluglage von der horizontalen Geschwindigkeit entkoppeln. Freie Kamera als separaten Modus vorsehen.
+1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch ein anderes Seitenverhältnis prüfen.
+2. **Ton und Einstellungen** – Zwischen Cockpit und Außenansicht wechseln. Nachbrenner, Bodenwarnung und Landung anhören. Lautstärke, Maustempo und Renderauflösung ändern und nach einem Neustart kontrollieren.
+3. **Platzrunde** – Start, Kurve und Landung in einer Sitzung fliegen. Kleine Ausschläge, den Wechsel in die Rückenlage, den freien Blick und das Abfangen bei geringer Geschwindigkeit beurteilen. Bei Änderungen am Nickverhalten die Szenen `BankEntry` bis `BankRecover` vergleichen.
+4. **macOS** – Den aktuellen Stand von `main` mit Xcode und UE 5.7.4 kompilieren. Shader, Spielstart und Eingaben prüfen. Ergebnis in [Issue #1](https://github.com/lyrvex/ProjectSkyfront/issues/1) dokumentieren. Die DMG für 0.3 separat aus einer beschreibbaren Kopie testen.
 
-19.12.2026 · Nächster manueller Test mit C, rechter Maustaste, Rad und L im regulären Spiel. Dabei Energiebilanz beim Looping, Rückkehr aus dem freien Blick und Lesbarkeit bei anderen Seitenverhältnissen prüfen. Weitere Detailarbeit an Cockpitbeschriftung, beweglichen Steuerflächen, Wäldern und Wolken. Vor Veröffentlichung einen gepackten Build einschließlich Station.bin und dynamisch geladener Materialien überprüfen.
+## Danach
 
-## Aktuell · 19.12.2026 nach Naval E
-1. Im regulären Spiel kleine Ausschläge und das Abfangen aus dem Kurvenflug bei unterschiedlichen Geschwindigkeiten erproben. Dazu die Messungen unter Builds/Visual/20261219-173420 als Ausgangspunkt nutzen.
-2. Querruder und Vorflügel getrennt animieren. Details an den Flügelwurzeln, Spiegeln, Instrumenten und am Übergang von Haube zu Rumpf nacharbeiten. Den unteren Rand des Rettungspfeils höher setzen.
-3. Geländemuster und Bewölkung abwechslungsreicher machen. Vor Veröffentlichung einen gepackten Build mit beiden FlightData-Dateien und allen dynamisch geladenen Materialien prüfen. Rechte für Beschriftungen prüfen.
+- Landeklappen und Seitenruder mit eigenen Scharnieren animieren. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
+- Gebäude- und Baumkollisionen untersuchen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
+- Bei stabilem Flug eine erste KI-Platzrunde und eine Trainingsmission erproben.
+- Vor einer Veröffentlichung beide Flugdatendateien und dynamisch geladene Materialien im Paket testen. Die offenen Rechte im [Asset-Register](ASSET_REGISTER.md) klären.
 
-19.12.2026 · Für weitere Rückmeldungen zum Nickverhalten den Test BankEntry, BankPush, BankHold und BankRecover verwenden. Die 50-%-Empfindlichkeit ist Teil der Testsequenz. Im Spiel bleibt die Empfindlichkeit per Mausrad verstellbar. Vor weiteren Änderungen die reale Mauseingabe mit dem Ablauf vergleichen.
-
-19.12.2026 · Rollenprüfung unter Builds/Visual/20261219-183358. Bei weiteren Änderungen den Wechsel zwischen Normalflug und Rückenlage in beiden Rollrichtungen und das Ziehen in Rückenlage prüfen. Bei Änderungen am Landeanflug den Bodenübergang nach einer halben Schleife mit anschließender halber Rolle mitprüfen.
-
-19.12.2026 · Dämpfung und Flügelmechanik eingebaut. Als Nächstes Landeklappen und Seitenruder mit eigenen Scharnieren ausarbeiten. Danach Kabinenbeschriftung und Details an den Flügelwurzeln weiter verbessern.
-
-19.12.2026 · Teamaufgabe auf macOS. Werkzeuge und Plattformabhängigkeiten prüfen und ersten Editor-Build dokumentieren.
-
-Auf macOS Skyfront.command aus dem Klon starten, Kompilierung, Shader, Spielstart und Steuerung prüfen und Ergebnis in Issue 1 dokumentieren.
-
-Mac-Test aus einer beschreibbaren Kopie des DMG-Inhalts durchführen.
-
-20.12.2026 · Menü mit echter Maus und Tastatur testen, insbesondere Fokuswechsel, Neustart und Beenden. Auf dem Mac aktuellen main verwenden. Die DMG ebedf49 ist älter als das Menü.
-
-20.12.2026 · 0.3 auf Windows und Mac manuell anhören. Beim Wechsel mit C und Shift sowie bei Bodenwarnung und Landung die Balance beurteilen. Speichern und Laden der Einstellungen prüfen. Danach Landeklappen und Seitenruder animieren.
+[Prüfbefehle](Documentation/Projektuebergabe.md) · [Roadmap](ROADMAP.md)

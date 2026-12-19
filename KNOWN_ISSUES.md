@@ -1,34 +1,22 @@
-Visual Studio Community wird von vswhere nur mit -all gefunden. Installationsordner fehlt. C hat wenig freien Speicher. Engine-Cache vor erstem Editorstart prüfen.
-UE 5.7.4 auf D:\GameDev\UnrealEngine\UE_5.7 vorgesehen. Epic meldet beim Abruf der Installationsdaten SDMeta download failed und HTTP-Timeout nach 30 Sekunden. Nach Launcher-Neustart erneut versucht.
-Timeout überwunden. Epic lädt UE 5.7.4 auf D herunter.
-Landebahn und Landschaft sind Platzhalter ohne Objektkollision. Verlassen der Karte oder Bodenkontakt außerhalb der Bahn erfordert R. Noch keine Räder, kein Sound, kein Cockpit. Keine echte 6-DoF-Physik. Bei Speichermangel andere Programme manuell schließen. Kompilierung nutzt NoPCHs und einen parallelen Auftrag.
-0.2 · Inselkarte und Bewuchs ersetzen die 5-km-Fläche. Kontakt mit Terrain beendet den Versuch, Bäume und Gebäude sind weiterhin ohne Kollision. Meer statisch, Nachbrenner bisher nur Schub und Anzeige. 60 FPS nicht verifiziert.
-Grafiktest zeigt kantige Bergflächen, kegelförmige Bäume, glatte Bahn und Jet ohne Details. Zielrealismus noch offen. Testmodus SkyVisual zeigt HUD der Bodenposition auch im Luftbild.
-19.12.2026 · Zum Grafiktest 02:43 sind die vorigen Hinweise zu Test-HUD, flachen Dreiecksfarben und fehlendem Oberflächenmaterial überholt. Wasser bewegt sich nur im Shader. Baumkronen, Hangargiebel, Triebwerke und Cockpit bleiben erkennbar vereinfacht. Bahn wirkt bei flachem Blickwinkel noch sehr hell. Oberflächen sind im Entwicklungsmodus geprüft, Packaging steht aus.
-07:05 · Fahrwerk schaltet rein optisch bei 25 m, ohne Animation oder G-Eingabe. Bodenkontakt der Räder in Heckansicht verdeckt. Kanzel undurchsichtig, Lack bei Sonne noch hell. Einzelne helle Punkte an Flügelkanten und eine unruhige helle Linie am Meereshorizont in der Luftaufnahme. Nachbrennerlicht fehlt.
-07:24 · Sichtprüfung Gear zeigt Kontakt der drei Reifen im Stand. Federung und animiertes Einfahren fehlen. Düsen emittieren jetzt Licht im Material, ohne Lichtquelle für die Umgebung oder Hitzeflimmern. Kegelförmige Bäume fallen im Überflug besonders auf.
-07:43 · Drei Kegel je Baum wurden durch zwei eigene Nadelbaumarten mit instanzierten Kronen und Stämmen ersetzt. Keine Kollision mit Vegetation. Im Tiefflug fehlen noch Unterholz und kleinräumige Bodenstrukturen.
-08:03 · In Coast ist der Horizont durchgehend. In Sea sind an der Küste noch gerade Teilstücke durch das 100-m-Raster erkennbar. Wassergeometrie bleibt flach. Wellendarstellung und Brandung sind Materialeffekte.
-08:28 · Hallen bleiben geschlossene Außenmodelle ohne Kollision. Leuchtflächen ohne dynamische Ausleuchtung. Beim ersten Start nach Materialänderungen waren zeitweise Ersatzmaterialien zu sehen. Für den Grafiktest wurde eine Wartephase eingebaut. Regulärer Spielstart nach kaltem Shader-Cache noch zu prüfen.
-08:44 · Kanzel ist jetzt durchsichtig. Keine Pilotenfigur, Instrumente und Schalter nur für die Außenansicht modelliert. Haubenspitze und Einläufe wirken im Nahbild noch kantig. Keine Cockpitsteuerung.
-09:07 · Im ersten 1080p-Rundflug traten fünf langsame Renderintervalle auf, im zweiten keine. Trotz t.MaxFPS=60 im Projekt waren die automatischen Tests schneller. Das tatsächliche Limit im normalen Spiel ist noch zu prüfen. Am Bergkamm ist das Höhenraster weiterhin geometrisch sichtbar.
-09:25 · HUD im Test mit Standardkamera und automatisch vorgegebenen Eingaben geprüft. Die Peilung zeigt die Bahnmitte, keine Anfluglinie. Große Ziffern wirken bei 1080p etwas weich. Die HUD-Tests liefen oberhalb von 60 FPS. Eine manuelle Sitzung ohne Testparameter steht aus.
-19.12.2026 · Die Flugassistenz endet bei ±90° Flugbahnwinkel. Loopings sind damit noch nicht möglich. Der Wechsel zwischen flachem Bodenflug und freier Flugbahnsteuerung kann spürbar sein. Die Tests verwenden simulierte Mauseingaben.
-19.12.2026 · Cockpit ist ein Prototyp mit einfachen Grundkörpern und auf die Einbauposition projizierten Anzeigen. Die Schalter sind Attrappen. Kleine Lücken am seitlichen Scheibenrahmen, keine freie Kopfbewegung. Der Grafiktest deckt das Umschalten per Testcode in 1280 × 720 ab. Tastendruck und andere Seitenverhältnisse bleiben manuell zu prüfen.
+# Bekannte Probleme
 
-19.12.2026 · Die früheren Grenzen bei 90° und die fehlende freie Kamera sind mit L und der rechten Maustaste für diese Fassung überholt. Die Flugassistenz simuliert Loopings über den Flugbahnwinkel. Keine vollständige Sechs-Freiheitsgrade-Simulation, keine freien Fassrollen. Bei Loslassen von L in Rückenlage zieht die Hilfe weiter durch die untere Hälfte. Die Bodenhöhe wird dabei nicht automatisch abgefangen.
-Das Cockpit besitzt drei funktionierende Anzeigen. Schalter, untere Rundanzeige und Nebeninstrumente sind optisch. Die Anzeigen sind auf Bildschirmkoordinaten projiziert, bei sehr schrägem Blick kann Text verzerrt wirken. Kondensation ist rein visuell. Felder noch rasterförmig, Straßen ohne Verkehr. Die Wolken, Vegetation und Oberflächen erreichen noch nicht durchgehend den Detailgrad des Referenzclips. Kein Steam-Build getestet.
+## Im Flug
 
-## 19.12.2026 · Aktuell für Naval E
-Frühere Hinweise auf die Taste L sind überholt. Die Querneigung hat einen Sollwert bis 76°, es gibt keine freie Fassrolle. Steuerung mit Flugassistenz und zwei vereinfachten Flugmodellen. Der Übergang nahe der Landebahn und das Abfangen bei geringer Geschwindigkeit erfordern weitere Erprobung. Die automatische Ausrichtung kann in Rückenlage bleiben. Kein automatischer Bodenschutz.
-Die Darstellung orientiert sich an Fotos. Cockpitschalter und Spiegel sind optisch, Instrumententext ist projiziert, die Haube reflektiert einen angenäherten Himmel. Der Flügelansatz verdeckt aus einzelnen Winkeln den unteren Rand des Rettungspfeils. Leere Träger und Tank sind rein optisch. Keine Erprobung als gepackte Steam-Fassung.
+- Bäume und Gebäude haben keine Kollision. Bodenkontakt außerhalb der Bahn und das Verlassen der Karte beenden den Versuch. Mit **R** neu starten.
+- Die Flughilfe fängt den Jet vor dem Gelände nicht ab. Beim Wechsel durch die Senkrechte kann die Kursanzeige um 180° springen.
+- Die Peilung zeigt zur Bahnmitte. Für eine Landung muss der Jet von Hand entlang der Bahn ausgerichtet werden.
+- Cockpitschalter und Spiegel sind Attrappen. Bei schrägem Blick kann der projizierte Text auf den Anzeigen verzerrt wirken.
 
-19.12.2026 · Die starre Nase in der Steilkurve ist im reproduzierten Fall behoben. Die Eingaben wurden aus sichtbaren Zeigerpositionen nachgestellt. Die tatsächlichen Rohdaten der Maus liegen nicht vor. Das Modell hat weiterhin eine assistierte Querneigung, der Jet kann bei vorhandener Steiggeschwindigkeit nach einer Abwärtseingabe zunächst noch steigen.
+## Grenzen des Prototyps
 
-19.12.2026 · Die alte Rollgrenze gilt nicht mehr. Die Steuerung ist eine Annäherung mit Stabilisierung der Flugbahn. Widerstand und Reaktion sind nicht mit Messdaten der F/A-18E kalibriert. Die Kursanzeige kann sich beim Überqueren der Senkrechten um 180° ändern. Der Horizont und die Verfolgerkamera folgen der tatsächlichen räumlichen Drehung. Flügelkontakt nahe der Bahn wird vereinfacht über die Spannweite geprüft.
+- Das Flugmodell ist vereinfacht. Der Übergang vom freien Flug zum bodennahen Anflug braucht weitere Tests. Fahrwerk und Steuerflächen haben keine eigene Kraftberechnung.
+- Beim Laden trat vor dem ersten Spielton einmal ein leerer Audiopuffer auf. Im restlichen Testprotokoll trat der Fehler nicht erneut auf.
+- Die Pause hält die Flugbewegung an. Die Grafikkarte rendert die Szene weiter.
+- Am Bergkamm und an der Küste ist das Geländeraster stellenweise sichtbar. Wellen und Brandung verändern nur das Material.
+- Nach Materialänderungen waren beim ersten Laden vorübergehend Ersatzmaterialien sichtbar. Der Grafiktest wartet auf die Shader. Der normale Kaltstart ist noch zu prüfen.
 
-19.12.2026 · Die Dämpfung ist eine eigene Abstimmung, per Testeingaben in Unreal geprüft. Die neuen Flügelflächen zeigen die Ausschläge optisch. Die Luftkräfte des Flugmodells werden nicht einzeln an jeder Fläche simuliert.
+## Ausstehende Prüfungen
 
-20.12.2026 · Menütest simuliert die Auswahl intern. Echte Maus, Tastatur, macOS und abweichende Seitenverhältnisse bleiben zu prüfen. Die Pause hält die Flugbewegung an, die Welt wird weiter gerendert.
+Die bisherigen Tests belegen keine dauerhaft stabilen 60 FPS im normalen Spiel. Die Menütests simulieren die Auswahl und schreiben keine Einstellungen auf die Festplatte. Ein echter Mac-Test und die Prüfung eines gepackten Builds stehen aus.
 
-20.12.2026 · Der Mixer meldete beim Laden vor dem ersten Spielton einmal einen leeren Audiopuffer. Klang über Lautsprecher, gespeicherte Einstellungen nach Neustart und Mac-Build sind noch manuell zu prüfen. Der Menütest ändert keine lokalen Einstellungsdateien.
+[Offene Aufgaben](NEXT_TASKS.md) · [Bisherige Tests](PROJECT_STATUS.md)
