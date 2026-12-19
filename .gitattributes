@@ -5,3 +5,4 @@
 *.uasset binary
 *.umap binary
 *.wav binary
+*.command text eol=lf

@@ -16,7 +16,26 @@ cd ProjectSkyfront
 ~~~
 
 2. Öffne den Ordner ProjectSkyfront in Codex. Für Spielkonzept, Dokumentation und die Arbeit an vorhandenen Blender-Dateien brauchst du keinen Unreal-Build. Für Blender-Dateien brauchst du Blender.
-3. Für einen ersten Mac-Build brauchst du eine passende Unreal-5.7-Installation (bei uns 5.7.4) und Xcode. Das C++-Projekt liegt unter Unreal/Skyfront/Skyfront.uproject. Die Windows-Startdatei, DX11 und die bisherigen Build-Skripte sind für den Windows-PC ausgelegt. Ein Mac-Build ist noch ungeprüft.
+3. Installiere Unreal Engine 5.7.4 und Xcode. Öffne Xcode einmal und schließe die Einrichtung ab.
+
+### Skyfront auf dem Mac starten
+
+Doppelklicke im geklonten Projektordner auf **Skyfront.command**. Beim ersten Start kann das Kompilieren und Laden der Shader länger dauern. Das Terminal zeigt den Fortschritt. Der Starter prüft bei jedem Start den Build und startet nach erfolgreicher Kompilierung das Spiel im Fenster ohne Ton.
+
+Falls die Datei kein Ausführungsrecht hat, im Projektordner im Terminal ausführen:
+
+~~~sh
+chmod +x Skyfront.command
+./Skyfront.command
+~~~
+
+Bei einer eigenen Engine-Installation den Pfad zum Ordner mit dem Unterordner Engine anpassen:
+
+~~~sh
+UE_ROOT="/Volumes/Spiele/Epic Games/UE_5.7" ./Skyfront.command
+~~~
+
+Der Ablauf ist mit simulierten Werkzeugen geprüft. Ein echter Mac-Test steht aus. Bitte das Ergebnis in [Aufgabe 1](https://github.com/lyrvex/ProjectSkyfront/issues/1) festhalten.
 
 **Erster Auftrag für dein Codex**
 

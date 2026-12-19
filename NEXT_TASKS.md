@@ -34,3 +34,5 @@ Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gel�
 19.12.2026 · Dämpfung und Flügelmechanik eingebaut. Als Nächstes Landeklappen und Seitenruder mit eigenen Scharnieren ausarbeiten. Danach Kabinenbeschriftung und Details an den Flügelwurzeln weiter verbessern.
 
 19.12.2026 · Teamaufgabe auf macOS. Werkzeuge und Plattformabhängigkeiten prüfen und ersten Editor-Build dokumentieren.
+
+Auf macOS Skyfront.command aus dem Klon starten, Kompilierung, Shader, Spielstart und Steuerung prüfen und Ergebnis in Issue 1 dokumentieren.
