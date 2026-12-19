@@ -1032,10 +1032,6 @@ void ASkyHUD::DrawHUD()
         }
         DrawText(Text,Color,X-TW*.5f,Y,nullptr,Size*S);
     };
-    auto Panel=[&](float X,float Y,float Width,float Height){
-        DrawRect(Ink,X,Y,Width*S,Height*S);
-        DrawRect(Mint,X,Y,2*S,Height*S);
-    };
     const double Altitude=F.Height-Jet->Ground;
     const double Distance=std::hypot(Jet->East-1200,Jet->North);
     const double Heading=FMath::RadiansToDegrees(Jet->Heading)+(F.Speed<0.?180.:0.);
@@ -1151,63 +1147,147 @@ void ASkyHUD::DrawHUD()
             Caption(FString::Printf(TEXT("%+.1f m/s"),F.Climb),CX+198*S,Mid+10*S,.94f,Phosphor,true);
         }
     }else{
-    // Heading in the simulation's coordinate system. Amber points to runway centre.
-    DrawRect(Ink,CX-178*S,18*S,356*S,51*S);
-    const int First=FMath::FloorToInt(Heading/5.);
-    for(int K=First-8;K<=First+8;++K){
-        const float Offset=float(K*5-Heading)*4.2f;
-        if(FMath::Abs(Offset)>161) continue;
-        const bool Major=K%2==0;
-        DrawRect(Soft,CX+Offset*S,23*S,1.3f*S,(Major?10:5)*S);
-        if(Major && FMath::Abs(Offset)>34)
-            Caption(FString::Printf(TEXT("%03d"),Wrap(K*5)),CX+Offset*S,36*S,.92f,Soft,true);
-    }
-    DrawRect({.017f,.105f,.105f,1},CX-23*S,20*S,46*S,32*S);
-    Caption(FString::Printf(TEXT("%03d"),Wrap(FMath::RoundToInt(Heading))),CX,24*S,1.46f,Mint,true);
-    if(Distance>20){
-        const float Marker=CX+float(std::clamp(Delta*4.2,-166.,166.))*S;
-        for(float Sign:{-1.f,1.f})
-            DrawLine(Marker,54*S,Marker+Sign*6*S,61*S,Amber,2.4f*S);
-    }
-    Panel(22*S,20*S,196,48);
-    Caption(TEXT("F/A-18E    /    101"),34*S,25*S,1.22f,White);
-    Caption(FString::Printf(TEXT("MAUS  %.0f %%     %+.1f G"),Jet->Sensitivity*100,F.Load),34*S,47*S,.95f,Soft);
-    Panel(W-218*S,20*S,196,48);
-    Caption(FString::Printf(TEXT("BAHN    %.1f km"),Distance/1000),W-205*S,25*S,1.22f,White);
-    FString Turn=Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
-        FString::Printf(TEXT("%s   %.0f Grad"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta));
-    Caption(Turn,W-205*S,47*S,.95f,Amber);
-
-    const auto& Gear=Jet->Wheels;
-    const bool InTransit=Gear.Extension>.00001 && Gear.Extension<.99999;
-    if(InTransit || Gear.Manual || Gear.Down){
-        const TCHAR* State=InTransit?(Gear.Down?TEXT("FÄHRT AUS"):TEXT("FÄHRT EIN")):(Gear.Down?TEXT("UNTEN"):TEXT("OBEN"));
-        DrawRect(Ink,22*S,71*S,196*S,24*S);
-        Caption(FString::Printf(TEXT("G   FAHRWERK   %s"),State),34*S,75*S,.96f,InTransit?Amber:Mint);
-    }
-    const float Y=H*.395f-40*S;
-    auto Gauge=[&](float X,const TCHAR* Unit,double Value,const FString& Detail,FLinearColor Tint){
-        Panel(X,Y,130,86);
-        Caption(Unit,X+12*S,Y+7*S,1.f,Soft);
-        Caption(FString::Printf(TEXT("%.0f"),Value),X+11*S,Y+24*S,2.38f,Tint);
-        Caption(Detail,X+12*S,Y+63*S,1.04f,White);
+    // Draw the flight instruments in logical pixels relative to the screen centre.
+    const float Half=W/(2*S),Bottom=H/S,Axis=Bottom*.395f;
+    const FLinearColor Glass(.003f,.014f,.024f,.83f),Ice(.52f,.94f,1.f);
+    auto Bar=[&](float X,float Y,float Width,float Height,FLinearColor Color){
+        DrawRect(Color,CX+X*S,Y*S,Width*S,Height*S);
     };
-    Gauge(22*S,TEXT("km/h"),std::hypot(F.Speed,F.Climb)*3.6,FString::Printf(TEXT("SCHUB  %.0f %%"),Jet->Power*100),F.Stall?Amber:Mint);
-    Gauge(W-152*S,TEXT("m AGL"),Altitude,FString::Printf(TEXT("%+.1f m/s"),F.Climb),Low?Amber:Mint);
-    DrawRect(Ink,22*S,Y+89*S,130*S,5*S);
-    DrawRect(F.Boost>.12?Amber:Mint,22*S,Y+89*S,130*S*float(Jet->Power),5*S);
-    if(F.Boost>.12){
-        DrawRect(Ink,22*S,Y+97*S,130*S,24*S);
-        Caption(TEXT("NACHBRENNER"),87*S,Y+101*S,.98f,Amber,true);
+    auto Rule=[&](float X,float Y,float U,float V,FLinearColor Color,float Weight=1.f){
+        DrawLine(CX+X*S,Y*S,CX+U*S,V*S,Color,Weight*S);
+    };
+    auto TextAt=[&](const FString& T,float X,float Y,float Size,FLinearColor Color){
+        Caption(T,CX+X*S,Y*S,Size,Color,true);
+    };
+    // Stroke digits stay sharp when the canvas font would be magnified.
+    auto Readout=[&](int Value,float X,float Y,float Scale,FLinearColor Color,bool HeadingMode=false){
+        static const FVector2D Paths[][12]={
+            {{2,0},{12,0},{14,2},{14,22},{12,24},{2,24},{0,22},{0,2},{2,0}},
+            {{2,5},{8,0},{8,24}},
+            {{0,4},{0,2},{2,0},{12,0},{14,2},{14,9},{0,21},{0,24},{14,24}},
+            {{0,0},{14,0},{14,2},{6,11},{12,11},{14,13},{14,22},{12,24},{0,24}},
+            {{11,24},{11,0},{9,0},{0,15},{0,17},{15,17}},
+            {{14,0},{0,0},{0,11},{12,11},{14,13},{14,22},{12,24},{0,24}},
+            {{13,0},{5,0},{0,6},{0,22},{2,24},{12,24},{14,22},{14,13},{12,11},{0,11}},
+            {{0,0},{14,0},{14,3},{4,24}},
+            {{2,12},{0,10},{0,2},{2,0},{12,0},{14,2},{14,10},{12,12},{2,12}},
+            {{1,24},{9,24},{14,18},{14,2},{12,0},{2,0},{0,2},{0,11},{2,13},{14,13}}
+        };
+        static constexpr int Counts[]={9,3,9,9,6,8,10,4,9,10};
+        const FString Digits=HeadingMode?FString::Printf(TEXT("%03d"),Value):FString::FromInt(FMath::Max(0,Value));
+        X-=Scale*(21*Digits.Len()-7)*.5f;
+        Y-=12*Scale;
+        for(int I=0;I<Digits.Len();++I){
+            const int D=Digits[I]-'0';
+            auto Segment=[&](FVector2D P,FVector2D Q){
+                Rule(X+P.X*Scale,Y+P.Y*Scale,X+Q.X*Scale,Y+Q.Y*Scale,Color,2.8f*Scale);
+            };
+            for(int J=1;J<Counts[D];++J) Segment(Paths[D][J-1],Paths[D][J]);
+            if(D==8){
+                for(int J=1;J<Counts[D];++J)
+                    Segment(Paths[D][J-1]+FVector2D(0,12),Paths[D][J]+FVector2D(0,12));
+            }
+            X+=21*Scale;
+        }
+    };
+    // Continuous heading tape with a fixed index and runway bearing.
+    Bar(-208,17,416,42,Glass);
+    for(int K=FMath::FloorToInt(Heading/5.)-9;K<=FMath::FloorToInt(Heading/5.)+9;++K){
+        const float X=float(K*5-Heading)*5;
+        if(FMath::Abs(X)>198 || FMath::Abs(X)<33) continue;
+        Bar(X,47,1.3f,K%2?5:10,Soft);
+        if(K%2==0 && FMath::Abs(X)>44 && FMath::Abs(X)<193)
+            TextAt(FString::Printf(TEXT("%03d"),Wrap(K*5)),X,25,1,Soft);
     }
+    Bar(-31,17,62,42,{.008f,.052f,.066f,1});
+    Bar(-31,17,62,2,Mint);
+    Readout(Wrap(FMath::RoundToInt(Heading)),0,37,.78f,Mint,true);
+    if(Distance>20){
+        const float X=float(std::clamp(Delta*5.,-200.,200.));
+        for(float D:{-1.f,1.f}) Rule(X,52,X+D*6,59,Amber,2.5f);
+    }
+
+    // Moving scales. The numeric windows stay fixed at the current reading.
+    const double Speed=std::hypot(F.Speed,F.Climb)*3.6;
+    auto Tape=[&](float Side,double Value,int Step,const TCHAR* Unit,const FString& Detail,FLinearColor Accent){
+        const float X=Side*(Half-126);
+        const float Y=Axis;
+        const int Base=FMath::FloorToInt(Value/Step);
+        Bar(X-39,Y-108,78,216,{.002f,.012f,.02f,.46f});
+        for(int I=FMath::Max(0,Base-6);I<=Base+6;++I){
+            const float Off=float(Value/Step-I)*18;
+            if(FMath::Abs(Off)>101 || (Off<0?Off>-54:Off<32)) continue;
+            const bool Major=I%2==0;
+            Rule(X-Side*36,Y+Off,X-Side*(Major?19:28),Y+Off,Ice,Major?1.6f:1.f);
+            if(Major) TextAt(FString::FromInt(I*Step),X+Side*9,Y+Off-8,.96f,White);
+        }
+        Bar(X-58,Y-25,116,50,Glass);
+        Bar(X-42,Y-46,84,21,Glass);
+        TextAt(Unit,X,Y-44,1,Ice);
+        Readout(FMath::RoundToInt(Value),X,Y,Value>=9999.5?.92f:1.04f,Accent);
+        for(float D:{-1.f,1.f}){
+            Rule(X-Side*58,Y+D*24,X-Side*58,Y+D*10,Accent,2);
+            Rule(X-Side*58,Y+D*10,X-Side*68,Y,Accent,2);
+        }
+        Bar(X-58,Y+113,116,25,Glass);
+        TextAt(Detail,X,Y+117,1.06f,White);
+    };
+    Tape(-1,Speed,10,TEXT("KM/H"),FString::Printf(TEXT("%+.1f G"),F.Load),F.Stall?Amber:Mint);
+    Tape(1,Altitude,Altitude<200?10:50,TEXT("M  AGL"),FString::Printf(TEXT("%+.1f M/S"),F.Climb),Low?Amber:Mint);
+
+    // Bank scale follows the actual wing orientation, including inverted flight.
+    if(!Jet->FreeLook && !F.Grounded){
+        const float BankAngle=std::atan2(-Jet->GetActorRightVector().Z,Jet->GetActorUpVector().Z);
+        auto Polar=[&](float Angle,float R){
+            return FVector2D(std::sin(Angle)*R,Axis-std::cos(Angle)*R);
+        };
+        auto Mark=[&](FVector2D P,FVector2D Q,FLinearColor Tint,float Width){
+            Rule(P.X,P.Y,Q.X,Q.Y,Ink,Width+2);
+            Rule(P.X,P.Y,Q.X,Q.Y,Tint,Width);
+        };
+        for(int I=-6;I<=6;++I){
+            const float A=FMath::DegreesToRadians(I*10.f);
+            Mark(Polar(A,112),Polar(A,I%3?117:123),Ice,1.4f);
+        }
+        const float A=FMath::Clamp(BankAngle,-PI/3.f,PI/3.f);
+        for(float D:{-1.f,1.f}) Mark(Polar(A,109),Polar(A+D*.055f,99),Mint,2);
+        Bar(119,Axis-94,62,21,Glass);
+        TextAt(FString::Printf(TEXT("%+.0f°"),FMath::RadiansToDegrees(BankAngle)),150,Axis-92,1,Mint);
+    }
+    const float L=24-Half,R=Half-24,B=Bottom-83;
+    const auto& Gear=Jet->Wheels;
+    const bool Transit=Gear.Extension>.00001 && Gear.Extension<.99999;
+    const bool Boosting=F.Boost>.12;
+    Bar(L,B,215,61,Glass);
+    TextAt(Boosting?TEXT("NACHBRENNER"):TEXT("SCHUB"),L+65,B+6,1.04f,Boosting?Amber:Ice);
+    TextAt(FString::Printf(TEXT("%.0f %%"),100*Jet->Power),L+176,B+4,1.24f,White);
+    for(int I=0;I<25;++I)
+        Bar(L+9+I*8,B+29,6,6,I<Jet->Power*25?(Boosting?Amber:Mint):FLinearColor(.07f,.13f,.16f));
+    TextAt(Transit?(Gear.Down?TEXT("FÄHRT AUS"):TEXT("FÄHRT EIN")):(Gear.Down?TEXT("FW UNTEN"):TEXT("FW OBEN")),L+53,B+40,.96f,Transit?Amber:Mint);
+    TextAt(FString::Printf(TEXT("MAUS %.0f %%"),Jet->Sensitivity*100),L+161,B+40,.96f,Soft);
+
+    Bar(R-215,B,215,61,Glass);
+    const float NavX=R-184,NavY=B+30;
+    for(int I=0;I<24;++I){
+        const float A=I*PI/12;
+        const float Len=I%6?19:15;
+        Rule(NavX+Len*std::sin(A),NavY-Len*std::cos(A),NavX+22*std::sin(A),NavY-22*std::cos(A),Soft,1.4f);
+    }
+    const double Azimuth=FMath::DegreesToRadians(Delta);
+    const float DX=std::sin(Azimuth),DY=-std::cos(Azimuth);
+    for(float D:{-1.f,1.f})
+        Rule(NavX+DX*14,NavY+DY*14,NavX-DX*8+D*DY*6,NavY-DY*8-D*DX*6,Amber,2.5f);
+    TextAt(FString::Printf(TEXT("BAHN    %.1f KM"),Distance/1000),R-80,B+8,1.16f,White);
+    TextAt(Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
+        FString::Printf(TEXT("%s  %.0f°"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta)),R-80,B+33,1.04f,Amber);
     }
     if(F.Stall || Edge<1800 || Jet->Failed || Low){
         const FString Message=Jet->Failed?TEXT("R  /  NEUSTART"):F.Stall?TEXT("STALL  /  NASE SENKEN"):
             Low?TEXT("BODEN  /  HOCHZIEHEN"):TEXT("KARTENRAND  /  UMKEHREN");
-        DrawRect({.29f,.014f,.008f,.91f},CX-150*S,82*S,300*S,34*S);
-        Caption(Message,CX,89*S,1.19f,White,true);
+        DrawRect({.29f,.014f,.008f,.91f},CX-150*S,72*S,300*S,34*S);
+        Caption(Message,CX,79*S,1.19f,White,true);
     }
-    if(Jet->FreeLook) return;
+    if(Jet->FreeLook || Jet->Failed) return;
 
     // Anchor above the canopy. Dark stroke keeps the arrow visible on bright sky.
     const FVector2D Origin(W*.5,H*(Jet->Cockpit?.412:.395));
@@ -1240,19 +1320,13 @@ void ASkyHUD::DrawHUD()
         DrawRect(Mint,Origin.X-2,Origin.Y-2,4,4);
     }
 
-    FString Hint=Jet->Failed?TEXT("Flug beendet    /    R zum Neustart"):
-        Jet->Landed?TEXT("Landung geschafft    /    R zum Neustart"):
-        !F.Grounded?TEXT("Maus steuert    /    A und D rollen    /    Leertaste zentriert"):
-        Jet->HasFlown?TEXT("B bis zum Stillstand halten"):
-        F.Speed>74?TEXT("Zum Abheben die Maus nach oben bewegen"):TEXT("W bis 100 % halten    /    Ab 270 km/h Maus nach oben");
-    if(Jet->Cockpit){
-        if(F.Grounded || Jet->Failed){
-            DrawRect(Ink,CX-245*S,H*.095f,490*S,28*S);
-            Caption(Hint,CX,H*.095f+5*S,1.05f,Mint,true);
-        }
-        return;
-    }
-    DrawRect(Ink,CX-316*S,H-75*S,632*S,56*S);
-    Caption(Hint,CX,H-69*S,1.22f,Mint,true);
-    Caption(TEXT("W/S  Schub     Shift  Nachbrenner     C  Cockpit     RMB  Blick    G  Fahrwerk    B  Bremse    R  Neustart    Esc  Menü"),CX,H-43*S,1.f,White,true);
+    if(!F.Grounded || F.Stall || Edge<1800) return;
+    const FString Hint=Jet->Landed?TEXT("LANDUNG GESCHAFFT    /    R   NEUSTART"):
+        Jet->HasFlown?TEXT("B   /   BREMSEN"):
+        F.Speed>74?TEXT("ABHEBEN    /    MAUS NACH OBEN"):
+        TEXT("W   /   SCHUB HALTEN       AB 270 KM/H ZIEHEN");
+    const float Y=Jet->Cockpit?H*.07f:H-68*S;
+    DrawRect(Ink,CX-187*S,Y,374*S,32*S);
+    DrawRect(Mint,CX-187*S,Y,3*S,32*S);
+    Caption(Hint,CX,Y+7*S,1.08f,Mint,true);
 }

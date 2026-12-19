@@ -4,7 +4,7 @@
 
 1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch ein anderes Seitenverhältnis prüfen.
 2. **Ton und Einstellungen** – Zwischen Cockpit und Außenansicht wechseln. Nachbrenner, Bodenwarnung und Landung anhören. Lautstärke, Maustempo und Renderauflösung ändern und nach einem Neustart kontrollieren.
-3. **Platzrunde** – Start, Kurve und Landung in einer Sitzung fliegen. Kleine Ausschläge, den Wechsel in die Rückenlage, den freien Blick und das Abfangen bei geringer Geschwindigkeit beurteilen. Bei Änderungen am Nickverhalten die Szenen `BankEntry` bis `BankRecover` vergleichen.
+3. **Platzrunde** – Start, Kurve und Landung in einer Sitzung fliegen. Die Ablesbarkeit der neuen Skalen bei tief stehender Sonne und beim Rollen prüfen. Kleine Ausschläge, den Wechsel in die Rückenlage, den freien Blick und das Abfangen bei geringer Geschwindigkeit beurteilen. Bei Änderungen am Nickverhalten die Szenen `BankEntry` bis `BankRecover` vergleichen.
 4. **macOS** – Den aktuellen Stand von `main` mit Xcode und UE 5.7.4 kompilieren. Shader, Spielstart und Eingaben prüfen. Ergebnis in [Issue #1](https://github.com/lyrvex/ProjectSkyfront/issues/1) dokumentieren. Die DMG für 0.3 separat aus einer beschreibbaren Kopie testen.
 
 ## Danach

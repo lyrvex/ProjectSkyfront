@@ -42,6 +42,13 @@ Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfang
 - **Kurve** – Rolle in Schräglage, nimm den seitlichen Ausschlag zurück und ziehe nach oben. In Rückenlage bewegt sich die Nase dabei zum Boden.
 - **Looping** – Fliege mit rund 630 km/h, vollem Schub und Nachbrenner. Ziehe den Pfeil bis zum oberen Anschlag. Zentriere kurz bevor die Nase nach dem Abtauchen wieder den Horizont erreicht.
 
+## Außenansicht ablesen
+
+- **Links** läuft die Geschwindigkeit in km/h an der festen Markierung vorbei. Darunter steht die Belastung in G.
+- **Rechts** zeigt die Skala die Höhe über Grund (AGL). Ein negativer Wert in m/s darunter bedeutet Sinkflug.
+- **Oben** stehen Kurs und Peilung. Im Flug zeigt der Bogen über dem Mauspfeil die Querneigung. Der Zahlenwert bleibt auch bei mehr als 60° ablesbar.
+- **Unten links** siehst du Schub, Nachbrenner, Fahrwerk und Mausempfindlichkeit. Unten rechts zeigt der orange Pfeil zur Bahnmitte.
+
 ## Anflug und Warnungen
 
 Die orange Markierung im Kursband weist zur **Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
