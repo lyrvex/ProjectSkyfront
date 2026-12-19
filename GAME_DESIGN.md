@@ -556,3 +556,12 @@ Verbessere anschließend das Modell schrittweise und behalte frühere funktionie
 ---
 
 
+
+## Referenz für Fluggefühl und Landschaft vom 19.12.2026
+Nutzeraufnahme 20261219-1412-35.9959326.mp4 aus Nuclear Option. Beobachtungen als Orientierung für eigene Modelle, Instrumente und Landschaften. Keine Videodatei oder Spielassets im Projekt.
+
+- 1:32–1:36. Nach dem Abheben rascher Übergang in eine steile Rechtskurve. Im Cockpit bleibt die Instrumententafel am Flugzeug ausgerichtet. Die Landschaft dreht sich deutlich.
+- 1:50–1:54. Schneller Wechsel von rechts über die Horizontale nach links. Beim Test Rollgeschwindigkeit, Kurs und Höhe getrennt beobachten.
+- 2:00–2:03. Außenansicht mit fast waagerechtem Horizont und stark gerolltem Jet. Kurze Kondensation über den Tragflächen. Als zusätzliche freie Ansicht denkbar. Die mitrollende Verfolgerkamera bleibt erhalten.
+- 2:10–2:17,5. Bei 100 % Schub fällt das angezeigte Tempo von 587 auf rund 380 km/h, die Höhe steigt von 495 auf etwa 1100 m. Das zeigt den Energieverlust beim Hochziehen. Keine eindeutige Aussage über die interne Steuerkennlinie.
+- Grafikziel für Skyfront sind ein eigenes 3D-Cockpit mit gut lesbaren Instrumenten, wechselnde Beleuchtung, Licht und Schatten auf Feldern und Wäldern, felsige Berge mit hellen Gipfeln und gestaffelte Wolken.
