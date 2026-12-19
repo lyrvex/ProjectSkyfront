@@ -1,0 +1,9 @@
+// Vertical corrugations and rain stains on the sheet metal.
+float z=Pos.z*.01;
+float u=p.x+p.y;
+float f=max(.001,fwidth(u));
+float rib=(.5+.5*cos(u*21.))*saturate(.13/f);
+float stain=s.n(float2(u*2.7,z*.27));
+float panels=s.rand2(float2(floor(u*1.6),2.));
+float3 metal=float3(.123,.153,.168)*(.67+.24*rib+.18*panels+.21*stain);
+return lerp(float3(.057,.053,.047)*(.63+.5*stain),metal,smoothstep(.35,1.35,z+stain*.37));

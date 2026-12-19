@@ -10,14 +10,14 @@ if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))
 New-Item $dir -ItemType Directory -Force | Out-Null
-$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface' | ForEach-Object Line
+$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
-foreach($scene in 'Runway','Coast','Gear','Flyby','Sea'){
+foreach($scene in 'Runway','Coast','Gear','Flyby','Sea','Hangar'){
     $shot=Get-Item "Builds/$scene.png"
     if($shot.LastWriteTime -lt $started -or !($metrics -match "SKYRENDER $scene ")){throw "Fehlende Aufnahme oder Messung $scene"}
     Copy-Item -LiteralPath $shot.FullName -Destination $dir
 }
-if($metrics -match 'Failed to compile|Error:|Missing surface'){throw "Grafikfehler. Siehe $dir/Metrics.txt"}
+if($metrics -match 'Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used'){throw "Grafikfehler. Siehe $dir/Metrics.txt"}
 if(!($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überflug fehlgeschlagen'}
 Write-Host "Archiv $dir"

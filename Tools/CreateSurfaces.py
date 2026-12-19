@@ -6,13 +6,17 @@ assets=ue.EditorAssetLibrary
 folder="/Game/Skyfront/Materials"
 if not assets.does_directory_exist(folder):
     assets.make_directory(folder)
-for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52)]:
+for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52),("Shutter",.51),("Cladding",.67),("Stripe",.91),("Lamp",.3)]:
     if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"SeaOnly") and stem!="Sea":
+        continue
+    if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"FieldOnly") and stem not in ("Apron","Runway","Shutter","Cladding","Stripe","Lamp"):
         continue
     name="M_SF_"+stem
     path=folder+"/"+name
     m=assets.load_asset(path) if assets.does_asset_exist(path) else ue.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,ue.Material,ue.MaterialFactoryNew())
     if not m: raise RuntimeError(path)
+    if stem in ("Lamp","Stripe"):
+        m.set_editor_property("used_with_instanced_static_meshes",True)
     lib.delete_all_material_expressions(m)
     pos=lib.create_material_expression(m,ue.MaterialExpressionWorldPosition,-920,-140)
     custom=lib.create_material_expression(m,ue.MaterialExpressionCustom,-480,-140)
@@ -30,6 +34,8 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52)]:
     custom.set_editor_property("code",(src/"Noise.ush").read_text()+"\n"+(src/(stem+".ush")).read_text())
     assert lib.connect_material_expressions(pos,"",custom,"Pos")
     assert lib.connect_material_property(custom,"",ue.MaterialProperty.MP_BASE_COLOR)
+    if stem=="Lamp":
+        assert lib.connect_material_property(custom,"",ue.MaterialProperty.MP_EMISSIVE_COLOR)
     scalar=lib.create_material_expression(m,ue.MaterialExpressionConstant,-390,240)
     scalar.set_editor_property("r",rough)
     assert lib.connect_material_property(scalar,"",ue.MaterialProperty.MP_ROUGHNESS)

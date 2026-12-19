@@ -1,0 +1,19 @@
+float z=Pos.z*.01;
+float x=p.x-200.;
+float id=round(x/90.);
+float u=x-90.*id;
+float fw=max(.002,fwidth(u));
+float joint=abs(frac(u/6.+.5)-.5)*6.;
+float weather=s.n(float2(u*1.9,z*.31));
+float rib=cos(u*23.)*saturate(.13/fw);
+float3 panel=float3(.053,.081,.087)*(.78+.18*rib+.22*weather+.18*s.rand2(float2(floor(u/6.),id)));
+panel*=lerp(.43,1.,smoothstep(0.,2.,z+.45*weather));
+panel*=.62+.38*smoothstep(.03,.13+fw,joint);
+if(abs(z-8.6)<.78){
+    float pane=floor(u/1.5);
+    float edge=abs(frac(u/1.5+.5)-.5)*1.5;
+    float3 glass=float3(.014,.054,.084)*(.64+.55*s.rand2(float2(pane,id))+.28*(z-8.));
+    panel=lerp(float3(.018,.021,.024),glass,smoothstep(.025,.065+fw,edge)*step(abs(z-8.6),.68));
+}
+if(abs(z-1.08)<.10) panel=float3(.49,.24,.036)*(.51+.49*weather);
+return panel;

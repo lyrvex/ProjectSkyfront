@@ -9,3 +9,4 @@ UE-EngineSky m_SimpleVolumetricCloud_Inst aus installierter UE 5.7.4, Nutzung im
 19.12.2026 · Eigener Triebwerkseffekt mit Laufzeitgeometrie in SkyJet.cpp, Shader Assets/Materials/Exhaust.ush und Unreal-Material M_SF_Exhaust. Keine externen Effekte oder Texturen.
 19.12.2026 · Eigene Fichte und Tanne in Blender/Environment/Conifers.blend aus Blender/Scripts/conifers.py. Spruce.fbx und Fir.fbx, zugehörige Unreal-Meshes und M_SF_Conifer aus eigenem Shader und eigenem Rauschen. Keine externen Texturen oder Modelle.
 19.12.2026 · Eigene Küstenmaterialien überarbeitet. SeaNormal.ush berechnet die Wellennormalen aus lokalem Rauschen. Keine zusätzlichen Texturen oder sonstigen externen Inhalte.
+19.12.2026 · Eigene Shader für Blechverkleidung, Schiebetore, Bahnmarkierungen und Leuchtflächen in Cladding.ush, Shutter.ush, Stripe.ush und Lamp.ush. Hallennummern aus selbst erzeugter Segmentgeometrie, keine Schriftdateien oder fremden Modelle.

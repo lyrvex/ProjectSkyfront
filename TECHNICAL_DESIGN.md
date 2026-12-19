@@ -68,3 +68,6 @@ C:\blender.exe -b --python-exit-code 1 -P Blender/Scripts/conifers.py erzeugt FB
 
 ## Küste und Meer
 Die Wasseroberfläche ist ein eigenes flaches Raster auf −22 m mit der gleichen Zellteilung und Diagonale wie das Gelände. UV0.x enthält die vorzeichenbehaftete Differenz zwischen Meeresspiegel und Geländehöhe in Metern. Flachwasser und Brandung folgen dadurch dem sichtbaren Ufer. Außerhalb der Inselkarte setzt ein Randstreifen die Wasserfläche fort. Sea.ush steuert Farbverlauf und Schaumbänder, SeaNormal.ush die bewegten Oberflächennormalen. Tools/CreateSurfaces.ps1 -SeaOnly erzeugt ausschließlich das Wassermaterial. Sea ist die fünfte Ansicht in TestVisual.ps1 mit 64 m Kameraabstand über dem Meer.
+
+## Flugplatz
+Tools/CreateSurfaces.ps1 -FieldOnly erzeugt die sechs Materialien für Bahn, Vorfeld, Markierungen, Fassaden, Tore und Leuchten. Die Hallen stehen je 90 m auseinander, die erste bei X = 200 m. Shutter.ush und Apron.ush verwenden diese Maße für Torfelder und Stellplätze. Die Giebeldreiecke liegen in einem gemeinsamen Mesh, weitere Bauteile sind nach Material instanziert. Die sechste Testkamera Hangar blickt vom Vorfeld aus auf die Hallen.

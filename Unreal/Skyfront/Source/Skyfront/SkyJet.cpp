@@ -4,13 +4,16 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "UnrealClient.h"
+#if WITH_EDITOR
+#include "ShaderCompiler.h"
+#endif
 #include "Misc/CoreDelegates.h"
 #include <atomic>
 
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -185,7 +188,7 @@ void ASkyJet::BeginPlay()
         C->RegisterComponent();
         return C;
     };
-    auto* White=Paint({.92f,.92f,.86f});
+    auto* White=Surface(TEXT("Stripe"),Paint({.39f,.39f,.37f}));
     auto* Road=Paint({.055f,.065f,.08f});
 
     auto* Orange=Paint({.95f,.25f,.025f});
@@ -316,36 +319,95 @@ void ASkyJet::BeginPlay()
     auto* Wall=Paint({.14f,.155f,.165f});
     auto* Apron=Surface(TEXT("Apron"),Wall);
     Box({380,138,-.04},{700,152,.12},Apron);
-    Box({1190,77,-.04},{2340,24,.12},Apron);
-    for(double X:{50.,650.,2330.}) Box({X,47,-.04},{24,44,.12},Apron);
-    Box({1190,77,.04},{2320,.35,.025},Orange);
+    Box({25,77,-.04},{10,24,.12},Apron);
+    Box({1545,77,-.04},{1630,24,.12},Apron);
+    for(double X:{50.,650.}) Box({X,46,-.04},{24,32,.12},Apron);
+    Box({2330,47.5,-.04},{24,35,.12},Apron);
 
     Box({1200,0,-.05},{2500,60,.1},Surface(TEXT("Runway"),Road));
     for(int X=35;X<2390;X+=55) Box({double(X),0,.015},{25,.7,.03},White);
     for(double Side:{-1.,1.}){
-        Box({1200,Side*29,.015},{2500,.5,.03},White);
         for(int K=0;K<6;K++)
             for(double X:{-25.,2425.}) Box({X,Side*(3+K*4),.02},{32,2,.04},White);
-        for(int K=0;K<=10;K++) Box({-50.+K*250,Side*34,1},{1,1,2},Orange);
-
     }
+    auto* Lamp=Surface(TEXT("Lamp"),White);
+    auto* Siding=Surface(TEXT("Cladding"),Wall);
+    auto* Doors=Surface(TEXT("Shutter"),Road);
+    auto Batch=[&](UMaterialInterface* Material){
+        auto* Mesh=NewObject<UInstancedStaticMeshComponent>(Field);
+        Mesh->SetupAttachment(Root);
+        Mesh->SetStaticMesh(Cube);
+        Mesh->SetMaterial(0,Material);
+        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Mesh->RegisterComponent();
+        return Mesh;
+    };
+    auto* Fixtures=Batch(Lamp);
+    auto* Trim=Batch(Road);
+    auto* Safety=Batch(Orange);
+    auto* Signs=Batch(White);
+    auto Detail=[](UInstancedStaticMeshComponent* Mesh,FVector Pos,FVector Scale){
+        Mesh->AddInstance(FTransform(FQuat::Identity,Pos*100,Scale));
+    };
+    Fixtures->SetCastShadow(false);
+    for(double Side:{-1.,1.}){
+        for(int K=0;K<=50;++K){
+            const double X=-50.+K*50.;
+            if(Side>0 && (X==50 || X==650 || X==2350 || X==2300)) continue;
+            Detail(Trim,{X,Side*30.7,.015},{.56,.44,.33});
+            Detail(Fixtures,{X,Side*30.7,.30},{.46,.38,.26});
+        }
+    }
+    auto* Gables=NewObject<UProceduralMeshComponent>(Field);
+    Gables->SetupAttachment(Root);
+    Gables->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Gables->RegisterComponent();
+    V.Reset(); N.Reset(); I.Reset();
     for(int K=0;K<6;K++){
         const double X=200.+K*90;
-        Box({X,160,7},{60,45,14},Wall);
+        Box({X,160,7},{60,45,14},Siding);
         for(double Side:{-1.,1.}){
-            Box({X+Side*15.25,160,15.7},{31,47,.65},Wall)->SetRelativeRotation(FRotator(-Side*6,0,0));
-            Box({X+Side*15,160,14.2},{30,45,.45},Road);
-            Box({X+Side*25,137,6},{.7,1.,12},White);
+            const double Y=160+Side*22.5;
+            const int A=V.Num();
+            V.Emplace((X-30)*100,Y*100,1400);
+            V.Emplace(X*100,Y*100,1715);
+            V.Emplace((X+30)*100,Y*100,1400);
+            for(int J=0;J<3;J++) N.Emplace(0,Side,0);
+            if(Side<0) I.Append({A,A+1,A+2});
+            else I.Append({A,A+2,A+1});
+            Box({X+Side*15.25,160,15.71},{30.8,47,.37},Road)->SetRelativeRotation(FRotator(-Side*6,0,0));
+            Detail(Trim,{X+Side*30.48,160,14.04},{.39,47,.42});
+            Detail(Trim,{X+Side*29.66,137.25,7},{.24,.32,14});
+            Detail(Trim,{X+Side*24.38,137.08,6},{.66,.86,12});
+            Detail(Safety,{X+Side*24.38,136.59,1.42},{.64,.18,2.8});
+            for(double Z:{.66,1.47,2.28}) Detail(Trim,{X+Side*24.38,136.45,Z},{.65,.14,.29});
+            // Personnel doors and bollards.
+            Detail(Trim,{X+Side*27,137.36,1.34},{1.68,.37,2.68});
+            Detail(Safety,{X+Side*27,137.11,1.12},{.76,.17,.12});
+            Detail(Fixtures,{X+Side*27,137.07,2.98},{.94,.34,.11});
+            for(double Offset:{-1.3,1.3}) Detail(Safety,{X+Side*27+Offset,135.8,.59},{.22,.22,1.18});
+            for(int J=0;J<8;++J)
+                Detail(Trim,{X+Side*30.08,139.+J*6,6.98},{.28,.25,13.96});
         }
-        Box({X,160,15.1},{34,45,2.4},Wall);
-        Box({X,160,16.3},{12,45,1.3},Wall);
-        Box({X,137.4,5.9},{48,.4,11.8},Road);
-        Box({X,137.1,11.5},{48,.35,.48},Orange);
-        Box({X,137,8.4},{47,.36,1.5},Wall);
-        for(int Rib=-3;Rib<=3;Rib++)
-            Box({X+Rib*6,136.8,5.7},{.24,.42,11.4},Wall);
-        Box({X,107,.045},{.23,60,.02},Orange);
+        Box({X,137.4,5.9},{48,.4,11.8},Doors);
+        Detail(Trim,{X,136.76,11.96},{49.6,1.66,.49});
+        Detail(Safety,{X,135.87,11.89},{49.6,.15,.19});
+        for(int Rib=-3;Rib<=3;Rib++){
+            Detail(Trim,{X+Rib*6,137.09,5.83},{.14,.28,11.66});
+            if(Rib%2==0) Detail(Fixtures,{X+Rib*6,136.34,11.63},{2.5,.52,.16});
+        }
+        // Bay numbers 1 to 6, viewed from the apron looking north.
+        constexpr int Digits[]={6,91,79,102,109,125};
+        Detail(Trim,{X,137.29,14.35},{4.25,.42,3.54});
+        for(int J=0;J<7;J++){
+            if(!(Digits[K]&(1<<J))) continue;
+            constexpr double DX[]={0,-.7,-.7,0,.7,.7,0},DZ[]={1.32,.66,-.66,-1.32,-.66,.66,0};
+            const bool Horizontal=J%3==0;
+            Detail(Signs,{X+DX[J],137.01,14.35+DZ[J]},Horizontal?FVector(1.58,.18,.27):FVector(.27,.18,1.22));
+        }
     }
+    Gables->CreateMeshSection(0,V,I,N,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+    Gables->SetMaterial(0,Siding);
     Box({100,140,15},{10,10,30},Road);
     Box({100,140,28},{19,19,1},Wall);
     Box({100,140,31},{16,16,5},Paint({.012f,.048f,.07f}));
@@ -381,6 +443,13 @@ void ASkyJet::Tick(float Dt)
     }
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
     if(Visual) ++VisualFrame;
+#if WITH_EDITOR
+    // Wait for newly generated materials before starting the first timing window.
+    if(VisualFrame==15 && GShaderCompilingManager){
+        GShaderCompilingManager->FinishAllCompilation();
+        UE_LOG(LogTemp,Display,TEXT("SKYVISUAL shaders ready"));
+    }
+#endif
     const bool Flyby=VisualFrame>990;
     if(VisualFrame==991){
         Flight.Height=110;
@@ -469,7 +538,12 @@ void ASkyJet::Tick(float Dt)
     if(Visual){
         const int Frame=VisualFrame;
         const bool AtSea=Frame>2640;
-        if(AtSea){
+        const bool AtHangar=Frame>2970;
+        if(AtHangar){
+            ShowGear=false;
+            View->SetFieldOfView(75.f);
+            View->SetWorldLocationAndRotation(FVector(14500,8200,430),FRotator(3,38,0));
+        }else if(AtSea){
             ShowGear=false;
             const FVector SurfaceEye(120000,450000,4200);
             View->SetFieldOfView(75.f);
@@ -487,8 +561,8 @@ void ASkyJet::Tick(float Dt)
             const FRotator Angle(-10,Yaw+29,0);
             View->SetWorldLocationAndRotation(P+Angle.RotateVector(FVector(-2130,0,130)),Angle);
         }
-        const int Pass=AtSea?5:(Flyby?4:1+(Frame-1)/330);
-        const int Local=AtSea?Frame-2640:Frame-(Pass-1)*330;
+        const int Pass=AtHangar?6:AtSea?5:(Flyby?4:1+(Frame-1)/330);
+        const int Local=AtHangar?Frame-2970:AtSea?Frame-2640:Frame-(Pass-1)*330;
         if(Local==120) VisualPass.store(Pass);
         if(Local==(Pass==4?1620:300)){
             VisualPass.store(0);
@@ -499,7 +573,7 @@ void ASkyJet::Tick(float Dt)
             const FString Label=SceneNames[Pass];
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
-        if(Frame>=2990) FPlatformMisc::RequestExit(false);
+        if(Frame>=3320) FPlatformMisc::RequestExit(false);
     }
     for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)!=ShowGear) Body->SetMeshSectionVisible(Section,ShowGear);
 }
