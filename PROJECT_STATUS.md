@@ -8,6 +8,7 @@
 
 | Stand | Ergebnis |
 | --- | --- |
+| 20.12. · Außen-HUD | Win64-Build und 20 HUD-Szenen in 1280 × 720 bestanden. Neue Skalen, Vektorziffern, Rollwinkel und Bodenwarnung im Bild geprüft. |
 | 20.12. · Menü | Win64-Build mit UE 5.7.4 erfolgreich. Sieben Aufnahmen unter DX11 in 1280 × 720, vom Intro bis zum fortgesetzten Flug. |
 | 20.12. · Ton | Audiotest bestanden. Die Hörprobe umfasst 23 Sekunden mit 32 kHz in Mono. Unreal hat den ersten Audioblock abgerufen. |
 | 20.12. · Landung | Automatischer Geradeausflug mit 2,54 m/s vertikaler Aufsetzgeschwindigkeit. Stillstand nach 1.832 m. |

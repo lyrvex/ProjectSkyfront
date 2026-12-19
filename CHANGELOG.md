@@ -2,6 +2,7 @@
 
 ## 20. Dezember 2026
 
+- Außenansicht mit beweglichen Skalen für Tempo und Höhe, Rollanzeige, Schubsegmenten und Richtungspfeil zur Bahn. Die Tastenhilfe bleibt im Menü verfügbar.
 - **0.3** bringt Menümusik, Fluggeräusche und Warntöne. Lautstärke, Mausempfindlichkeit und Renderauflösung lassen sich im Menü einstellen.
 - Die Kamera zeigt den Jet vor dem Start. Das Intro lässt sich überspringen. Das Hauptmenü bietet Flugstart und Steuerungshilfe. Esc öffnet die Flugpause.
 - Anleitung, Flughandbuch und Entwicklerhinweise getrennt. Überholte Aufgaben, doppelte Testberichte, leere Platzhalter und den einmaligen Installationswächter entfernt.
