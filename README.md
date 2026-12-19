@@ -1,5 +1,7 @@
 # Project Skyfront · First Flight
 
+[Skyfront 0.3 · Mac-Entwicklerpaket und Hörprobe](https://github.com/lyrvex/ProjectSkyfront/releases/tag/v0.3-dev)
+
 ## Willkommen bei Skyfront, nodearray!
 
 Stell dir vor, du startest von einer Insel. Neben dir setzt ein anderer Jet zur Landung an. Als du später zurückkommst, ist die Bahn beschädigt und du musst einen anderen Flugplatz finden. Das ist unsere Vision für Skyfront. In dieser Welt läuft der Konflikt auch ohne dich weiter. Du entscheidest, welche Einsätze du fliegst. Die Steuerung soll mit der Maus leicht zu lernen sein, und in engen Kurven sollst du Gewicht und Tempo des Jets spüren.

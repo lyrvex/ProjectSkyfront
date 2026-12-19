@@ -59,3 +59,5 @@ Mac-Entwicklerpaket mit manuellem GitHub-Actions-Workflow für hdiutil und Datei
 20.12.2026 · Intro mit Kamerafahrt, Startmenü, Steuerung und Esc-Flugpause eingebaut. Win64-Editor-Build erfolgreich. Tools/TestMenu.ps1 unter DX11 1280×720 mit sechs Aufnahmen in Builds/Menu bestanden. Tools/TestFlight.ps1 landete mit 2,54 m/s nach 1832,0 m.
 
 20.12.2026 · Skyfront 0.3. Win64-Editor-Build und Tools/TestAudio.ps1 bestanden. Hörprobe in Builds/Skyfront-Audio.wav (23 s, 32 kHz, Mono). Tools/TestMenu.ps1 unter DX11 1280×720 mit sieben Screenshots erfolgreich. Steuerung intern simuliert. Einstellungen zeigen 70 % nach Erhöhung der Gesamtlautstärke um fünf Punkte. Unreal hat 1024 Samples im ersten Audioblock abgerufen. Ein Pufferunterlauf vor Spielbeginn, danach kein weiterer im Testprotokoll.
+
+20.12.2026 · Tools/TestFlight.ps1 mit 0.3 bestanden, Aufsetzen mit 2,54 m/s nach 1.832 m Gesamtstrecke. Mac-Entwicklerpaket zu 55f8d6a enthält 159 Projektdateien und einen Einstiegstext. Unter Windows per 7-Zip entpackt und alle Projektdateien bytegenau verglichen. Kein Nachweis für das Einbinden der DMG oder Spielen auf macOS.
