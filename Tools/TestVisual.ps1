@@ -9,7 +9,7 @@ $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
-if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','GearHalf','GearUp','GearDown')}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
@@ -41,6 +41,8 @@ if($Orbit -and !($metrics -match 'SKYORBIT .* 60\.\d+ seconds')){throw 'Dauertes
 if($Hud -and (!($metrics -match 'SKYHUD GroundHUD ground=1') -or !($metrics -match 'SKYHUD AirHUD ground=0 boost=1.00'))){throw 'HUD-Szenen nicht erreicht'}
 if($Hud -and !($metrics -match 'SKYHUD low_warning=1')){throw 'Höhenwarnung fehlt'}
 if($Hud){
+    if(!($metrics -match 'SKYHUD TurnHUD ground=0 .*yaw=([2-9]\d)\.\d bank=76\.0 camera=68\.4')){throw 'Kurve oder Kamerarolle fehlt'}
+    if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=90\.0 horizontal=0\.0 climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
     foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
         if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}
     }

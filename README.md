@@ -11,6 +11,9 @@ Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die
 4. Zum Landen mit S Schub zurücknehmen und mit der Maus nach unten steuern. Bei geringer Höhe nur wenig ausschlagen. Nach dem Aufsetzen B halten, bis der Jet steht.
 5. R setzt Jet und Pfeil zurück. Die Testfläche endet 15 km seitlich der Bahnmitte. Der Startpunkt liegt 50 m hinter der Schwelle der 2,5 km langen Bahn.
 
+## Steilflug und Kurven
+Über 26 m Bodenabstand bei ausreichendem Tempo den Pfeil ganz nach oben ziehen und dort lassen. Der Jet geht bis 90° in den Senkrechtflug. Mit Shift bei vollem Schub hält er das Tempo länger. Leertaste zentriert den Pfeil und leitet das Ausrichten ein. Plane dafür mehrere Sekunden ein, besonders im Sturzflug. Für eine enge Kurve den Pfeil waagerecht nach rechts oder links ziehen. Die Kamera kippt mit dem Flugzeug. Kleine Ausschläge eignen sich für Kurskorrekturen.
+
 ## 0.2 · Inselkarte
 Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
 
