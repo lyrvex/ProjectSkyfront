@@ -14,3 +14,10 @@ UE-EngineSky m_SimpleVolumetricCloud_Inst aus installierter UE 5.7.4, Nutzung im
 19.12.2026 · Eigene prozedurale Felslagen, Grasvariationen, Mahdstreifen und Kiesrand in Hills.ush. Keine externen Texturen.
 
 19.12.2026 · SF22_v4.blend und GLB aus der eigenen SF-22 v3 mit ghost_v4.py. Pilotensicht SF22_Station.blend aus station.py, eigene Geometrie in Station.bin nach Material gruppiert. Farben in Blender definiert. Unreal verwendet das BasicShapeMaterial der Engine. Felder, Straßen und Kondensation sind eigene prozedurale Shader (Hills.ush, Vapour.ush). Der Referenzclip dient nur zum Vergleich. Keine Modell-, Bild- oder Tondaten daraus eingebunden.
+
+## 19.12.2026 · Naval E
+Außenmodell, Cockpit, Abzeichen und Lackierung im Projekt erstellt. Als Anschauung dienten die Nutzerfotos, die [Maßangaben der US Navy](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2383479/fa-18a-d-hornet-and-fa-18ef-super-hornet-strike-fighter/), eine [Dreiseitenansicht](https://commons.wikimedia.org/wiki/File:F18_schem_02.gif) und ein [Cockpitfoto](https://commons.wikimedia.org/wiki/File:F-18E_cockpit_m02006112600499.jpg). Kein Bildmaterial oder 3D-Modell daraus eingebettet. Die Beschriftung NE 101 ist als Spielgestaltung gewählt und keiner konkreten Maschine zugeordnet. Vor Veröffentlichung Bezeichnung, Hoheitszeichen, Beschriftungen und Rechte prüfen. Lizenz noch offen.
+
+- Blender/Scripts/naval_e.py mit naval_panels.py und naval_fit.py erzeugt Blender/Aircraft/Naval_E.blend, Assets/Models/Naval_E.glb und FlightData/NavalPaint.bin.
+- Blender/Scripts/naval_station.py mit naval_instruments.py und eigenen Konsolenfunktionen erzeugt Blender/Aircraft/Naval_E_Cockpit.blend und FlightData/Station.bin.
+- Tools/PaintNaval.py erzeugt Assets/Materials/NavalPaint.png mit 4096 × 4096 Pixeln. Unreal nutzt NavalPaint.uasset und die unter Tools/CreateLivery.py aufgebauten Materialien. Blender/Scripts/naval_preview.py erzeugt Studioansichten.

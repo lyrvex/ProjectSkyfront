@@ -23,3 +23,5 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · Ziehen in Schräglage verstärkt die Kurve und erhöht bei hoher Last den Geschwindigkeitsverlust. C wechselt zwischen Außenansicht und einem ersten 3D-Cockpit mit drei Live-Anzeigen.
 
 19.12.2026 · SF-22 v4 mit detaillierteren Flügeln, Einlässen und Leitwerken. Eigene Blender-Innenansicht mit drei aktualisierten Displays, grüner Kurs- und Fluglageanzeige, gewölbtem Rahmen und Konsolen. Freier Blick mit rechter Maustaste und einstellbare Entfernung außen. L erlaubt kontinuierliches Nicken durch den Scheitelpunkt. Bergkämme, Waldverteilung, Felder, Straßen und Kondensation über den Tragflächen ergänzt. Automatische Tests um freie Sicht, Rückenflug und Abfangen erweitert.
+
+19.12.2026 · Naval E mit neuem Blender-Außenmodell, 4K-Lackierung, Pilot, Cockpit, beweglichen Höhenleitwerken, separaten Rädern und Trägern unter den Flügeln. Sonnenlicht und Haubenreflexion angepasst. Looping per Maus, gedämpfter Kurvenwechsel und gleichzeitiges Drücken und Rollen. Tests für die unteren Diagonalen und durchgehenden Looping hinzugefügt.

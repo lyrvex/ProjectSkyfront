@@ -565,3 +565,6 @@ Nutzeraufnahme 20261219-1412-35.9959326.mp4 aus Nuclear Option. Beobachtungen al
 - 2:00–2:03. Außenansicht mit fast waagerechtem Horizont und stark gerolltem Jet. Kurze Kondensation über den Tragflächen. Als zusätzliche freie Ansicht denkbar. Die mitrollende Verfolgerkamera bleibt erhalten.
 - 2:10–2:17,5. Bei 100 % Schub fällt das angezeigte Tempo von 587 auf rund 380 km/h, die Höhe steigt von 495 auf etwa 1100 m. Das zeigt den Energieverlust beim Hochziehen. Keine eindeutige Aussage über die interne Steuerkennlinie.
 - Grafikziel für Skyfront sind ein eigenes 3D-Cockpit mit gut lesbaren Instrumenten, wechselnde Beleuchtung, Licht und Schatten auf Feldern und Wäldern, felsige Berge mit hellen Gipfeln und gestaffelte Wolken.
+
+## 19.12.2026 · Kurven und Loopings
+Ausgangspunkt ist die einsitzige Super Hornet in den bereitgestellten Flugzeugfotos. Der Nutzerclip um 1 min 50 s zeigt einen Wechsel der Querneigung über mehrere Sekunden. Die erste Abstimmung orientiert sich an diesem Zeitfenster. Seitliche Eingabe baut die Querneigung auf, zusätzlicher Zug erhöht die Kurvenrate. Die vertikale Komponente einer Diagonale bleibt auch beim Drücken erhalten. Ein Looping entsteht durch anhaltenden Zug. Der Pilot bestimmt Beginn und Ende mit dem Mauszeiger.

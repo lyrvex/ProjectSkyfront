@@ -1,45 +1,36 @@
-// Coordinates in metres relative to the airframe.
-float x=XY.x, y=abs(XY.y), z=ZH.x;
-float3 paint=float3(.033,.050,.073);
-float sweep=x+y;
-float flap=x+4.57-.173*(y-1);
-float seams=min(abs(flap-.61),abs(sweep-4.19));
-seams=min(seams,abs(y-4.67));
-seams=min(seams,abs(y-2.25));
-if(z>.36 && y>1.3 && x< -3.2){
-    float rudder=x+6.72+.13*z;
-    seams=min(abs(rudder-.46),abs(z-2.48));
-    paint*=.80;
-    if(z>2.51) paint=float3(.024,.037,.052);
-    if(abs(z-2.61)<.045) paint=float3(.81,.31,.055);
-    if(abs(rudder-.85)<.23 && abs(z-1.94)<.25){
-        float d=abs(rudder-.85)+.76*abs(z-1.94);
-        if(d<.185 && d>.095) paint=.45;
-    }
-}else if(y>1.85){
-    float leading=abs(sweep-4.19);
-    float hinge=abs(flap-.61);
-    float access=max(abs(x+1.93)-.31,abs(y-2.95)-.48);
-    seams=min(seams,abs(access));
-    if(access<0) paint*=.76;
-    if(min(leading,hinge)<.064) paint*=.64;
-    if(flap<.61) paint*=.66;
-    if(abs(y-4.69)<.06) paint*=.48;
-    paint*=sweep>4.19?1.32:1;
-    if(y>6.04) paint*=.34;
-    if(abs(y-6.15)<.045) paint=float3(.83,.31,.05);
-    float mark=abs(x+1.83)+1.55*abs(y-4.05);
-    if(mark<.61 && mark>.39) paint=float3(.38,.45,.48);
-}else{
-    seams=min(abs(abs(frac((x+.38)/1.52)-.5)*1.52),x>1.3?abs(z-.09):abs(y-.82));
-    paint*=.90+.12*step(.5,frac((x+.38)/3.04));
-    if(x>7.23) paint*=.45;
-    if(x>1.25 && x<6.12 && z>.62 && y<.64) paint*=.72;
-    if(x< -3.6 && y<.53) paint*=.52;
-    if(y>.94 && y<1.38 && z>.56 && x<.45 && x> -1.32){
-        paint*=.45+.53*step(.48,frac(x*6.));
-    }
-    if(x< -5.7) paint*=.57;
+// Naval grey, separate lighter underside and composite radome. Local coordinates in m.
+float x=XY.x,y=abs(XY.y),z=ZH.x;
+float2 st=float2(x+.38*z,y+z*.87);
+struct Wear{
+    float h(float2 p){float3 v=frac(p.xyx*float3(.1031,.103,.0973)); v+=dot(v,v.yzx+33.33); return frac((v.x+v.y)*v.z);}
+    float n(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);return lerp(lerp(h(i),h(i+float2(1,0)),f.x),lerp(h(i+float2(0,1)),h(i+1.),f.x),f.y);}
+};
+Wear w;
+float grain=w.n(st*13.)*.07+w.n(st*3.1)*.12+w.n(st*.89)*.15;
+float3 coat=lerp(float3(.365,.398,.424),float3(.193,.242,.292),smoothstep(.06,.61,z+max(0.,y-2.)*.103));
+float d=10;
+if(y>2.04 && z<.72 && x>-3.72){
+    float hinge=x+2.55+.103*(y-2.);
+    d=min(abs(hinge),abs(y-4.556));
+    d=min(d,abs(x-.397+.54*(y-2.)));
+    d=min(d,abs(frac(.9*y)-.5)*.8+.022);
+    if(hinge<0.)coat*=.93;
+    if(y>6.64)coat*=.82;
+}else if(x< -3.1 && z>.71){
+    d=min(abs(x+6.03+.048*(z-.65)),abs(z-2.545));
+    d=min(d,abs(x+4.49+(z-1.6)*.81));
+    if(z>3.055)coat*=.55;
+    if(x< -6.13)coat*=.88;
+}else if(y<2.1){
+    d=min(abs(frac((x+.48)*.82)-.5),abs(y-1.23)+.004);
+    if(x>8.28){coat=float3(.288,.299,.302);d=abs(x-8.28);}
+    if(x>3.5 && x<6.84 && z>.95)coat*=.69;
+    if(x< -5.7)coat*=lerp(.96,.41,smoothstep(5.7,6.82,-x));
+    if(x< -1. && z>.45)coat*=1.-.33*smoothstep(.57,.98,w.n(st*float2(.7,11.)));
 }
-float w=max(.006,fwidth(seams));
-return paint*(1-.63*saturate(.018/w)*(1-smoothstep(.009,.009+w,seams)));
+float px=max(.001,fwidth(d));
+float seam=(1.-smoothstep(.002,.006+px,d))*saturate(.009/px);
+float rivet=(1.-smoothstep(.003,.009+px,length(float2(d-.021,frac((x+y+z)*14.)*.07-.035))))*saturate(.009/px);
+float3 layer=clamp(CoatSample.rgb/float3(.243,.284,.327),.095,1.9);
+float oil=smoothstep(.57,.98,w.n(st*float2(.7,15.)))*smoothstep(2.4,6.6,-x);
+return coat*layer*(1.-oil*.33)*(.82+grain)*(1.-.48*seam-.25*rivet-.14*(1.-smoothstep(.01,.055,d)));

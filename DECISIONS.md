@@ -5,3 +5,5 @@ Steam als möglichen Vertriebsweg für Project Skyfront offenhalten. Die Entsche
 Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen. Die Regeln für Kosten und private Projektdaten bleiben bestehen.
 
 19.12.2026 · Die normale Maussteuerung behält den Senkrechtflug bei vollem Ausschlag. L aktiviert zusätzlich eine kontinuierliche Nickrate. Der freie Blick ist in beiden Kameras nur während der rechten Maustaste aktiv. Das erlaubt den Blickwechsel bei gleichbleibendem Steuerbefehl. Die Außengeometrie und die Pilotensicht bleiben getrennte Blender-Modelle, damit Instrumentendetails nur im Cockpit gezeichnet werden müssen.
+
+19.12.2026 · Das neue Modell orientiert sich auf Wunsch des Nutzers an der F/A-18E. Das ältere Modell und dessen Quelldateien bleiben erhalten. Die volle Mauseingabe bewirkt kontinuierliches Nicken durch die Senkrechte. Wegen zu schneller Richtungswechsel begrenzen wir Rollbeschleunigung und Rollrate und prüfen beide unteren Diagonalen im Spiel. Der Nutzerclip dient zur visuellen und zeitlichen Orientierung. Es wurden keine Dateien aus dem Referenzspiel übernommen.

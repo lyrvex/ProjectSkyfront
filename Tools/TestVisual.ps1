@@ -9,7 +9,7 @@ $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
-if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHUD','LookHUD','OrbitHUD','LoopHUD','LevelHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
+if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHUD','LookHUD','DiveLeft','DiveRight','OrbitHUD','LoopHUD','LevelHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
@@ -22,7 +22,7 @@ if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))
 New-Item $dir -ItemType Directory -Force | Out-Null
-$metrics=Select-String $log -Pattern 'Description : NVIDIA|degenerate triangles|SKYSTATION |SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
+$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYNAVAL |degenerate triangles|SKYSTATION |SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
 foreach($scene in $scenes){
@@ -41,11 +41,22 @@ if($Orbit -and !($metrics -match 'SKYORBIT .* 60\.\d+ seconds')){throw 'Dauertes
 if($Hud -and (!($metrics -match 'SKYHUD GroundHUD ground=1') -or !($metrics -match 'SKYHUD AirHUD ground=0 boost=1.00'))){throw 'HUD-Szenen nicht erreicht'}
 if($Hud -and !($metrics -match 'SKYHUD low_warning=1')){throw 'Höhenwarnung fehlt'}
 if($Hud){
-    if(!($metrics -match 'SKYHUD TurnHUD ground=0 .*yaw=([2-9]\d)\.\d bank=76\.0 camera=68\.4')){throw 'Kurve oder Kamerarolle fehlt'}
-    if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=90\.0 horizontal=0\.0 climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
+    function ReadFlightValue($scene,$field){
+        $line=$metrics | Where-Object {$_ -match "SKYHUD $scene ground=0"} | Select-Object -First 1
+        if($line -notmatch "$field=(-?[0-9.]+)"){throw "Messwert fehlt $scene $field"}
+        [double]::Parse($Matches[1],[cultureinfo]::InvariantCulture)
+    }
+    $yaw=ReadFlightValue TurnHUD yaw
+    if($yaw -lt 1 -or $yaw -gt 12 -or (ReadFlightValue TurnHUD bank) -lt 55 -or (ReadFlightValue TurnHUD camera) -lt 32){throw 'Kurve oder Kamerarolle unplausibel'}
+    foreach($side in 'DiveLeft','DiveRight'){
+        $sign=if($side -eq 'DiveLeft'){-1}else{1}
+        if((ReadFlightValue $side yaw)*$sign -lt 3 -or (ReadFlightValue $side climb) -gt -25 -or (ReadFlightValue $side pitch) -gt -12 -or (ReadFlightValue $side altitude) -gt 1170){throw "Diagonale fehlt $side"}
+    }
+    if(!($metrics -match 'SKYHUD VerticalHUD ground=0 .*pitch=(8|9)\d\.\d horizontal=-?\d{1,2}\.\d climb=1\d\d\.')){throw 'Senkrechtflug fehlt'}
     if(!($metrics -match 'SKYSTATION 9 sections')){throw 'Blender-Cockpit fehlt'}
     if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*horizontal=-')){throw 'Rückenflug fehlt'}
-    if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*horizontal=2\d\d')){throw 'Looping nicht beendet'}
+    if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*horizontal=[12]\d\d')){throw 'Looping nicht beendet'}
+    if(!($metrics -match 'SKYNAVAL 17 sections')){throw 'Naval E fehlt'}
     foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
         if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}
     }

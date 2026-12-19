@@ -27,7 +27,7 @@ struct MouseStick
         const double T=std::clamp((std::abs(Value)-DeadZone)/(1.-DeadZone),0.,1.);
         return std::copysign(T*(.68+.32*T),Value);
     }
-    double Pitch() const { return Axis(Up); }
+    double Pitch() const { return std::clamp(Axis(Up)*(1.+.38*Right*Right),-1.,1.); }
     double Roll() const { return Axis(Right); }
 };
 }

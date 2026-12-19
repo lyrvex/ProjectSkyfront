@@ -1,2 +1,10 @@
-float tint=saturate((Edge-.59)*2.44);
-return lerp(float3(.008,.037,.063),float3(.092,.151,.199),tint);
+// Analytic reflection for the forward translucent windscreen. The direction
+// follows the camera and jet in world space even without a reflection probe.
+float3 ray=normalize(RefDir);
+float rim=saturate((Edge-.48)/.52);
+float skyline=smoothstep(-.075,.055,ray.z);
+float3 sky=lerp(float3(.51,.64,.71),float3(.058,.148,.307),sqrt(saturate(ray.z)));
+float3 land=lerp(float3(.009,.013,.013),float3(.061,.083,.086),smoothstep(-.72,.0,ray.z));
+float3 sunDir=normalize(float3(.549,-.702,.454));
+float glint=pow(saturate(dot(ray,sunDir)),240.);
+return lerp(land,sky,skyline)*(.33+.57*rim) + float3(1.,.876,.703)*glint*1.35;

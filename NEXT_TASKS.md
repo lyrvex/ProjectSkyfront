@@ -21,3 +21,8 @@ Stand 02:44 · Vergleiche Builds/Visual/20261219-024348 mit Builds/Light01. Gel�
 19.12.2026 · Innenraum anhand Builds/Visual/20261219-152249/CockpitHUD.png in Blender ausarbeiten. Seitliche Rahmenanschlüsse und Displayeinfassungen zuerst. Vor Loopings Fluglage von der horizontalen Geschwindigkeit entkoppeln. Freie Kamera als separaten Modus vorsehen.
 
 19.12.2026 · Nächster manueller Test mit C, rechter Maustaste, Rad und L im regulären Spiel. Dabei Energiebilanz beim Looping, Rückkehr aus dem freien Blick und Lesbarkeit bei anderen Seitenverhältnissen prüfen. Weitere Detailarbeit an Cockpitbeschriftung, beweglichen Steuerflächen, Wäldern und Wolken. Vor Veröffentlichung einen gepackten Build einschließlich Station.bin und dynamisch geladener Materialien überprüfen.
+
+## Aktuell · 19.12.2026 nach Naval E
+1. Im regulären Spiel kleine Ausschläge und das Abfangen aus dem Kurvenflug bei unterschiedlichen Geschwindigkeiten erproben. Dazu die Messungen unter Builds/Visual/20261219-173420 als Ausgangspunkt nutzen.
+2. Querruder und Vorflügel getrennt animieren. Details an den Flügelwurzeln, Spiegeln, Instrumenten und am Übergang von Haube zu Rumpf nacharbeiten. Den unteren Rand des Rettungspfeils höher setzen.
+3. Geländemuster und Bewölkung abwechslungsreicher machen. Vor Veröffentlichung einen gepackten Build mit beiden FlightData-Dateien und allen dynamisch geladenen Materialien prüfen. Rechte für Beschriftungen prüfen.

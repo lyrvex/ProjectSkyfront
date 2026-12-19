@@ -34,6 +34,8 @@ public:
     SkyfrontSim::LandingGear Wheels;
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Legs;
     void PoseGear(double Extension);
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Stabilators;
+    double TrimAngle=0., Differential=0.;
     int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;

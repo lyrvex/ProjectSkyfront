@@ -24,7 +24,7 @@ void ASkyJet::BuildCockpit(UMaterialInterface* Base)
     if(Magic!=0x53463232 || Count!=9) return;
     auto* Mesh=NewObject<UProceduralMeshComponent>(this);
     Mesh->SetupAttachment(Body);
-    Mesh->SetRelativeLocation(FVector(380,0,85));
+    Mesh->SetRelativeLocation(FVector(451,0,149));
     Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Mesh->SetCastShadow(false);
     Mesh->SetVisibility(false);

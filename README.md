@@ -3,7 +3,7 @@
 Im Projektordner **Skyfront.cmd** doppelklicken. UE 5.7.4 startet ein 1280 × 720 großes Spielfenster mit DirectX 11. Beim ersten Start kann der Shader-Aufbau dauern. Ins Fenster klicken. Alt+F4 beendet das Spiel.
 
 ## Maussteuerung
-Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil bleibt stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Die Flughilfe führt die Maschine dann bei ausreichender Geschwindigkeit allmählich wieder in den Geradeausflug.
+Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil bleibt stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Bei ausreichendem Tempo hilft die Zentrierung in normaler Fluglage beim Ausrichten. In Rückenlage musst du selbst weitersteuern.
 
 1. W etwa 2,5 Sekunden halten, bis 100 % Schub erreicht sind. Der Schub bleibt beim Loslassen stehen.
 2. Ab 270 km/h die Maus gerade nach oben bewegen, bis der Pfeil lang ist. Sobald der Jet steigt, mit Leertaste zentrieren.
@@ -16,11 +16,11 @@ C wechselt zwischen Verfolgerkamera und Cockpit. Links stehen Geschwindigkeit, S
 
 Halte die rechte Maustaste und bewege die Maus, um dich umzusehen. Außen dreht sich die Kamera frei um den Jet. Mit dem Mausrad veränderst du dabei den Abstand. Im Cockpit schaust du vom Pilotensitz aus zur Seite und nach oben oder unten. Der letzte Steuerbefehl bleibt währenddessen erhalten. Lasse die Taste los, um wieder nach vorn zu schauen.
 
-## Looping
-Ein erprobter Einstieg sind 1.200 m über der Bahn, etwa 630 km/h, waagerechte Tragflächen, voller Schub und Shift. Halte L und ziehe die Maus ganz nach oben. Der Jet fliegt über den Scheitelpunkt in Rückenlage und dann durch den Sturzflug wieder nach vorn. Kurz vor dem Horizont L loslassen und mit der Leertaste zentrieren. Die Höhe nach dem Manöver hängt von der Eintrittsgeschwindigkeit und vom Schub ab. Die Flughilfe prüft den Abstand zu Bergen beim Abfangen nicht.
+## Looping mit der Maus
+Beginne etwa 1.200 m über der Bahn, mit waagerechten Flügeln, rund 630 km/h, vollem Schub und gehaltenem Shift für den Nachbrenner. Ziehe den Pfeil gerade bis an den oberen Anschlag und lasse ihn dort. Die Nase steigt über die Senkrechte, der Jet fliegt in Rückenlage und taucht wieder ab. Nimm kurz vor dem Horizont den Ausschlag zurück oder zentriere mit der Leertaste. Das Flugzeug dreht noch etwas nach. Wenn du weiter voll ziehst, beginnt der nächste Looping. Die Flughilfe prüft den Abstand zu Bergen beim Abfangen nicht.
 
 ## Steilflug und Kurven
-Über 26 m Bodenabstand bei ausreichendem Tempo den Pfeil ganz nach oben ziehen und dort lassen. Der Jet geht bis 90° in den Senkrechtflug. Mit Shift bei vollem Schub hält er das Tempo länger. Leertaste zentriert den Pfeil und leitet das Ausrichten ein. Plane dafür mehrere Sekunden ein, besonders im Sturzflug. Für eine enge Kurve den Pfeil waagerecht nach rechts oder links ziehen. Die Kamera kippt mit dem Flugzeug. Ziehe in der Kurve zusätzlich nach oben, um enger zu drehen. Für eine steile Kurve kannst du A oder D halten und mit der Maus ziehen. Hohe Last kostet Geschwindigkeit. Kleine Ausschläge eignen sich für Kurskorrekturen.
+Seitlicher Ausschlag baut die Schräglage allmählich auf. Die Kamera rollt gedämpft mit. Für eine engere Kurve ziehe schräg nach oben. Schräg nach unten leitet gleichzeitig Sinkflug und Kurve ein. A und D sind eine Alternative für die Querneigung. Wenn du einen steilen Steigflug halten willst, nimm den vollen Ausschlag rechtzeitig zurück. Bei wenig Tempo lässt die Steuerwirkung nach.
 
 ## 0.2 · Inselkarte
 Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
@@ -33,13 +33,16 @@ Links stehen Geschwindigkeit und Schub. Rechts zeigt die Anzeige die Höhe über
 
 ## Entwicklung
 In PowerShell im Projektordner mit .\Tools\BuildEditor.ps1 neu kompilieren. Danach .\Tools\TestFlight.ps1 für einen automatischen Test ohne Grafik starten. Die Szene entsteht beim Spielstart auf der Entry-Karte. Beim Öffnen im Editor auf Play klicken.
-Die aktuelle SF-22 liegt in Blender/Aircraft/SF22_v4.blend. Die Instrumentenkonsole liegt in Blender/Aircraft/SF22_Station.blend. Für eine Neuerzeugung aus der erhaltenen Vorversion im Projektordner folgenden Befehl ausführen. Dabei werden das v4-Modell, die Konsole, Station.bin, GLB und Ghost.inl neu geschrieben.
+Das spielbare Modell liegt in Blender/Aircraft/Naval_E.blend, die Pilotensicht in Blender/Aircraft/Naval_E_Cockpit.blend. Die vorherige SF-22 bleibt im Projekt erhalten. Folgende Befehle erzeugen die Modelle und die Laufzeitdaten neu. Unreal während des Exports schließen.
 
-    C:\blender.exe -b Blender/Aircraft/SF22_v3.blend --python-exit-code 1 -P Blender/Scripts/ghost_v4.py
-    C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/station.py
+    C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/naval_e.py
+    C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/naval_station.py
+    C:\blender.exe -b Blender/Aircraft/Naval_E.blend --python-exit-code 1 -P Blender/Scripts/naval_preview.py
+
+Tools/PaintNaval.py erzeugt bei Bedarf die 4K-Textur mit Pillow. Nach einer Änderung die PNG in Unreal unter /Game/Skyfront/Materials/NavalPaint reimportieren und speichern. Tools/CreateLivery.ps1 baut mit dem gespeicherten Asset die vier Materialien auf. Bei einer geänderten PNG auch das Außenmodell neu exportieren.
 
 ## Grafik prüfen
-Mit .\Tools\TestVisual.ps1 die sieben Standardaufnahmen in 1280 × 720 erzeugen. Für Full HD und einen zusätzlichen 60-Sekunden-Rundflug folgenden Befehl nutzen.
+Mit .\Tools\TestVisual.ps1 -Hud -Height 1080 die 16 Szenen für Steuerung, Anzeigen und Fahrwerk prüfen. Mit .\Tools\TestVisual.ps1 die sieben Standardaufnahmen in 1280 × 720 erzeugen. Für Full HD und einen zusätzlichen 60-Sekunden-Rundflug folgenden Befehl nutzen.
 
     .\Tools\TestVisual.ps1 -Height 1080 -Orbit
 

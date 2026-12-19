@@ -8,6 +8,7 @@ struct FlightState
 {
     double Distance=0, Height=0, Speed=0, Climb=0, Pitch=0;
     double TouchdownRate=0, Load=1, Boost=0, TurnRate=0;
+    double PitchRate=0., Incidence=0.;
     bool Grounded=true, Stall=false;
 
     // SI units, lateral acceleration from the tilted lift vector.

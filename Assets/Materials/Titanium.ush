@@ -1,2 +1,2 @@
-float t=saturate((-XY.x-7.35)*1.45);
-return lerp(float3(.29,.26,.23),float3(.10,.125,.17),t)*(.81+.19*cos(XY.x*55));
+float t=saturate((-XY.x-6.72)*1.5);
+return lerp(float3(.264,.238,.218),float3(.082,.074,.071),t)*(.89+.11*cos(XY.x*65.));

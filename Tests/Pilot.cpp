@@ -2,81 +2,62 @@
 #include "../Unreal/Skyfront/Source/Skyfront/MouseStick.h"
 #include <cstdio>
 using namespace SkyfrontSim;
+constexpr double dt=1./120., deg=57.29577951308232;
+struct Trial {
+    FlightState f;
+    MouseStick m;
+    double bank=0,rate=0,yaw=0,total=0;
+    Trial(double v=150){f.Grounded=false;f.Speed=v;f.Height=1200;}
+    void tick(){
+        RollStep(dt,m.Roll(),bank,rate);
+        const double a=f.Pitch;
+        PilotStep(f,dt,1,m.Pitch(),false,bank/deg,true,0);
+        yaw+=f.TurnRate*dt*deg;
+        total+=std::remainder(f.Pitch-a,6.28318530718)*deg;
+    }
+};
 int main(){
-    constexpr double dt=1./120.;
-    for(int dir:{-1,1,0}){
-        FlightState f;
-        f.Grounded=false;
-        f.Height=450;
-        f.Speed=150;
-        MouseStick mouse;
-        mouse.Move(dir?dir*180:6,dir?0:180);
-        double heading=0, bank=0, rate=0;
-        for(int i=1;i<=1080;i++){
-            if(i==481) mouse.Center();
-            RollStep(dt,mouse.Roll(),bank,rate);
-            PilotStep(f,dt,1,mouse.Pitch(),false,bank*.01745329252,true,0);
-            heading+=dt*f.TurnRate;
-            if(i==180 && dir && heading*dir<.35) return 1;
-            if(i==420) std::printf("dir %d course %.2f pitch %.4f horizontal %.4f climb %.2f\n",dir,heading*57.29578,f.Pitch*57.29578,f.Speed,f.Climb);
-            if(i==420 && !dir && (f.Climb<100 || f.Speed!=0.)) return 2;
-        }
-        if(std::abs(f.Climb)>.01 || std::abs(bank)>.01 || f.Grounded) return 3;
-    }
     for(int dir:{-1,1}){
-        FlightState flat;
-        flat.Height=500;
-        flat.Speed=155;
-        flat.Grounded=false;
-        auto pulled=flat;
-        MouseStick diagonal;
-        diagonal.Move(dir*144,108);
-        double a=0,b=0;
-        for(int i=0;i<240;i++){
-            const double bank=diagonal.Roll()*76.*.01745329252;
-            PilotStep(flat,dt,1,0,false,bank,false,0);
-            PilotStep(pulled,dt,1,diagonal.Pitch(),false,bank,false,0);
-            a+=flat.TurnRate*dt;
-            b+=pulled.TurnRate*dt;
+        Trial roll,down,up;
+        roll.m.Move(dir*180,0);
+        down.m.Move(dir*127,-127);
+        up.m.Move(dir*127,127);
+        for(int i=1;i<=360;i++){
+            roll.tick();down.tick();up.tick();
+            if(i==180)std::printf("1.5s bank %.1f heading %.2f\n",roll.bank,roll.yaw);
+            if(i==180 && (std::abs(roll.bank)<55 || std::abs(roll.yaw)>12))return 1;
+            if(i==240) {
+                std::printf("2s diagonal yaw %.1f pitch %.1f sink %.1f loss %.1f vs up %.1f\n",down.yaw,down.total,down.f.Climb,1200-down.f.Height,up.total);
+                if(down.yaw*dir<3 || down.f.Climb> -24 || down.f.Height>1175 || up.f.Climb<25)return 2;
+            }
         }
-        std::printf("bank %d level %.1f pulled %.1f height %.1f speed %.1f\n",dir,a*57.29578,b*57.29578,pulled.Height,std::hypot(pulled.Speed,pulled.Climb));
-        if((b-a)*dir<.3 || pulled.Height>570 || pulled.Height<=500) return 5;
+        roll.m.Move(-dir*360,0);
+        int i=0;
+        while(roll.bank*dir> -65 && ++i<600)roll.tick();
+        std::printf("reversal %.2fs\n",i*dt);
+        if(i*dt<2.1 || i*dt>3.7)return 3;
+        down.m.Center();
+        for(int j=0;j<1200;j++)down.tick();
+        if(std::abs(down.f.Climb)>.3 || down.f.Grounded) return 4;
     }
-    FlightState loop;
-    loop.Grounded=false;
-    loop.Speed=175;
-    loop.Height=1200;
-    double rotation=0,previous=0;
-    bool inverted=false;
-    for(int i=0;i<3600;i++){
-        PilotStep(loop,dt,1,1,false,0,true,0,true);
-        rotation+=std::remainder(loop.Pitch-previous,6.28318530718);
-        previous=loop.Pitch;
-        inverted|=loop.Speed< -80;
-        if(loop.Grounded || !std::isfinite(loop.Height)) return 6;
-        if(i==720) std::printf("Loop t6 pitch %.1f forward %.1f height %.1f\n",loop.Pitch*57.29578,loop.Speed,loop.Height);
-        if(rotation>=6.28318530718){
-            std::printf("360 degrees %.3f s speed %.1f altitude %.1f\n",(i+1)*dt,loop.Speed,loop.Height);
-            break;
+    for(double speed:{150.,175.}){
+        Trial loop(speed);
+        loop.m.Move(0,180);
+        bool inverted=false;
+        for(int i=1;i<=3600;i++){
+            loop.tick();
+            if(i%120==0)std::printf("%.0f t=%.1f pitch=%.1f h=%.1f v=%.1f\n",speed,i*dt,loop.total,loop.f.Height,loop.f.Speed);
+            if(loop.f.Speed< -65)inverted=true;
+            if(loop.total>=360){
+                std::printf("complete t %.3f speed %.1f alt %.1f\n",i*dt,loop.f.Speed,loop.f.Height);
+                break;
+            }
         }
-    }
-    if(!inverted || rotation<6.28 || loop.Speed<80) return 7;
-    // Release during each quadrant, then allow the assist to settle.
-    for(int tick:{240,650,840,1150,1440}){
-        FlightState f;
-        f.Grounded=false;
-        f.Speed=175;
-        f.Height=1200;
-        for(int i=0;i<tick+2100;++i){
-            PilotStep(f,dt,1,i<tick?1:0,false,0,true,0,i<tick);
-            if(f.Grounded || !std::isfinite(f.Pitch)) return 8;
-        }
-        if(f.Speed<70 || std::abs(f.Climb)>.1) return 9;
+        if(!inverted || loop.total<360 || loop.f.Grounded || loop.f.Speed<75)return 5;
     }
     FlightState launch;
-    for(int i=0;i<2400;i++){
+    for(int i=0;i<2400;i++)
         PilotStep(launch,dt,std::min(i/300.,1.),i>1300?1.:0.,false,0,false,0);
-    }
-    std::printf("launch %.2f m pitch %.2f\n",launch.Height,launch.Pitch*57.29578);
-    return launch.Height>100 && launch.Pitch>1.56 ? 0:4;
+    std::printf("launch %.2f m pitch %.2f\n",launch.Height,launch.Pitch*deg);
+    return launch.Height>100 && !launch.Grounded ? 0:6;
 }
