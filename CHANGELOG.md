@@ -8,3 +8,4 @@ Werkzeugwahl für 3D-Modelle flexibel gehalten.
 Grafischer Start und HUD auf der Startbahn geprüft.
 19.12.2026 · Maussteuerung mit Richtungspfeil ersetzt Nicken per Pfeiltaste. Neigung der Flügel für Rechts- und Linkskurven korrigiert. Tests/Mouse.cpp und automatischer UE-Start samt Landung mit simuliertem Maus-Stick bestanden.
 Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodennähe begrenzt.
+19.12.2026 · 0.2 Flugmodell und Inselkarte integriert. Regressionstest in UE bestanden.

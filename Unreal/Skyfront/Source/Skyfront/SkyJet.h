@@ -18,6 +18,8 @@ public:
     SkyfrontSim::FlightState Flight;
     SkyfrontSim::MouseStick Mouse;
     double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
+    double BankVelocity=0, CameraHeading=0, CameraPitch=-10, CameraBank=0;
+    double Ground=0, Sensitivity=1;
     int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;
@@ -38,3 +40,4 @@ class ASkyHUD : public AHUD
 public:
     void DrawHUD() override;
 };
+

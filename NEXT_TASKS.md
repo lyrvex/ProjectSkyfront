@@ -1,4 +1,8 @@
-1. Manuelle Platzrunde, Landung und bedienbare Kamera prüfen. Testareal für Kurven vergrößern.
-2. Fahrwerk und Bodenkontakt, realistischere Querbewegung und Kollisionsmodell ergänzen.
-3. Enhanced Input, Controller, Ton und Grafikprofil mit FPS-Messung vorbereiten.
-Manuell die Empfindlichkeit des Mauspfeils im Kurvenflug prüfen. Nach Bedarf Empfindlichkeit und Totzone einstellbar machen.
+# Skyfront 0.2 · Nachtarbeit 19.12.2026
+Stand bei jedem Lauf zuerst prüfen. Keine parallelen Builds. Projekt auf D, Tools/BuildEditor.ps1 und Tools/TestFlight.ps1 nutzen. Nur die eigene für Tests gestartete Spielinstanz nach der Prüfung schließen. UE-Live-Coding kann sonst die nächste Kompilierung blockieren. Im Spiel keine fremden Sitzungen beenden. Das Ende der Nachtarbeit ist 08:00 Uhr Europe/Berlin.
+
+1. Flug und Karte überprüfen. Auch automatischen Kurvenflug, Höhenwarnung, Orientierung zur Startbahn und Kamera testen. Grafikprofil auf GTX 1070 messen.
+2. SF-22 aus Blender weiterentwickeln. Fahrwerk mit G und Landebedingungen, bewegliche Steuerflächen, Nachbrennerdarstellung und Kondensstreifen. Modell vor Änderungen sichern. Boden- und Objektkollision prüfen.
+3. Landschaft mit Küstendetails, Wolken und besseren Materialien ausbauen. Performance vergleichen.
+4. Eigenen Triebwerks- und Windton entwickeln, Startskript erst nach Test auf Ton umstellen. Cockpitansicht per C mit Flugdaten.
+5. Wenn der Flug stabil bleibt, erste friedliche KI-Platzrunde und Trainingsmission. Details in Documentation/Projektuebergabe.md. Offene Aufgaben nach Priorität abarbeiten. Vor dem Ende geprüfte Änderungen, Grenzen und nächsten Einstieg dokumentieren.

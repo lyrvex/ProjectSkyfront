@@ -9,7 +9,10 @@ Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die
 2. Ab 270 km/h die Maus gerade nach oben bewegen, bis der Pfeil lang ist. Sobald der Jet steigt, mit Leertaste zentrieren.
 3. In der Luft mit der Maus nach links oder rechts in die Kurve gehen. A/D bleiben als Alternative. Q/E steuern die Nase auch am Boden.
 4. Zum Landen mit S Schub zurücknehmen und mit der Maus nach unten steuern. Bei geringer Höhe nur wenig ausschlagen. Nach dem Aufsetzen B halten, bis der Jet steht.
-5. R setzt Jet und Pfeil zurück. Die Testfläche endet 2,5 km seitlich der Bahnmitte. Der Startpunkt liegt 50 m hinter der Schwelle der 2,5 km langen Bahn.
+5. R setzt Jet und Pfeil zurück. Die Testfläche endet 15 km seitlich der Bahnmitte. Der Startpunkt liegt 50 m hinter der Schwelle der 2,5 km langen Bahn.
+
+## 0.2 · Inselkarte
+Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausrad regelt die Empfindlichkeit von 30 bis 200 % für diese Sitzung. Im HUD stehen die Höhe über Grund, das Lastvielfache und der Abstand zur Bahnmitte. Bei STALL die Nase senken und Schub erhöhen. Die Kamera folgt gedämpft. Die Karte ist 30 × 30 km groß. In den letzten 1,8 km vor dem Rand erscheint eine Warnung.
 
 ## Entwicklung
 In PowerShell im Projektordner mit .\Tools\BuildEditor.ps1 neu kompilieren. Danach .\Tools\TestFlight.ps1 für einen automatischen Test ohne Grafik starten. Die Szene entsteht beim Spielstart auf der Entry-Karte. Beim Öffnen im Editor auf Play klicken.
@@ -17,3 +20,4 @@ Die Form kommt aus Blender/Aircraft/SF22.blend. Mit Blender im Hintergrund und B
 
 ## Wiederherstellung
 Mit git log --oneline einen Stand wählen. Mit git worktree add --detach D:\GameDev\SkyfrontRestore <Commit-ID> in einen freien Ordner auschecken. Lokale LFS-Objekte müssen vorhanden sein. Git ersetzt kein externes Backup.
+
