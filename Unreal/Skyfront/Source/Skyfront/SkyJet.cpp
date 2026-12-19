@@ -110,13 +110,15 @@ void ASkyJet::BeginPlay()
         if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
         return Asset?Asset:Fallback;
     };
-    for(int K=0;K<5;++K){
+    for(int K=0;K<9;++K){
         auto* Leg=NewObject<UProceduralMeshComponent>(this);
         Leg->SetupAttachment(Body);
         Leg->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Leg->RegisterComponent();
         if(K<3) Legs.Add(Leg);
-        else Stabilators.Add(Leg);
+        else if(K<5) Stabilators.Add(Leg);
+        else if(K<7) Ailerons.Add(Leg);
+        else Slats.Add(Leg);
     }
     auto Part=[&](UMaterialInterface* Finish,const float* Data,int32 Count,const int32* Faces,int32 NumIndices,int32 GroupId){
         TArray<FVector2D> XY,ZH,Skin,Empty;
@@ -135,15 +137,15 @@ void ASkyJet::BeginPlay()
             Body->SetMaterial(Index++,Finish);
             return;
         }
-        // Each stabilator and each leg has an independent hinge.
-        auto& Components=GroupId==2?Stabilators:Legs;
+        // Wing controls and stabilators are split at the aircraft centreline.
+        auto& Components=GroupId==4?Slats:GroupId==3?Ailerons:GroupId==2?Stabilators:Legs;
         for(int K=0;K<Components.Num();++K){
             TArray<int32> FacesForLeg,Remap;
             TArray<FVector> P,Normals;
             TArray<FVector2D> UV,Height,Atlas;
             Remap.Init(INDEX_NONE,V.Num());
             for(int J=0;J<V.Num();++J){
-                const int Group=GroupId==2?(V[J].Y<0?0:1):(V[J].X>0?0:(V[J].Y<0?1:2));
+                const int Group=GroupId>=2?(V[J].Y<0?0:1):(V[J].X>0?0:(V[J].Y<0?1:2));
                 if(Group!=K) continue;
                 Remap[J]=P.Add(V[J]);
                 Normals.Add(N[J]);
@@ -178,7 +180,7 @@ void ASkyJet::BeginPlay()
         int32 Gear=0,Slot=0,NV=0,NI=0;
         FLinearColor Col=FLinearColor::White;
         Reader<<Gear<<Slot<<NV<<NI<<Col.R<<Col.G<<Col.B;
-        if(Reader.IsError() || Slot<0 || Slot>9 || NV<3 || NV>500000 || NI<3 || NI>1500000 ||
+        if(Reader.IsError() || Gear<0 || Gear>4 || Slot<0 || Slot>9 || NV<3 || NV>500000 || NI<3 || NI>1500000 ||
            NI%3 || Reader.TotalSize()-Reader.Tell()<NV*28+NI*4)
             UE_LOG(LogTemp,Fatal,TEXT("Invalid airframe section"));
         TArray<float> Points;
@@ -567,7 +569,7 @@ void ASkyJet::Tick(float Dt)
         FollowAttitude=FQuat::Identity;
         LookYaw=LookPitch=0;
         OrbitZoom=1;
-        LookBlend=Mist=TrimAngle=Differential=0;
+        LookBlend=Mist=TrimAngle=Differential=AileronAngle=DroopAngle=0;
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
     }
@@ -663,7 +665,7 @@ void ASkyJet::Tick(float Dt)
         }
         auto MoveToRim=[&](double Up){
             const double Right=-std::sqrt(1.-Up*Up);
-            Mouse.Move((Right-Mouse.Right)*360.*Sensitivity,(Up-Mouse.Up)*360.*Sensitivity);
+            Mouse.Move((Right-Mouse.Target.Right)*360.*Sensitivity,(Up-Mouse.Target.Up)*360.*Sensitivity);
         };
         if(BankFrame==96) MoveToRim(-.76);
         if(BankFrame==132) Mouse.Center();
@@ -682,7 +684,7 @@ void ASkyJet::Tick(float Dt)
         FollowAttitude=FQuat::Identity;
         Mouse.Center(); Mouse.Move(180.,0.);
     }
-    if(RollTest && RollFrame==516) Mouse.Center();
+    if(RollTest && RollFrame==526) Mouse.Center();
     if(HUDTest && VisualFrame>=5101){
         // Fixed-step demonstration of the same actuator, isolated from the flight test.
         const int T=VisualFrame-5101;
@@ -785,7 +787,7 @@ void ASkyJet::Tick(float Dt)
         LookPitch*=Return;
     }
     const double KeyboardRoll=Key(EKeys::D)-Key(EKeys::A);
-    const double RollInput=Flyby?.32:(KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll());
+
 
     if(!Visual && !Testing && !HUDTest && !Failed && PC->WasInputKeyJustPressed(EKeys::G))
         Wheels.Toggle(Flight.Grounded);
@@ -795,6 +797,8 @@ void ASkyJet::Tick(float Dt)
     while(Accumulator>=Step && !Failed){
         Accumulator-=Step;
         Power=Brake?0:std::clamp(Power+Step*.4*(Key(EKeys::W)-Key(EKeys::S)),0.,1.);
+        Mouse.Advance(Step);
+        const double RollInput=Flyby?.32:(KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll());
         const double V=std::hypot(Flight.Speed,Flight.Climb);
         if(Flight.Grounded){Bank=BankVelocity=0.;}
         else SkyfrontSim::RollStep(Step,RollInput,Bank,BankVelocity,V);
@@ -806,7 +810,7 @@ void ASkyJet::Tick(float Dt)
         if (Testing) {
             const int32 T=TestTicks++;
             Power=T<1540?std::min(1.,T/300.):0.;
-            if(T<1540 && Flight.Speed>75 && Mouse.Up==0) Mouse.Move(0,180);
+            if(T<1540 && Flight.Speed>75 && Mouse.Target.Up==0) Mouse.Move(0,180);
             if(T==1540) Mouse.Center();
             if(T==1640) Mouse.Move(0,-180);
             Brake=HasFlown && Flight.Grounded;
@@ -961,6 +965,28 @@ void ASkyJet::Tick(float Dt)
     }
     PoseGear(Extension);
     const double Servo=std::min(1.,(HUDTest?Step:double(Dt))*7.);
+    // Rotations use the two oblique hinge lines defined in naval_wing.py.
+    const double RollDemand=KeyboardRoll!=0.?KeyboardRoll:Mouse.Roll();
+    const double SpeedMS=std::hypot(Flight.Speed,Flight.Climb);
+    const double Deflection=RollDemand*std::clamp(24.-.04*SpeedMS,10.,22.);
+    const double SlowWing=std::clamp((132.-SpeedMS)/58.,0.,1.);
+    const double TargetDroop=std::clamp(13.*SlowWing+75.*std::max(0.,Flight.Incidence),0.,22.);
+    AileronAngle+=(Deflection-AileronAngle)*(1.-std::exp(-13.*CameraDt));
+    DroopAngle+=(TargetDroop-DroopAngle)*(1.-std::exp(-4.*CameraDt));
+    for(int K=0;K<2;++K){
+        const double Side=K?1.:-1.;
+        auto Hinge=[](UProceduralMeshComponent* Panel,FVector Pivot,FVector Axis,double Degrees){
+            const FQuat Rotation(Axis.GetSafeNormal(),FMath::DegreesToRadians(Degrees));
+            Panel->SetRelativeLocationAndRotation(Pivot-Rotation.RotateVector(Pivot),Rotation);
+        };
+        Hinge(Ailerons[K],{-289.,460.*Side,28.1},{-.05*Side,1.,-.065*Side},Side*AileronAngle);
+        Hinge(Slats[K],{31.5,210.*Side,42.9},{-.506*Side,1.,-.06176*Side},DroopAngle);
+    }
+    if(HUDTest && (VisualFrame==300 || VisualFrame==1260 || VisualFrame==3300 ||
+                   RollFrame==0 || RollFrame==11 || RollFrame==23 || RollFrame==719)){
+        UE_LOG(LogTemp,Display,TEXT("SKYHUD Controls frame=%d arrow=%.4f aileron=%.2f droop=%.2f"),
+            VisualFrame,Mouse.Right,AileronAngle,DroopAngle);
+    }
     TrimAngle+=(-Mouse.Pitch()*14.-TrimAngle)*Servo;
     Differential+=(std::clamp(BankVelocity*.12,-8.,8.)-Differential)*Servo;
     for(int IStab=0;IStab<Stabilators.Num();++IStab){

@@ -21,3 +21,5 @@ Außenmodell, Cockpit, Abzeichen und Lackierung im Projekt erstellt. Als Anschau
 - Blender/Scripts/naval_e.py mit naval_panels.py und naval_fit.py erzeugt Blender/Aircraft/Naval_E.blend, Assets/Models/Naval_E.glb und FlightData/NavalPaint.bin.
 - Blender/Scripts/naval_station.py mit naval_instruments.py und eigenen Konsolenfunktionen erzeugt Blender/Aircraft/Naval_E_Cockpit.blend und FlightData/Station.bin.
 - Tools/PaintNaval.py erzeugt Assets/Materials/NavalPaint.png mit 4096 × 4096 Pixeln. Unreal nutzt NavalPaint.uasset und die unter Tools/CreateLivery.py aufgebauten Materialien. Blender/Scripts/naval_preview.py erzeugt Studioansichten.
+
+19.12.2026 · Ergänzung Naval E aus eigener Modellierung. Blender/Scripts/naval_wing.py erzeugt die Flügelprofile und getrennten Steuerflächen. Aktualisierte Exporte in Blender/Aircraft/Naval_E.blend, Assets/Models/Naval_E.glb und Unreal/Skyfront/Content/FlightData/NavalPaint.bin. Neutralstellung im Blender-Modell, Animation durch Unreal.

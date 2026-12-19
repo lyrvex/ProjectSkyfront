@@ -75,6 +75,19 @@ if($Hud){
     if($RollMovie -and @(Get-ChildItem Builds/RollMovie/F????.png | Where-Object LastWriteTime -ge $started).Count -ne 180){
         throw 'Unvollständige Rollenaufnahme'
     }
+    function ReadControl($frame,$field){
+        $line=$metrics | Where-Object {$_ -match "SKYHUD Controls frame=$frame "} |Select-Object -First 1
+        if($line -notmatch "$field=(-?[0-9.]+)"){throw "Messwert fehlt Steuerung $frame $field"}
+        [double]::Parse($Matches[1],[cultureinfo]::InvariantCulture)
+    }
+    if((ReadControl 4381 arrow) -gt .08 -or [math]::Abs((ReadControl 4392 arrow)-.722) -gt .01 -or
+       [math]::Abs((ReadControl 4404 arrow)-.955) -gt .01 -or (ReadControl 5100 arrow) -ne 0){
+        throw 'Dämpfung des Mauspfeils fehlerhaft'
+    }
+    if((ReadControl 300 droop) -lt 12 -or (ReadControl 1260 aileron) -lt 14 -or
+       (ReadControl 3300 aileron) -gt -8 -or [math]::Abs((ReadControl 5100 aileron)) -gt .1){
+        throw 'Flügelsteuerung fehlerhaft'
+    }
     # Pixel positions normalized to a 720-line frame. Require both a change
     # in framing and an actual dip relative to the engine exhausts.
     $nose=(ReadFlightValue BankPush noseY)-(ReadFlightValue BankEntry noseY)
@@ -93,7 +106,7 @@ if($Hud){
     if(!($metrics -match 'SKYSTATION 9 sections')){throw 'Blender-Cockpit fehlt'}
     if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*eastSpeed=-')){throw 'Rückenflug fehlt'}
     if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*eastSpeed=[12]\d\d')){throw 'Looping nicht beendet'}
-    if(!($metrics -match 'SKYNAVAL 17 sections')){throw 'Naval E fehlt'}
+    if(!($metrics -match 'SKYNAVAL 20 sections')){throw 'Naval E fehlt'}
     foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
         if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}
     }

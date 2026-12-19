@@ -3,7 +3,7 @@
 Im Projektordner **Skyfront.cmd** doppelklicken. UE 5.7.4 startet ein 1280 × 720 großes Spielfenster mit DirectX 11. Beim ersten Start kann der Shader-Aufbau dauern. Ins Fenster klicken. Alt+F4 beendet das Spiel.
 
 ## Maussteuerung
-Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil bleibt stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Das Zentrieren bremst die Drehbewegung ab. Die Flughilfe stabilisiert die Flugbahn, die Schräglage steuerst du selbst.
+Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil folgt schnellen Bewegungen mit leichtem Widerstand. Bei vollem Ausschlag aus der Mitte erreicht er nach 0,1 s etwa 72 % und nach 0,2 s etwa 95 %. Die Flugsteuerung folgt dem sichtbaren Pfeil. Danach bleibt der Pfeil stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Das Zentrieren bremst die Drehbewegung ab. Die Flughilfe stabilisiert die Flugbahn, die Schräglage steuerst du selbst.
 
 1. W etwa 2,5 Sekunden halten, bis 100 % Schub erreicht sind. Der Schub bleibt beim Loslassen stehen.
 2. Ab 270 km/h die Maus gerade nach oben bewegen, bis der Pfeil lang ist. Sobald der Jet steigt, mit Leertaste zentrieren.
@@ -23,7 +23,7 @@ Beginne etwa 1.200 m über der Bahn, mit waagerechten Flügeln, rund 630 km/h, v
 1. Steige zum Üben auf etwa 1.200 m über der Bahn und fliege mit rund 540 km/h geradeaus. Zentriere die Maus.
 2. Halte A für eine Rolle nach links oder D für eine Rolle nach rechts. Du kannst auch den Mauspfeil seitlich ausschlagen. Je weiter er außen steht, desto schneller rollt der Jet. Solange du steuerst, rollt der Jet über 360° hinaus.
 3. Nimm kurz vor der gewünschten Lage den Ausschlag zurück. Bei vollem Ausschlag und mittlerem Tempo rollt der Jet noch ungefähr 24° weiter. Lasse A oder D los und zentriere den Mauszeiger mit der Leertaste. Zum Korrigieren kurz gegensteuern.
-4. Zum Kurvenflug zunächst in Schräglage rollen. Dann den seitlichen Ausschlag zurücknehmen und mit der Maus nach oben ziehen. In Rückenlage führt Ziehen die Nase nach unten. Drücken hebt sie an. Q und E steuern das Seitenruder. Die Kamera und das Cockpit folgen auch bei einer vollständigen Rolle.
+4. Zum Kurvenflug zunächst in Schräglage rollen. Dann den seitlichen Ausschlag zurücknehmen und mit der Maus nach oben ziehen. In Rückenlage führt Ziehen die Nase nach unten. Drücken hebt sie an. Q und E steuern das Seitenruder. Die Kamera und das Cockpit folgen auch bei einer vollständigen Rolle. Die äußeren Querruder schlagen beim Rollen gegensinnig aus. Die Vorflügel senken sich bei geringem Tempo und hohem Anstellwinkel.
 
 Die Rollgeschwindigkeit nimmt bei niedrigem Tempo und bei hohem Luftwiderstand ab. Rollen, Seitenruderausschlag und hohe Last kosten Fahrt. In Bodennähe können die Flügel den Boden berühren.
 

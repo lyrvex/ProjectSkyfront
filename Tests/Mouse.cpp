@@ -5,6 +5,29 @@
 
 int main()
 {
+    for(int hz:{30,60,120,240}){
+        SkyfrontSim::DampedStick D;
+        D.Move(0.,180.);
+        assert(D.Up==0.);
+        for(int i=0;i<hz/10;i++)D.Advance(1./hz);
+        std::printf("%d Hz step 100ms %.4f\n",hz,D.Up);
+        assert(D.Up>.70 && D.Up<.74);
+        for(int i=0;i<hz/10;i++)D.Advance(1./hz);
+        assert(D.Up>.95 && D.Up<1.);
+        D.Move(0.,-360.);
+        D.Advance(1./hz);
+        assert(D.Up>0.);
+        for(int i=0;i<hz;++i)D.Advance(1./hz);
+        assert(D.Up==-1.);
+        D.Move(180.,180.);
+        D.Advance(.05);
+        assert(D.Right>0. && D.Up<0. && std::hypot(D.Right,D.Up)<=1.);
+        D.Center(); D.Advance(.5);
+        assert(D.Right==0. && D.Up==0.);
+        D.Move(-180.,0.);
+        D.Advance(.1);
+        assert(D.Right<-.70 && D.Right>-.74);
+    }
     SkyfrontSim::MouseStick S;
     SkyfrontSim::FlightState F;
     S.Move(0,180);

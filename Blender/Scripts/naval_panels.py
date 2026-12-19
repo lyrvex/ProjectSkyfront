@@ -8,7 +8,7 @@ def target(prefix):
         n=len(v);v.extend(o.matrix_world@p.co for p in o.data.vertices)
         f.extend([[n+i for i in p.vertices] for p in o.data.polygons])
     return BVHTree.FromPolygons(v,f)
-wing=target('Carrier wing');fin=target('Canted fin');body=target('01 | fuselage');tail=target('Stabilator')
+wing=target(('Carrier wing','Droop','Aileron skin'));fin=target('Canted fin');body=target('01 | fuselage');tail=target('Stabilator')
 def trace(tree,poly,width=.013,mat='Ink',side=0):
     v=[];f=[]
     for a,b in zip(poly,poly[1:]):
@@ -27,6 +27,7 @@ def trace(tree,poly,width=.013,mat='Ink',side=0):
                 j=len(v)-4;f.append([j,j+2,j+3,j+1])
     if f:
         o=mesh(('Tail seam' if tree is tail else 'Surface | ')+mat,v,f,mat)
+        if tree is wing and min(abs(p.y) for p in v)>4.58 and max(p.x for p in v)<-3.0:o.name='Aileron detail'
         if o.data.polygons[0].normal.dot(Vector(direction))>0:o.data.flip_normals()
 def rect(tree,x,y,w,h,side=0):
     a=w*.5;b=h*.5;c=min(.044,a*.42,b*.42)
@@ -45,9 +46,9 @@ def stencil(tree,string,x,z,size,s):
         for path in strokes[c]:
             trace(tree,[(x-s*size*((i-(len(string)-1)/2)*.94+u),z+v*size) for u,v in path],size*.134,'Ink',s)
 for s in (-1,1):
-    for row in [[(.404,1.97),(-2.01,6.6)],[(-2.53,1.98),(-2.883,4.52),(-3.01,6.61)],
-                [(-3.46,4.56),(-.62,4.56)],[(-3.49,3.8),(-2.79,3.8)],
-                [(-3.37,5.63),(-2.96,5.63)],[(-2.98,6.24),(-1.54,6.24)],
+    for row in [[(-2.53,1.98),(-2.883,4.52)],
+                [(-3.46,4.56),(-1.02,4.56)],[(-3.49,3.8),(-2.79,3.8)],
+                [(-3.36,5.63),(-3.02,5.63)],[(-2.91,6.24),(-1.86,6.24)],
                 [(-1.08,2.01),(-1.75,3.94),(-1.77,4.5)]]:
         trace(wing,[(x,s*y) for x,y in row],.016)
     for x,y,w,h in [(-1.69,2.57,.79,.64),(-2,3.51,.35,.59),(-2.21,5.29,.43,.65),(-1.3,3.42,.25,.35),(-2.64,5.8,.24,.31)]:

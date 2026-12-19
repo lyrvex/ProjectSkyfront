@@ -17,7 +17,7 @@ public:
     void BeginPlay() override;
     void Tick(float DeltaSeconds) override;
     SkyfrontSim::FlightState Flight;
-    SkyfrontSim::MouseStick Mouse;
+    SkyfrontSim::DampedStick Mouse;
     double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
     double BankVelocity=0, CameraHeading=0, CameraBank=0;
     FQuat FollowAttitude=FQuat::Identity;
@@ -36,7 +36,9 @@ public:
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Legs;
     void PoseGear(double Extension);
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Stabilators;
-    double TrimAngle=0., Differential=0.;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Ailerons;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Slats;
+    double TrimAngle=0., Differential=0., AileronAngle=0., DroopAngle=0.;
     int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;

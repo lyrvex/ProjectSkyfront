@@ -26,3 +26,5 @@ Die Darstellung orientiert sich an Fotos. Cockpitschalter und Spiegel sind optis
 19.12.2026 · Die starre Nase in der Steilkurve ist im reproduzierten Fall behoben. Die Eingaben wurden aus sichtbaren Zeigerpositionen nachgestellt. Die tatsächlichen Rohdaten der Maus liegen nicht vor. Das Modell hat weiterhin eine assistierte Querneigung, der Jet kann bei vorhandener Steiggeschwindigkeit nach einer Abwärtseingabe zunächst noch steigen.
 
 19.12.2026 · Die alte Rollgrenze gilt nicht mehr. Die Steuerung ist eine Annäherung mit Stabilisierung der Flugbahn. Widerstand und Reaktion sind nicht mit Messdaten der F/A-18E kalibriert. Die Kursanzeige kann sich beim Überqueren der Senkrechten um 180° ändern. Der Horizont und die Verfolgerkamera folgen der tatsächlichen räumlichen Drehung. Flügelkontakt nahe der Bahn wird vereinfacht über die Spannweite geprüft.
+
+19.12.2026 · Die Dämpfung ist eine eigene Abstimmung, per Testeingaben in Unreal geprüft. Die neuen Flügelflächen zeigen die Ausschläge optisch. Die Luftkräfte des Flugmodells werden nicht einzeln an jeder Fläche simuliert.

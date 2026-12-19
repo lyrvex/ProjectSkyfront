@@ -148,6 +148,7 @@ oval('Visor',(4.591,0,1.485),(.108,.151,.093),'Carbon')
 oval('Mask',(4.61,0,1.377),(.08,.091,.073),'Oxygen')
 box('Glare shield',(5.407,0,1.136),(.52,.67,.182),'Carbon',(0,.12,0),.064)
 box('Head up glass',(5.42,0,1.317),(.018,.3,.279),'Visor',(0,-.3,0))
+exec(Path(__file__).with_name('naval_wing.py').read_text())
 for s in [-1,1]:
     for j in range(3): box('AOA vane',(8.118-j*.124,s*(.375+j*.017),.563),(.081,.091,.022),'Titanium',(s*.25,.14,0))
     rod('Probe',(6.85,s*.49,.235),(7.01,s*.662,.226),.026,'Titanium',10,.013)
@@ -180,7 +181,7 @@ for s in [-1,1]:
         for y,z,le,te,h in stations:
             rings.append([(le+(te-le)*u,s*(y+(v*h if vertical else 0)),z+(0 if vertical else v*h)) for u,v in [(0,0),(.013,.39),(.05,.69),(.18,.93),(.34,1),(.54,.84),(.78,.44),(.977,.124),(1,.057),(1,-.057),(.81,-.33),(.53,-.699),(.27,-.82),(.083,-.64),(.017,-.37)]])
         skin(name,rings)
-    foil('Carrier wing',[(1.36,.457,1.41,-3.74,.178),(1.96,.437,.995,-3.69,.151),(4.56,.284,-.498,-3.53,.095),(6.681,.146,-1.69,-3.446,.066)])
+    articulated_wing(s,[(1.36,.457,1.41,-3.74,.178),(1.96,.437,.995,-3.69,.151),(4.56,.284,-.498,-3.53,.095),(6.681,.146,-1.69,-3.446,.066)])
     foil('Stabilator',[(1.03,.169,-4.18,-7.11,.089),(1.771,.126,-4.64,-7.487,.079),(3.36,.04,-6.766,-8.35,.05),(3.575,.035,-7.04,-8.06,.046)])
     foil('Canted fin',[(1.031,.368,-2.723,-6.68,.121),(1.239,.981,-3.259,-6.78,.114),(2.015,3.151,-5.34,-6.99,.068),(2.058,3.27,-5.47,-6.97,.055)],True)
     box('Tip rail',(-2.448,s*6.735,.145),(2.956,.21,.164),'Slate',(0,0,0),.041)
@@ -190,7 +191,7 @@ for s in [-1,1]:
         x=-.66-k*.425
         box('Wing fold knuckle',(x,4.553*s,.284+.1*(1-((x+1.6)/2.3)**2)),(.301,.066,.048),'Slate')
     for y0 in (2.29,3.28,4.28,5.1,6.16):
-        oval('Actuator fairing',(-3.072,s*y0,.49-.058*y0),(.458,.071,.087),'Slate')
+        oval('Aileron housing' if y0>4.6 else 'Actuator fairing',(-3.072,s*y0,.49-.058*y0),(.458,.071,.087),'Slate')
     for j in range(4):
         box('Fin static wick',(-6.903,s*(1.912-j*.14),2.844-j*.395),(.267,.015,.018),'Titanium')
     for j in range(6):
@@ -274,7 +275,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(root/'Blender/Aircraft/Naval_E.blend'),
 bpy.ops.export_scene.gltf(filepath=str(root/'Assets/Models/Naval_E.glb'),export_format='GLB')
 groups={}
 for ob in sorted(scene.objects,key=lambda o:o.name):
-    key=(2 if ob.name.startswith(('Stabilator','Tail seam')) else int(ob.name.startswith('Gear')),ob.active_material.name)
+    key=(3 if ob.name.startswith('Aileron') else 4 if ob.name.startswith('Droop') else 2 if ob.name.startswith(('Stabilator','Tail seam')) else int(ob.name.startswith('Gear')),ob.active_material.name)
     verts,indices=groups.setdefault(key,({},[]))
     m=ob.data
     m.calc_loop_triangles()

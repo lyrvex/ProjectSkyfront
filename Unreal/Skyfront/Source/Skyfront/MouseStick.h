@@ -40,4 +40,27 @@ struct MouseStick
     }
     double Roll() const { return Axis(Right); }
 };
+
+// Raw deltas always accumulate at the target, including while changing direction.
+// The HUD and the pilot both use the same rate-limited stick position.
+struct DampedStick : MouseStick
+{
+    MouseStick Target;
+    void Move(double X,double Y){ Target.Move(X,Y); }
+    void Center(){ Target.Center(); MouseStick::Center(); }
+    void Advance(double dt)
+    {
+        if(dt<=0.) return;
+        const double x=Target.Right-Right,y=Target.Up-Up;
+        const double distance=std::hypot(x,y);
+        constexpr double rate=7.5, tau=.055, knee=rate*tau;
+        const double linear=std::max(0.,(distance-knee)/rate);
+        const double remaining=dt<=linear?distance-rate*dt:
+            std::min(distance,knee)*std::exp(-(dt-linear)/tau);
+        if(remaining<.0005){Right=Target.Right; Up=Target.Up; return;}
+        const double fraction=1.-remaining/distance;
+        Right+=x*fraction;
+        Up+=y*fraction;
+    }
+};
 }
