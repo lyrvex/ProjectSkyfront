@@ -53,3 +53,5 @@ Sechs MSVC-Tests bestanden. UE-Editor-Build erfolgreich. Tools/TestVisual.ps1 -R
 19.12.2026 · Privates Team-Repository lyrvex/ProjectSkyfront angelegt. README enthält Spielkonzept und Einstieg für macOS. Mac-Build ungeprüft.
 
 Skyfront.command für macOS ergänzt. Bash-Syntax, fehlende Engine, Build-Fehler und erfolgreicher Aufruf mit Leerzeichen in Pfaden unter Git Bash simuliert. Kein echter Mac-Build.
+
+Mac-Entwicklerpaket mit manuellem GitHub-Actions-Workflow für hdiutil und Dateivergleich ergänzt. Enthält keinen vorkompilierten Unreal-Build.

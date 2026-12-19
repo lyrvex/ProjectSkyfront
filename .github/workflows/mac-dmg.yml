@@ -1,0 +1,38 @@
+name: Skyfront Mac-Projekt als DMG
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Projekt verpacken und alle Dateien auf dem Image vergleichen
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          mount="$RUNNER_TEMP/check"
+          dmg="$RUNNER_TEMP/Skyfront-Mac.dmg"
+          mkdir -p "$stage/ProjectSkyfront" "$mount"
+          git archive HEAD | tar -xf - -C "$stage/ProjectSkyfront"
+          cp Documentation/Mac-Start.txt "$stage/Bitte zuerst lesen.txt"
+          bash -n "$stage/ProjectSkyfront/Skyfront.command"
+          hdiutil create -volname "Skyfront" -srcfolder "$stage" -fs HFS+ -format UDZO "$dmg"
+          hdiutil verify "$dmg"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$dmg"
+          trap 'hdiutil detach "$mount"' EXIT
+          test -x "$mount/ProjectSkyfront/Skyfront.command"
+          test -s "$mount/ProjectSkyfront/Unreal/Skyfront/Skyfront.uproject"
+          diff -qr "$stage/ProjectSkyfront" "$mount/ProjectSkyfront"
+          cmp "$stage/Bitte zuerst lesen.txt" "$mount/Bitte zuerst lesen.txt"
+          shasum -a 256 "$dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Skyfront-Mac
+          path: ${{ runner.temp }}/Skyfront-Mac.dmg
+          if-no-files-found: error
+          compression-level: 0

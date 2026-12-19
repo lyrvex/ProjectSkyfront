@@ -8,7 +8,7 @@ Stell dir vor, du startest von einer Insel. Neben dir setzt ein anderer Jet zur 
 
 ### Dein Einstieg am Mac
 
-1. Nimm die GitHub-Einladung als nodearray an. Installiere Git oder verwende GitHub Desktop. Klone das private Repository mit deinem GitHub-Konto. Für das Terminal mit installiertem Git kannst du diese Befehle verwenden.
+1. Für die Zusammenarbeit installiere Git oder GitHub Desktop und klone das öffentliche Repository. Zum Hochladen brauchst du Schreibrechte. Für das Terminal mit installiertem Git kannst du diese Befehle verwenden.
 
 ~~~sh
 git clone https://github.com/lyrvex/ProjectSkyfront.git
@@ -20,7 +20,7 @@ cd ProjectSkyfront
 
 ### Skyfront auf dem Mac starten
 
-Doppelklicke im geklonten Projektordner auf **Skyfront.command**. Beim ersten Start kann das Kompilieren und Laden der Shader länger dauern. Das Terminal zeigt den Fortschritt. Der Starter prüft bei jedem Start den Build und startet nach erfolgreicher Kompilierung das Spiel im Fenster ohne Ton.
+Falls du die DMG verwendest, kopiere zuerst ProjectSkyfront nach Dokumente und wirf die DMG aus. Siehe [Mac-Anleitung](Documentation/Mac-Start.txt). Doppelklicke im lokalen Projektordner auf **Skyfront.command**. Beim ersten Start kann das Kompilieren und Laden der Shader länger dauern. Das Terminal zeigt den Fortschritt. Der Starter prüft bei jedem Start den Build und startet nach erfolgreicher Kompilierung das Spiel im Fenster ohne Ton.
 
 Falls die Datei kein Ausführungsrecht hat, im Projektordner im Terminal ausführen:
 

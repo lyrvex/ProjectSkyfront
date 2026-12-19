@@ -1,0 +1,15 @@
+Skyfront für Mac | Entwicklerpaket
+
+1. Ziehe den Ordner ProjectSkyfront aus diesem Fenster in deinen Dokumente-Ordner.
+   Wähle einen neuen Ordner, wenn du schon eine Arbeitskopie hast.
+   Wirf das Volume Skyfront aus. Unreal braucht eine beschreibbare Kopie.
+2. Installiere Unreal Engine 5.7.4 über den Epic Games Launcher und Xcode.
+   Öffne Xcode einmal und schließe die Einrichtung ab.
+3. Doppelklicke in der Kopie auf Skyfront.command. Der erste Start kompiliert
+   das C++-Projekt. Lass das Terminal offen. Hinweise stehen in README.md.
+   Die Mac-Version des Spiels ist noch nicht auf Spielbarkeit getestet.
+
+Dieses Paket enthält den Quellcode und die Spieldaten. Es enthält keine
+fertige App und keine Git-Historie. Für gemeinsame Änderungen mit Codex
+klone das Repository wie in README.md beschrieben.
+https://github.com/lyrvex/ProjectSkyfront
