@@ -11,6 +11,8 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52),("Shut
         continue
     if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"FieldOnly") and stem not in ("Apron","Runway","Shutter","Cladding","Stripe","Lamp"):
         continue
+    if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"HillsOnly") and stem!="Hills":
+        continue
     name="M_SF_"+stem
     path=folder+"/"+name
     m=assets.load_asset(path) if assets.does_asset_exist(path) else ue.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,ue.Material,ue.MaterialFactoryNew())
@@ -23,6 +25,10 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52),("Shut
     pin=ue.CustomInput()
     pin.set_editor_property("input_name","Pos")
     pins=[pin]
+    if stem=="Hills":
+        direction=ue.CustomInput()
+        direction.set_editor_property("input_name","TerrainNormal")
+        pins.append(direction)
     if stem=="Sea":
         for param in ("Clock","Eye","Bed"):
             data=ue.CustomInput()
@@ -34,6 +40,9 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52),("Shut
     custom.set_editor_property("code",(src/"Noise.ush").read_text()+"\n"+(src/(stem+".ush")).read_text())
     assert lib.connect_material_expressions(pos,"",custom,"Pos")
     assert lib.connect_material_property(custom,"",ue.MaterialProperty.MP_BASE_COLOR)
+    if stem=="Hills":
+        normal=lib.create_material_expression(m,ue.MaterialExpressionPixelNormalWS,-920,90)
+        assert lib.connect_material_expressions(normal,"",custom,"TerrainNormal")
     if stem=="Lamp":
         assert lib.connect_material_property(custom,"",ue.MaterialProperty.MP_EMISSIVE_COLOR)
     scalar=lib.create_material_expression(m,ue.MaterialExpressionConstant,-390,240)

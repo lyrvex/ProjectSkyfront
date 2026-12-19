@@ -16,8 +16,16 @@ Shift bei mindestens 95 % Schub halten, um den Nachbrenner zu nutzen. Das Mausra
 
 ## Entwicklung
 In PowerShell im Projektordner mit .\Tools\BuildEditor.ps1 neu kompilieren. Danach .\Tools\TestFlight.ps1 für einen automatischen Test ohne Grafik starten. Die Szene entsteht beim Spielstart auf der Entry-Karte. Beim Öffnen im Editor auf Play klicken.
-Die Form kommt aus Blender/Aircraft/SF22.blend. Mit Blender im Hintergrund und Blender/Scripts/export_ghost.py lässt sich Ghost.inl neu erzeugen.
+Die aktuelle SF-22 liegt in Blender/Aircraft/SF22_v3.blend. Für eine Neuerzeugung aus der erhaltenen Vorversion im Projektordner folgenden Befehl ausführen. Dabei werden das v3-Modell, GLB und Ghost.inl neu geschrieben.
+
+    C:\blender.exe -b Blender/Aircraft/SF22_v2.blend --python-exit-code 1 -P Blender/Scripts/ghost_v3.py
+
+## Grafik prüfen
+Mit .\Tools\TestVisual.ps1 die sieben Standardaufnahmen in 1280 × 720 erzeugen. Für Full HD und einen zusätzlichen 60-Sekunden-Rundflug folgenden Befehl nutzen.
+
+    .\Tools\TestVisual.ps1 -Height 1080 -Orbit
+
+Der Test öffnet ein eigenes Spielfenster und schließt es nach der letzten Aufnahme. Bilder und Messdaten liegen unter Builds/Visual im Ordner mit der Startzeit. Flyby verwendet die Flugphysik mit fester Schrittweite. Orbit bewegt die Kamera und den Jet für den Grafikvergleich entlang einer vorgegebenen Kreisbahn. Das Spiel muss für den Test geschlossen sein.
 
 ## Wiederherstellung
 Mit git log --oneline einen Stand wählen. Mit git worktree add --detach D:\GameDev\SkyfrontRestore <Commit-ID> in einen freien Ordner auschecken. Lokale LFS-Objekte müssen vorhanden sein. Git ersetzt kein externes Backup.
-

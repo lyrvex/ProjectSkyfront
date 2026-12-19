@@ -11,3 +11,4 @@ UE-EngineSky m_SimpleVolumetricCloud_Inst aus installierter UE 5.7.4, Nutzung im
 19.12.2026 · Eigene Küstenmaterialien überarbeitet. SeaNormal.ush berechnet die Wellennormalen aus lokalem Rauschen. Keine zusätzlichen Texturen oder sonstigen externen Inhalte.
 19.12.2026 · Eigene Shader für Blechverkleidung, Schiebetore, Bahnmarkierungen und Leuchtflächen in Cladding.ush, Shutter.ush, Stripe.ush und Lamp.ush. Hallennummern aus selbst erzeugter Segmentgeometrie, keine Schriftdateien oder fremden Modelle.
 19.12.2026 · SF22_v3.blend und SF22_v3.glb, neue Rumpfquerschnitte, Lufteinlässe, Kanzel und Innenraum aus eigener SF-22 v2 abgeleitet. Weiterentwicklung der eigenen Unreal-Materialien Slate und Visor. Die GLB-Datei enthält nur die Blender-Materialien.
+19.12.2026 · Eigene prozedurale Felslagen, Grasvariationen, Mahdstreifen und Kiesrand in Hills.ush. Keine externen Texturen.

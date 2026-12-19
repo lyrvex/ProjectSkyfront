@@ -17,3 +17,4 @@ Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodenn
 19.12.2026 · Wassertiefe aus dem Geländeraster, Wellennormalen, Schaum, Sand und Dunst überarbeitet. TestVisual.ps1 sichert eine fünfte Kamera an der Küste.
 19.12.2026 · Vorfeld und Bahn mit Oberflächenabrieb, Leitlinien und Randfeuern. Sechs nummerierte Hangars mit dreieckigen Giebeln, Blechfassaden, Fenstern, Türen und Pollern. Eigene Vergleichskamera für das Vorfeld.
 19.12.2026 · SF-22 v3 mit neuem Rumpfprofil, Lufteinlässen, transparenter Kanzel, Sitz, Instrumentenattrappen und weiteren Fahrwerksteilen. Kamera Canopy ergänzt.
+19.12.2026 · Full-HD-Grafikprüfung mit PNG-Größenkontrolle, längerer Kreisbahn und Auswertung langsamer Einzelbilder ergänzt. Sichtbare Farbgrenzen der Geländedreiecke korrigiert, Fels, Gras und Bahnrand verfeinert. README auf SF-22 v3 aktualisiert.

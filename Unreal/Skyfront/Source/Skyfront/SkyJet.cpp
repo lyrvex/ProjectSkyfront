@@ -13,7 +13,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -24,13 +24,19 @@ namespace
         if(Current!=Active){
             if(Active && Intervals.Num()>0){
                 double Elapsed=0;
-                for(double Time:Intervals) Elapsed+=Time;
+                int Slow=0,Stalls=0;
+                for(double Time:Intervals){
+                    Elapsed+=Time;
+                    Slow+=Time>1./60.;
+                    Stalls+=Time>1./30.;
+                }
                 Intervals.Sort();
                 const int N=Intervals.Num();
-                UE_LOG(LogTemp,Display,TEXT("SKYRENDER %s %d frames %.1f FPS median %.2f ms p95 %.2f ms"),
-                    SceneNames[Active],N,N/Elapsed,1000*Intervals[N/2],1000*Intervals[N*95/100]);
+                UE_LOG(LogTemp,Display,TEXT("SKYRENDER %s %d frames %.1f FPS median %.2f ms p95 %.2f ms p99 %.2f ms max %.2f ms over16.67=%d over33.33=%d duration=%.3f"),
+                    SceneNames[Active],N,N/Elapsed,1000*Intervals[N/2],1000*Intervals[N*95/100],
+                    1000*Intervals[N*99/100],1000*Intervals.Last(),Slow,Stalls,Elapsed);
             }
-            Intervals.Reset(200);
+            Intervals.Reset(Current==8?16000:200);
             Active=Current;
         }else if(Active) Intervals.Add(Now-Last);
         Last=Now;
@@ -450,6 +456,36 @@ void ASkyJet::Tick(float Dt)
         UE_LOG(LogTemp,Display,TEXT("SKYVISUAL shaders ready"));
     }
 #endif
+    // Optional real-time rendering benchmark. This path does not drive the flight model.
+    if(VisualFrame>=3650 && FParse::Param(FCommandLine::Get(),TEXT("SkyOrbit"))){
+        const double Now=FPlatformTime::Seconds();
+        static double Start=Now,MeasureStart=0.,Finish=0.;
+        static int32 Ticks=0;
+        const double T=Now-Start;
+        const double Angle=T*(2.*PI/60.);
+        const FVector Centre(120000,0,42000);
+        const FVector Air=Centre+FVector(170000*std::sin(Angle),-170000*std::cos(Angle),0);
+        const double Yaw=FMath::RadiansToDegrees(Angle);
+        SetActorLocationAndRotation(Air,FRotator(3,Yaw,62));
+        for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)) Body->SetMeshSectionVisible(Section,false);
+        const FRotator Cam(-17,Yaw+12*std::sin(.37*T),10);
+        View->SetFieldOfView(80.f);
+        View->SetWorldLocationAndRotation(Air+Cam.RotateVector(FVector(-2450,0,160)),Cam);
+        if(!Finish && T>=3.){
+            if(!MeasureStart){
+                MeasureStart=Now;
+                VisualPass.store(8);
+            }else ++Ticks;
+            if(Now-MeasureStart>=60.){
+                VisualPass.store(0);
+                Finish=Now;
+                UE_LOG(LogTemp,Display,TEXT("SKYORBIT %d ticks %.3f seconds %.1f FPS"),Ticks,Now-MeasureStart,Ticks/(Now-MeasureStart));
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds/Orbit.png")),false,false);
+            }
+        }
+        if(Finish && Now-Finish>.6) FPlatformMisc::RequestExit(false);
+        return;
+    }
     const bool Flyby=VisualFrame>990;
     if(VisualFrame==991){
         Flight.Height=110;
