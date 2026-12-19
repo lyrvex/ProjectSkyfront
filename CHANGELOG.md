@@ -5,3 +5,4 @@ Ersten Längsflugtest bestanden. Einmaligen Build nach Epic-Registrierung vorber
 Steam als mögliche Plattform in Arbeitsregeln und Roadmap aufgenommen.
 Werkzeugwahl für 3D-Modelle flexibel gehalten.
 19.12.2026 · UE 5.7.4 kompiliert das Modul. Platzhalter-Flugfeld, SF-22, HUD und Steuerung integriert. C++-Test und automatischer UE-Landeflug erfolgreich.
+Grafischer Start und HUD auf der Startbahn geprüft.
