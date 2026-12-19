@@ -47,3 +47,4 @@ Flugzeuge sollen möglichst über Konfigurationsdateien oder Data Assets individ
 ---
 
 
+5 km Testfläche und Startbahn entstehen im Spielmodus per C++. Eingangskarte ist /Engine/Maps/Entry. 120 Hz feste Simulationsschritte. Eingaben für den ersten Test direkt vom PlayerController. Enhanced Input und frei belegbare Tasten später. Grafikstart über Skyfront.cmd mit lokalem Zen-Cache auf D.

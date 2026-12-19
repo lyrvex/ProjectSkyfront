@@ -3,5 +3,6 @@
   "EngineAssociation": "5.7",
   "Category": "Games",
   "Modules": [{"Name":"Skyfront","Type":"Runtime","LoadingPhase":"Default"}],
-  "Plugins": [{"Name":"EnhancedInput","Enabled":true}]
+  "Plugins": [{"Name":"ProceduralMeshComponent","Enabled":true},{"Name":"EnhancedInput","Enabled":true}]
 }
+

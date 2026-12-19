@@ -1,4 +1,4 @@
-Phase 0 läuft. Ordner, Git LFS und Blender-Python geprüft. Noch kein spielbarer Build. Unreal Editor und UE-Kompilierung ausstehend.
-UE 5.7 ausgewählt. Modul und Editor-Target vorbereitet, Projekt-JSON geprüft. Noch kein UE-Build.
-Win64-Test erfolgreich. SF-22 aus 16 geschlossenen Teilen erzeugt, GLB exportiert und aus zwei Blickwinkeln geprüft. Fahrwerk, Innenraum und Animationen fehlen. UE 5.7.4 noch ausstehend.
-Installation gestartet. Tests/Flight.cpp mit MSVC C++20 ausgeführt. Längsflug bei 120 Hz, Abheben nach 370,6 m bei 77,3 m/s, Aufsetzen mit 0,47 m/s und Stillstand nach insgesamt 2078,3 m. Nur automatisierter Test, kein UE-Spielbetrieb.
+# First Flight · 19.12.2026
+Phase 0 abgeschlossen. UE 5.7.4 und Win64-Editor-Build laufen. Der alte Installationswächter wurde nach manuellem Build beendet.
+Phase 1 in Arbeit. Start per Skyfront.cmd. Flugzeug aus 16 Blender-Teilen, Tastatursteuerung, stabilisierter Steig- und Sinkflug, Verfolgerkamera, HUD, Reset und 2500 m Testbahn.
+Automatisierter Geradeausflug über -SkyTest in Unreal ohne Grafik erfolgreich. Die SF-22 setzte mit 2,54 m/s auf und stand nach insgesamt 1831,6 m. Beleg in Builds/skytest.log, wiederholbar über Tools/TestFlight.ps1. Kein Nachweis einer vollständigen Platzrunde.

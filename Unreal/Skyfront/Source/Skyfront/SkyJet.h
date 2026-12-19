@@ -1,0 +1,39 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
+#include "FlightState.h"
+#include "SkyJet.generated.h"
+
+UCLASS()
+class ASkyJet : public APawn
+{
+    GENERATED_BODY()
+public:
+    ASkyJet();
+    void BeginPlay() override;
+    void Tick(float DeltaSeconds) override;
+    SkyfrontSim::FlightState Flight;
+    double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
+    int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
+    UPROPERTY() TObjectPtr<class UCameraComponent> View;
+    UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;
+};
+
+UCLASS()
+class ASkyMode : public AGameModeBase
+{
+    GENERATED_BODY()
+public:
+    ASkyMode();
+};
+
+UCLASS()
+class ASkyHUD : public AHUD
+{
+    GENERATED_BODY()
+public:
+    void DrawHUD() override;
+};
+
