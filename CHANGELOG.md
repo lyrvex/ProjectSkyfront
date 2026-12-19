@@ -6,3 +6,5 @@ Steam als mögliche Plattform in Arbeitsregeln und Roadmap aufgenommen.
 Werkzeugwahl für 3D-Modelle flexibel gehalten.
 19.12.2026 · UE 5.7.4 kompiliert das Modul. Platzhalter-Flugfeld, SF-22, HUD und Steuerung integriert. C++-Test und automatischer UE-Landeflug erfolgreich.
 Grafischer Start und HUD auf der Startbahn geprüft.
+19.12.2026 · Maussteuerung mit Richtungspfeil ersetzt Nicken per Pfeiltaste. Neigung der Flügel für Rechts- und Linkskurven korrigiert. Tests/Mouse.cpp und automatischer UE-Start samt Landung mit simuliertem Maus-Stick bestanden.
+Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodennähe begrenzt.

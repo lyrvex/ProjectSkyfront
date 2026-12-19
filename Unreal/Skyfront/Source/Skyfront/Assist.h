@@ -6,7 +6,7 @@ namespace SkyfrontSim
 // Beginner mode: compensate weight and gently return to level flight.
 inline double AssistedStick(const FlightState& State, double Input, double Power)
 {
-    if (State.Grounded) return Input;
+    if (State.Grounded) return Input * std::clamp((State.Speed-35.)/40.,0.,1.);
     const double V=std::max(40.,State.Speed);
     const double RequiredCL=13500*9.81/(29.4*V*V);
     const double Trim=(RequiredCL-.30)/.945;
@@ -15,4 +15,3 @@ inline double AssistedStick(const FlightState& State, double Input, double Power
     return std::clamp(Trim+Correction-.03*Power,-1.,1.);
 }
 }
-

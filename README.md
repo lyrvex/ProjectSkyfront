@@ -2,12 +2,14 @@
 
 Im Projektordner **Skyfront.cmd** doppelklicken. UE 5.7.4 startet ein 1280 × 720 großes Spielfenster mit DirectX 11. Beim ersten Start kann der Shader-Aufbau dauern. Ins Fenster klicken. Alt+F4 beendet das Spiel.
 
-## Erster kurzer Testflug
+## Maussteuerung
+Klicke ins Spielfenster. Der kleine Ring über dem Jet ist die Mitte. Bewege die Maus ohne gedrückte Taste. Die Linie zeigt die Richtung und die Stärke des Steuerausschlags. Der Pfeil bleibt stehen, bis du ihn zurückbewegst. Leertaste oder ein Klick auf das Mausrad zentriert den Pfeil. Die Flughilfe führt die Maschine dann bei ausreichender Geschwindigkeit allmählich wieder in den Geradeausflug.
+
 1. W etwa 2,5 Sekunden halten, bis 100 % Schub erreicht sind. Der Schub bleibt beim Loslassen stehen.
-2. Ab 270 km/h die Pfeiltaste nach unten kurz halten, bis die Maschine steigt. Loslassen stabilisiert den Flug.
-3. Für einen kurzen Sprung über der Bahn Schub mit S zurücknehmen. Mit Pfeil hoch sinken. Unter 14 m begrenzt die Hilfe den gewünschten Sinkflug. Vor dem Aufsetzen loslassen.
-4. Nach Bodenkontakt B bis zum Stillstand halten. Die Bremse nimmt den Schub ganz zurück.
-5. A/D rollen, Q/E steuern die Richtung. R setzt sofort zurück. Die Testfläche endet 2,5 km seitlich der Bahnmitte. Der Startpunkt liegt 50 m hinter der Schwelle der 2,5 km langen Bahn.
+2. Ab 270 km/h die Maus gerade nach oben bewegen, bis der Pfeil lang ist. Sobald der Jet steigt, mit Leertaste zentrieren.
+3. In der Luft mit der Maus nach links oder rechts in die Kurve gehen. A/D bleiben als Alternative. Q/E steuern die Nase auch am Boden.
+4. Zum Landen mit S Schub zurücknehmen und mit der Maus nach unten steuern. Bei geringer Höhe nur wenig ausschlagen. Nach dem Aufsetzen B halten, bis der Jet steht.
+5. R setzt Jet und Pfeil zurück. Die Testfläche endet 2,5 km seitlich der Bahnmitte. Der Startpunkt liegt 50 m hinter der Schwelle der 2,5 km langen Bahn.
 
 ## Entwicklung
 In PowerShell im Projektordner mit .\Tools\BuildEditor.ps1 neu kompilieren. Danach .\Tools\TestFlight.ps1 für einen automatischen Test ohne Grafik starten. Die Szene entsteht beim Spielstart auf der Entry-Karte. Beim Öffnen im Editor auf Play klicken.
