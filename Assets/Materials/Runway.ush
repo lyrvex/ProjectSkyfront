@@ -1,0 +1,14 @@
+float grain=(s.n(p*23.)-.5)*(1.-smoothstep(.025,.16,px));
+float coarse=s.n(p*1.8)-.5;
+float wear=s.n(p*.16)-.5;
+float2 slab=float2(p.x/9.,(p.y+3.)/6.);
+float2 gap=abs(frac(slab+.5)-.5)*float2(9.,6.);
+float seams=(1.-smoothstep(.006,.018+px,min(gap.x,gap.y)))*saturate(.06/px);
+float patches=s.rand2(floor(slab))-.5;
+float strip=abs(p.y)+.08*wear;
+float lane=exp(-pow(abs(strip-2.45)*.84,2.));
+float skid=s.n(float2(p.x*.05,strip*10.));
+float ends=1.-smoothstep(300.,930.,min(p.x+50.,2450.-p.x));
+float dark=lane*(.35+.59*skid)*ends*(.65+.35*s.n(float2(.38*p.x,p.y)));
+float luminance=.031*(1.+.39*grain+.15*coarse+.19*wear+.19*patches-.63*seams);
+return float3(.69,.85,1.13)*luminance*(1.-dark);

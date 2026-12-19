@@ -1,0 +1,13 @@
+float h=Pos.z*.01;
+float2 a=p*.003;
+float broad=s.n(a)+.42*s.n(a*4.3)+.19*s.n(a*12.);
+float fleck=s.n(p*.36)-.5;
+
+float3 normal=normalize(cross(ddx(Pos.xyz),ddy(Pos.xyz)));
+float slope=1.-abs(normal.z);
+float3 grass=lerp(float3(.022,.053,.031),float3(.092,.133,.051),smoothstep(.22,1.42,broad));
+grass*=.87+.28*s.n(p*.037)+.15*fleck;
+float3 rock=lerp(float3(.064,.061,.061),float3(.251,.257,.244),saturate(.64*broad+.19*fleck));
+float3 base=lerp(grass,rock,smoothstep(.04,.31,slope+.00035*max(0.,h-170.)+.11*(broad-.8)));
+base=lerp(base,float3(.72,.76,.8),smoothstep(628.,725.,h+90.*(broad-.8)-100.*slope));
+return lerp(float3(.36,.29,.164)*(.82+.21*broad),base,smoothstep(-18.,-9.,h+3.*broad));

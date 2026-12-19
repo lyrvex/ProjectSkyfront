@@ -1,0 +1,17 @@
+// Coordinates in metres, all surface patterns generated locally.
+struct SFNoise {
+    float rand2(float2 p) {
+        float3 v=frac(p.xyx*float3(.1031,.1030,.0973));
+        v+=dot(v,v.yzx+33.33);
+        return frac((v.x+v.y)*v.z);
+    }
+    float n(float2 p) {
+        float2 i=floor(p),f=frac(p);
+        f=f*f*(3.-2.*f);
+        return lerp(lerp(rand2(i),rand2(i+float2(1,0)),f.x),
+                    lerp(rand2(i+float2(0,1)),rand2(i+1.),f.x),f.y);
+    }
+};
+SFNoise s;
+float2 p=Pos.xy*.01;
+float px=max(.001,length(fwidth(p)));

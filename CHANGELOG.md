@@ -10,3 +10,4 @@ Grafischer Start und HUD auf der Startbahn geprüft.
 Nickwirkung im Stand deaktiviert und Darstellung von Heck und Flügeln in Bodennähe begrenzt.
 19.12.2026 · 0.2 Flugmodell und Inselkarte integriert. Regressionstest in UE bestanden.
 19.12.2026 · Wärmere tief stehende Sonne, Himmelslicht, Wolken und Dunst. Vergleichstest für Boden und Küste.
+19.12.2026 · 4 prozedurale Materialien, geglättetes Gelände, gestaffelte Baumkronen, Satteldächer, neue Turmverglasung und Aufsetzzonen. Vergleichstest ohne HUD, Renderthread-Messung mit Median und p95.

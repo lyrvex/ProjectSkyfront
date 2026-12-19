@@ -1,0 +1,45 @@
+import unreal as ue
+from pathlib import Path
+src=Path(__file__).resolve().parents[1]/"Assets/Materials"
+lib=ue.MaterialEditingLibrary
+assets=ue.EditorAssetLibrary
+folder="/Game/Skyfront/Materials"
+if not assets.does_directory_exist(folder):
+    assets.make_directory(folder)
+for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.26)]:
+    name="M_SF_"+stem
+    path=folder+"/"+name
+    m=assets.load_asset(path) if assets.does_asset_exist(path) else ue.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,ue.Material,ue.MaterialFactoryNew())
+    if not m: raise RuntimeError(path)
+    lib.delete_all_material_expressions(m)
+    pos=lib.create_material_expression(m,ue.MaterialExpressionWorldPosition,-920,-140)
+    custom=lib.create_material_expression(m,ue.MaterialExpressionCustom,-480,-140)
+    pin=ue.CustomInput()
+    pin.set_editor_property("input_name","Pos")
+    pins=[pin]
+    if stem=="Sea":
+        for param in ("Clock","Eye"):
+            data=ue.CustomInput()
+            data.set_editor_property("input_name",param)
+            pins.append(data)
+    custom.set_editor_property("inputs",pins)
+    custom.set_editor_property("output_type",ue.CustomMaterialOutputType.CMOT_FLOAT3)
+    custom.set_editor_property("description","SF "+stem)
+    custom.set_editor_property("code",(src/"Noise.ush").read_text()+"\n"+(src/(stem+".ush")).read_text())
+    assert lib.connect_material_expressions(pos,"",custom,"Pos")
+    assert lib.connect_material_property(custom,"",ue.MaterialProperty.MP_BASE_COLOR)
+    scalar=lib.create_material_expression(m,ue.MaterialExpressionConstant,-390,240)
+    scalar.set_editor_property("r",rough)
+    assert lib.connect_material_property(scalar,"",ue.MaterialProperty.MP_ROUGHNESS)
+    if stem=="Sea":
+        time=lib.create_material_expression(m,ue.MaterialExpressionTime,-920,0)
+        eye=lib.create_material_expression(m,ue.MaterialExpressionCameraVectorWS,-920,160)
+        assert lib.connect_material_expressions(time,"",custom,"Clock")
+        assert lib.connect_material_expressions(eye,"",custom,"Eye")
+    else:
+        spec=lib.create_material_expression(m,ue.MaterialExpressionConstant,-390,420)
+        spec.set_editor_property("r",.12)
+        assert lib.connect_material_property(spec,"",ue.MaterialProperty.MP_SPECULAR)
+    lib.recompile_material(m)
+    assert assets.save_loaded_asset(m,False)
+    ue.log("SKYMAT saved "+path)

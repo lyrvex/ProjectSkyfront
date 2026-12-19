@@ -4,6 +4,34 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "UnrealClient.h"
+#include "Misc/CoreDelegates.h"
+#include <atomic>
+
+namespace
+{
+    // One writer on the render thread, window selected by the comparison camera.
+    std::atomic<int> VisualPass{0};
+    void MeasureRenderFrames(){
+        static int Active=0;
+        static double Last=0;
+        static TArray<double> Intervals;
+        int Current=VisualPass.load();
+        const double Now=FPlatformTime::Seconds();
+        if(Current!=Active){
+            if(Active && Intervals.Num()>0){
+                double Elapsed=0;
+                for(double Time:Intervals) Elapsed+=Time;
+                Intervals.Sort();
+                const int N=Intervals.Num();
+                UE_LOG(LogTemp,Display,TEXT("SKYRENDER %s %d frames %.1f FPS median %.2f ms p95 %.2f ms"),
+                    Active==1?TEXT("Runway"):TEXT("Coast"),N,N/Elapsed,1000*Intervals[N/2],1000*Intervals[N*95/100]);
+            }
+            Intervals.Reset(200);
+            Active=Current;
+        }else if(Active) Intervals.Add(Now-Last);
+        Last=Now;
+    }
+}
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "GameFramework/PlayerInput.h"
@@ -42,6 +70,8 @@ ASkyJet::ASkyJet()
 void ASkyJet::BeginPlay()
 {
     Super::BeginPlay();
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual")))
+        FCoreDelegates::OnEndFrameRT.AddStatic(&MeasureRenderFrames);
     auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     auto* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     check(Base && Cube);
@@ -106,52 +136,51 @@ void ASkyJet::BeginPlay()
         C->SetRelativeLocation(Pos*100);
         C->SetRelativeScale3D(Size);
         C->RegisterComponent();
+        return C;
     };
     auto* White=Paint({.92f,.92f,.86f});
     auto* Road=Paint({.055f,.065f,.08f});
 
     auto* Orange=Paint({.95f,.25f,.025f});
-    // Build the island once. Split by surface so the unmodified engine material
-    // can colour beaches, grass and ridges without a separate asset import.
+    auto Surface=[](const TCHAR* Name,UMaterialInterface* Fallback){
+        const FString Path=FString::Printf(TEXT("/Game/Skyfront/Materials/M_SF_%s.M_SF_%s"),Name,Name);
+        auto* Asset=LoadObject<UMaterialInterface>(nullptr,*Path);
+        if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
+        return Asset?Asset:Fallback;
+    };
     auto* Land=NewObject<UProceduralMeshComponent>(Field);
     Land->SetupAttachment(Root);
     Land->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Land->SetCastShadow(false);
     Land->RegisterComponent();
-    struct FBand { TArray<FVector> P,Normals; TArray<int32> Indices; };
-    FBand Bands[6];
-    const FLinearColor Tints[]={{.46f,.365f,.21f},{.104f,.168f,.067f},
-        {.058f,.105f,.052f},{.12f,.135f,.108f},{.192f,.19f,.17f},{.77f,.82f,.86f}};
-    auto Triangle=[&](FVector A,FVector B,FVector C){
-        const double Z=(A.Z+B.Z+C.Z)/3.;
-        if(FMath::Max3(A.Z,B.Z,C.Z)<SkyfrontSim::Sea) return;
-        const FVector Normal=FVector::CrossProduct(C-A,B-A).GetSafeNormal();
-        const int Band=Z<-13?0:Z>690?5:Normal.Z<.78?4:Z>310?3:Z>55?2:1;
-        auto& Group=Bands[Band];
-        int32 Start=Group.P.Num();
-        for(auto Pt:{A,B,C}){
-            Group.P.Add(Pt*100.);
-            Group.Normals.Add(Normal);
-            Group.Indices.Add(Start++);
-        }
-    };
+    // Shared vertices and area-weighted normals preserve the collision heights.
     constexpr int Extent=SkyfrontSim::Half;
     constexpr int Spacing=SkyfrontSim::Cell;
-    for(int X=1200-Extent;X<1200+Extent;X+=Spacing){
-        for(int Y=-Extent;Y<Extent;Y+=Spacing){
-            auto Point=[](double A,double B){return FVector(A,B,SkyfrontSim::Elevation(A,B));};
-            const auto A=Point(X,Y),B=Point(X+Spacing,Y),C=Point(X,Y+Spacing),D=Point(X+Spacing,Y+Spacing);
-            Triangle(A,C,B);
-            Triangle(D,B,C);
+    constexpr int Width=Extent*2/Spacing+1;
+    V.Reset(Width*Width);
+    I.Reset(6*(Width-1)*(Width-1));
+    N.Init(FVector::ZeroVector,Width*Width);
+    for(int X=1200-Extent;X<=1200+Extent;X+=Spacing){
+        for(int Y=-Extent;Y<=Extent;Y+=Spacing){
+            V.Emplace(100.*X,100.*Y,100.*SkyfrontSim::Elevation(X,Y));
         }
     }
-    for(int K=0;K<6;K++){
-        auto& Band=Bands[K];
-        if(Band.P.IsEmpty()) continue;
-        Land->CreateMeshSection(K,Band.P,Band.Indices,Band.Normals,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
-        Land->SetMaterial(K,Paint(Tints[K]));
+    auto Triangle=[&](int32 A,int32 B,int32 C){
+        if(FMath::Max3(V[A].Z,V[B].Z,V[C].Z)<SkyfrontSim::Sea*100) return;
+        const FVector Face=FVector::CrossProduct(V[C]-V[A],V[B]-V[A]);
+        for(int P:{A,B,C}){I.Add(P); N[P]+=Face;}
+    };
+    for(int X=0;X<Width-1;++X){
+        for(int Y=0;Y<Width-1;++Y){
+            const int A=X*Width+Y;
+            Triangle(A,A+1,A+Width);
+            Triangle(A+Width+1,A+Width,A+1);
+        }
     }
-    Box({1200,0,SkyfrontSim::Sea-1},{80000,80000,2},Paint({.012f,.106f,.18f}));
+    for(auto& Normal:N) if(!Normal.Normalize()) Normal=FVector::UpVector;
+    Land->CreateMeshSection(0,V,I,N,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+    Land->SetMaterial(0,Surface(TEXT("Hills"),Paint({.10f,.16f,.06f})));
+    Box({1200,0,SkyfrontSim::Sea-1},{360000,360000,2},Surface(TEXT("Sea"),Paint({.012f,.106f,.18f})));
     auto* Haze=NewObject<UExponentialHeightFogComponent>(Field);
     Haze->SetupAttachment(Root);
     Haze->RegisterComponent();
@@ -165,8 +194,8 @@ void ASkyJet::BeginPlay()
         Forest->SetStaticMesh(PineMesh);
         Forest->SetMaterial(0,Paint(Shade?FLinearColor(.025f,.075f,.045f):FLinearColor(.047f,.102f,.06f)));
         Forest->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Forest->SetCastShadow(false);
-        Forest->SetCullDistances(180000,260000);
+        Forest->SetCastShadow(true);
+        Forest->SetCullDistances(290000,410000);
         TArray<FTransform> Instances;
         for(int Grove=0;Grove<260;Grove++){
             const double GX=Rand.FRandRange(-4000,6800),GY=Rand.FRandRange(-3300,3300);
@@ -176,19 +205,27 @@ void ASkyJet::BeginPlay()
                 const double Z=SkyfrontSim::GroundAt(X,Y);
                 if(Z<-6 || Z>270) continue;
                 double Tree=Rand.FRandRange(10,24);
-                Instances.Emplace(FQuat::Identity,FVector(X,Y,Z+Tree*.42)*100,FVector(Tree*.48,Tree*.48,Tree));
+                // Layered, tapered crowns with irregular spacing on slopes.
+                const double WidthFactor=.31+.055*std::sin(X*1.72+Y);
+                for(int Tier=0;Tier<3;Tier++){
+                    double Span=Tree*WidthFactor*(1.-Tier*.22);
+                    double Length=Tree*(.62-.08*Tier);
+                    double BaseZ=Z+Tree*(-.04+Tier*.29);
+                    Instances.Emplace(FQuat::Identity,FVector(X,Y,BaseZ+Length*.5)*100,FVector(Span,Span,Length));
+                }
             }
         }
         Forest->AddInstances(Instances,false,false,false);
         Forest->RegisterComponent();
     }
-    auto* Apron=Paint({.14f,.155f,.165f});
+    auto* Wall=Paint({.14f,.155f,.165f});
+    auto* Apron=Surface(TEXT("Apron"),Wall);
     Box({380,138,-.04},{700,152,.12},Apron);
     Box({1190,77,-.04},{2340,24,.12},Apron);
     for(double X:{50.,650.,2330.}) Box({X,47,-.04},{24,44,.12},Apron);
     Box({1190,77,.04},{2320,.35,.025},Orange);
 
-    Box({1200,0,-.05},{2500,60,.1},Road);
+    Box({1200,0,-.05},{2500,60,.1},Surface(TEXT("Runway"),Road));
     for(int X=35;X<2390;X+=55) Box({double(X),0,.015},{25,.7,.03},White);
     for(double Side:{-1.,1.}){
         Box({1200,Side*29,.015},{2500,.5,.03},White);
@@ -199,13 +236,38 @@ void ASkyJet::BeginPlay()
     }
     for(int K=0;K<6;K++){
         const double X=200.+K*90;
-        Box({X,160,7},{60,45,14},Apron);
-        Box({X,160,14.4},{62,47,1},White);
+        Box({X,160,7},{60,45,14},Wall);
+        for(double Side:{-1.,1.}){
+            Box({X+Side*15.25,160,15.7},{31,47,.65},Wall)->SetRelativeRotation(FRotator(-Side*6,0,0));
+            Box({X+Side*15,160,14.2},{30,45,.45},Road);
+            Box({X+Side*25,137,6},{.7,1.,12},White);
+        }
+        Box({X,160,15.1},{34,45,2.4},Wall);
+        Box({X,160,16.3},{12,45,1.3},Wall);
         Box({X,137.4,5.9},{48,.4,11.8},Road);
-        Box({X,137.1,11.5},{48,.35,.6},Orange);
+        Box({X,137.1,11.5},{48,.35,.48},Orange);
+        Box({X,137,8.4},{47,.36,1.5},Wall);
+        for(int Rib=-3;Rib<=3;Rib++)
+            Box({X+Rib*6,136.8,5.7},{.24,.42,11.4},Wall);
+        Box({X,107,.045},{.23,60,.02},Orange);
     }
     Box({100,140,15},{10,10,30},Road);
-    Box({100,140,31},{18,18,5},Orange);
+    Box({100,140,28},{19,19,1},Wall);
+    Box({100,140,31},{16,16,5},Paint({.012f,.048f,.07f}));
+    Box({100,140,34},{18,18,1},Wall);
+    Box({100,140,39},{.45,.45,10},White);
+    Box({100,140,44},{.6,.6,1.2},Orange);
+    for(double Side:{-1.,1.}){
+        for(int Bar=0;Bar<=4;Bar++){
+            Box({100+Side*8.,132.+4.*Bar,31},{.24,.24,5},Wall);
+            Box({92.+4.*Bar,140+Side*8.,31},{.24,.24,5},Wall);
+        }
+        for(double Mark:{265.,2135.})
+            Box({Mark,Side*11.5,.025},{41,5,.04},White);
+        for(double Mark:{115.,415.,565.,1835.,1985.,2285.})
+            for(double Offset:{-1.1,1.1})
+                Box({Mark,Side*11.5+Offset,.025},{20,1.2,.04},White);
+    }
     SetActorLocation({0,0,160});
     UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections"),Index);
 }
@@ -222,7 +284,8 @@ void ASkyJet::Tick(float Dt)
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
     }
-    auto Key=[PC](FKey K){return PC->IsInputKeyDown(K)?1.:0.;};
+    const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
+    auto Key=[PC,Visual](FKey K){return !Visual && PC->IsInputKeyDown(K)?1.:0.;};
     const bool Testing=FParse::Param(FCommandLine::Get(),TEXT("SkyTest"));
     if(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Sensitivity=std::min(2.,Sensitivity+.1);
     if(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Sensitivity=std::max(.3,Sensitivity-.1);
@@ -230,7 +293,7 @@ void ASkyJet::Tick(float Dt)
         PC->WasInputKeyJustPressed(EKeys::SpaceBar) ||
         PC->WasInputKeyJustPressed(EKeys::MiddleMouseButton) ||
         PC->WasInputKeyJustPressed(EKeys::R);
-    if(!Testing && !Failed && PC->PlayerInput){
+    if(!Visual && !Testing && !Failed && PC->PlayerInput){
         if(Center) Mouse.Center();
         else Mouse.Move(Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseX),
                         Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseY));
@@ -307,8 +370,9 @@ void ASkyJet::Tick(float Dt)
             const FRotator Angle(-20,-8,3);
             View->SetWorldLocationAndRotation(Air+Angle.RotateVector(FVector(-2450,0,180)),Angle);
         }
-        if(Frame==120 || Frame==450) Start=FPlatformTime::Seconds();
+        if(Frame==120 || Frame==450){ Start=FPlatformTime::Seconds(); VisualPass.store(Frame==120?1:2); }
         if(Frame==300 || Frame==630){
+            VisualPass.store(0);
             const FString Label=Frame==300?TEXT("Runway"):TEXT("Coast");
             UE_LOG(LogTemp,Display,TEXT("SKYVISUAL %s %.1f FPS"),*Label,180./(FPlatformTime::Seconds()-Start));
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
@@ -320,6 +384,7 @@ void ASkyJet::Tick(float Dt)
 void ASkyHUD::DrawHUD()
 {
     Super::DrawHUD();
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
     if(!Jet || !Canvas) return;
     auto& F=Jet->Flight;
@@ -376,5 +441,3 @@ void ASkyHUD::DrawHUD()
     DrawText(Hint,Mint,32,H-67,nullptr,1.3f);
     DrawText(TEXT("W/S Schub    Shift bei Vollgas: Nachbrenner    Mausrad: Empfindlichkeit    Leertaste: Mitte    B Bremse    R Reset"),FLinearColor::White,32,H-40);
 }
-
-
