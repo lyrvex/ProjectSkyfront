@@ -58,3 +58,7 @@ Tools/TestVisual.ps1 misst auf zwei statischen Kamerapositionen die Zeit zwische
 
 ## SF-22 v2
 Im Projektordner mit C:\blender.exe -b Blender/Aircraft/SF22.blend --python-exit-code 1 -P Blender/Scripts/ghost_v2.py erzeugen. Das Skript schreibt die v2-Dateien und Ghost.inl. Der alte Exporter ist für den früheren Code bestimmt. Sieben Meshabschnitte gruppieren 3.600 Dreiecke nach Material und Fahrwerksstatus. Die Normalen pro Flächenecke erhalten harte Kanten. UV0 trägt X/Y, UV1 trägt Z in lokalen Metern für die Lackierung. Tools/CreateLivery.ps1 aktualisiert die vier Unreal-Materialien aus Assets/Materials. Danach Tools/BuildEditor.ps1 und Tools/TestVisual.ps1 nacheinander ausführen.
+
+## Düsen und grafischer Überflug
+Tools/CreateExhaust.ps1 erzeugt das additive Material. Die beiden Düsen teilen sich eine dynamische Instanz mit den Parametern Power und Boost. Ein Profil steuert die Helligkeit über den Radius der Brennkammer und die Länge der Abgasfahne. Die Geometrie hängt am Flugzeug und wirft keinen Schatten.
+Tools/TestVisual.ps1 behält Runway und Coast bei. Gear ist eine dritte statische Kamera auf 1,17 m. Flyby startet über der Bahn in 110 m Höhe bei 158 m/s. Nur im Test wird pro Tick ein fester Physikschritt von 1/120 s mit Rollvorgabe und Nachbrenner ausgeführt. Die Renderzeiten stammen aus der Echtzeituhr des Renderthreads. 1499 Intervalle nach 120 Bildern Vorlauf. Das spielbare Flugmodell läuft weiterhin mit dem normalen Zeitakkumulator. Die Messung belegt weder die Monitorfrequenz noch die Leistung einer ausgelieferten Vollbildversion.

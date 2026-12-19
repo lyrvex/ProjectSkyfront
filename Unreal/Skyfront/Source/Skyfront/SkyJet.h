@@ -20,6 +20,8 @@ public:
     double Power=0, Bank=0, Heading=0, East=0, North=0, Accumulator=0;
     double BankVelocity=0, CameraHeading=0, CameraPitch=-10, CameraBank=0;
     double Ground=0, Sensitivity=1;
+    int32 VisualFrame=0;
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> Exhaust;
     TArray<int32> GearSections;
     int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;

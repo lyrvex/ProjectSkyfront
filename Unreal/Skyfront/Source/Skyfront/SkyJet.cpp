@@ -10,6 +10,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -24,7 +25,7 @@ namespace
                 Intervals.Sort();
                 const int N=Intervals.Num();
                 UE_LOG(LogTemp,Display,TEXT("SKYRENDER %s %d frames %.1f FPS median %.2f ms p95 %.2f ms"),
-                    Active==1?TEXT("Runway"):TEXT("Coast"),N,N/Elapsed,1000*Intervals[N/2],1000*Intervals[N*95/100]);
+                    SceneNames[Active],N,N/Elapsed,1000*Intervals[N/2],1000*Intervals[N*95/100]);
             }
             Intervals.Reset(200);
             Active=Current;
@@ -105,6 +106,40 @@ void ASkyJet::BeginPlay()
         ++Index;
     };
 #include "Ghost.inl"
+    // Additive geometry stays inside the nozzle lip and casts no shadow.
+    auto* Plume=NewObject<UProceduralMeshComponent>(this);
+    Plume->SetupAttachment(Body);
+    Plume->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Plume->SetCastShadow(false);
+    Plume->RegisterComponent();
+    Exhaust=UMaterialInstanceDynamic::Create(Surface(TEXT("Exhaust"),Base),this);
+    V.Reset(); I.Reset();
+    N.Reset();
+    TArray<FVector2D> Profile;
+    constexpr int Segments=32;
+    for(double Y:{-103.,103.}){
+        auto Ring=[&](double X,double Radius,FVector2D UV,bool Join){
+            const int Offset=V.Num();
+            for(int J=0;J<Segments;++J){
+                const double A=2.*PI*J/Segments;
+                V.Emplace(X,Y+Radius*std::cos(A),-21.+Radius*.93*std::sin(A));
+                N.Add(UV.Y<0?FVector(0,std::cos(A),std::sin(A)):FVector(-1,0,0));
+                Profile.Add(UV);
+                if(Join){
+                    const int A0=Offset+J,B0=Offset+(J+1)%Segments;
+                    I.Append({A0,B0,A0-Segments,B0,B0-Segments,A0-Segments});
+                }
+            }
+        };
+        Ring(-765,.1,{0,0},false);
+        Ring(-765,51,{0,1},true);
+        Ring(-805,44,{0,-1},false);
+        Ring(-875,34,{.20,-1},true);
+        Ring(-960,39,{.44,-1},true);
+        Ring(-1160,1,{1,-1},true);
+    }
+    Plume->CreateMeshSection(0,V,I,N,Profile,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+    Plume->SetMaterial(0,Exhaust);
     UWorld* World=GetWorld();
     auto* Sun=World->SpawnActor<ADirectionalLight>(FVector(0,0,5000),FRotator(-19,112,0));
     auto* Light=CastChecked<UDirectionalLightComponent>(Sun->GetLightComponent());
@@ -290,6 +325,15 @@ void ASkyJet::Tick(float Dt)
         HasFlown=Failed=Landed=false;
     }
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
+    if(Visual) ++VisualFrame;
+    const bool Flyby=VisualFrame>990;
+    if(VisualFrame==991){
+        Flight.Height=110;
+        Flight.Speed=158;
+        Flight.Grounded=false;
+        Power=1.;
+        Accumulator=0;
+    }
     auto Key=[PC,Visual](FKey K){return !Visual && PC->IsInputKeyDown(K)?1.:0.;};
     const bool Testing=FParse::Param(FCommandLine::Get(),TEXT("SkyTest"));
     if(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Sensitivity=std::min(2.,Sensitivity+.1);
@@ -304,11 +348,11 @@ void ASkyJet::Tick(float Dt)
                         Sensitivity*PC->PlayerInput->GetRawKeyValue(EKeys::MouseY));
     }
     const double KeyboardRoll=Key(EKeys::D)-Key(EKeys::A);
-    const double RollInput=KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll();
+    const double RollInput=Flyby?.32:(KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll());
 
     bool Brake=Key(EKeys::B)>0;
     constexpr double Step=1./120;
-    Accumulator+=FMath::Min(Dt,.15f);
+    Accumulator+=Flyby?Step:FMath::Min(Dt,.15f);
     while(Accumulator>=Step && !Failed){
         Accumulator-=Step;
         Power=Brake?0:std::clamp(Power+Step*.4*(Key(EKeys::W)-Key(EKeys::S)),0.,1.);
@@ -318,7 +362,7 @@ void ASkyJet::Tick(float Dt)
         const double Rad=FMath::DegreesToRadians(Bank);
         const bool OnRunway=East>=-50 && East<=2450 && std::abs(North)<30;
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
-        const bool Burner=!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift));
+        const bool Burner=Flyby || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         bool WasAirborne=!Flight.Grounded;
         if (Testing) {
             const int32 T=TestTicks++;
@@ -354,7 +398,7 @@ void ASkyJet::Tick(float Dt)
     const double PitchLimit=std::asin(std::clamp(TailRoom/8.1,0.,1.));
     const double VisiblePitch=std::clamp(Flight.Pitch,-PitchLimit,PitchLimit);
     SetActorLocationAndRotation(P,FRotator(FMath::RadiansToDegrees(VisiblePitch),Yaw,VisibleBank));
-    const double Ease=1.-std::exp(-6.*Dt);
+    const double Ease=1.-std::exp(-6.*(Flyby?Step:Dt));
     CameraHeading+=(Yaw-CameraHeading)*Ease;
     CameraPitch+=(-10.+std::clamp(FMath::RadiansToDegrees(Flight.Pitch)*.52,-12.,13.)-CameraPitch)*Ease;
     CameraBank+=(VisibleBank*.16-CameraBank)*Ease;
@@ -365,26 +409,36 @@ void ASkyJet::Tick(float Dt)
     Eye.Z=std::max(Eye.Z,300.+100.*SkyfrontSim::GroundAt(Eye.X/100,Eye.Y/100));
     View->SetWorldLocationAndRotation(Eye,Cam);
     bool ShowGear=Flight.Height-Ground<25.;
-    // Opt-in comparison shots. Wall clock includes the frame cap and viewport cost.
-    if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))){
-        static int Frame=0;
-        static double Start=0;
-        ++Frame;
-        if(Frame>330){
+    Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
+    Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
+    if(Visual){
+        const int Frame=VisualFrame;
+        if(Frame>330 && Frame<=660){
             ShowGear=false;
             const FVector Air(-145000,156000,96000);
             SetActorLocationAndRotation(Air,FRotator(3,-23,18));
             const FRotator Angle(-20,-8,3);
             View->SetWorldLocationAndRotation(Air+Angle.RotateVector(FVector(-2450,0,180)),Angle);
+        }else if(Frame>660 && !Flyby){
+            const FVector Side(830,-1400,117);
+            View->SetWorldLocationAndRotation(Side,(P-Side).Rotation());
+        }else if(Flyby){
+            const FRotator Angle(-10,Yaw+29,0);
+            View->SetWorldLocationAndRotation(P+Angle.RotateVector(FVector(-2130,0,130)),Angle);
         }
-        if(Frame==120 || Frame==450){ Start=FPlatformTime::Seconds(); VisualPass.store(Frame==120?1:2); }
-        if(Frame==300 || Frame==630){
+        const int Pass=Flyby?4:1+(Frame-1)/330;
+        const int Local=Frame-(Pass-1)*330;
+        if(Local==120) VisualPass.store(Pass);
+        if(Local==(Flyby?1620:300)){
             VisualPass.store(0);
-            const FString Label=Frame==300?TEXT("Runway"):TEXT("Coast");
-            UE_LOG(LogTemp,Display,TEXT("SKYVISUAL %s %.1f FPS"),*Label,180./(FPlatformTime::Seconds()-Start));
+            if(Flyby){
+                UE_LOG(LogTemp,Display,TEXT("SKYFLY airborne=%d distance=%.1f height=%.1f boost=%.2f"),
+                    int(!Failed && !Flight.Grounded),Flight.Distance,Flight.Height,Flight.Boost);
+            }
+            const FString Label=SceneNames[Pass];
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
-        if(Frame>=680) FPlatformMisc::RequestExit(false);
+        if(Frame>=2660) FPlatformMisc::RequestExit(false);
     }
     for(int32 Section:GearSections) if(Body->IsMeshSectionVisible(Section)!=ShowGear) Body->SetMeshSectionVisible(Section,ShowGear);
 }

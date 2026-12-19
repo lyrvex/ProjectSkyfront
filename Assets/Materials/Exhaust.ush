@@ -1,0 +1,11 @@
+// Profile.x runs along the plume. Profile.y is the radial distance on the burner disc.
+float u=Profile.x, r=Profile.y;
+float pulse=1+.034*sin(Clock*47-u*42)+.026*sin(Clock*63+u*26);
+if(r>=0){
+    float ring=exp(-70*(r-.71)*(r-.71));
+    return pulse*(1-smoothstep(.86,1,r))*(float3(.84,.103,.015)*Power*Power*(.26+ring)
+           +float3(1.7,.35,.066)*Boost*(1+ring));
+}
+float cells=.64+.36*cos(u*27-1.6);
+float fade=1-smoothstep(0,.22+.78*Boost,u);
+return lerp(float3(1,.38,.16),float3(.19,.28,.96),saturate(u*2.7))*pulse*cells*Boost*fade*fade*(.24+.52*pow(saturate(1-Rim),2));
