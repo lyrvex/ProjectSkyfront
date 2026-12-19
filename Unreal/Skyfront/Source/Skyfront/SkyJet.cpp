@@ -1,6 +1,9 @@
 #include "SkyJet.h"
 #include "Assist.h"
 #include "Archipelago.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "UnrealClient.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "GameFramework/PlayerInput.h"
@@ -62,11 +65,13 @@ void ASkyJet::BeginPlay()
     };
 #include "Ghost.inl"
     UWorld* World=GetWorld();
-    auto* Sun=World->SpawnActor<ADirectionalLight>(FVector(0,0,5000),FRotator(-35,35,0));
+    auto* Sun=World->SpawnActor<ADirectionalLight>(FVector(0,0,5000),FRotator(-19,112,0));
     auto* Light=CastChecked<UDirectionalLightComponent>(Sun->GetLightComponent());
     Light->SetMobility(EComponentMobility::Movable);
     Light->SetAtmosphereSunLight(true);
-    Light->SetIntensity(8);
+        Light->SetIntensity(7.f);
+    Light->SetLightColor(FLinearColor(1.f,.805f,.614f));
+    Light->SetDynamicShadowDistanceMovableLight(48000.f);
     auto* Field=World->SpawnActor<AActor>();
     auto* Root=NewObject<USceneComponent>(Field);
     Field->SetRootComponent(Root);
@@ -74,6 +79,24 @@ void ASkyJet::BeginPlay()
     auto* Sky=NewObject<USkyAtmosphereComponent>(Field);
     Sky->SetupAttachment(Root);
     Sky->RegisterComponent();
+    if(!FParse::Param(FCommandLine::Get(),TEXT("SkyTest"))){
+        auto* Clouds=NewObject<UVolumetricCloudComponent>(Field);
+        Clouds->SetupAttachment(Root);
+        Clouds->SetMaterial(LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst")));
+        Clouds->SetLayerBottomAltitude(1.65f);
+        Clouds->SetLayerHeight(3.1f);
+        Clouds->SetViewSampleCountScale(.5f);
+        Clouds->SetReflectionViewSampleCountScale(.25f);
+        Clouds->RegisterComponent();
+        auto* Fill=NewObject<USkyLightComponent>(Field);
+        Fill->SetupAttachment(Root);
+        Fill->SetMobility(EComponentMobility::Movable);
+        Fill->SetIntensity(.85f);
+        Fill->SetLowerHemisphereColor(FLinearColor(.07f,.076f,.068f));
+        Fill->RegisterComponent();
+        Fill->RecaptureSky();
+    }
     auto Box=[&](FVector Pos,FVector Size,UMaterialInterface* Material){
         auto* C=NewObject<UStaticMeshComponent>(Field);
         C->SetupAttachment(Root);
@@ -132,8 +155,8 @@ void ASkyJet::BeginPlay()
     auto* Haze=NewObject<UExponentialHeightFogComponent>(Field);
     Haze->SetupAttachment(Root);
     Haze->RegisterComponent();
-    Haze->SetFogDensity(.006f);
-    Haze->SetStartDistance(45000.f);
+    Haze->SetFogDensity(.009f);
+    Haze->SetStartDistance(20000.f);
     auto* PineMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cone.Cone"));
     FRandomStream Rand(914);
     for(int Shade=0;Shade<2;Shade++){
@@ -273,6 +296,25 @@ void ASkyJet::Tick(float Dt)
     FVector Eye=P+Cam.RotateVector(FVector(-2550-310*Pace,0,205));
     Eye.Z=std::max(Eye.Z,300.+100.*SkyfrontSim::GroundAt(Eye.X/100,Eye.Y/100));
     View->SetWorldLocationAndRotation(Eye,Cam);
+    // Opt-in comparison shots. Wall clock includes the frame cap and viewport cost.
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))){
+        static int Frame=0;
+        static double Start=0;
+        ++Frame;
+        if(Frame>330){
+            const FVector Air(-145000,156000,96000);
+            SetActorLocationAndRotation(Air,FRotator(3,-23,18));
+            const FRotator Angle(-20,-8,3);
+            View->SetWorldLocationAndRotation(Air+Angle.RotateVector(FVector(-2450,0,180)),Angle);
+        }
+        if(Frame==120 || Frame==450) Start=FPlatformTime::Seconds();
+        if(Frame==300 || Frame==630){
+            const FString Label=Frame==300?TEXT("Runway"):TEXT("Coast");
+            UE_LOG(LogTemp,Display,TEXT("SKYVISUAL %s %.1f FPS"),*Label,180./(FPlatformTime::Seconds()-Start));
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
+        }
+        if(Frame>=680) FPlatformMisc::RequestExit(false);
+    }
 }
 
 void ASkyHUD::DrawHUD()
@@ -334,4 +376,5 @@ void ASkyHUD::DrawHUD()
     DrawText(Hint,Mint,32,H-67,nullptr,1.3f);
     DrawText(TEXT("W/S Schub    Shift bei Vollgas: Nachbrenner    Mausrad: Empfindlichkeit    Leertaste: Mitte    B Bremse    R Reset"),FLinearColor::White,32,H-40);
 }
+
 
