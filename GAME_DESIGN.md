@@ -20,7 +20,7 @@ Treibstoff, Beladung, Luftdichte und Schäden sollen das Flugverhalten veränder
 
 Der erste Entwurf war die **SF-22 Ghost**, ein zweistrahliger Jet mit geneigten Leitwerken. Der aktuelle **Naval E** besitzt eine eigene Pilotensicht. Bei weiteren Modellen zählen glaubwürdige Maße, bewegliche Steuerflächen, saubere Geometrie, PBR-Materialien, passende Kollisionsformen und mehrere Detailstufen.
 
-Im Cockpit sollen Anzeigen direkt auf die Simulation reagieren. Geplant sind unter anderem Navigation, Treibstoff- und Triebwerksanzeigen, bedienbare Schalter, animierte Pedale, Schubhebel und Nachtbeleuchtung. Die Anzeigen müssen auch in einer steilen Kurve lesbar bleiben.
+Im Cockpit reagieren Karte, Tankanzeigen, Triebwerksstatus, Steuerknüppel und Schubhebel auf die Simulation. Die Instrumentenbeleuchtung wechselt bei einem Brand automatisch die Farbe. Cockpittasten und Schalter bleiben reine Modelldetails. Animierte Pedale und eine Beleuchtung für Nachtflüge sind mögliche Ergänzungen. Die Anzeigen müssen auch in einer steilen Kurve lesbar bleiben.
 
 <details>
 <summary>Frühere Entwürfe und vorläufige Projektnamen</summary>

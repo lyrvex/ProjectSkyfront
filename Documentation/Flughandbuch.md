@@ -34,6 +34,22 @@ Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S di
 
 Der Ring markiert die Mitte des Steuerknüppels. Der Pfeil zeigt Richtung und Stärke deines Befehls. Er bleibt ausgelenkt, bis du ihn zurückbewegst oder zentrierst. Auch beim Umsehen bleibt der Befehl aktiv. **Zentrieren stoppt den Steuerbefehl.** Der Jet dreht noch kurz nach und kann in Rückenlage bleiben.
 
+## Instrumente im Cockpit
+
+![Naval E mit aktiver Inselkarte und beiden Tankanzeigen](NavalPanel.png)
+
+Drücke **C**. Halte die **rechte Maustaste** und schau nach unten. Der Steuerknüppel folgt dem Mauspfeil und A/D. Links bewegt sich der Schubhebel mit W/S. Zentriere vor dem Umsehen bei Bedarf mit der Leertaste. Die Tasten und Schalter im Modell sind nicht bedienbar.
+
+- **Links** siehst du Fluglage, Geschwindigkeit, G-Last, Höhe und verfügbaren Gesamtschub.
+- **Rechts** zeigt die Karte das 30 km breite Fluggebiet. Oben ist Kurs 000°. Der weiße Pfeil zeigt Position und Flugrichtung. Orange markiert die Bahn. Ab mehr als 2,5 km Entfernung verbindet eine Linie den Jet mit der Bahnmitte. RWY zeigt die Entfernung in Kilometern.
+- **Unten** stehen die linke und rechte Seite nebeneinander. FUEL zeigt den Tankinhalt in Prozent, ENG die Schubhebelstellung des laufenden Triebwerks. OFF bedeutet ausgefallen oder Tank leer. FIRE zeigt einen Brand an, HYD LOW einen Hydraulikschaden und LEAK ein Leck. Bei einem Brand wechselt das Licht im Cockpit auf Rot.
+
+![Simulierter Brand am rechten Triebwerk mit Tankleck und Hydraulikschaden](SystemsHUD.png)
+
+Bei 70 % Hebelstellung und einem ausgefallenen Triebwerk zeigt das funktionierende Triebwerk ENG 70. Links stehen dann 35 % verfügbarer Gesamtschub.
+
+![Blick auf Steuerknüppel und Schubhebel](ControlsHUD.png)
+
 ## Manöver üben
 
 Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfangen selbst auf das Gelände.

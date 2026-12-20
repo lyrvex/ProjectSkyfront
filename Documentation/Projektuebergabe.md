@@ -27,7 +27,7 @@ Unreal vor dem Build und den Tests schließen. Die folgenden Befehle im Projekto
 | `.\Tools\TestMenu.ps1` | Prüft die Menüfolge einschließlich Einstellungen. Sieben Bilder unter `Builds/Menu`. |
 | `.\Tools\TestAudio.ps1` | Erzeugt in der Developer PowerShell von Visual Studio eine 23-sekündige Hörprobe unter `Builds/Skyfront-Audio.wav`. |
 | `.\Tools\TestVisual.ps1` | Sieben Außenansichten in 1280 × 720. Bilder und Messdaten unter `Builds/Visual`. |
-| `.\Tools\TestVisual.ps1 -Hud -Height 1080` | 20 Szenen mit simulierten Eingaben, Cockpit, Fluglage, Warnungen und Fahrwerk sowie drei Heckansichten für Landeklappen und Seitenruder. |
+| `.\Tools\TestVisual.ps1 -Hud -Height 1080` | 20 Szenen mit simulierten Eingaben, Cockpit, Fluglage, Warnungen und Fahrwerk sowie drei Heckansichten für Landeklappen und Seitenruder sowie zwei Cockpitbilder mit simuliertem Systemausfall und Hebelbewegung. |
 | `.\Tools\TestVisual.ps1 -Orbit -Height 1080` | 60 Sekunden auf einer vorgegebenen Kreisbahn. Getrennt vom HUD-Test ausführen. |
 
 Für eine Roll- oder Kurvensequenz `-RollMovie` oder `-BankMovie` einzeln an `TestVisual.ps1` übergeben. Jeder Lauf erzeugt 180 Bilder im entsprechenden Unterordner von `Builds`. Mit dem Startparameter `-SkyQuickStart` überspringt Unreal Intro und Menü.

@@ -1,5 +1,7 @@
 # Projektentscheidungen
 
+- **Cockpitbedienung** – Die Tasten und Schalter im Modell bleiben ohne Funktion. Der Pilot steuert weiter mit Maus und Tastatur. Instrumente, Licht und Hebel reagieren automatisch.
+
 - **Fluggefühl** – Maus und Tastatur sollen für alle Grundmanöver ausreichen. Zentrieren lässt die Drehung auslaufen. So bleibt auch Rückenflug möglich. Der Jet kann durch anhaltendes Ziehen einen Looping fliegen.
 - **Flugzeug** – Der einsitzige Naval E orientiert sich an der F/A-18E. Außenmodell und Pilotensicht bleiben getrennt, damit feine Instrumentendetails nur im Cockpit gezeichnet werden müssen. Die frühere SF-22 bleibt mit ihren Quelldateien erhalten.
 - **Grafik** – Das erste Windows-Profil nutzt DirectX 11 und konventionelle Schatten. Ziel sind stabile 60 FPS in Full HD auf der [Testhardware](HARDWARE.md).

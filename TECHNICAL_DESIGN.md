@@ -44,6 +44,12 @@ blender -b Blender/Aircraft/Naval_E.blend --python-exit-code 1 -P Blender/Script
 
 `naval_station.py` verwendet Teile von `station.py`. Ein direkter Aufruf des älteren Skripts überschreibt die Pilotensicht mit der SF-22-Version.
 
+## Cockpit im Betrieb
+
+Cockpit.cpp befestigt Steuerknüppel, Schubhebel und Instrumentenlicht am Innenmodell. Die Hebel folgen den Eingaben vor der Schadensberechnung. Das untere Display liest beide Seiten aus JetSystems. Die rote Beleuchtung bleibt aktiv, solange mindestens ein Brand läuft. Die Schalter im Blender-Modell sind rein optisch.
+
+Die rechte Anzeige zeichnet ein einmalig berechnetes Raster mit 64 × 64 Höhenproben aus Archipelago.h. Die Karte ist auf die Bahnmitte zentriert. Die positive X-Achse des Spiels zeigt nach oben, die positive Y-Achse nach rechts. Die Projektion folgt während des freien Blicks dem Display.
+
 ## Gelände und Materialien
 
 `Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.

@@ -9,7 +9,7 @@
 - Die Kollisionsformen für Bäume, Hangars und Tower sind vereinfacht. Einzelne Äste und kleine Gebäudedetails können vom sichtbaren Umriss abweichen. Der Flügelschnitt hängt vom Treffer ab. Bei vollständigem Zerfall sind die Schnitte vorgegeben. Trümmer reagieren auf Gelände und Gebäude, können sich aber gegenseitig und Baumstämme durchdringen. An Hängen kann ein Teil über dem Boden schweben oder darin versinken. Die Auswirkungen auf die Flugeigenschaften sind angenähert. Die Bruchflächen am Flügel sind vereinfachte Stege. Spalten und Überlappungen an Scharnieren sind möglich. Die Restspannweite bestimmt Leck, Hydraulikschaden und Triebwerksausfall. Direkte Rumpftreffer führen weiter zum Totalschaden. Der Brand klingt von selbst ab. Eine Treibstoffleitung zwischen den beiden Seiten, eine Löschanlage und ein separates Hydrauliknetz fehlen. Bei einem Triebwerk ist der Nachbrenner gesperrt. Beim Übergang zum Totalschaden verschwinden bereits abgetrennte lose Teile. Bodenkontakt außerhalb der Bahn und das Verlassen der Karte beenden den Versuch. Mit **R** neu starten.
 - Die Flughilfe fängt den Jet vor dem Gelände nicht ab. Beim Wechsel durch die Senkrechte kann die Kursanzeige um 180° springen.
 - Die Peilung zeigt zur Bahnmitte. Für eine Landung muss der Jet von Hand entlang der Bahn ausgerichtet werden.
-- Cockpitschalter und Spiegel sind Attrappen. Bei schrägem Blick kann der projizierte Text auf den Anzeigen verzerrt wirken.
+- Die Karte im Cockpit zeigt eine vereinfachte Geländeübersicht. Kleine Hindernisse sind darauf nicht erkennbar. Schalter und Tasten sind bewusst ohne Funktion. Die Spiegel bleiben Attrappen. Bei schrägem Blick kann der projizierte Text auf den Anzeigen verzerrt wirken.
 
 ## Grenzen des Prototyps
 
