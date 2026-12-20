@@ -10,7 +10,7 @@
 ## Danach
 
 - Bei einer manuellen Platzrunde Klappenbewegung und Seitenruder mit freiem Blick prüfen. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
-- Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Gegensteuern nach einseitigem Flügelverlust erproben, getrennte Triebwerksschäden und Bruchflächen ergänzen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
+- Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Mit einem Triebwerk den gesamten Rückflug, Gegensteuern, Abfangen und Ausrollen von Hand testen. Beide Flügelseiten vergleichen. Brand, Bruchflächen und Lesbarkeit der Schadenzeilen im Cockpit und von außen prüfen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
 - Bei stabilem Flug eine erste KI-Platzrunde und eine Trainingsmission erproben.
 - Vor einer Veröffentlichung beide Flugdatendateien und dynamisch geladene Materialien im Paket testen. Die offenen Rechte im [Asset-Register](ASSET_REGISTER.md) klären.
 

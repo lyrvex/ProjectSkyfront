@@ -2,6 +2,8 @@
 
 ## 20. Dezember 2026
 
+- Tiefe Flügeltreffer können Tanks, Hydraulik und einzelne Triebwerke beschädigen. Das HUD zeigt die betroffene Seite und den Restvorrat. An den Schnittkanten sind innere Stege sichtbar.
+
 - Lokale Schäden an Tragflächen und Leitwerken mit Folgen für Steuerung und Geschwindigkeit. Bei harten Landungen kann das Fahrwerk brechen.
 - Freie Kamera nach dem Absturz mit Maus, WASD, Q/E und Mausrad. Die Leertaste richtet die Sicht auf das Wrack. Neue Gestaltung für Intro, Menüs und Fluganzeigen mit anklickbaren Einstellbalken.
 - Bei einem Absturz zerbricht der Naval E in 50 Teile. Die Flugrichtung und das Tempo vor dem Treffer bestimmen, wo die Teile landen. Auf den Funkenflug folgen glühende Bruchkanten. Nach dem Abkühlen bleiben verformte Bleche, Lackreste und Brandspuren sichtbar.
