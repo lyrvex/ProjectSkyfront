@@ -51,7 +51,7 @@ Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfang
 
 ## Hindernisse
 
-Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Nach einem Zusammenstoß zeigt die Außenkamera das Wrack und das HUD nennt die Ursache. Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
+Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Bei einem Absturz zerbricht der Jet. Die Außenkamera folgt den Trümmern, während die Bruchstellen abkühlen. Das HUD nennt die Ursache. Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
 
 ![Rauch über dem Naval E nach einer Kollision mit dem Hangar](Impact.png)
 

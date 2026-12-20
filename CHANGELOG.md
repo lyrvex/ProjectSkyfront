@@ -2,6 +2,7 @@
 
 ## 20. Dezember 2026
 
+- Bei einem Absturz zerbricht der Naval E in 50 Teile. Die Flugrichtung und das Tempo vor dem Treffer bestimmen, wo die Teile landen. Auf den Funkenflug folgen glühende Bruchkanten. Nach dem Abkühlen bleiben verformte Bleche, Lackreste und Brandspuren sichtbar.
 - Auf dem Weg zu 0.4 erkennt der Jet Zusammenstöße mit Bäumen, Hangars und Kontrollturm. Nach einem Aufprall zeigt die Außenkamera Trümmer, Feuer und Rauch. Das HUD nennt die Ursache. **R** setzt den Jet zurück.
 - Der Naval E hat zwei automatische Landeklappen und zwei über Q/E bewegliche Seitenruder. Die Flächen drehen um eigene Scharniere. Drei zusätzliche Heckansichten ergänzen den Grafiktest.
 

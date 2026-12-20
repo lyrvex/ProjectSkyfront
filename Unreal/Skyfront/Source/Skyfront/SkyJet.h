@@ -27,8 +27,21 @@ public:
     double CrashAge=0., ImpactFloor=0., ImpactYaw=0.;
     FVector ImpactOrigin=FVector::ZeroVector, TestTree=FVector::ZeroVector;
     FQuat ImpactRotation=FQuat::Identity;
-    FVector FragmentCentres[4]{};
-    UPROPERTY() TArray<TObjectPtr<UMaterialInterface>> OriginalPaint;
+    struct FShard {
+        FVector Offset, Position, Velocity, Spin;
+        FQuat Rotation;
+        TArray<FVector> Hull;
+        double Radius=0;
+        bool Settled=false;
+    };
+    TArray<FShard> Shards;
+    TArray<FBox> Walls;
+    FVector WreckFocus, CrashVelocity;
+    void PrepareWreck();
+    void StartBreakup();
+    void MoveDebris(double Seconds);
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> Burn;
+    UPROPERTY() TObjectPtr<class UMaterialInterface> PuffMaterial;
     UPROPERTY() TArray<class UProceduralMeshComponent*> Smoke;
     UPROPERTY() TArray<class UProceduralMeshComponent*> Fragments;
     UPROPERTY() TObjectPtr<class UPointLightComponent> Flash;

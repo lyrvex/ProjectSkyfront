@@ -94,7 +94,7 @@ void ASkyJet::BeginPlay()
     ImpactTest=FParse::Param(FCommandLine::Get(),TEXT("SkyCrashTest"));
     if(ImpactTest) Screen=Flying;
     // Request the impact shader before the first collision, even on a cold editor cache.
-    LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Materials/M_SF_Impact.M_SF_Impact"));
+    PuffMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Materials/M_SF_Impact.M_SF_Impact"));
     for(const TCHAR* Mode:{TEXT("SkyTest"),TEXT("SkyVisual"),TEXT("SkyHUDTest"),TEXT("SkyQuickStart")})
         if(FParse::Param(FCommandLine::Get(),Mode)) Screen=Flying;
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual")) || FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
@@ -207,6 +207,7 @@ void ASkyJet::BeginPlay()
     }
     PoseLandingSurfaces(0.,0.,0.);
     BuildCockpit(Base);
+    PrepareWreck();
     // Additive geometry stays inside the nozzle lip and casts no shadow.
     auto* Plume=NewObject<UProceduralMeshComponent>(this);
     Plume->SetupAttachment(Body);
@@ -643,13 +644,37 @@ void ASkyJet::Tick(float Dt)
             East=145; North=160; Flight.Height=6; Flight.Speed=105; Flight.Grounded=false;
             Flight.Axes.Reset(0.,0.);
         }
-        const TCHAR* Shot=ImpactFrame==212?TEXT("Blast"):ImpactFrame==355?TEXT("Smoke"):ImpactFrame==490?TEXT("Reset"):nullptr;
+        if(ImpactFrame==510){
+            if(!Failed && !Wrecked && Smoke.IsEmpty() && Flight.Grounded && East<1. && Body->IsVisible()
+               && !Fragments.ContainsByPredicate([](const auto* Part){return Part->IsVisible();}))
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT reset passed"));
+            East=700.; North=0.; Flight.Height=14.; Flight.Speed=85.; Flight.Climb=-75.;
+            Flight.Grounded=false;
+            Flight.Axes.Reset(0.,atan2(Flight.Climb,Flight.Speed));
+        }
+        if(ImpactFrame==430 && Wrecked){
+            // Inspect the cold wreck as well as the initial flash.
+            for(int I=0;I<240;++I) AnimateImpact(.075);
+            int Resting=0;
+            double Span=0.;
+            for(const auto& D:Shards){
+                Resting+=D.Settled;
+                Span=FMath::Max(Span,(D.Position-WreckFocus).Size());
+                if(D.Position.X>17010. || D.Position.Z<0. || D.Position.ContainsNaN())
+                    UE_LOG(LogTemp,Fatal,TEXT("SKYIMPACT escaped hangar or ground"));
+            }
+            if(!Body->IsVisible() && Resting==Shards.Num() && Span>550.)
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT debris settled=%d extent=%.1f"),Resting,Span);
+        }
+        const TCHAR* Shot=ImpactFrame==212?TEXT("Blast"):ImpactFrame==355?TEXT("Smoke"):
+            ImpactFrame==440?TEXT("Wreck"):ImpactFrame==490?TEXT("Reset"):ImpactFrame==670?TEXT("Dive"):nullptr;
         if(Shot) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
             FPaths::ProjectDir()/TEXT("../../Builds/Impact")/(FString(Shot)+TEXT(".png"))),false,false);
         if(ImpactFrame==450) RestartFromMenu=true;
-        if(ImpactFrame==510){
-            if(!Failed && !Wrecked && Smoke.IsEmpty() && Flight.Grounded && East<1.)
-                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT reset passed"));
+        if(ImpactFrame==710){
+            if(Wrecked && HitKind==EHitKind::Ground && WreckFocus.X>ImpactOrigin.X && WreckFocus.Z<180.
+               && CrashVelocity.Z< -5000. && ImpactRotation.GetForwardVector().Z<-.5)
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT dive passed forward=%.1f"),WreckFocus.X-ImpactOrigin.X);
             FPlatformMisc::RequestExit(false);
         }
     }
@@ -930,6 +955,7 @@ void ASkyJet::Tick(float Dt)
             Brake=HasFlown && Flight.Grounded;
         }
         const double Pedal=Key(EKeys::E)-Key(EKeys::Q);
+        CrashVelocity=FVector(std::cos(Heading)*Flight.Speed,std::sin(Heading)*Flight.Speed,Flight.Climb)*100.;
         SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch(),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
         Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         const auto& Axes=Flight.Axes;
@@ -938,6 +964,9 @@ void ASkyJet::Tick(float Dt)
         East+=std::cos(Heading)*Flight.Speed*Step;
         North+=std::sin(Heading)*Flight.Speed*Step;
         const double WingUp=Axes.UpZ()*std::cos(Rad)+Axes.RightZ()*std::sin(Rad);
+        // Detect a nose strike before the landing model levels the airframe.
+        if(WasAirborne && Axes.Rise()<-.18 && Flight.Height-Ground+1.6+9.7*Axes.Rise()<.15)
+            Failed=true;
         if(WasAirborne && Flight.Height-Ground<5.4*std::abs(Axes.UpZ()*std::sin(Rad)-Axes.RightZ()*std::cos(Rad))-.7)Failed=true;
         const bool OnStrip=East>=-50 && East<=2450 && std::abs(North)<30;
         if(!Flight.Grounded){ HasFlown=true; Landed=false; }
@@ -971,7 +1000,8 @@ void ASkyJet::Tick(float Dt)
         FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion();
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
     if(Failed && HitKind!=EHitKind::Boundary && !Visual && !HUDTest && !Testing){
-        ImpactRotation=GetActorQuat();
+        ImpactRotation=Flight.Grounded && CrashVelocity.Z< -600.?
+            FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion():GetActorQuat();
         AnimateImpact(Dt);
         return;
     }
