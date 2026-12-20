@@ -57,6 +57,8 @@ Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei w
 
 **Landeklappen** bewegen sich automatisch mit Fahrwerk und Geschwindigkeit. Bei ausgefahrenem Fahrwerk und bis zu 306 km/h beträgt der Ausschlag am Boden 18° und im Flug 32°. Ab 468 km/h oder mit eingefahrenem Fahrwerk fahren sie ganz ein. In der Außenansicht kannst du mit **Q** und **E** beide Seitenruder bewegen. Mit höherer Geschwindigkeit wird der Ausschlag kleiner. Die Animation ergänzt die bestehende Steuerung und verändert den Auftrieb nicht.
 
+![Heckansicht im Modelltest mit ausgefahrenen Klappen und rechtem Seitenruderausschlag](RudderRight.png)
+
 - **STALL** – Senke die Nase und erhöhe den Schub.
 - **BODEN** – Unter 65 m über Grund sinkst du mit mehr als 6 m/s. Verringere die Sinkrate und richte die Flügel aus.
 - **Kartenrand** – Kehre zur Insel zurück. Nach Verlassen der Karte oder einer missglückten Landung startest du mit **R** neu.
