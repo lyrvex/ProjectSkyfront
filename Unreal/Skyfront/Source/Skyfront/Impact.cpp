@@ -5,6 +5,8 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 #include "UnrealClient.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 
 namespace {
 constexpr int Puffs=34, Scars=16, Sparks=48;
@@ -23,8 +25,10 @@ void ASkyJet::RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind)
             Obstacles.FindOrAdd(FIntPoint(X,Y)).Add({Bounds,Kind});
 }
 
-ASkyJet::EHitKind ASkyJet::SweepJet(FVector From,FVector To,FQuat Pose) const
+ASkyJet::EHitKind ASkyJet::SweepJet(FVector From,FVector To,FQuat Pose,FVector* Contact) const
 {
+    EHitKind Result=EHitKind::None;
+    double Closest=100.;
     // Sweep overlapping probes along the entire fixed step, including wing tips.
     const FBox Path(From.ComponentMin(To),From.ComponentMax(To));
     const auto Nearby=Path.ExpandBy(11.);
@@ -41,22 +45,34 @@ ASkyJet::EHitKind ASkyJet::SweepJet(FVector From,FVector To,FQuat Pose) const
                     return Box.IsInsideOrOn(From+Offset) || Box.IsInsideOrOn(To+Offset)
                         || FMath::LineBoxIntersection(Box,From+Offset,To+Offset,To-From);
                 };
+                auto Hit=[&](FVector Point,double Rank){
+                    if(Rank>=Closest) return;
+                    Closest=Rank;
+                    Result=Ob.Kind;
+                    if(Contact) *Contact=Point;
+                };
                 for(int I=-4;I<=4;++I)
-                    if(Probe({1.8*I,0,.15},1.05)) return Ob.Kind;
-                if(Probe({8.9,0,.4},.65)) return Ob.Kind;
-                for(double Side:{-1.,1.}){
-                    for(int I=1;I<=8;++I){
-                        const double Span=.8*I;
-                        if(Probe({-1.6-.13*Span,Side*Span,.48-.05*Span},.48)
-                           || Probe({-3.,Side*Span,.25},.48)) return Ob.Kind;
+                    if(Probe({1.8*I,0,.15},1.05)) Hit({1.8*I,0,.15},0.);
+                if(Probe({8.9,0,.4},.65)) Hit({8.9,0,.4},0.);
+                for(int K=0;K<2;++K){
+                    const double Side=K?1.:-1.;
+                    for(int I=0;I<=14;++I){
+                        const double Span=1.2+.4*I;
+                        if(Span>SpanLeft[K]-.08) break;
+                        const FVector P(-1.6-.13*Span,Side*Span,.48-.05*Span);
+                        if(Probe(P,.41) || Probe({-3.,Side*Span,.25},.38)
+                           || Probe({.4-.54*(Span-2),Side*Span,.36},.35))
+                            Hit(P,Span);
                     }
-                    if(Probe({-5.8,Side*1.72,2.25},.95)
-                       || Probe({-7.,Side*2.85,.1},.85)) return Ob.Kind;
+                    if(!LostFin[K] && Probe({-5.8,Side*1.72,2.25},.95))
+                        Hit({-5.8,Side*1.72,2.25},9.);
+                    if(!LostTail[K] && Probe({-7.,Side*2.85,.1},.85))
+                        Hit({-7.,Side*2.85,.1},8.);
                 }
             }
         }
     }
-    return EHitKind::None;
+    return Result;
 }
 
 void ASkyJet::ResetImpact()
@@ -74,10 +90,47 @@ void ASkyJet::ResetImpact()
     HitKind=EHitKind::None;
 }
 
+// The flight camera is absolute. Leave its transform and FOV untouched at impact.
+void ASkyJet::FlyCamera(APlayerController* PC,double Dt)
+{
+    auto Axis=[this,PC](FKey Positive,FKey Negative){
+        if(ImpactTest) return 0.;
+        return double(PC->IsInputKeyDown(Positive))-double(PC->IsInputKeyDown(Negative));
+    };
+    FVector Input(Axis(EKeys::W,EKeys::S),Axis(EKeys::D,EKeys::A),Axis(EKeys::E,EKeys::Q));
+    if(Input.IsNearlyZero()) CameraKeysReady=true;
+    if(!CameraKeysReady) Input=FVector::ZeroVector;
+    const int Wheel=ImpactTest?0:int(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp))-int(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown));
+    const bool Focus=ImpactTest?ImpactFrame==316:PC->WasInputKeyJustPressed(EKeys::SpaceBar);
+    double DX=0.,DY=0.;
+    if(ImpactTest){
+        if(ImpactFrame>=222 && ImpactFrame<310) Input=FVector(.54,-.74,.44);
+        if(ImpactFrame==230) DX=35.;
+        if(ImpactFrame==630) Input=FVector(0,0,1);
+    }else if(PC->PlayerInput){
+        DX=PC->PlayerInput->GetRawKeyValue(EKeys::MouseX);
+        DY=PC->PlayerInput->GetRawKeyValue(EKeys::MouseY);
+    }
+    const FVector Start=View->GetComponentLocation();
+    if(Input.IsNearlyZero() && !Wheel && !Focus && DX==0 && DY==0) return;
+    FRotator Aim=View->GetComponentRotation();
+    Aim.Yaw+=DX*.18;
+    Aim.Pitch=FMath::Clamp(Aim.Pitch+DY*.18,-89.9,89.9);
+    const double Speed=!ImpactTest && PC->IsInputKeyDown(EKeys::LeftShift)?2500.:900.;
+    FVector Move=Aim.Vector()*Input.X+FRotator(0,Aim.Yaw+90.,0).Vector()*Input.Y+FVector::UpVector*Input.Z;
+    FVector Eye=Start+Move.GetClampedToMaxSize(1.)*Speed*FMath::Min(.08,Dt)+Aim.Vector()*Wheel*150.;
+    Eye.Z=FMath::Max(Eye.Z,100.*SkyfrontSim::GroundAt(.01*Eye.X,.01*Eye.Y)+70.);
+    if(Focus) Aim=(WreckFocus+FVector(0,0,90)-Eye).Rotation();
+    View->SetWorldLocationAndRotation(Eye,Aim);
+    if(ImpactTest && ImpactFrame==316 && Eye.Z>ImpactOrigin.Z+450 && Aim.Yaw>4.)
+        UE_LOG(LogTemp,Display,TEXT("SKYIMPACT free camera passed"));
+}
+
 void ASkyJet::AnimateImpact(double Dt)
 {
     if(!Wrecked){
         Wrecked=true;
+        CameraKeysReady=false;
         SetCockpit(false);
         FreeLook=false;
         Power=0.;
@@ -88,6 +141,7 @@ void ASkyJet::AnimateImpact(double Dt)
         ImpactOrigin=GetActorLocation();
         ImpactFloor=100.*SkyfrontSim::GroundAt(East,North);
         ImpactYaw=FMath::RadiansToDegrees(Heading);
+        if(Damaged){ClearShards(); PrepareWreck();}
         StartBreakup();
         const TArray<FVector> Quad={{-50,-50,0},{50,-50,0},{50,50,0},{-50,50,0}};
         const TArray<int32> Faces={0,2,1,0,3,2};
@@ -118,11 +172,7 @@ void ASkyJet::AnimateImpact(double Dt)
     const double T=CrashAge;
     const bool Water=HitKind==EHitKind::Water;
     const FVector Centre=WreckFocus;
-    const double Pull=1.-exp(-T*.84);
-    FVector Eye=Centre+FRotator(0,ImpactYaw,0).RotateVector(FVector(-1660.-490.*Pull,-1360.,780.+690.*Pull));
-    Eye.Z=FMath::Max(Eye.Z,100.*SkyfrontSim::GroundAt(.01*Eye.X,.01*Eye.Y)+300.);
-    View->SetFieldOfView(float(67.-9.*FMath::Clamp((T-2.)/4.,0.,1.)));
-    View->SetWorldLocationAndRotation(Eye,(Centre+FVector(0,0,180)-Eye).Rotation());
+    const FVector Eye=View->GetComponentLocation();
     Flash->SetWorldLocation(Centre+FVector(0,0,230));
     Flash->SetIntensity(Water?0.f:float(130000.*exp(-5*T)+9500.*exp(-.25*T)));
     Burn->SetScalarParameterValue(TEXT("Cooling"),Water?0.f:float(FMath::Max(0.,exp(-.23*T)-.025)));

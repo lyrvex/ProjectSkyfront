@@ -29,7 +29,7 @@ ${env:UE-LocalDataCachePath}='D:\GameDev\Cache\DerivedData'
 $editor='D:\GameDev\UnrealEngine\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe'
 if(Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue){throw 'Unreal ist bereits aktiv. Kein paralleler Grafiktest.'}
 $started=Get-Date
-$p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$width -ResY=$Height -ForceRes -ExecCmds=`"r.ScreenPercentage 100`" $extra -dx11 -NoSplash -NoSound -NoLiveCoding $mode -unattended" -PassThru -Wait
+$p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$width -ResY=$Height -ForceRes -ExecCmds=`"r.ScreenPercentage 100`" $extra -dx11 -NoSplash -NoSound -NoLiveCoding $mode -unattended" -PassThru -Wait -WindowStyle Hidden
 if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))

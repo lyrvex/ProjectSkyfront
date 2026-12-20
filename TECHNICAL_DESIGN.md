@@ -13,9 +13,11 @@ Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start l�
 
 Beim Aufbau der Karte trägt SkyJet die sechs Hangars, den Tower und die tatsächlich platzierten Bäume in ein Raster mit 64 m Kantenlänge ein. Die Baumform besteht aus Stamm und vier schmaler werdenden Kronenabschnitten. Pro Physikschritt prüft `SweepJet` die Wege von Punkten an Rumpf, Flügeln und Leitwerk gegen die um den jeweiligen Radius erweiterten Quader. Das Raster verwendet Meter, die Darstellung Zentimeter.
 
+`SweepJet` priorisiert Rumpfkontakt und ermittelt sonst die innerste getroffene Flügelstation oder das betroffene Leitwerk. `Strike` trennt anhand von Tempo, Hindernis und Kontaktpunkt ein Stück ab. `CutPart` teilt die Dreiecke der Außenhaut und der betroffenen Steuerflächen, interpoliert die UVs und sichert das Original bis zum Neustart. Die verbleibende Spannweite begrenzt weitere Kollisionsproben. Asymmetrischer Verlust erzeugt ein Rollmoment. Weniger Leitwerksfläche begrenzt die Nick- und Giersteuerung. Beim Totalschaden wird das Trümmermodell aus den verbleibenden Teilen aufgebaut.
+
 `Fracture.cpp` zerschneidet beim Laden das Außenmodell an schrägen Ebenen. Die Schnittpunkte übernehmen interpolierte Texturkoordinaten. UV3 markiert Bruchkanten und Materialgruppen. Fahrwerk und Steuerflächen bilden eigene Teile. `Tools/CreateWreck.ps1` erzeugt `M_SF_Wreck` aus `Slate.ush`, `Wreck.ush` und dem Lackatlas `NavalPaint`.
 
-`Debris.cpp` übernimmt die Geschwindigkeit vor dem Kontakt. Jedes Teil hat eine eigene Rotation, Schwerkraft, Luftwiderstand und Gleitreibung. Stützpunkte aus 26 Richtungen liefern die Ausdehnung für den Bodenkontakt und die Kollision mit Gebäudequadern. Die Kontaktantwort entfernt die Geschwindigkeit in die Wand oder den Boden. `Impact.cpp` folgt dem gewichteten Mittelpunkt der Trümmer und steuert Glut, Licht und Rauch. Beim Neustart verschwinden die Bruchstücke und das unbeschädigte Modell wird wieder sichtbar. Die Explosion nutzt `M_SF_Impact`. Bei Änderungen an `Assets/Materials/Impact.ush` das Material über `Tools/CreateImpact.ps1` neu erzeugen.
+`Debris.cpp` übernimmt die Geschwindigkeit vor dem Kontakt. Jedes Teil hat eine eigene Rotation, Schwerkraft, Luftwiderstand und Gleitreibung. Stützpunkte aus 26 Richtungen liefern die Ausdehnung für den Bodenkontakt und die Kollision mit Gebäudequadern. Die Kontaktantwort entfernt die Geschwindigkeit in die Wand oder den Boden. `Impact.cpp` steuert Glut, Licht und Rauch. Die Kamera behält Position, Orientierung und Bildwinkel beim Aufprall bei. `FlyCamera` verarbeitet freie Bewegung und richtet die Kamera nur auf Tastendruck zum gewichteten Mittelpunkt der Trümmer aus. Beim Neustart verschwinden die Bruchstücke und das unbeschädigte Modell wird wieder sichtbar. Die Explosion nutzt `M_SF_Impact`. Bei Änderungen an `Assets/Materials/Impact.ush` das Material über `Tools/CreateImpact.ps1` neu erzeugen.
 
 ## Modell und Cockpit
 
@@ -51,7 +53,7 @@ Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen
 
 ## Menü und Ton
 
-`FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
+`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
 
 Der Audiothread erzeugt die Samples mit `SkySound.h` aus einer Kopie des Flugzustands. Der Startparameter `-NoSound` überspringt die Audioinitialisierung.
 
