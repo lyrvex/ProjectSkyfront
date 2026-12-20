@@ -106,8 +106,15 @@ if($Hud){
     if(!($metrics -match 'SKYSTATION 9 sections')){throw 'Blender-Cockpit fehlt'}
     if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*eastSpeed=-')){throw 'Rückenflug fehlt'}
     if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*eastSpeed=[12]\d\d')){throw 'Looping nicht beendet'}
-    if(!($metrics -match 'SKYNAVAL 20 sections')){throw 'Naval E fehlt'}
-    foreach($pose in 'GearHalf extension=0.50','GearUp extension=0.00','GearDown extension=1.00'){
+    if(!($metrics -match 'SKYNAVAL 24 sections')){throw 'Naval E fehlt'}
+    foreach($name in 'RudderLeft','RudderNeutral','RudderRight'){
+        $image=Get-Item "Builds/$name.png"
+        if($image.LastWriteTime -lt $started){throw "Missing rear view $name"}
+        Copy-Item -LiteralPath $image.FullName -Destination $dir
+    }
+    foreach($pose in 'GearHalf extension=0.50 flap=16.00 rudder=-24.80',
+                     'GearUp extension=0.00 flap=0.00 rudder=-?0.00',
+                     'GearDown extension=1.00 flap=32.00 rudder=24.80'){
         if(!($metrics -match "SKYHUD $pose")){throw "Fahrwerkstest fehlgeschlagen $pose"}
     }
 }

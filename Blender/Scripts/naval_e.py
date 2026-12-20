@@ -183,7 +183,7 @@ for s in [-1,1]:
         skin(name,rings)
     articulated_wing(s,[(1.36,.457,1.41,-3.74,.178),(1.96,.437,.995,-3.69,.151),(4.56,.284,-.498,-3.53,.095),(6.681,.146,-1.69,-3.446,.066)])
     foil('Stabilator',[(1.03,.169,-4.18,-7.11,.089),(1.771,.126,-4.64,-7.487,.079),(3.36,.04,-6.766,-8.35,.05),(3.575,.035,-7.04,-8.06,.046)])
-    foil('Canted fin',[(1.031,.368,-2.723,-6.68,.121),(1.239,.981,-3.259,-6.78,.114),(2.015,3.151,-5.34,-6.99,.068),(2.058,3.27,-5.47,-6.97,.055)],True)
+    articulated_fin(s)
     box('Tip rail',(-2.448,s*6.735,.145),(2.956,.21,.164),'Slate',(0,0,0),.041)
     box('Rail strip',(-2.45,s*6.838,.154),(2.72,.004,.046),'Ink',b=.001)
     box('Navigation lamp',(-1.221,s*6.78,.194),(.24,.1,.093),'Port' if s<0 else 'Starboard',b=.031)
@@ -191,9 +191,9 @@ for s in [-1,1]:
         x=-.66-k*.425
         box('Wing fold knuckle',(x,4.553*s,.284+.1*(1-((x+1.6)/2.3)**2)),(.301,.066,.048),'Slate')
     for y0 in (2.29,3.28,4.28,5.1,6.16):
-        oval('Aileron housing' if y0>4.6 else 'Actuator fairing',(-3.072,s*y0,.49-.058*y0),(.458,.071,.087),'Slate')
+        oval('Aileron housing' if y0>4.6 else 'Flap fairing',(-3.072,s*y0,.49-.058*y0),(.458,.071,.087),'Slate')
     for j in range(4):
-        box('Fin static wick',(-6.903,s*(1.912-j*.14),2.844-j*.395),(.267,.015,.018),'Titanium')
+        box('Rudder wick',(-6.903,s*(1.912-j*.14),2.844-j*.395),(.267,.015,.018),'Titanium')
     for j in range(6):
         box('Vent',(-4.14+j*.13,s*.74,.65+j*.004),(.066,.405,.028),'Ink',(0,-.02,0))
     for j in range(2):
@@ -239,7 +239,7 @@ exec(Path(__file__).with_name('naval_fit.py').read_text())
 bpy.context.view_layer.update()
 def atlas(o,p):
     x,y,z=p
-    row=15-z if o.name.startswith('Canted fin') else 10-z if o.name.startswith(('External tank','Station','01 |','Engine housing','Intake shoulder','Duct lip','Cockpit','Spine')) else abs(y)
+    row=15-z if o.name.startswith(('Canted fin','Rudder')) else 10-z if o.name.startswith(('External tank','Station','01 |','Engine housing','Intake shoulder','Duct lip','Cockpit','Spine')) else abs(y)
     return (x+9)/20,1.-row/20
 for ob in scene.objects:
     if ob.active_material.name!='Slate':continue
@@ -275,7 +275,8 @@ bpy.ops.wm.save_as_mainfile(filepath=str(root/'Blender/Aircraft/Naval_E.blend'),
 bpy.ops.export_scene.gltf(filepath=str(root/'Assets/Models/Naval_E.glb'),export_format='GLB')
 groups={}
 for ob in sorted(scene.objects,key=lambda o:o.name):
-    key=(3 if ob.name.startswith('Aileron') else 4 if ob.name.startswith('Droop') else 2 if ob.name.startswith(('Stabilator','Tail seam')) else int(ob.name.startswith('Gear')),ob.active_material.name)
+    key=(6 if ob.name.startswith('Rudder') else 5 if ob.name.startswith('Flap') else
+         3 if ob.name.startswith('Aileron') else 4 if ob.name.startswith('Droop') else 2 if ob.name.startswith(('Stabilator','Tail seam')) else int(ob.name.startswith('Gear')),ob.active_material.name)
     verts,indices=groups.setdefault(key,({},[]))
     m=ob.data
     m.calc_loop_triangles()

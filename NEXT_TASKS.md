@@ -9,7 +9,7 @@
 
 ## Danach
 
-- Landeklappen und Seitenruder mit eigenen Scharnieren animieren. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
+- Bei einer manuellen Platzrunde Klappenbewegung und Seitenruder mit freiem Blick prüfen. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
 - Gebäude- und Baumkollisionen untersuchen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
 - Bei stabilem Flug eine erste KI-Platzrunde und eine Trainingsmission erproben.
 - Vor einer Veröffentlichung beide Flugdatendateien und dynamisch geladene Materialien im Paket testen. Die offenen Rechte im [Asset-Register](ASSET_REGISTER.md) klären.

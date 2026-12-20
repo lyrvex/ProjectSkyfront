@@ -49,7 +49,7 @@ for x in (-1.106,.893):
 for o in scene.objects:
     if o.name.startswith(('Intake shoulder','Duct lip','Intake throat')):
         for face in o.data.polygons:face.use_smooth=False
-    if o.name.startswith(('Canted fin','Carrier wing','Stabilator','Leading edge root extension')):
+    if o.name.startswith(('Canted fin','Rudder skin','Carrier wing','Stabilator','Leading edge root extension')):
         # Mark profile creases at the trailing edge without faceting the wing skin.
         for e in o.data.edges:
 
