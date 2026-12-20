@@ -107,7 +107,13 @@ if($Hud){
     if(!($metrics -match 'SKYHUD LoopHUD ground=0 .*eastSpeed=-')){throw 'Rückenflug fehlt'}
     if(!($metrics -match 'SKYHUD LevelHUD ground=0 .*eastSpeed=[12]\d\d')){throw 'Looping nicht beendet'}
     if(!($metrics -match 'SKYNAVAL 24 sections')){throw 'Naval E fehlt'}
-    foreach($name in 'RudderLeft','RudderNeutral','RudderRight'){
+    if(!($metrics -match 'SKYHUD station SystemsHUD.png fuel=0.62 thrust=0.35 stick=0.0 lever=-10.8')){
+        throw 'Cockpit mit rechtem Triebwerksausfall fehlt'
+    }
+    if(!($metrics -match 'SKYHUD station ControlsHUD.png .*stick=[1-9][0-9]*[.][0-9] lever=-10.8')){
+        throw 'Bewegung des Steuerknüppels oder Schubhebels fehlt'
+    }
+    foreach($name in 'SystemsHUD','ControlsHUD','RudderLeft','RudderNeutral','RudderRight'){
         $image=Get-Item "Builds/$name.png"
         if($image.LastWriteTime -lt $started){throw "Missing rear view $name"}
         Copy-Item -LiteralPath $image.FullName -Destination $dir

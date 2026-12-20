@@ -2,6 +2,8 @@
 
 ## 20. Dezember 2026
 
+- Cockpit des Naval E mit Geländekarte, getrennten Tank- und Triebwerksanzeigen, Hydraulik- und Feuerwarnungen, automatischer Beleuchtung sowie beweglichem Steuerknüppel und Schubhebel. Der freie Blick reicht weiter nach unten. Die Cockpittasten bleiben ohne Funktion.
+
 - Tiefe Flügeltreffer können Tanks, Hydraulik und einzelne Triebwerke beschädigen. Das HUD zeigt die betroffene Seite und den Restvorrat. An den Schnittkanten sind innere Stege sichtbar.
 
 - Lokale Schäden an Tragflächen und Leitwerken mit Folgen für Steuerung und Geschwindigkeit. Bei harten Landungen kann das Fahrwerk brechen.

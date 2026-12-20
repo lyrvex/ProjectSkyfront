@@ -8,6 +8,7 @@
 
 | Stand | Ergebnis |
 | --- | --- |
+| 20.12. · Cockpit | Win64-Build und DX11-Grafiktest mit 25 Aufnahmen bei 1280 × 720 bestanden. Archiv `Builds/Visual/20261220-193609`. [Karte und Systemanzeigen](Documentation/Flughandbuch.md) im Bild geprüft. Simulierter rechter Brand mit 62 % Tankinhalt, 35 % Gesamtschub und 5,9° seitlichem Knüppelausschlag. Automatische Landung mit 2,54 m/s nach 1.832 m bestanden. |
 | 20.12. · Systeme | Sieben C++-Tests, Win64-Build und DX11-Kollisionstest bestanden. Nach zwei Treffern blieben rechts 2,67 m. [Triebwerksbrand](Documentation/EngineFire.png), Leck und Hydraulikschaden bei 35 % Restschub im Bild geprüft. Mit den Schäden aus dem Test aus 18 cm Höhe auf der Bahn aufgesetzt (2,85 m/s). Reparatur und normaler Landetest (2,54 m/s, 1.832 m) bestanden. Vollständiger einmotoriger Rückflug und Nahansicht der Stege offen. |
 | 20.12. · Bedienung | Sieben Menüaufnahmen, 20 HUD-Szenen und drei Heckansichten bei 1280 × 720 bestanden. Archiv `Builds/Visual/20261220-190211`. Normale Landung mit 2,54 m/s nach 1.832 m bestätigt. |
 | 20.12. · Teilverlust | Win64-Build und DX11-Test bestanden. Zwei simulierte Baumkontakte verkürzten die rechte Halbspannweite von 6,85 auf 4,67 und 2,68 m. Rechts riss auch das Höhenruder ab. Der Jet blieb im Flug. Harte Landung, Hangartreffer, freie Kamera, Neustart und Sturzflug bestanden. |

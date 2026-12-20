@@ -89,6 +89,10 @@ public:
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Interior;
     double LookYaw=0, LookPitch=0, OrbitZoom=1;
     bool FreeLook=false;
+    UPROPERTY() TObjectPtr<USceneComponent> ControlColumn;
+    UPROPERTY() TObjectPtr<USceneComponent> ThrottleLever;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> PanelLight;
+    void AnimateControls(double RollCommand);
     void SetCockpit(bool Enabled);
     void BuildCockpit(UMaterialInterface* Base);
     double Ground=0, Sensitivity=1;
