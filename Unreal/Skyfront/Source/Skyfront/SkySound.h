@@ -12,14 +12,14 @@ struct Mix {
     bool menu=false, paused=false, inside=false, gear=false, rolling=false;
     int warning=0; // 1 terrain, 2 stall
     double landing=0;
-    bool latch=false;
+    bool latch=false, blast=false, wreck=false;
 };
 
 class Synth {
     uint32_t seed=3171;
     double low=0, mid=0, high=0, mod=0, fan=0, hiss=0;
     double master=0, music=0, effects=0, rpm=0, burner=0, air=0, wheels=0, servo=0;
-    double impact=0, lock=0, alarm=0, tone=0, cab=0;
+    double boom=0, impact=0, lock=0, alarm=0, tone=0, cab=0;
     int beat=0, alarmTick=0, warning=0;
     static double glide(double& x,double target,double k=.002){
         return x+=(target-x)*k;
@@ -51,6 +51,8 @@ class Synth {
 public:
     void render(const Mix& m,int16_t* out,int count){
         if(m.landing>0) impact=m.landing;
+        if(m.blast) boom=1.;
+        if(!m.wreck) boom=0.;
         if(m.latch) lock=1;
         if(warning!=m.warning){warning=m.warning;alarmTick=0;}
         for(int i=0;i<count;++i){
@@ -74,6 +76,10 @@ public:
             const double jet=thrust+burner*(1.16*low+.23*mid+.046*sine(phase*2));
             const double wind=air*air*(.48*mid+.16*(high-mid));
             double fx=(jet+wind)*(1.-.56*cab)+wheels*(.38*low+.07*mid);
+            if(m.wreck){
+                fx=boom*(3.7*low+1.1*mid+boom*.38*noise);
+                boom*=.999928;
+            }
             fx+=servo*(.035*sine(advance(tone,238+mod*130))+.16*mid);
             fx+=impact*(1.75*low+.35*high)+lock*(.76*mid+.27*noise);
             impact*=.99972;lock*=.9981;

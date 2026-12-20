@@ -91,6 +91,10 @@ ASkyJet::ASkyJet()
 void ASkyJet::BeginPlay()
 {
     Super::BeginPlay();
+    ImpactTest=FParse::Param(FCommandLine::Get(),TEXT("SkyCrashTest"));
+    if(ImpactTest) Screen=Flying;
+    // Request the impact shader before the first collision, even on a cold editor cache.
+    LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Materials/M_SF_Impact.M_SF_Impact"));
     for(const TCHAR* Mode:{TEXT("SkyTest"),TEXT("SkyVisual"),TEXT("SkyHUDTest"),TEXT("SkyQuickStart")})
         if(FParse::Param(FCommandLine::Get(),Mode)) Screen=Flying;
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual")) || FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
@@ -430,6 +434,16 @@ void ASkyJet::BeginPlay()
                 Occupied.Add(CellKey);
                 const double Height=Mature*Rand.FRandRange(.56,1.15)/16.;
                 const double Crown=Height*Rand.FRandRange(1.02,1.71);
+                const double CanopyRadius=Crown*(Species?2.95:3.45);
+                const double BaseZ=Species?3.4:1.9;
+                RegisterObstacle({X,Y,Z+6*Height},{.22*Crown,.22*Crown,6*Height},EHitKind::Tree);
+                for(int Band=0;Band<4;Band++){
+                    const double DZ=(16.-BaseZ)*.25;
+                    const double RTree=CanopyRadius*(.88-.21*Band);
+                    RegisterObstacle({X,Y,Z+Height*(BaseZ+(Band+.5)*DZ)},
+                        {RTree,RTree,.5*DZ*Height},EHitKind::Tree);
+                }
+                if(TestTree.IsZero()) TestTree=FVector(X,Y,Z+5*Height);
                 Instances.Emplace(FQuat(FVector::UpVector,Rand.FRand()*2*PI),
                     FVector(X,Y,Z)*100,FVector(Crown,Crown,Height));
             }
@@ -487,6 +501,11 @@ void ASkyJet::BeginPlay()
     V.Reset(); N.Reset(); I.Reset();
     for(int K=0;K<6;K++){
         const double X=200.+K*90;
+        RegisterObstacle({X,160,7},{30,22.7,7},EHitKind::Hangar);
+        for(int Strip=-5;Strip<=5;Strip++){
+            const double Roof=17.5-std::abs(Strip)*.575;
+            RegisterObstacle({X+Strip*5.6,160,(14.+Roof)*.5},{2.8,23.5,(Roof-14.)*.5},EHitKind::Hangar);
+        }
         Box({X,160,7},{60,45,14},Siding);
         for(double Side:{-1.,1.}){
             const double Y=160+Side*22.5;
@@ -530,6 +549,9 @@ void ASkyJet::BeginPlay()
     }
     Gables->CreateMeshSection(0,V,I,N,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
     Gables->SetMaterial(0,Siding);
+    RegisterObstacle({100,140,15},{5,5,15},EHitKind::Tower);
+    RegisterObstacle({100,140,31},{9.5,9.5,3.5},EHitKind::Tower);
+    RegisterObstacle({100,140,39},{.3,.3,5.6},EHitKind::Tower);
     Box({100,140,15},{10,10,30},Road);
     Box({100,140,28},{19,19,1},Wall);
     Box({100,140,31},{16,16,5},Paint({.012f,.048f,.07f}));
@@ -601,7 +623,39 @@ void ASkyJet::Tick(float Dt)
     const bool InMenu=HandleMenu(PC,Dt);
     UpdateAudio();
     if(InMenu) return;
+    if(ImpactTest){
+        ++ImpactFrame;
+        Dt=1.f/60;
+        if(ImpactFrame==1){
+            auto Check=[this](FVector A,FVector B,EHitKind Expected){
+                if(SweepJet(A,B,FQuat::Identity)!=Expected)
+                    UE_LOG(LogTemp,Fatal,TEXT("SKYIMPACT obstacle mismatch at %s"),*A.ToString());
+            };
+            Check({0,0,1.6},{2400,0,1.6},EHitKind::None);
+            Check({100,100,39},{100,180,39},EHitKind::Tower);
+            Check({170,130.9,8},{210,130.9,8},EHitKind::Hangar);
+            Check({170,160,25},{220,160,25},EHitKind::None);
+            Check(TestTree-FVector(15,0,0),TestTree+FVector(15,0,0),EHitKind::Tree);
+            Check(TestTree+FVector(0,0,60),TestTree+FVector(1,0,60),EHitKind::None);
+            UE_LOG(LogTemp,Display,TEXT("SKYIMPACT six probes passed"));
+        }
+        if(ImpactFrame==180){
+            East=145; North=160; Flight.Height=6; Flight.Speed=105; Flight.Grounded=false;
+            Flight.Axes.Reset(0.,0.);
+        }
+        const TCHAR* Shot=ImpactFrame==212?TEXT("Blast"):ImpactFrame==355?TEXT("Smoke"):ImpactFrame==490?TEXT("Reset"):nullptr;
+        if(Shot) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+            FPaths::ProjectDir()/TEXT("../../Builds/Impact")/(FString(Shot)+TEXT(".png"))),false,false);
+        if(ImpactFrame==450) RestartFromMenu=true;
+        if(ImpactFrame==510){
+            if(!Failed && !Wrecked && Smoke.IsEmpty() && Flight.Grounded && East<1.)
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT reset passed"));
+            FPlatformMisc::RequestExit(false);
+        }
+    }
     if(RestartFromMenu || PC->WasInputKeyJustPressed(EKeys::R)){
+        ResetImpact();
+        HitKind=EHitKind::None;
         RestartFromMenu=false;
         Mouse={};
         Flight={};
@@ -615,6 +669,7 @@ void ASkyJet::Tick(float Dt)
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
     }
+    if(Wrecked){AnimateImpact(Dt);return;}
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
     const bool HUDTest=FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest"));
     if(Visual || HUDTest) ++VisualFrame;
@@ -636,7 +691,7 @@ void ASkyJet::Tick(float Dt)
     }
 #if WITH_EDITOR
     // Wait for newly generated materials before starting the first timing window.
-    if(VisualFrame==15 && GShaderCompilingManager){
+    if((VisualFrame==15 || ImpactFrame==15) && GShaderCompilingManager){
         GShaderCompilingManager->FinishAllCompilation();
         UE_LOG(LogTemp,Display,TEXT("SKYVISUAL shaders ready"));
     }
@@ -864,6 +919,7 @@ void ASkyJet::Tick(float Dt)
         const bool OnRunway=East>=-50 && East<=2450 && std::abs(North)<30;
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
         const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
+        const FVector Previous(East,North,Flight.Height+1.6);
         bool WasAirborne=!Flight.Grounded;
         if (Testing) {
             const int32 T=TestTicks++;
@@ -888,7 +944,16 @@ void ASkyJet::Tick(float Dt)
         if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>6 || WingUp<.951)))) Failed=true;
         if(Flight.Grounded && HasFlown && Flight.Speed<1 && !Failed) Landed=true;
         if(!OnStrip && Flight.Height<=SkyfrontSim::GroundAt(East,North)) Failed=true;
-        if(std::abs(East-1200)>SkyfrontSim::Half || std::abs(North)>SkyfrontSim::Half) Failed=true;
+        if(std::abs(East-1200)>SkyfrontSim::Half || std::abs(North)>SkyfrontSim::Half){
+            HitKind=EHitKind::Boundary;
+            Failed=true;
+        }else if(!HUDTest && !Visual){
+            const FQuat Pose=Flight.Grounded?FRotator(0,FMath::RadiansToDegrees(Heading),0).Quaternion():
+                FQuat(Axes.x,Axes.y,Axes.z,Axes.w)*FRotator(0,0,Bank).Quaternion();
+            HitKind=SweepJet(Previous,{East,North,Flight.Height+1.6},Pose);
+            if(HitKind!=EHitKind::None) Failed=true;
+            else if(Failed) HitKind=Ground<=SkyfrontSim::Sea?EHitKind::Water:EHitKind::Ground;
+        }
     }
     if(TestTicks>0 && (Failed || Landed || TestTicks>=7200)){
         UE_LOG(LogTemp,Display,TEXT("SKYTEST landed=%d touchdown=%.2f distance=%.1f"),int32(Landed),Flight.TouchdownRate,East);
@@ -905,6 +970,11 @@ void ASkyJet::Tick(float Dt)
         FRotator(std::clamp(FMath::RadiansToDegrees(Flight.Pitch),-5.,5.),Yaw,0.).Quaternion():
         FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion();
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
+    if(Failed && HitKind!=EHitKind::Boundary && !Visual && !HUDTest && !Testing){
+        ImpactRotation=GetActorQuat();
+        AnimateImpact(Dt);
+        return;
+    }
     const double CameraDt=DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:Dt;
     const double Ease=1.-std::exp(-6.3*CameraDt);
     // Follow the trajectory. The chase camera must not cancel elevator deflection.
@@ -1074,6 +1144,15 @@ void ASkyHUD::DrawHUD()
         }
         DrawText(Text,Color,X-TW*.5f,Y,nullptr,Size*S);
     };
+    if(Jet->Failed){
+        const TCHAR* Reasons[]={TEXT("KONTAKT"),TEXT("HANGAR"),TEXT("KONTROLLTURM"),TEXT("BAUM"),
+            TEXT("BODENKONTAKT"),TEXT("WASSER"),TEXT("KARTENGRENZE")};
+        DrawRect(Ink,CX-212*S,H*.78f,424*S,78*S);
+        DrawRect(Amber,CX-212*S,H*.78f,4*S,78*S);
+        Caption(Reasons[int(Jet->HitKind)],CX,H*.78f+6*S,1.9f,Amber,true);
+        Caption(TEXT("R   /   NEUSTART"),CX,H*.78f+45*S,1.22f,White,true);
+        return;
+    }
     const double Altitude=F.Height-Jet->Ground;
     const double Distance=std::hypot(Jet->East-1200,Jet->North);
     const double Heading=FMath::RadiansToDegrees(Jet->Heading)+(F.Speed<0.?180.:0.);
@@ -1323,13 +1402,13 @@ void ASkyHUD::DrawHUD()
     TextAt(Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
         FString::Printf(TEXT("%s  %.0f°"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta)),R-80,B+33,1.04f,Amber);
     }
-    if(F.Stall || Edge<1800 || Jet->Failed || Low){
-        const FString Message=Jet->Failed?TEXT("R  /  NEUSTART"):F.Stall?TEXT("STALL  /  NASE SENKEN"):
+    if(F.Stall || Edge<1800 || Low){
+        const FString Message=F.Stall?TEXT("STALL  /  NASE SENKEN"):
             Low?TEXT("BODEN  /  HOCHZIEHEN"):TEXT("KARTENRAND  /  UMKEHREN");
         DrawRect({.29f,.014f,.008f,.91f},CX-150*S,72*S,300*S,34*S);
         Caption(Message,CX,79*S,1.19f,White,true);
     }
-    if(Jet->FreeLook || Jet->Failed) return;
+    if(Jet->FreeLook) return;
 
     // Anchor above the canopy. Dark stroke keeps the arrow visible on bright sky.
     const FVector2D Origin(W*.5,H*(Jet->Cockpit?.412:.395));

@@ -17,6 +17,7 @@ Als visuelle Referenzen dienten Fotos, [Maßangaben der US Navy](https://www.nav
 ## Welt, Effekte und Ton
 
 - **Landschaft und Flugplatz** – Eigene Geometrie in `Archipelago.h` und `SkyJet.cpp`. Eigene [Shader](Assets/Materials) für Gelände, Wasser, Gebäude, Bahn, Lackierung, Düsen und Kondensation. Unreal-Materialien liegen unter `Content/Skyfront/Materials`.
+- **Absturz** – Eigener [Shader](Assets/Materials/Impact.ush) für Rauch und Feuer. [CreateImpact.py](Tools/CreateImpact.py) erzeugt das Material `M_SF_Impact`. Der Knall entsteht in `SkySound.h` ohne Fremdaufnahmen.
 - **Wald** – [conifers.py](Blender/Scripts/conifers.py) erzeugt [Conifers.blend](Blender/Environment/Conifers.blend) sowie `Spruce.fbx` und `Fir.fbx` in [Assets/Models](Assets/Models). Unreal-Meshes unter `Content/Skyfront/Forest`.
 - **Engine-Inhalte** – BasicShapes, BasicShapeMaterial und `m_SimpleVolumetricCloud_Inst` stammen aus Unreal Engine 5.7.4.
 - **Musik und Fluggeräusche** – [SkySound.h](Unreal/Skyfront/Source/Skyfront/SkySound.h) erzeugt das D-Moll-Motiv, Turbine, Fahrtwind, Mechanik, Bodenlauf und Warnsignale zur Laufzeit. Keine externen Samples.

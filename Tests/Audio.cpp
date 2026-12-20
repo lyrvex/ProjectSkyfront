@@ -54,4 +54,23 @@ int main(){
     m.paused=false; m.master=0; m.menu=true;
     assert(play("Mute",2)==0);
     std::fclose(sample);
+    m={};
+    m.wreck=true; m.blast=true;
+    synth.render(m,pcm.data(),Rate);
+    auto energy=[&](int first){
+        double sum=0;
+        for(int i=first;i<first+Rate/8;i++) sum+=double(pcm[i])*pcm[i];
+        return sum;
+    };
+    const double burst=energy(0);
+    assert(burst>0 && burst>10*energy(Rate*7/8));
+    m.blast=false;
+    synth.render(m,pcm.data(),Rate);
+    // The exponential tail should lose at least 15 dB over one second.
+    std::printf("Impact decay %.2f dB/s\n",10.*std::log10(energy(0)/burst));
+    assert(energy(0)<burst*.03162);
+    m.wreck=false; m.paused=true;
+    synth.render(m,pcm.data(),Rate);
+    assert(energy(Rate*7/8)==0);
+    std::puts("Impact decay passed");
 }

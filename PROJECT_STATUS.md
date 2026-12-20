@@ -8,6 +8,7 @@
 
 | Stand | Ergebnis |
 | --- | --- |
+| 20.12. · Kollisionen | Win64-Build, Audiotest und sechs Kollisionsprüfungen bestanden. Hangaraufprall und Neustart unter DX11 in 1280 × 720 geprüft. Im ersten Durchlauf fehlte der frühe Feuerball im Bild, im zweiten waren Explosion und Rauch sichtbar. Landetest erneut mit 2,54 m/s und 1.832 m bestanden. |
 | 20.12. · Klappen und Seitenruder | Blender 5.2.3, Win64-Build und HUD-Test mit 20 Szenen und drei zusätzlichen Heckansichten bestanden. Bei simulierten 80 m/s zeigten die Klappen 16°, 0° und 32°, die Seitenruder −24,8°, 0° und +24,8°. Archiv `Builds/Visual/20261220-132542`. Landetest erneut mit 2,54 m/s und 1.832 m bestanden. |
 | 20.12. · Außen-HUD | Win64-Build und 20 HUD-Szenen in 1280 × 720 bestanden. Neue Skalen, Vektorziffern, Rollwinkel und Bodenwarnung im Bild geprüft. |
 | 20.12. · Menü | Win64-Build mit UE 5.7.4 erfolgreich. Sieben Aufnahmen unter DX11 in 1280 × 720, vom Intro bis zum fortgesetzten Flug. |

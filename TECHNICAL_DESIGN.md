@@ -9,6 +9,12 @@ Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start l�
 3. **Fluglage** – `FlightAxes` führt das Bezugssystem der Flugbahn als Quaternion mit. Der Jet kombiniert Flugbahn, freie Rollbewegung und lokalen Anstellwinkel. `RollStep` begrenzt die Drehgeschwindigkeit abhängig vom Tempo. Die Verfolgerkamera folgt gedämpft, die Cockpitkamera folgt der Rumpflage.
 4. **Bodenkontakt** – `SkyJet.cpp` prüft Bahn, Gelände, Flügelhöhe und Sinkrate. `LandingGear.h` steuert das animierte Fahrwerk. Die Ausfahrzeit beträgt zwei Sekunden.
 
+## Hindernisse und Absturz
+
+Beim Aufbau der Karte trägt SkyJet die sechs Hangars, den Tower und die tatsächlich platzierten Bäume in ein Raster mit 64 m Kantenlänge ein. Die Baumform besteht aus Stamm und vier schmaler werdenden Kronenabschnitten. Pro Physikschritt prüft `SweepJet` die Wege von Punkten an Rumpf, Flügeln und Leitwerk gegen die um den jeweiligen Radius erweiterten Quader. Das Raster verwendet Meter, die Darstellung Zentimeter.
+
+`Impact.cpp` trennt vier bewegliche Teile ab, animiert den Fall des Wracks und setzt die Kamera nach außen. Der Neustart stellt die Materialien und Bauteile wieder her und entfernt Licht und Rauch. Die Explosion nutzt `M_SF_Impact`. Bei Änderungen an `Assets/Materials/Impact.ush` das Material über `Tools/CreateImpact.ps1` neu erzeugen.
+
 ## Modell und Cockpit
 
 `Unreal/Skyfront/Content/FlightData` enthält zwei Dateien. `DefaultGame.ini` schließt den Ordner beim Verpacken als UFS ein.
