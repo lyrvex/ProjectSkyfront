@@ -19,6 +19,12 @@ Beim Aufbau der Karte trägt SkyJet die sechs Hangars, den Tower und die tatsäc
 
 `Debris.cpp` übernimmt die Geschwindigkeit vor dem Kontakt. Jedes Teil hat eine eigene Rotation, Schwerkraft, Luftwiderstand und Gleitreibung. Stützpunkte aus 26 Richtungen liefern die Ausdehnung für den Bodenkontakt und die Kollision mit Gebäudequadern. Die Kontaktantwort entfernt die Geschwindigkeit in die Wand oder den Boden. `Impact.cpp` steuert Glut, Licht und Rauch. Die Kamera behält Position, Orientierung und Bildwinkel beim Aufprall bei. `FlyCamera` verarbeitet freie Bewegung und richtet die Kamera nur auf Tastendruck zum gewichteten Mittelpunkt der Trümmer aus. Beim Neustart verschwinden die Bruchstücke und das unbeschädigte Modell wird wieder sichtbar. Die Explosion nutzt `M_SF_Impact`. Bei Änderungen an `Assets/Materials/Impact.ush` das Material über `Tools/CreateImpact.ps1` neu erzeugen.
 
+## Systeme bei Flügelverlust
+
+`JetSystems.h` verwaltet zwei unabhängige Seiten. Ab 4,2 m verbleibender Halbspannweite oder weniger verliert der betroffene Tank 1,2 Prozentpunkte pro Sekunde zusätzlich zum normalen Verbrauch. Bei 3,6 m sinkt die Steuerwirkung um 24 Prozentpunkte pro beschädigter Seite. Bei 3 m fällt das Triebwerk aus. Resttreibstoff ermöglicht einen maximal zwölf Sekunden langen Brand mit dem vorhandenen Aufprallmaterial. Die Werte sind Spielparameter.
+
+Die Simulation berücksichtigt den verfügbaren Schub und ein Giermoment. Das Rollmoment bleibt auf 72 % der verbliebenen Steuerwirkung begrenzt. Düse, Schubanzeige und Ton folgen dem Ausfall. WingWeb schließt die Schnittsegmente auf beiden Seiten mit einem vertieften Steg entlang des Blender-Flügelprofils. Die Bruchflächen nutzen das kalte Wrackmaterial.
+
 ## Modell und Cockpit
 
 `Unreal/Skyfront/Content/FlightData` enthält zwei Dateien. `DefaultGame.ini` schließt den Ordner beim Verpacken als UFS ein.

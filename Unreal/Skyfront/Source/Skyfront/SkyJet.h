@@ -7,6 +7,7 @@
 #include "LandingGear.h"
 #include "MouseStick.h"
 #include "ProceduralMeshComponent.h"
+#include "JetSystems.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -26,6 +27,9 @@ public:
     bool LostFin[2]={}, LostTail[2]={};
     int LooseStart=0;
     bool Damaged=false;
+    SkyfrontSim::JetSystems Systems;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Nozzles;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Flames;
     void RepairJet();
     bool Strike(FVector Local,EHitKind Kind,FQuat Pose);
     void CutPart(int Side,int Region,double Limit,FQuat Pose);

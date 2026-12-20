@@ -6,7 +6,7 @@
 
 - Beim ersten Grafiktest nach der Materialerstellung fehlte der frühe Feuerball. Beim zweiten Durchlauf war er sichtbar. Beim ersten Start auf einem anderen Rechner erneut prüfen.
 
-- Die Kollisionsformen für Bäume, Hangars und Tower sind vereinfacht. Einzelne Äste und kleine Gebäudedetails können vom sichtbaren Umriss abweichen. Der Flügelschnitt hängt vom Treffer ab. Bei vollständigem Zerfall sind die Schnitte vorgegeben. Trümmer reagieren auf Gelände und Gebäude, können sich aber gegenseitig und Baumstämme durchdringen. An Hängen kann ein Teil über dem Boden schweben oder darin versinken. Die Auswirkungen auf die Flugeigenschaften sind angenähert. Der Schnitt am Flügel ist offen. Der Rumpf hat noch keine getrennten Systeme für Triebwerke, Tanks und Hydraulik. Beim Übergang zum Totalschaden verschwinden bereits abgetrennte lose Teile. Bodenkontakt außerhalb der Bahn und das Verlassen der Karte beenden den Versuch. Mit **R** neu starten.
+- Die Kollisionsformen für Bäume, Hangars und Tower sind vereinfacht. Einzelne Äste und kleine Gebäudedetails können vom sichtbaren Umriss abweichen. Der Flügelschnitt hängt vom Treffer ab. Bei vollständigem Zerfall sind die Schnitte vorgegeben. Trümmer reagieren auf Gelände und Gebäude, können sich aber gegenseitig und Baumstämme durchdringen. An Hängen kann ein Teil über dem Boden schweben oder darin versinken. Die Auswirkungen auf die Flugeigenschaften sind angenähert. Die Bruchflächen am Flügel sind vereinfachte Stege. Spalten und Überlappungen an Scharnieren sind möglich. Die Restspannweite bestimmt Leck, Hydraulikschaden und Triebwerksausfall. Direkte Rumpftreffer führen weiter zum Totalschaden. Der Brand klingt von selbst ab. Eine Treibstoffleitung zwischen den beiden Seiten, eine Löschanlage und ein separates Hydrauliknetz fehlen. Bei einem Triebwerk ist der Nachbrenner gesperrt. Beim Übergang zum Totalschaden verschwinden bereits abgetrennte lose Teile. Bodenkontakt außerhalb der Bahn und das Verlassen der Karte beenden den Versuch. Mit **R** neu starten.
 - Die Flughilfe fängt den Jet vor dem Gelände nicht ab. Beim Wechsel durch die Senkrechte kann die Kursanzeige um 180° springen.
 - Die Peilung zeigt zur Bahnmitte. Für eine Landung muss der Jet von Hand entlang der Bahn ausgerichtet werden.
 - Cockpitschalter und Spiegel sind Attrappen. Bei schrägem Blick kann der projizierte Text auf den Anzeigen verzerrt wirken.
@@ -20,6 +20,8 @@
 - Nach Materialänderungen waren beim ersten Laden vorübergehend Ersatzmaterialien sichtbar. Der Grafiktest wartet auf die Shader. Der normale Kaltstart ist noch zu prüfen.
 
 ## Ausstehende Prüfungen
+
+Am 20.12. um 19.05 Uhr vor dem Systemumbau protokollierte Unreal eine SharedPointer-Assertion im Engine- und Slate-Aufrufpfad. Auslöser ungeklärt. Bei weiteren manuellen Menü- und Fensterwechseltests auf Wiederholung achten.
 
 Die bisherigen Tests belegen keine dauerhaft stabilen 60 FPS im normalen Spiel. Die Menütests simulieren die Auswahl und schreiben keine Einstellungen auf die Festplatte. Ein echter Mac-Test und die Prüfung eines gepackten Builds stehen aus.
 

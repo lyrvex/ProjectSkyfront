@@ -75,7 +75,7 @@ void ASkyJet::UpdateAudio()
     M.paused=Screen==Paused;
     M.inside=Cockpit;
     M.speed=Failed?0.:std::hypot(Flight.Speed,Flight.Climb);
-    M.power=Failed?0.:Power;
+    M.power=Failed?0.:Systems.Available(Power);
     M.boost=Failed?0.:Flight.Boost;
     M.warning=Failed || Flight.Grounded?0:Flight.Stall?2:(Flight.Height-Ground<65 && Flight.Climb< -6.)?1:0;
     const bool Moving=Wheels.Extension>0. && Wheels.Extension<1.;

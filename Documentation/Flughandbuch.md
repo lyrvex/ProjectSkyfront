@@ -57,6 +57,15 @@ Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und 
 
 ![Zweiter Treffer am rechten Flügel und Höhenruder](SecondHit.png)
 
+### Mit einem Triebwerk zurück zur Bahn
+
+![Rechte Düse in Brand und 35 Prozent Restschub im Systemtest](EngineFire.png)
+
+- **LECK** zeigt den verbleibenden Vorrat auf der getroffenen Seite. Unter 15 % erscheint auch ohne Leck eine Tankwarnung. Jede Seite versorgt ein Triebwerk.
+- **HYD** bedeutet, dass die Ruder schwächer reagieren. Steuere mit A/D gegen das Rollen und mit Q/E gegen den seitlichen Zug. Beginne früh mit dem Ausrichten.
+- **BRAND** bedeutet, dass das betroffene Triebwerk bereits ausgefallen ist. Das Feuer erlischt nach spätestens zwölf Sekunden. Das Triebwerk bleibt aus. Bei Vollgas bleiben höchstens 50 % Schub ohne Nachbrenner.
+- Richte den Jet über der Bahn aus und halte die Flügel möglichst waagerecht. Verringere die Sinkrate rechtzeitig. Nach dem Aufsetzen mit **B** bremsen. **R** repariert die Maschine und füllt beide Tanks.
+
 Bei geradem Aufsetzen auf der Bahn mit mehr als 6 bis einschließlich 13 m/s Sinkgeschwindigkeit kann das Fahrwerk einknicken. Der Jet rutscht aus und kann erst nach **R** wieder starten. Bei Rumpftreffern und schweren Abstürzen zerbricht die Maschine. Die Kamera bleibt beim Aufprall an ihrer letzten Position. Das HUD nennt die Ursache. Lass gedrückte Bewegungstasten kurz los und steuere dann die freie Kamera.
 
 | Eingabe nach dem Absturz | Wirkung |

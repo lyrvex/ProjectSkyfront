@@ -211,6 +211,7 @@ void ASkyJet::BeginPlay()
     PrepareWreck();
     // Additive geometry stays inside the nozzle lip and casts no shadow.
     auto* Plume=NewObject<UProceduralMeshComponent>(this);
+    Nozzles=Plume;
     Plume->SetupAttachment(Body);
     Plume->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Plume->SetCastShadow(false);
@@ -240,9 +241,26 @@ void ASkyJet::BeginPlay()
         Ring(-849,31,{.20,-1},true);
         Ring(-942,36,{.44,-1},true);
         Ring(-1160,1,{1,-1},true);
+        const int K=Y>0;
+        Plume->CreateMeshSection(K,V,I,N,Profile,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+        Plume->SetMaterial(K,Exhaust);
+        V.Reset(); I.Reset(); N.Reset(); Profile.Reset();
+        if(PuffMaterial){
+            auto* Fire=NewObject<UProceduralMeshComponent>(this);
+            Fire->SetupAttachment(Body);
+            Fire->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Fire->SetCastShadow(false);
+            Fire->RegisterComponent();
+            Fire->CreateMeshSection(0,{{-70,-70,0},{70,-70,0},{70,70,0},{-70,70,0}},
+                {0,2,1,0,3,2},TArray<FVector>(),{{0,0},{1,0},{1,1},{0,1}},
+                TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+            Fire->SetMaterial(0,PuffMaterial);
+            auto* Mat=Fire->CreateDynamicMaterialInstance(0);
+            Mat->SetScalarParameterValue(TEXT("Heat"),1.f);
+            Fire->SetVisibility(false);
+            Flames.Add(Fire);
+        }
     }
-    Plume->CreateMeshSection(0,V,I,N,Profile,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
-    Plume->SetMaterial(0,Exhaust);
     auto* Film=NewObject<UProceduralMeshComponent>(this);
     Film->SetupAttachment(Body);
     Film->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -643,7 +661,7 @@ void ASkyJet::Tick(float Dt)
         }
         if(ImpactFrame==30){
             RegisterObstacle({1020,5.75,220},{.3,.3,4},EHitKind::Tree);
-            East=1000; North=0; Flight.Height=218.4; Flight.Speed=105; Flight.Grounded=false;
+            Power=.7; East=1000; North=0; Flight.Height=218.4; Flight.Speed=105; Flight.Grounded=false;
             Flight.Axes.Reset(0.,0.);
         }
         if(ImpactFrame==73 && Damaged && !Failed && SpanLeft[0]==6.85 && SpanLeft[1]<5.5 && SpanLeft[1]>3.8){
@@ -654,9 +672,24 @@ void ASkyJet::Tick(float Dt)
         }
         if(ImpactFrame==122 && !Failed && SpanLeft[1]<3.4 && SpanLeft[0]==6.85){
             UE_LOG(LogTemp,Display,TEXT("SKYIMPACT second hit passed"));
+            if(Systems.Available(1.)==.5 && Systems.Unit[1].Fire>0. && Systems.Unit[1].Fuel<1.
+                && Systems.Control()<1. && !Nozzles->IsMeshSectionVisible(1))
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT systems passed"));
         }
+        // Isolate the flare from navigation, keeping the actual damage from both strikes.
+        if(ImpactFrame==125){
+            East=700.; North=Heading=Bank=BankVelocity=0.;
+            Flight.Height=.18; Flight.Climb=-2.; Flight.Speed=82.; Flight.Pitch=0.;
+            Flight.Axes.Reset(0.,atan2(Flight.Climb,Flight.Speed));
+            Wheels={};
+        }
+        if(ImpactFrame==134 && Damaged && Flight.Grounded && !Failed && Flight.TouchdownRate>0.
+            && Flight.TouchdownRate<6. && Systems.Available(1.)==.5)
+            UE_LOG(LogTemp,Display,TEXT("SKYIMPACT emergency touchdown=%.2f"),Flight.TouchdownRate);
         if(ImpactFrame==135) RestartFromMenu=true;
         if(ImpactFrame==141){
+            if(Systems.Available(1.)==1. && Systems.Control()==1. && Systems.Unit[1].Fuel==1. && Nozzles->IsMeshSectionVisible(1))
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT repair passed"));
             East=700.; Flight.Height=.14; Flight.Climb=-9.; Flight.Speed=82.; Flight.Grounded=false;
             Flight.Axes.Reset(0.,atan2(Flight.Climb,Flight.Speed));
         }
@@ -966,7 +999,7 @@ void ASkyJet::Tick(float Dt)
         if(Damaged && !Flight.Grounded){
             const double L=(6.85-SpanLeft[0])/4.75,R=(6.85-SpanLeft[1])/4.75;
             const double Tail=LostTail[0]+LostTail[1],Fin=LostFin[0]+LostFin[1];
-            RollInput=std::clamp(RollInput*(1.-.33*(L+R))+.78*(R-L)+.12*(LostTail[1]-LostTail[0]),-1.,1.);
+            RollInput=Systems.Roll(RollInput,L,R,LostTail[1]-LostTail[0]);
             Flight.Speed*=exp(-Step*(.034*(L+R)+.014*(Tail+Fin)));
             Flight.Axes.Advance(-Step*(.061*(L+R)+.047*Tail),Step*.046*(LostFin[1]-LostFin[0]));
             Flight.Climb-=Step*(5.*(L+R)+2.*Tail);
@@ -987,7 +1020,9 @@ void ASkyJet::Tick(float Dt)
             if(T==1640) Mouse.Move(0,-180);
             Brake=HasFlown && Flight.Grounded;
         }
-        const double Pedal=(Key(EKeys::E)-Key(EKeys::Q))*(1.-.46*(LostFin[0]+LostFin[1]));
+        Systems.Step(Step,Power,Burner);
+        const double Pedal=(Key(EKeys::E)-Key(EKeys::Q))*(1.-.46*(LostFin[0]+LostFin[1]))*Systems.Control()
+                          +Systems.Yaw(Power);
         CrashVelocity=FVector(std::cos(Heading)*Flight.Speed,std::sin(Heading)*Flight.Speed,Flight.Climb)*100.;
         if(Flight.Grounded && Flight.TouchdownRate>6.){
             // A collapsed undercarriage cannot take off again.
@@ -997,7 +1032,7 @@ void ASkyJet::Tick(float Dt)
             Wheels.Down=false;
             Wheels.Extension=FMath::Max(0.,Wheels.Extension-Step*3.5);
         }else{
-            SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
+            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power),Mouse.Pitch()*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
             Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         }
         const auto& Axes=Flight.Axes;
@@ -1099,6 +1134,19 @@ void ASkyJet::Tick(float Dt)
     double Extension=Wheels.Extension;
     Exhaust->SetScalarParameterValue(TEXT("Boost"),float(Flight.Boost));
     Exhaust->SetScalarParameterValue(TEXT("Power"),float(Power));
+    for(int K=0;K<2;++K){
+        const auto& S=Systems.Unit[K];
+        if(!S.Running() && Nozzles->IsMeshSectionVisible(K)) Nozzles->SetMeshSectionVisible(K,false);
+        if(!Flames.IsValidIndex(K)) continue;
+        auto* Fire=Flames[K].Get();
+        Fire->SetVisibility(S.Fire>0. && !Failed);
+        if(S.Fire<=0.) continue;
+        const FVector Pos=Body->GetComponentTransform().TransformPosition(FVector(-795,K?63.:-63.,6));
+        Fire->SetWorldLocationAndRotation(Pos,FRotationMatrix::MakeFromZ(View->GetComponentLocation()-Pos).Rotator());
+        auto* Mat=CastChecked<UMaterialInstanceDynamic>(Fire->GetMaterial(0));
+        Mat->SetScalarParameterValue(TEXT("Age"),float(12.-S.Fire));
+        Mat->SetScalarParameterValue(TEXT("PuffAlpha"),float(FMath::Min(1.,S.Fire)));
+    }
     if(RollTest){
         if(RollFrame==162 || RollFrame==290 || RollFrame==565 || RollFrame==719)
             UE_LOG(LogTemp,Display,TEXT("SKYHUD FreeRoll frame=%d bank=%.2f up=%.3f rate=%.2f"),RollFrame,Bank,GetActorUpVector().Z,BankVelocity);
@@ -1312,7 +1360,7 @@ void ASkyHUD::DrawHUD()
         Stroke(Right+DX*1.77,DY*1.77,Right+DX*4.8,DY*4.8,Lime,1.3f);
         for(double K:{-.61,.61}) Stroke(Right+DX*4.8,DY*4.8,Right+DX*3.67-DY*K,DY*3.67+DX*K,Lime);
         Label(FString::Printf(TEXT("SPD  %03d     %+.1f G"),FMath::RoundToInt(std::hypot(F.Speed,F.Climb)*3.6),F.Load),Left,-7.42,.85f,Lime);
-        Label(FString::Printf(TEXT("THR %.0f     %.0f M"),100*Jet->Power,Altitude),Left,5.43,.83f,Lime);
+        Label(FString::Printf(TEXT("THR %.0f     %.0f M"),100*Jet->Systems.Available(Jet->Power),Altitude),Left,5.43,.83f,Lime);
         Label(FString::Printf(TEXT("HDG    %03d"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
         Label(FString::Printf(TEXT("RWY   %.1f KM"),Distance/1000),Right,5.64,.82f,Lime);
         const TCHAR* Keys[]={TEXT("1"),TEXT("2"),TEXT("3"),TEXT("NAV"),TEXT("4"),TEXT("5"),TEXT("6"),TEXT("T/R"),TEXT("7"),TEXT("8"),TEXT("9"),TEXT("COM"),TEXT("CLR"),TEXT("0"),TEXT("ENT"),TEXT("ADF")};
@@ -1324,7 +1372,7 @@ void ASkyHUD::DrawHUD()
             Label(Keys[J],X,Y-.7,.74,Lime);
         }
         Label(TEXT("ENGINE      /      STATUS"),0,13.21,.7,Lime);
-        Label(FString::Printf(TEXT("THR   %.0f %%"),100*Jet->Power),0,15.46,.9,Lime);
+        Label(FString::Printf(TEXT("THR   %.0f %%"),100*Jet->Systems.Available(Jet->Power)),0,15.46,.9,Lime);
         Label(FString::Printf(TEXT("V/S   %+.1f M/S"),F.Climb),0,17.74,.81,Lime);
         Label(Jet->Wheels.Extension>.99?TEXT("GEAR   DOWN"):Jet->Wheels.Extension<.01?TEXT("GEAR    UP"):TEXT("GEAR   TRANSIT"),0,20.11,.88,Amber);
         Label(F.Boost>.3?TEXT("AUGMENT"):TEXT("NORM"),0,22.94,.83,Lime);
@@ -1405,9 +1453,9 @@ void ASkyHUD::DrawHUD()
         Instrument(R,Altitude,TEXT("M AGL"),FString::Printf(TEXT("%+.1f M/S"),F.Climb),Low,Altitude/2000.);
         const auto Accent=Boost?Gold:Paper;
         UI.Label(Boost?TEXT("NACHBRENNER"):TEXT("SCHUB"),47,Bottom-52,13,Accent);
-        UI.Label(FString::Printf(TEXT("%.0f %%"),100*Jet->Power),202,Bottom-52,16,Accent,true);
+        UI.Label(FString::Printf(TEXT("%.0f %%"),100*Jet->Systems.Available(Jet->Power)),202,Bottom-52,16,Accent,true);
         for(int I=0;I<24;I++)
-            UI.Fill(46+I*7.7,Bottom-36,8,7,I<Jet->Power*24?(Boost?Gold:Signal):Alpha(Paper,.4),2);
+            UI.Fill(46+I*7.7,Bottom-36,8,7,I<Jet->Systems.Available(Jet->Power)*24?(Boost?Gold:Signal):Alpha(Paper,.4),2);
         UI.Fill(254,Bottom-58,2,31,Alpha(Paper,.33));
         UI.Label(Transit?(Gear.Down?TEXT("FÄHRT AUS"):TEXT("FÄHRT EIN")):(Gear.Down?TEXT("FW UNTEN"):TEXT("FW OBEN")),276,Bottom-51,13,Transit?Gold:Paper);
         UI.Label(FString::Printf(TEXT("MAUS  %.0f %%"),Jet->Sensitivity*100),276,Bottom-31,12,Mist);
@@ -1424,10 +1472,14 @@ void ASkyHUD::DrawHUD()
         UI.Label(Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
             FString::Printf(TEXT("%s  %.0f°"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta)),NX+40,NY+11,13,Gold);
     }
-    if(Jet->Damaged && !Warning){
+    if(!Warning && (Jet->Damaged || Jet->Systems.Unit[0].Fuel<.15 || Jet->Systems.Unit[1].Fuel<.15)){
         for(int K=0;K<2;++K){
             const int Loss=FMath::RoundToInt((6.85-Jet->SpanLeft[K])*100./4.75);
             FString Info;
+            const auto& UnitState=Jet->Systems.Unit[K];
+            if(!UnitState.Running()) Info+=UnitState.Fire>0.?TEXT("BRAND   "):TEXT("TRIEBWERK AUS   ");
+            if(UnitState.Hydraulic) Info+=TEXT("HYD   ");
+            if(UnitState.Leak || UnitState.Fuel<.15) Info+=FString::Printf(TEXT("%s %.0f %%   "),UnitState.Leak?TEXT("LECK"):TEXT("TANK"),100*UnitState.Fuel);
             if(Loss) Info+=FString::Printf(TEXT("FLÜGEL -%d %%   "),Loss);
             if(Jet->LostFin[K]) Info+=TEXT("SEITENLEITWERK   ");
             if(Jet->LostTail[K]) Info+=TEXT("HÖHENRUDER");

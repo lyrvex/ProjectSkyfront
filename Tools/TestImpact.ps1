@@ -12,7 +12,7 @@ $p=Start-Process $editor -ArgumentList "`"$project`" -game -windowed -ResX=1280 
 $log=Join-Path $dir 'Impact.log'
 Copy-Item (Join-Path $root 'Unreal/Skyfront/Saved/Logs/Skyfront.log') $log
 if($p.ExitCode -or (Select-String -LiteralPath $log -Pattern 'Error:|Failed to compile|Default Material will be used|Ensure condition failed' -Quiet)){throw "Unreal-Fehler, siehe $log"}
-foreach($line in 'six probes passed','tree graze passed','second hit passed','belly slide passed','kind=1 puffs=34 fragments=','free camera passed','debris settled=','reset passed','dive passed'){
+foreach($line in 'six probes passed','tree graze passed','second hit passed','wing web vertices=','systems passed','emergency touchdown=','repair passed','belly slide passed','kind=1 puffs=34 fragments=','free camera passed','debris settled=','reset passed','dive passed'){
     if(!(Select-String -LiteralPath $log -SimpleMatch -Pattern "SKYIMPACT $line" -Quiet)){throw "Test fehlgeschlagen: $line"}
 }
 $pieces=Select-String -LiteralPath $log -Pattern 'SKYIMPACT kind=1 puffs=34 fragments=(\d+)' | Select-Object -First 1
