@@ -54,6 +54,10 @@ public:
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Stabilators;
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Ailerons;
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Slats;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Flaps;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> Rudders;
+    double FlapAngle=18., RudderAngle=0.;
+    void PoseLandingSurfaces(double Dt,double Speed,double Pedal);
     double TrimAngle=0., Differential=0., AileronAngle=0., DroopAngle=0.;
     int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;

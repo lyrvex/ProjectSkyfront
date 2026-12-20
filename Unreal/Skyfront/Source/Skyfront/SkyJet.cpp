@@ -112,7 +112,7 @@ void ASkyJet::BeginPlay()
         if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
         return Asset?Asset:Fallback;
     };
-    for(int K=0;K<9;++K){
+    for(int K=0;K<13;++K){
         auto* Leg=NewObject<UProceduralMeshComponent>(this);
         Leg->SetupAttachment(Body);
         Leg->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -120,7 +120,9 @@ void ASkyJet::BeginPlay()
         if(K<3) Legs.Add(Leg);
         else if(K<5) Stabilators.Add(Leg);
         else if(K<7) Ailerons.Add(Leg);
-        else Slats.Add(Leg);
+        else if(K<9) Slats.Add(Leg);
+        else if(K<11) Flaps.Add(Leg);
+        else Rudders.Add(Leg);
     }
     auto Part=[&](UMaterialInterface* Finish,const float* Data,int32 Count,const int32* Faces,int32 NumIndices,int32 GroupId){
         TArray<FVector2D> XY,ZH,Skin,Empty;
@@ -140,7 +142,7 @@ void ASkyJet::BeginPlay()
             return;
         }
         // Wing controls and stabilators are split at the aircraft centreline.
-        auto& Components=GroupId==4?Slats:GroupId==3?Ailerons:GroupId==2?Stabilators:Legs;
+        auto& Components=GroupId==6?Rudders:GroupId==5?Flaps:GroupId==4?Slats:GroupId==3?Ailerons:GroupId==2?Stabilators:Legs;
         for(int K=0;K<Components.Num();++K){
             TArray<int32> FacesForLeg,Remap;
             TArray<FVector> P,Normals;
@@ -182,7 +184,7 @@ void ASkyJet::BeginPlay()
         int32 Gear=0,Slot=0,NV=0,NI=0;
         FLinearColor Col=FLinearColor::White;
         Reader<<Gear<<Slot<<NV<<NI<<Col.R<<Col.G<<Col.B;
-        if(Reader.IsError() || Gear<0 || Gear>4 || Slot<0 || Slot>9 || NV<3 || NV>500000 || NI<3 || NI>1500000 ||
+        if(Reader.IsError() || Gear<0 || Gear>6 || Slot<0 || Slot>9 || NV<3 || NV>500000 || NI<3 || NI>1500000 ||
            NI%3 || Reader.TotalSize()-Reader.Tell()<NV*28+NI*4)
             UE_LOG(LogTemp,Fatal,TEXT("Invalid airframe section"));
         TArray<float> Points;
@@ -195,6 +197,11 @@ void ASkyJet::BeginPlay()
         Part(Slot<4?Surface(Finishes[Slot],Base):Paint(Col),Points.GetData(),7*NV,Faces.GetData(),NI,Gear);
     }
     UE_LOG(LogTemp,Display,TEXT("SKYNAVAL %u sections"),Groups);
+    for(int K=0;K<2;++K){
+        if(!Flaps[K]->GetNumSections() || !Rudders[K]->GetNumSections())
+            UE_LOG(LogTemp,Fatal,TEXT("Missing flight surfaces. Update NavalPaint.bin."));
+    }
+    PoseLandingSurfaces(0.,0.,0.);
     BuildCockpit(Base);
     // Additive geometry stays inside the nozzle lip and casts no shadow.
     auto* Plume=NewObject<UProceduralMeshComponent>(this);
@@ -550,6 +557,27 @@ void ASkyJet::BeginPlay()
     UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections"),Index);
 }
 
+static void Hinge(UProceduralMeshComponent* Panel,FVector Pivot,FVector Axis,double Degrees)
+{
+    const FQuat Rotation(Axis.GetSafeNormal(),FMath::DegreesToRadians(Degrees));
+    Panel->SetRelativeLocationAndRotation(Pivot-Rotation.RotateVector(Pivot),Rotation);
+}
+
+void ASkyJet::PoseLandingSurfaces(double Dt,double Speed,double Pedal)
+{
+    // Cosmetic schedule. At low speed, retract with the wheels or above 130 m/s.
+    const double Slow=std::clamp((130.-Speed)/45.,0.,1.);
+    const double Target=Wheels.Extension*Slow*(Flight.Grounded?18.:32.);
+    FlapAngle+=std::clamp(Target-FlapAngle,-21.*Dt,21.*Dt);
+    RudderAngle+=(Pedal*std::clamp(30.-Speed*.065,10.,30.)-RudderAngle)*(1.-std::exp(-10.*Dt));
+    for(int K=0;K<2;++K){
+        const double Side=K?1.:-1.;
+        // Blender hinge lines in centimetres, positive Y to starboard.
+        Hinge(Flaps[K],{-257.,210.*Side,42.9},{-.125*Side,1.,-.059*Side},-FlapAngle);
+        Hinge(Rudders[K],{-603.,123.9*Side,98.1},{-.11,.3576*Side,1.},-RudderAngle);
+    }
+}
+
 void ASkyJet::PoseGear(double Extension)
 {
     const double Fold=1.-Extension*Extension*(3.-2.*Extension);
@@ -578,6 +606,7 @@ void ASkyJet::Tick(float Dt)
         Mouse={};
         Flight={};
         Wheels={};
+        FlapAngle=18.; RudderAngle=0.;
         BankVelocity=CameraHeading=CameraBank=Ground=0;
         FollowAttitude=FQuat::Identity;
         LookYaw=LookPitch=0;
@@ -715,12 +744,28 @@ void ASkyJet::Tick(float Dt)
         if(T==270) Wheels.Toggle(false);
         if(T<240 || T>=270) Wheels.Step(1./120.,false,120.,0.,105.);
         PoseGear(Wheels.Extension);
+        Flight.Grounded=false;
+        PoseLandingSurfaces(1./120.,80.,T<135?-1.:T<270?0.:1.);
+        // Additional rear views outside the gear measurement windows.
+        if(T==121 || T==251 || T==521){
+            const FVector Rear(-1590,-565,1250);
+            View->SetWorldLocationAndRotation(Rear,(FVector(-405,0,970)-Rear).Rotation());
+        }
+        if(T==126 || T==256 || T==526){
+            const FString Name=T==126?TEXT("RudderLeft"):T==256?TEXT("RudderNeutral"):TEXT("RudderRight");
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectDir()/TEXT("../../Builds")/(Name+TEXT(".png"))),false,false);
+        }
+        if(T==129 || T==259){
+            const FVector Side(946,-1660,986);
+            View->SetWorldLocationAndRotation(Side,(FVector(50,0,850)-Side).Rotation());
+        }
         const int Pass=T<135?12:(T<270?13:14);
         if(T==25 || T==150 || T==310) VisualPass.store(Pass);
         if(T==119 || T==249 || T==519){
             VisualPass.store(0);
             const FString Label=SceneNames[Pass];
-            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s extension=%.2f"),*Label,Wheels.Extension);
+            UE_LOG(LogTemp,Display,TEXT("SKYHUD %s extension=%.2f flap=%.2f rudder=%.2f"),*Label,Wheels.Extension,FlapAngle,RudderAngle);
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/(Label+TEXT(".png"))),false,false);
         }
         if(T>=560) FPlatformMisc::RequestExit(false);
@@ -978,9 +1023,10 @@ void ASkyJet::Tick(float Dt)
     }
     PoseGear(Extension);
     const double Servo=std::min(1.,(HUDTest?Step:double(Dt))*7.);
-    // Rotations use the two oblique hinge lines defined in naval_wing.py.
+    // Rotations use the oblique hinge lines defined in naval_wing.py.
     const double RollDemand=KeyboardRoll!=0.?KeyboardRoll:Mouse.Roll();
     const double SpeedMS=std::hypot(Flight.Speed,Flight.Climb);
+    PoseLandingSurfaces(CameraDt,SpeedMS,Key(EKeys::E)-Key(EKeys::Q));
     const double Deflection=RollDemand*std::clamp(24.-.04*SpeedMS,10.,22.);
     const double SlowWing=std::clamp((132.-SpeedMS)/58.,0.,1.);
     const double TargetDroop=std::clamp(13.*SlowWing+75.*std::max(0.,Flight.Incidence),0.,22.);
@@ -988,10 +1034,6 @@ void ASkyJet::Tick(float Dt)
     DroopAngle+=(TargetDroop-DroopAngle)*(1.-std::exp(-4.*CameraDt));
     for(int K=0;K<2;++K){
         const double Side=K?1.:-1.;
-        auto Hinge=[](UProceduralMeshComponent* Panel,FVector Pivot,FVector Axis,double Degrees){
-            const FQuat Rotation(Axis.GetSafeNormal(),FMath::DegreesToRadians(Degrees));
-            Panel->SetRelativeLocationAndRotation(Pivot-Rotation.RotateVector(Pivot),Rotation);
-        };
         Hinge(Ailerons[K],{-289.,460.*Side,28.1},{-.05*Side,1.,-.065*Side},Side*AileronAngle);
         Hinge(Slats[K],{31.5,210.*Side,42.9},{-.506*Side,1.,-.06176*Side},DroopAngle);
     }

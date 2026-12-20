@@ -15,7 +15,7 @@ Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start l�
 
 | Datei | Inhalt und Abhängigkeiten |
 | --- | --- |
-| `NavalPaint.bin` | Außenmodell mit 20 Gruppen. `SkyJet.cpp` liest Position, Normale und V-Koordinate je Eckpunkt. Kennungen 3 und 4 steuern Querruder und Vorflügel. Bei Änderungen an `naval_wing.py` auch die Drehachsen prüfen. |
+| `NavalPaint.bin` | Außenmodell mit 24 Gruppen. `SkyJet.cpp` liest Position, Normale und V-Koordinate je Eckpunkt. Kennungen 3 und 4 steuern Querruder und Vorflügel, 5 und 6 die Landeklappen und Seitenruder. Die Scharnierachsen in `PoseLandingSurfaces` sind in Zentimetern angegeben. Die optischen Ausschläge ändern die Kräfte des Flugmodells nicht. Bei Änderungen an `naval_wing.py` auch die Drehachsen prüfen. |
 | `Station.bin` | Neun Materialgruppen für die Pilotensicht. `Cockpit.cpp` lädt die Geometrie. Nach Änderungen an den Displayflächen die Projektion der drei Anzeigen in `ASkyHUD` prüfen. |
 
 Vor dem Export Unreal schließen und bearbeitete Modelle sichern. Die Skripte ersetzen die Zieldateien. Im Projektordner mit Blender im Suchpfad ausführen.
