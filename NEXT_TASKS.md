@@ -2,7 +2,7 @@
 
 ## Als Nächstes testen
 
-1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch ein anderes Seitenverhältnis prüfen.
+1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch die Balken per Klick verstellen und die freie Kamera nach einem Absturz aus dem Cockpit prüfen.
 2. **Ton und Einstellungen** – Zwischen Cockpit und Außenansicht wechseln. Nachbrenner, Bodenwarnung und Landung anhören. Lautstärke, Maustempo und Renderauflösung ändern und nach einem Neustart kontrollieren.
 3. **Platzrunde** – Start, Kurve und Landung in einer Sitzung fliegen. Die Ablesbarkeit der neuen Skalen bei tief stehender Sonne und beim Rollen prüfen. Kleine Ausschläge, den Wechsel in die Rückenlage, den freien Blick und das Abfangen bei geringer Geschwindigkeit beurteilen. Bei Änderungen am Nickverhalten die Szenen `BankEntry` bis `BankRecover` vergleichen.
 4. **macOS** – Den aktuellen Stand von `main` mit Xcode und UE 5.7.4 kompilieren. Shader, Spielstart und Eingaben prüfen. Ergebnis in [Issue #1](https://github.com/lyrvex/ProjectSkyfront/issues/1) dokumentieren. Die DMG für 0.3 separat aus einer beschreibbaren Kopie testen.
@@ -10,7 +10,7 @@
 ## Danach
 
 - Bei einer manuellen Platzrunde Klappenbewegung und Seitenruder mit freiem Blick prüfen. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
-- Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Leichte Streifschäden von schweren Abstürzen unterscheiden. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
+- Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Gegensteuern nach einseitigem Flügelverlust erproben, getrennte Triebwerksschäden und Bruchflächen ergänzen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
 - Bei stabilem Flug eine erste KI-Platzrunde und eine Trainingsmission erproben.
 - Vor einer Veröffentlichung beide Flugdatendateien und dynamisch geladene Materialien im Paket testen. Die offenen Rechte im [Asset-Register](ASSET_REGISTER.md) klären.
 

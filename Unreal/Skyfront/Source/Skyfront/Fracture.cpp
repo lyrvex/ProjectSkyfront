@@ -125,8 +125,20 @@ void ASkyJet::PrepareWreck()
             for(const auto& V:Section.ProcVertexBuffer)
                 if((Axis|V.Position)>(Axis|Best)) Best=V.Position;
             D.Hull.AddUnique(Best);
-            D.Radius=FMath::Max(D.Radius,Best.Size());
         }
+        // A folded skin can lie entirely to one side of the original box centre.
+        // Place the pivot inside its support hull without moving the rendered mesh.
+        FVector Pivot=FVector::ZeroVector;
+        for(const auto& P:D.Hull) Pivot+=P;
+        Pivot/=D.Hull.Num();
+        D.Offset+=Pivot;
+        D.Radius=0.;
+        for(auto& P:D.Hull){
+            P-=Pivot;
+            D.Radius=FMath::Max(D.Radius,P.Size());
+        }
+        for(auto& V:Section.ProcVertexBuffer) V.Position-=Pivot;
+        Section.SectionLocalBox=Section.SectionLocalBox.ShiftBy(-Pivot);
         auto* Chunk=NewObject<UProceduralMeshComponent>(this);
         Chunk->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Chunk->SetVisibility(false);
@@ -135,4 +147,131 @@ void ASkyJet::PrepareWreck()
         Chunk->RegisterComponent();
         Fragments.Add(Chunk);
     }
+    LooseStart=Fragments.Num();
+}
+
+void ASkyJet::ClearShards()
+{
+    for(auto* Part:Fragments) Part->DestroyComponent();
+    Fragments.Reset();
+    Shards.Reset();
+}
+
+void ASkyJet::RepairJet()
+{
+    if(!Damaged) return;
+    ClearShards();
+    for(auto& S:SavedSkin) S.Mesh->SetProcMeshSection(S.Index,S.Original);
+    SavedSkin.Reset();
+    for(int K=0;K<2;++K){
+        SpanLeft[K]=6.85;
+        LostFin[K]=LostTail[K]=false;
+    }
+    Damaged=false;
+    PrepareWreck();
+}
+
+// Region 0 is a spanwise wing station, 1 the fin, 2 the stabilator.
+void ASkyJet::CutPart(int Side,int Region,double Limit,FQuat Pose)
+{
+    const double Sign=Side?1.:-1.;
+    auto* Piece=NewObject<UProceduralMeshComponent>(this);
+    Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FBox Box(ForceInit);
+    auto Split=[&](UProceduralMeshComponent* Mesh){
+        for(int I=0;I<Mesh->GetNumSections();++I){
+            auto* Src=Mesh->GetProcMeshSection(I);
+            if(!Src || Src->ProcIndexBuffer.IsEmpty()) continue;
+            FProcMeshSection Kept,Lost;
+            auto Distance=[&](FVector P){
+                if(Region==2) return 1.;
+                if(Region==1) return FMath::Min(P.Z-92.,P.Y*Sign-60.);
+                return P.Y*Sign-Limit*100.+.038*(P.X+180.);
+            };
+            for(int T=0;T<Src->ProcIndexBuffer.Num();T+=3){
+                auto V=[&](int J)->const FProcMeshVertex& {return Src->ProcVertexBuffer[Src->ProcIndexBuffer[T+J]];};
+                FPanel A,B;
+                const double X=(V(0).Position.X+V(1).Position.X+V(2).Position.X)/3.;
+                if(Mesh==Body && (Region==1?X> -340.:X< -400.)){
+                    A.Append({V(0),V(1),V(2)});
+                }else for(int J=0;J<3;J++){
+                    auto& Prev=V((J+2)%3);
+                    auto& Cur=V(J);
+                    const double U=Distance(Prev.Position),W=Distance(Cur.Position);
+                    if((U>0)!=(W>0)){
+                        auto Edge=SplitEdge(Prev,Cur,U/(U-W));
+                        Edge.Position.Z+=3.*sin(Edge.Position.X*.27);
+                        A.Add(Edge); B.Add(Edge);
+                    }
+                    (W>0?B:A).Add(Cur);
+                }
+                if(A.Num()>=3) StorePanel(Kept,A);
+                if(B.Num()>=3) StorePanel(Lost,B);
+            }
+            if(Lost.ProcIndexBuffer.IsEmpty()) continue;
+            if(!SavedSkin.ContainsByPredicate([&](const FSavedSkin& S){return S.Mesh==Mesh && S.Index==I;}))
+                SavedSkin.Add(FSavedSkin{Mesh,I,*Src});
+            for(auto& V:Kept.ProcVertexBuffer) Kept.SectionLocalBox+=V.Position;
+            if(Kept.ProcVertexBuffer.IsEmpty()) Kept.SectionLocalBox+=FVector::ZeroVector;
+            Mesh->SetProcMeshSection(I,Kept);
+            for(auto& V:Lost.ProcVertexBuffer){
+                if(Mesh!=Body) V.Position=Mesh->GetRelativeTransform().TransformPosition(V.Position);
+                Box+=V.Position;
+            }
+            const int N=Piece->GetNumSections();
+            Piece->SetProcMeshSection(N,Lost);
+            Piece->SetMaterial(N,Mesh->GetMaterial(I));
+        }
+    };
+    if(Region!=2) Split(Body);
+    if(Region==0){
+        Split(Ailerons[Side]); Split(Slats[Side]); Split(Flaps[Side]);
+    }else if(Region==1) Split(Rudders[Side]);
+    else Split(Stabilators[Side]);
+    if(!Box.IsValid){Piece->DestroyComponent();return;}
+    auto& D=Shards.AddDefaulted_GetRef();
+    D.Offset=Box.GetCenter();
+    D.Radius=Box.GetExtent().Size();
+    for(int I=0;I<Piece->GetNumSections();I++){
+        FProcMeshSection Section=*Piece->GetProcMeshSection(I);
+        for(auto& V:Section.ProcVertexBuffer){
+            V.Position-=D.Offset;
+            Section.SectionLocalBox+=V.Position;
+        }
+        Piece->SetProcMeshSection(I,Section);
+    }
+    for(int I=0;I<8;I++) D.Hull.Add(Box.GetExtent()*FVector(I&1?1.:-1.,I&2?1.:-1.,I&4?1.:-1.));
+    D.Position=FVector(East,North,Flight.Height+1.6)*100.+Pose.RotateVector(D.Offset);
+    D.Rotation=Pose;
+    D.Velocity=CrashVelocity*.24+Pose.RotateVector({0,Sign*410.,135.});
+    D.Spin=Pose.RotateVector({Sign*5.,2.,-Sign*3.});
+    Piece->SetWorldLocationAndRotation(D.Position,D.Rotation);
+    Piece->RegisterComponent();
+    Fragments.Add(Piece);
+}
+
+bool ASkyJet::Strike(FVector Local,EHitKind Kind,FQuat Pose)
+{
+    const int K=Local.Y>0;
+    const double Span=FMath::Abs(Local.Y);
+    if(Span<1.1) return true;
+    if(Local.X< -4.){
+        const bool Fin=Local.Z>1.;
+        bool& Lost=Fin?LostFin[K]:LostTail[K];
+        if(Lost) return false;
+        Lost=true;
+        CutPart(K,Fin?1:2,0.,Pose);
+    }else{
+        const double Severity=FMath::Clamp(CrashVelocity.Size()/18000.,.1,1.4);
+        const double Tear=Severity*(Kind==EHitKind::Tree?.39:Kind==EHitKind::Ground?.25:.75);
+        const double Limit=FMath::Clamp(Span-.3-Tear,2.1,6.45);
+        if(Span<1.95 && Kind!=EHitKind::Tree) return true;
+        if(Limit>=SpanLeft[K]-.01) return false;
+        SpanLeft[K]=Limit;
+        CutPart(K,0,Limit,Pose);
+    }
+    Damaged=true;
+    Flight.Speed*=Kind==EHitKind::Tree?.986:.952;
+    if(ImpactTest) UE_LOG(LogTemp,Display,TEXT("SKYIMPACT local side=%d span=%.2f"),K,SpanLeft[K]);
+    return false;
 }

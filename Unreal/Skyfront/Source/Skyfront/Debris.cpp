@@ -49,7 +49,7 @@ void ASkyJet::MoveDebris(double Seconds)
     const bool Water=HitKind==EHitKind::Water;
     FVector Mean=FVector::ZeroVector;
     double Total=0.;
-    for(int I=0;I<Shards.Num();++I){
+    for(int I=Wrecked?0:LooseStart;I<Shards.Num();++I){
         auto& D=Shards[I];
         for(int Step=0;Step<Steps && !D.Settled;++Step){
             D.Velocity.Z-=981.*H;

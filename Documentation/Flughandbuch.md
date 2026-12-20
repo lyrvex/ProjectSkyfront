@@ -6,7 +6,7 @@ Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit E
 
 ## Ton, Maus und Grafik
 
-Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S die Zeile und ändere den Wert mit A/D oder den Plus- und Minus-Schaltflächen. **Esc** oder **Speichern und zurück** speichert deine Auswahl auf diesem Rechner.
+Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S die Zeile und ändere den Wert mit A/D, den Plus- und Minus-Schaltflächen oder per Klick auf den Balken. **Esc** oder **Speichern und zurück** speichert deine Auswahl auf diesem Rechner.
 
 - **Ton** – Regle Gesamtlautstärke, Menümusik und Fluggeräusche getrennt. Bei stummen Fluggeräuschen entfallen auch die Warntöne. Zwei kurze Töne pro Sekunde warnen vor dem Boden, eine schnellere Folge vor Strömungsabriss.
 - **Maus** – Wenn du im Flug die Empfindlichkeit mit dem Mausrad änderst, kannst du diesen Wert hier speichern.
@@ -44,14 +44,31 @@ Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfang
 
 ## Außenansicht ablesen
 
-- **Links** läuft die Geschwindigkeit in km/h an der festen Markierung vorbei. Darunter steht die Belastung in G.
-- **Rechts** zeigt die Skala die Höhe über Grund (AGL). Ein negativer Wert in m/s darunter bedeutet Sinkflug.
+- **Links unten** steht die Geschwindigkeit in km/h. Darunter steht die Belastung in G.
+- **Rechts unten** zeigt die große Zahl die Höhe über Grund (AGL). Ein negativer Wert in m/s darunter bedeutet Sinkflug.
 - **Oben** stehen Kurs und Peilung. Im Flug zeigt der Bogen über dem Mauspfeil die Querneigung. Der Zahlenwert bleibt auch bei mehr als 60° ablesbar.
 - **Unten links** siehst du Schub, Nachbrenner, Fahrwerk und Mausempfindlichkeit. Unten rechts zeigt der orange Pfeil zur Bahnmitte.
 
 ## Hindernisse
 
-Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Bei einem Absturz zerbricht der Jet. Die Außenkamera folgt den Trümmern, während die Bruchstellen abkühlen. Das HUD nennt die Ursache. Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
+Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Ein Streifkontakt kann die Spitze eines Flügels, ein Höhenruder oder ein Seitenleitwerk abreißen. Das HUD nennt die betroffene Seite. Die Prozentzahl bezeichnet den verlorenen Anteil des äußeren Flügels. Steuere gegen das Wegrollen zur beschädigten Seite und versuche eine flache Landung. Weitere Treffer können den Rest des Flügels kosten.
+
+![Treffer an der rechten Tragfläche im Streifkontakt-Test](Graze.png)
+
+![Zweiter Treffer am rechten Flügel und Höhenruder](SecondHit.png)
+
+Bei geradem Aufsetzen auf der Bahn mit mehr als 6 bis einschließlich 13 m/s Sinkgeschwindigkeit kann das Fahrwerk einknicken. Der Jet rutscht aus und kann erst nach **R** wieder starten. Bei Rumpftreffern und schweren Abstürzen zerbricht die Maschine. Die Kamera bleibt beim Aufprall an ihrer letzten Position. Das HUD nennt die Ursache. Lass gedrückte Bewegungstasten kurz los und steuere dann die freie Kamera.
+
+| Eingabe nach dem Absturz | Wirkung |
+| --- | --- |
+| Maus | Umsehen |
+| W / S und A / D | Vorwärts, rückwärts und seitlich bewegen |
+| Q / E | Sinken oder steigen |
+| Shift | Schneller bewegen |
+| Mausrad | Vorwärts oder rückwärts fahren |
+| Leertaste | Den Blick einmal auf die Trümmer ausrichten |
+
+Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
 
 ![Rauch über dem Naval E nach einer Kollision mit dem Hangar](Impact.png)
 
@@ -65,6 +82,6 @@ Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei w
 
 ![Heckansicht im Modelltest mit ausgefahrenen Klappen und rechtem Seitenruderausschlag](RudderRight.png)
 
-- **STALL** – Senke die Nase und erhöhe den Schub.
+- **STRÖMUNGSABRISS** – Senke die Nase und erhöhe den Schub.
 - **BODEN** – Unter 65 m über Grund sinkst du mit mehr als 6 m/s. Verringere die Sinkrate und richte die Flügel aus.
 - **Kartenrand** – Kehre zur Insel zurück. Nach Verlassen der Karte oder einer missglückten Landung startest du mit **R** neu.

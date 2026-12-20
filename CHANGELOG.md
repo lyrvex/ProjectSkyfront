@@ -2,6 +2,8 @@
 
 ## 20. Dezember 2026
 
+- Lokale Schäden an Tragflächen und Leitwerken mit Folgen für Steuerung und Geschwindigkeit. Bei harten Landungen kann das Fahrwerk brechen.
+- Freie Kamera nach dem Absturz mit Maus, WASD, Q/E und Mausrad. Die Leertaste richtet die Sicht auf das Wrack. Neue Gestaltung für Intro, Menüs und Fluganzeigen mit anklickbaren Einstellbalken.
 - Bei einem Absturz zerbricht der Naval E in 50 Teile. Die Flugrichtung und das Tempo vor dem Treffer bestimmen, wo die Teile landen. Auf den Funkenflug folgen glühende Bruchkanten. Nach dem Abkühlen bleiben verformte Bleche, Lackreste und Brandspuren sichtbar.
 - Auf dem Weg zu 0.4 erkennt der Jet Zusammenstöße mit Bäumen, Hangars und Kontrollturm. Nach einem Aufprall zeigt die Außenkamera Trümmer, Feuer und Rauch. Das HUD nennt die Ursache. **R** setzt den Jet zurück.
 - Der Naval E hat zwei automatische Landeklappen und zwei über Q/E bewegliche Seitenruder. Die Flächen drehen um eigene Scharniere. Drei zusätzliche Heckansichten ergänzen den Grafiktest.

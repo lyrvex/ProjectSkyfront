@@ -36,6 +36,6 @@ Fehlt das Ausführungsrecht, hilft `chmod +x Skyfront.command`. Bei einem eigene
 3. Rolle mit **A/D** in eine leichte Schräglage, lass die Taste los und ziehe die Maus für die Kurve nach oben.
 4. Richte dich zur Landung entlang der Bahn aus. Nimm mit **S** Schub zurück und halte nach dem Aufsetzen **B** zum Bremsen.
 
-**C** wechselt die Ansicht, **Esc** pausiert den Flug und **R** setzt den Jet zurück. Die **Einstellungen** findest du im Hauptmenü und in der Pause.
+**C** wechselt die Ansicht, **Esc** pausiert den Flug und **R** setzt den Jet zurück. Die **Einstellungen** findest du im Hauptmenü und in der Pause. Nach einem Absturz kannst du die [freie Kamera](Documentation/Flughandbuch.md#hindernisse) mit Maus, WASD und Q/E steuern. Die Leertaste richtet den Blick auf das Wrack.
 
 [Bekannte Probleme](KNOWN_ISSUES.md) · [Entwicklung und Tests](Documentation/Projektuebergabe.md) · [Spielkonzept](GAME_DESIGN.md)

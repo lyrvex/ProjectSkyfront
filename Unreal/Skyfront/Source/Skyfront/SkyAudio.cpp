@@ -12,6 +12,7 @@ struct FSkyAudioState {
     SkySound::Mix Mix;
     SkySound::Synth Synth;
     bool Started=false;
+    int TornParts=0;
 };
 
 void ASkyJet::Settings(bool Save)
@@ -80,6 +81,12 @@ void ASkyJet::UpdateAudio()
     const bool Moving=Wheels.Extension>0. && Wheels.Extension<1.;
     if(M.gear && !Moving) M.latch=true;
     M.gear=Moving;
+    const int Torn=Damaged && !Wrecked?Fragments.Num()-LooseStart:0;
+    if(Torn>AudioState->TornParts){
+        M.latch=true;
+        M.landing=.85;
+    }
+    AudioState->TornParts=Torn;
     if(Wrecked && !M.wreck) M.blast=true;
     M.wreck=Wrecked;
     if(!Failed && !M.rolling && Flight.Grounded && HasFlown)

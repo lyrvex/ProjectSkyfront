@@ -6,6 +6,7 @@
 #include "FlightState.h"
 #include "LandingGear.h"
 #include "MouseStick.h"
+#include "ProceduralMeshComponent.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -18,9 +19,21 @@ public:
     struct FObstacle { FBox Bounds; EHitKind Kind; };
     TMap<FIntPoint,TArray<FObstacle>> Obstacles;
     void RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind);
-    EHitKind SweepJet(FVector From,FVector To,FQuat Pose) const;
+    EHitKind SweepJet(FVector From,FVector To,FQuat Pose,FVector* Contact=nullptr) const;
+    struct FSavedSkin { UProceduralMeshComponent* Mesh; int Index; FProcMeshSection Original; };
+    TArray<FSavedSkin> SavedSkin;
+    double SpanLeft[2]={6.85,6.85};
+    bool LostFin[2]={}, LostTail[2]={};
+    int LooseStart=0;
+    bool Damaged=false;
+    void RepairJet();
+    bool Strike(FVector Local,EHitKind Kind,FQuat Pose);
+    void CutPart(int Side,int Region,double Limit,FQuat Pose);
+    void ClearShards();
     void AnimateImpact(double Dt);
     void ResetImpact();
+    void FlyCamera(APlayerController* PC,double Dt);
+    bool CameraKeysReady=false;
     EHitKind HitKind=EHitKind::None;
     bool Wrecked=false, ImpactTest=false;
     int ImpactFrame=0;
