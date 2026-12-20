@@ -1,0 +1,14 @@
+// Added after the original Slate finish. The fracture mesh keeps its paint atlas.
+float2 q=XY+float2(.42,.91)*ZH.x;
+float soot=.44*w.n(q*.84)+.28*w.n(q*2.7)+.16*w.n(q*8.)+.08*w.n(q*33.)+.04*w.n(q*109.);
+float chips=w.n(q*53.)+.4*w.n(q*172.);
+float torn=smoothstep(.55,.995,Damage.x);
+float burnt=smoothstep(.33,.64,soot+torn*.32+.115*saturate(1.-y*.25));
+float3 metal=lerp(float3(.043,.051,.056),float3(.27,.29,.31),Damage.y);
+float3 original=Damage.y<.01?painted:metal;
+float3 ash=lerp(float3(.007,.009,.012),float3(.066,.058,.052),chips*.61);
+float3 base=lerp(original,ash,burnt);
+float scrape=smoothstep(.83,1.05,chips+.45*torn)*saturate(torn+.15);
+base=lerp(base,float3(.36,.34,.31),scrape);
+float heat=smoothstep(.68,.91,soot+.36*torn+.08*chips)*Cooling;
+return float4(base,heat);

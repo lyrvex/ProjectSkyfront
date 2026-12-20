@@ -11,6 +11,18 @@ for(int j=0;j<5;j++){
     uv=mul(float2x2(1.63,-1.23,1.23,1.63),uv)+7;
     amp*=.49;
 }
+// The same noise drives deposits at ground contact and short incandescent streaks.
+if(Heat<-.5){
+    float r=length(p);
+    float fleck=frac(sin(dot(floor(p*320.),float2(12.9898,78.233)))*43758.5453);
+    float soot=(1.-smoothstep(.12,.95,r+.73*(n-.46)+.095*fleck));
+    float speck=step(.987,fleck)*smoothstep(.32,.68,n)*(1.-smoothstep(.52,.94,r));
+    return float4(float3(.009,.007,.006)*(.5+n),saturate(soot+speck)*PuffAlpha);
+}
+if(Heat>2.){
+    float core=saturate(1.-length(p));
+    return float4(float3(14.,2.8,.29)*core,core*PuffAlpha);
+}
 float depth=1-length(p)+(n-.5)*.81;
 float mask=smoothstep(.15,.55,depth)*(1-smoothstep(.83,1,length(p)))*PuffAlpha;
 float fire=saturate((depth*.82+n*.65+Heat-1.08)*1.8)*Heat;
