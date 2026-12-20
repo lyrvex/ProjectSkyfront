@@ -1,0 +1,18 @@
+// Layered value noise on each expanding puff. Age and heat are local to the puff.
+float2 p=2*Profile.xy-1;
+float2 uv=p*3.1+float2(Seed,Age*-2.6);
+float n=0, amp=.51;
+for(int j=0;j<5;j++){
+    float2 a=floor(uv), f=frac(uv);
+    f=f*f*(3-2*f);
+    float4 h=dot(a,float2(17,113))+float4(0,17,113,130);
+    h=frac(sin(h)*43758.5453);
+    n+=amp*lerp(lerp(h.x,h.y,f.x),lerp(h.z,h.w,f.x),f.y);
+    uv=mul(float2x2(1.63,-1.23,1.23,1.63),uv)+7;
+    amp*=.49;
+}
+float depth=1-length(p)+(n-.5)*.81;
+float mask=smoothstep(.15,.55,depth)*(1-smoothstep(.83,1,length(p)))*PuffAlpha;
+float fire=saturate((depth*.82+n*.65+Heat-1.08)*1.8)*Heat;
+float3 ash=float3(.065,.074,.087)*(.13+.95*n+.36*saturate(-p.y));
+return float4(ash+fire*float3(8,1.45*fire+.27,.22*fire*fire),mask);

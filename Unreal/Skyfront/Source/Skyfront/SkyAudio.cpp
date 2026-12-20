@@ -49,6 +49,7 @@ void ASkyJet::StartAudio()
             FScopeLock Scope(&State->Guard);
             Snapshot=State->Mix;
             State->Mix.latch=false;
+            State->Mix.blast=false;
             State->Mix.landing=0.;
         }
         TArray<int16,TInlineAllocator<4096>> Samples;
@@ -72,14 +73,16 @@ void ASkyJet::UpdateAudio()
     M.menu=Screen==Intro || Screen==Start;
     M.paused=Screen==Paused;
     M.inside=Cockpit;
-    M.speed=std::hypot(Flight.Speed,Flight.Climb);
+    M.speed=Failed?0.:std::hypot(Flight.Speed,Flight.Climb);
     M.power=Failed?0.:Power;
     M.boost=Failed?0.:Flight.Boost;
     M.warning=Failed || Flight.Grounded?0:Flight.Stall?2:(Flight.Height-Ground<65 && Flight.Climb< -6.)?1:0;
     const bool Moving=Wheels.Extension>0. && Wheels.Extension<1.;
     if(M.gear && !Moving) M.latch=true;
     M.gear=Moving;
-    if(!M.rolling && Flight.Grounded && HasFlown)
+    if(Wrecked && !M.wreck) M.blast=true;
+    M.wreck=Wrecked;
+    if(!Failed && !M.rolling && Flight.Grounded && HasFlown)
         M.landing=std::clamp(.3+Flight.TouchdownRate*.13,.3,1.);
     M.rolling=Flight.Grounded;
 }

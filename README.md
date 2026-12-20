@@ -6,6 +6,8 @@ Fliege den **Naval E** über eine 30 × 30 km große Inselgruppe. Starte auf der
 
 ![Naval E auf der Startbahn im Skyfront-Hauptmenü](Documentation/StartMenu.png)
 
+Auf `main` sind bereits [Kollisionen mit Hangars, Tower und Bäumen](Documentation/Flughandbuch.md#hindernisse) eingebaut. Die DMG für 0.3 enthält diesen Schritt noch nicht.
+
 ## Spiel starten
 
 Skyfront ist ein **Flugprototyp für Unreal Engine 5.7.4**. Das Repository enthält Quellcode und Spieldaten. Für den ersten Start musst du das Spiel kompilieren.

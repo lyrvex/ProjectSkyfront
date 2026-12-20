@@ -49,6 +49,12 @@ Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfang
 - **Oben** stehen Kurs und Peilung. Im Flug zeigt der Bogen über dem Mauspfeil die Querneigung. Der Zahlenwert bleibt auch bei mehr als 60° ablesbar.
 - **Unten links** siehst du Schub, Nachbrenner, Fahrwerk und Mausempfindlichkeit. Unten rechts zeigt der orange Pfeil zur Bahnmitte.
 
+## Hindernisse
+
+Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Nach einem Zusammenstoß zeigt die Außenkamera das Wrack und das HUD nennt die Ursache. Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
+
+![Rauch über dem Naval E nach einer Kollision mit dem Hangar](Impact.png)
+
 ## Anflug und Warnungen
 
 Die orange Markierung im Kursband weist zur **Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.

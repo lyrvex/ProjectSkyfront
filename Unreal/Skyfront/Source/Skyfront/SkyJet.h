@@ -14,6 +14,24 @@ class ASkyJet : public APawn
     GENERATED_BODY()
 public:
     ASkyJet();
+    enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary };
+    struct FObstacle { FBox Bounds; EHitKind Kind; };
+    TMap<FIntPoint,TArray<FObstacle>> Obstacles;
+    void RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind);
+    EHitKind SweepJet(FVector From,FVector To,FQuat Pose) const;
+    void AnimateImpact(double Dt);
+    void ResetImpact();
+    EHitKind HitKind=EHitKind::None;
+    bool Wrecked=false, ImpactTest=false;
+    int ImpactFrame=0;
+    double CrashAge=0., ImpactFloor=0., ImpactYaw=0.;
+    FVector ImpactOrigin=FVector::ZeroVector, TestTree=FVector::ZeroVector;
+    FQuat ImpactRotation=FQuat::Identity;
+    FVector FragmentCentres[4]{};
+    UPROPERTY() TArray<TObjectPtr<UMaterialInterface>> OriginalPaint;
+    UPROPERTY() TArray<class UProceduralMeshComponent*> Smoke;
+    UPROPERTY() TArray<class UProceduralMeshComponent*> Fragments;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> Flash;
     enum ScreenState { Intro, Start, Flying, Paused };
     ScreenState Screen=Intro;
     bool Help=false, MenuInitialized=false, RestartFromMenu=false;

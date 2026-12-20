@@ -2,6 +2,7 @@
 
 ## 20. Dezember 2026
 
+- Auf dem Weg zu 0.4 erkennt der Jet Zusammenstöße mit Bäumen, Hangars und Kontrollturm. Nach einem Aufprall zeigt die Außenkamera Trümmer, Feuer und Rauch. Das HUD nennt die Ursache. **R** setzt den Jet zurück.
 - Der Naval E hat zwei automatische Landeklappen und zwei über Q/E bewegliche Seitenruder. Die Flächen drehen um eigene Scharniere. Drei zusätzliche Heckansichten ergänzen den Grafiktest.
 
 - Außenansicht mit beweglichen Skalen für Tempo und Höhe, Rollanzeige, Schubsegmenten und Richtungspfeil zur Bahn. Die Tastenhilfe bleibt im Menü verfügbar.
