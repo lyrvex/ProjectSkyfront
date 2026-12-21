@@ -8,7 +8,7 @@ Zu Beginn jeder Sitzung zuerst [Projektstand](PROJECT_STATUS.md), [nächste Aufg
 - Technische Aufgaben selbstständig übernehmen, soweit die Umgebung es erlaubt. Dazu gehören die Prüfung installierter Werkzeuge, Datei- und Projektverwaltung, PowerShell, Python, Blender, Modellierung und Export, Unreal, C++, Kompilierung, Tests und Dokumentation.
 - Fehler untersuchen und geeignete Lösungen ausprobieren. Bei technischen Grenzen genau erklären, welche Eingaben oder Klicks nötig sind. Für zu aufwendige Ziele realistische Alternativen vorschlagen.
 - Der spielbare Prototyp hat Vorrang. Auf verständlichen, erweiterbaren Code, Stabilität, Leistung, Flugphysik, glaubwürdige Proportionen, hochwertige Modelle, einheitliche Gestaltung und Bedienbarkeit achten. Regelmäßig testen.
-- Für 3D-Modelle Codex mit lokalem Blender bevorzugen. Je nach Aufgabe selbstständig das geeignetste Werkzeug wählen.
+- Alle neuen und neu gebauten 3D-Modelle in Blender erstellen. Die bearbeitbaren Blender-Quellen und die reproduzierbaren Exporte im Projekt behalten. Im Spiel die Modelle platzieren und instanzieren.
 
 ## Schutz von Daten und Arbeit
 
