@@ -2,7 +2,7 @@
 
 ## Kartenausbau prüfen
 
-Im freien Tiefflug bei verschiedenen Tageszeiten das Ein- und Ausblenden der Halme sowie die Sicht auf Felder, Landstraßen und Waldränder kontrollieren. Anschließend die Straßenverläufe und die Unterschiede zwischen Stadtvierteln ausarbeiten.
+Die 36 Feldgruppen im freien Tiefflug bei verschiedenen Tageszeiten prüfen. Dabei das Ein- und Ausblenden der Halme sowie die Sicht auf Felder, Landstraßen und Waldränder kontrollieren. Anschließend die Straßenverläufe und die Unterschiede zwischen Stadtvierteln ausarbeiten.
 
 West und Ost mit dem Naval E manuell aus beiden Richtungen anfliegen. Prüfen, wie sich die automatische Wahl der nächsten Bahn bei einer Platzrunde verhält. Die neuen Blender-Häuserzeilen bei Nacht, aus dem Cockpit und im Tiefflug prüfen. Auf das Ausblenden von Details achten. Bei der nächsten manuellen Platzrunde die Übergänge an den drei Abzweigungen und die Leistung im Tiefflug prüfen. Beim Ergänzen von Straßen und Rollwegen Gelände, Fahrflächen und Randstreifen gemeinsam planen.
 

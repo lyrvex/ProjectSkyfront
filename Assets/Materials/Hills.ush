@@ -17,16 +17,7 @@ float row=sin(p.y*1.1+.2*sin(p.x*.05));
 grass*=1.-mown*(.12+.053*row*saturate(2./px));
 float gravel=1.-smoothstep(.45,2.7,verge+1.4*fleck);
 grass=lerp(grass,float3(.058,.052,.044)*(1.+fleck),gravel*mown);
-// Valley fields follow a gently warped survey grid. Mip-aware hedgerows.
-float2 survey=float2(.946*p.x+.324*p.y,.946*p.y-.324*p.x)+29.*float2(s.n(p*.00084),s.n(p*.0013));
-float2 plot=survey/float2(310.,185.);
-float seed=s.rand2(floor(plot));
-float border=min((.5-abs(frac(plot.x)-.5))*310.,(.5-abs(frac(plot.y)-.5))*185.);
-float planted=smoothstep(148.,440.,abs(p.y))*(1.-smoothstep(70.,170.,h))*(1.-smoothstep(.006,.035,slope));
-float3 crop=lerp(float3(.024,.068,.025),float3(.165,.147,.058),seed*seed);
-crop*=.84+.27*broad+.09*cos(survey.y*1.1)*saturate(1.7/px);
-grass=lerp(grass,crop,.57*planted*smoothstep(0.,max(2.,px),border));
-grass*=1.-.38*planted*(1.-smoothstep(.5,max(3.,px),border))*saturate(5./px);
+// All farmland is drawn in Ground.ush from the shared layout.
 float3 rock=lerp(float3(.064,.061,.061),float3(.251,.257,.244),saturate(.64*broad+.19*fleck));
 float strata=s.n(float2(p.x*.054+p.y*.029,h*.36+tuft));
 rock*=.59+.69*strata+.23*fleck;

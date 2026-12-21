@@ -26,7 +26,7 @@ if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHU
 if($Ground){
     if($Hud -or $Orbit){throw 'Bodentest einzeln ausführen.'}
     $extra='-SkyGroundTest'
-    $scenes=@('Shoulder','Junction','Road','Verge','Airfield','WestField','EastField','SouthTown','NorthTown','Control','Shed','Threshold','Market','Harvest','Hedge','Outcrop','ValleyPass')
+    $scenes=@('Shoulder','Junction','Road','Verge','Airfield','WestField','EastField','SouthTown','NorthTown','Control','Shed','Threshold','Market','Farmland','Harvest','Hedge','Outcrop','ValleyPass')
 }
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
