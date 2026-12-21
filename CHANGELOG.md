@@ -2,6 +2,8 @@
 
 ## 21. Dezember 2026
 
+- Gemischte Waldränder, Büsche, Felsgruppen, bewegte Grashalme und 40 Acker- und Weideparzellen südlich der Bahnen ergänzt.
+
 - Stadtviertel mit geschlossenen Straßenfronten, Innenhöfen und Markt. Neue Blender-Modelle für Gebäude, Straßenmöbel, Autos, Bäume, Tower, Hangars und Landebahnen.
 
 - Zwei zusätzliche Flugplätze, zwei Orte, Zufahrten und Baumreihen auf der Insel. Die Cockpitkarte zeigt drei Bahnen. Die Flugführung markiert die nächste Bahnmitte.
