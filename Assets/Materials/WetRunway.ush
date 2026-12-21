@@ -1,0 +1,7 @@
+float puddle=Wetness*smoothstep(.16,.76,s.n(p*float2(.25,.68))+.21*s.n(p*2.7));
+float2 tile=p*3.;
+float2 delta=frac(tile)-.5;
+float phase=frac(Seconds*1.83+s.rand2(floor(tile)));
+float ring=(1-smoothstep(.018,.075,abs(length(delta)-phase*.42)))*(1-phase)*(1-smoothstep(.02,.11,px));
+float gloss=saturate(.36*Wetness+.78*puddle-Wetness*ring*.35);
+return float4(surface*(1.-.52*gloss+.24*ring*Wetness),lerp(.88,.21,gloss));

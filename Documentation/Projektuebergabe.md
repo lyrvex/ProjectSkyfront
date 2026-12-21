@@ -24,6 +24,7 @@ Unreal vor dem Build und den Tests schließen. Die folgenden Befehle im Projekto
 | `.\Tools\BuildEditor.ps1` | Kompiliert SkyfrontEditor für Win64. |
 | `.\Tools\TestFlight.ps1` | Automatischer Start und Landung ohne Grafik. In `Builds/skytest.log` muss `SKYTEST landed=1` stehen. |
 | `.\Tools\TestImpact.ps1` | Sechs Kollisionsproben, zwei Treffer am selben Flügel, Bruchflächen, Systemausfall, vorbereitetes Aufsetzen mit einem Triebwerk, Reparatur, Bauchlandung, Hangartreffer, freie Kamera mit Fokus auf das Wrack, Neustart und steiler Aufprall auf die Bahn. Feuer, Rauch und das ausgebrannte Wrack in den Bildern unter `Builds/Impact` auch visuell prüfen. |
+| `.\Tools\TestWeather.ps1` | Neun Aufnahmen in 3840 × 2160 mit Wetter, Tageszeiten, Regenflug und Seitenblick. Mit `-Height 1080` für Full HD. Bilder unter `Builds/Weather`. Kurze Renderthread-Messungen im Weather.log. |
 | `.\Tools\TestMenu.ps1` | Prüft die Menüfolge einschließlich Einstellungen. Sieben Bilder unter `Builds/Menu`. |
 | `.\Tools\TestAudio.ps1` | Erzeugt in der Developer PowerShell von Visual Studio eine 23-sekündige Hörprobe unter `Builds/Skyfront-Audio.wav`. |
 | `.\Tools\TestVisual.ps1` | Sieben Außenansichten in 1280 × 720. Bilder und Messdaten unter `Builds/Visual`. |

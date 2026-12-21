@@ -16,7 +16,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD"),TEXT("DiveLeft"),TEXT("DiveRight"),TEXT("BankEntry"),TEXT("BankPush"),TEXT("BankHold"),TEXT("BankRecover")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD"),TEXT("DiveLeft"),TEXT("DiveRight"),TEXT("BankEntry"),TEXT("BankPush"),TEXT("BankHold"),TEXT("BankRecover"),TEXT("Dawn"),TEXT("Sunset"),TEXT("Overcast"),TEXT("Fog"),TEXT("Rain"),TEXT("Storm"),TEXT("Night"),TEXT("FlyRain"),TEXT("SideRain")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -292,6 +292,7 @@ void ASkyJet::BeginPlay()
     UWorld* World=GetWorld();
     auto* Sun=World->SpawnActor<ADirectionalLight>(FVector(0,0,5000),FRotator(-27,128,0));
     auto* Light=CastChecked<UDirectionalLightComponent>(Sun->GetLightComponent());
+    Daylight=Light;
     Light->SetMobility(EComponentMobility::Movable);
     Light->SetAtmosphereSunLight(true);
     Light->SetIntensity(6.7f);
@@ -306,16 +307,18 @@ void ASkyJet::BeginPlay()
     Sky->RegisterComponent();
     if(!FParse::Param(FCommandLine::Get(),TEXT("SkyTest"))){
         auto* Clouds=NewObject<UVolumetricCloudComponent>(Field);
+        WeatherCloud=Clouds;
         Clouds->SetupAttachment(Root);
         Clouds->SetMaterial(LoadObject<UMaterialInterface>(nullptr,
             TEXT("/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst")));
         Clouds->SetLayerBottomAltitude(1.65f);
         Clouds->SetLayerHeight(3.1f);
         Clouds->SetTracingStartMaxDistance(42.f);
-        Clouds->SetViewSampleCountScale(.5f);
+        Clouds->SetViewSampleCountScale(.85f);
         Clouds->SetReflectionViewSampleCountScale(.25f);
         Clouds->RegisterComponent();
         auto* Fill=NewObject<USkyLightComponent>(Field);
+        SkylightFill=Fill;
         Fill->SetupAttachment(Root);
         Fill->SetMobility(EComponentMobility::Movable);
         Fill->SetIntensity(.98f);
@@ -407,6 +410,7 @@ void ASkyJet::BeginPlay()
     Water->CreateMeshSection(0,WaterVertices,I,N,Depth,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
     Water->SetMaterial(0,Surface(TEXT("Sea"),Paint({.012f,.106f,.18f})));
     auto* Haze=NewObject<UExponentialHeightFogComponent>(Field);
+    WeatherFog=Haze;
     Haze->SetupAttachment(Root);
     Haze->RegisterComponent();
     Haze->SetFogDensity(.0082f);
@@ -480,7 +484,15 @@ void ASkyJet::BeginPlay()
     for(double X:{50.,650.}) Box({X,46,-.04},{24,32,.12},Apron);
     Box({2330,47.5,-.04},{24,35,.12},Apron);
 
-    Box({1200,0,-.05},{2500,60,.1},Surface(TEXT("Runway"),Road));
+    WetSurface=UMaterialInstanceDynamic::Create(Surface(TEXT("WetRunway"),Surface(TEXT("Runway"),Road)),this);
+    Box({1200,0,-.05},{2500,60,.1},WetSurface);
+    WeatherFX=NewObject<UProceduralMeshComponent>(Field);
+    WeatherFX->SetupAttachment(Root);
+    WeatherFX->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    WeatherFX->SetCastShadow(false);
+    WeatherFX->SetTranslucentSortPriority(2);
+    WeatherFX->SetMaterial(0,Surface(TEXT("Precip"),Base));
+    WeatherFX->RegisterComponent();
     for(int X=35;X<2390;X+=55) Box({double(X),0,.015},{25,.7,.03},White);
     for(double Side:{-1.,1.}){
         for(int K=0;K<6;K++)
@@ -506,12 +518,16 @@ void ASkyJet::BeginPlay()
         Mesh->AddInstance(FTransform(FQuat::Identity,Pos*100,Scale));
     };
     Fixtures->SetCastShadow(false);
+    // Recessed centreline lights and transverse bars at both thresholds.
+    for(int K=1;K<100;++K) Detail(Fixtures,{-50.+K*25.,0.,.13},{.57,.32,.16});
+    for(double X:{-46.,2446.})
+        for(int J=-9;J<=9;++J) Detail(Fixtures,{X,J*3.,.12},{.46,.46,.18});
     for(double Side:{-1.,1.}){
         for(int K=0;K<=50;++K){
             const double X=-50.+K*50.;
             if(Side>0 && (X==50 || X==650 || X==2350 || X==2300)) continue;
             Detail(Trim,{X,Side*30.7,.015},{.56,.44,.33});
-            Detail(Fixtures,{X,Side*30.7,.30},{.46,.38,.26});
+            Detail(Fixtures,{X,Side*30.7,.30},{.64,.52,.38});
         }
     }
     auto* Gables=NewObject<UProceduralMeshComponent>(Field);
@@ -596,6 +612,11 @@ void ASkyJet::BeginPlay()
         Settings(false);
         StartAudio();
     }
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyWeatherTest"))){
+        FCoreDelegates::OnEndFrameRT.AddStatic(&MeasureRenderFrames);
+        WeatherFrame=1;
+        Screen=Flying;
+    }else if(Screen==Intro && !FParse::Param(FCommandLine::Get(),TEXT("SkyMenuTest"))) WeatherSettings(false);
     UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections"),Index);
 }
 
@@ -640,9 +661,15 @@ void ASkyJet::Tick(float Dt)
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC) return;
-    const bool InMenu=HandleMenu(PC,Dt);
+    if(WeatherFrame){
+        if(WeatherFrame%130==24) VisualPass.store(29+(WeatherFrame-1)/130);
+        if(WeatherFrame%130==112) VisualPass.store(0);
+        WeatherTrial();
+    }
+    const bool InMenu=WeatherFrame?Screen!=Flying:HandleMenu(PC,Dt);
+    if(WeatherCloud) UpdateWeather(Screen==Paused?0.:WeatherFrame?1./60.:FMath::Min(double(Dt),.1));
     UpdateAudio();
-    if(InMenu) return;
+    if(InMenu){PlaceWeather();return;}
     if(ImpactTest){
         ++ImpactFrame;
         Dt=1.f/60;
@@ -751,7 +778,7 @@ void ASkyJet::Tick(float Dt)
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
     }
-    if(Wrecked){FlyCamera(PC,Dt);AnimateImpact(Dt);return;}
+    if(Wrecked){FlyCamera(PC,Dt);AnimateImpact(Dt);PlaceWeather();return;}
     if(Damaged) MoveDebris(FMath::Min(.08f,Dt));
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
     const bool HUDTest=FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest"));
@@ -980,6 +1007,7 @@ void ASkyJet::Tick(float Dt)
         LookYaw=VisualFrame<320?0.:-16.;
         if(VisualFrame==320) Mouse.Move(130,100);
     }
+    if(WeatherFrame>=1042 && WeatherFrame<=1170){FreeLook=true;LookYaw=42.;LookPitch=-6.;}
     if(FreeLook && !Cockpit) OrbitZoom=std::clamp(OrbitZoom-Wheel*.08,.64,2.);
     if(!FreeLook) Sensitivity=std::clamp(Sensitivity+Wheel*.1,.3,2.);
     const bool Center=PC->IsInputKeyDown(EKeys::SpaceBar) ||
@@ -1059,6 +1087,7 @@ void ASkyJet::Tick(float Dt)
             Heading=std::atan2(Axes.North(),Axes.East());
         East+=std::cos(Heading)*Flight.Speed*Step;
         North+=std::sin(Heading)*Flight.Speed*Step;
+        if(!Flight.Grounded) Weather.Drift(Step,Weather.Seconds,North,Flight.Climb);
         const double WingUp=Axes.UpZ()*std::cos(Rad)+Axes.RightZ()*std::sin(Rad);
         // Detect a nose strike before the landing model levels the airframe.
         if(WasAirborne && Axes.Rise()<-.18 && Flight.Height-Ground+1.6+9.7*Axes.Rise()<.15)
@@ -1147,6 +1176,7 @@ void ASkyJet::Tick(float Dt)
         const double Framing=std::clamp(-LocalPitch*.46,-1.7,3.8)*(1.-Weight);
         View->SetWorldLocationAndRotation(Eye,ViewAngle*FRotator(Framing,0.,0.).Quaternion());
     }
+    PlaceWeather();
     const double Condense=Flight.Grounded?0.:std::clamp((std::abs(Flight.Load)-3.)/4.5,0.,1.);
     Mist+=(Condense-Mist)*Ease;
     Vapour->SetScalarParameterValue(TEXT("Boost"),Cockpit?0.f:float(Mist));

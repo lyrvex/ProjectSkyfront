@@ -2,6 +2,8 @@
 
 ## Als Nächstes testen
 
+Bei Regen und Dunkelheit eine Platzrunde mit Seitenwind fliegen. Den Übergang von Abend zu Nacht bei 120× beobachten. Menü mit Maus und Tastatur bedienen und gespeicherte Startzeit nach Neustart kontrollieren.
+
 Im Cockpit beide Tankanzeigen und die Warnungen beim einmotorigen Rückflug ablesen. Steuerknüppel und Schubhebel mit freiem Blick bei Leerlauf und Vollgas prüfen. Karte bei der Rückkehr zur Bahn in beiden Flugrichtungen vergleichen.
 
 1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch die Balken per Klick verstellen und die freie Kamera nach einem Absturz aus dem Cockpit prüfen.

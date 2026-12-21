@@ -11,7 +11,7 @@ struct Mix {
     double power=0, boost=0, speed=0;
     bool menu=false, paused=false, inside=false, gear=false, rolling=false;
     int warning=0; // 1 terrain, 2 stall
-    double landing=0;
+    double landing=0, rain=0, thunder=0;
     bool latch=false, blast=false, wreck=false;
 };
 
@@ -80,6 +80,7 @@ public:
                 fx=boom*(3.7*low+1.1*mid+boom*.38*noise);
                 boom*=.999928;
             }
+            fx+=m.rain*(.12*mid+.047*(noise-high))*(1.-.45*cab)+m.thunder*1.35*low;
             fx+=servo*(.035*sine(advance(tone,238+mod*130))+.16*mid);
             fx+=impact*(1.75*low+.35*high)+lock*(.76*mid+.27*noise);
             impact*=.99972;lock*=.9981;
