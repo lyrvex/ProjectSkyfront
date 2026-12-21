@@ -63,6 +63,10 @@ Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen
 | `CreateExhaust.ps1` | Düsenmaterial mit den Parametern `Power` und `Boost` erstellen. |
 | `CreateForest.ps1` | Fehlende FBX-Meshes aus `conifers.py` importieren und das Waldmaterial aktualisieren. Geänderte vorhandene Meshes im Editor neu importieren. |
 
+## Wetter und Licht
+
+WeatherModel.h berechnet Uhrzeit, Sonnenstand, Niederschlag, Seitenversatz und Böen. Weather.cpp verbindet sie mit Lichtquellen, Wolkenschicht, Höhennebel und Kamerabelichtung. Zwei mit der Kamera wandernde Volumen umschließen weltfest verteilte Tropfen. PlaceWeather bewegt sie mit Fallgeschwindigkeit und Seitenwind. Der relative Fahrtwind bestimmt Länge und Richtung der Streifen. Die Tiefenprüfung verdeckt Niederschlag hinter dem Flugzeug. Die Tropfen auf der Kanzel liegen auf einer am Flugzeug befestigten Kugelkappe. Auf der Bahn zeichnet M_SF_WetRunway nasse Zonen, niedrigere Rauheit und animierte Wellenringe. M_SF_Precip nutzt lokale UV-Koordinaten der einzelnen Flächen. Mit Tools/CreateWeather.ps1 beide Materialien neu erzeugen. SkySound.h erzeugt Regenrauschen und verzögerten Donner. Skyfront.Weather speichert Wetterlage, Startstunde und Zeitfaktor lokal.
+
 ## Menü und Ton
 
 `FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.

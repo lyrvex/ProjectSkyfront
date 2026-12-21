@@ -74,6 +74,9 @@ void ASkyJet::UpdateAudio()
     M.menu=Screen==Intro || Screen==Start;
     M.paused=Screen==Paused;
     M.inside=Cockpit;
+    M.rain=Weather.Rain;
+    const double Delay=Weather.BoltAge()-1.6;
+    M.thunder=Weather.Mode==4 && Delay>0.?std::min(1.,Delay*18.)*std::exp(-Delay):0.;
     M.speed=Failed?0.:std::hypot(Flight.Speed,Flight.Climb);
     M.power=Failed?0.:Systems.Available(Power);
     M.boost=Failed?0.:Flight.Boost;

@@ -8,6 +8,7 @@
 #include "MouseStick.h"
 #include "ProceduralMeshComponent.h"
 #include "JetSystems.h"
+#include "WeatherModel.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -67,7 +68,22 @@ public:
     bool Help=false, MenuInitialized=false, RestartFromMenu=false;
     float MenuTime=0, LastX=-1, LastY=-1;
     int Selection=0, MenuFrame=0;
-    bool OptionsOpen=false;
+    bool OptionsOpen=false, WeatherOpen=false;
+    SkyfrontSim::Conditions Weather;
+    UPROPERTY() TObjectPtr<class UDirectionalLightComponent> Daylight;
+    UPROPERTY() TObjectPtr<class USkyLightComponent> SkylightFill;
+    UPROPERTY() TObjectPtr<class UExponentialHeightFogComponent> WeatherFog;
+    UPROPERTY() TObjectPtr<class UVolumetricCloudComponent> WeatherCloud;
+    UPROPERTY() TArray<TObjectPtr<class UPointLightComponent>> PositionLights;
+    UPROPERTY() TObjectPtr<class USpotLightComponent> LandingBeam;
+    int WeatherFrame=0, LastSky=-1;
+    double LastClock=-1., LastFlash=-1.;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> WeatherFX;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> WetSurface;
+    void PlaceWeather();
+    void UpdateWeather(double Dt);
+    void WeatherTrial();
+    void WeatherSettings(bool Save);
     int Options[5]={65,55,85,100,100};
     static int MinSetting(int I){return I==3?30:I==4?60:0;}
     static int MaxSetting(int I){return I==3?200:100;}
@@ -129,6 +145,7 @@ class ASkyHUD : public AHUD
 {
     GENERATED_BODY()
 public:
+
     void DrawMenu(const ASkyJet& J);
     void DrawHUD() override;
 };

@@ -16,6 +16,8 @@ Als visuelle Referenzen dienten Fotos, [Maßangaben der US Navy](https://www.nav
 
 ## Welt, Effekte und Ton
 
+- **Wetter** – Eigene räumliche Niederschlags-, Blitz- und Sterngeometrie in Weather.cpp. Die Shader Precip.ush und WetRunway.ush werden mit Tools/CreateWeather.py in M_SF_Precip und M_SF_WetRunway übersetzt. Eigener synthetischer Regen und Donner. Die vorhandenen Unreal-Wolken und das Bahnlichtmaterial werden weiterverwendet.
+
 - **Landschaft und Flugplatz** – Eigene Geometrie in `Archipelago.h` und `SkyJet.cpp`. Eigene [Shader](Assets/Materials) für Gelände, Wasser, Gebäude, Bahn, Lackierung, Düsen und Kondensation. Unreal-Materialien liegen unter `Content/Skyfront/Materials`.
 - **Menü und HUD** – Eigene Vektorgrafik in `FlightUI.h`. Die Schrift stammt aus Unreals mitgelieferter Slate-Standardschriftfamilie Roboto. Es wurden keine externen Schriftdateien hinzugefügt.
 - **Absturz** – Eigener [Shader](Assets/Materials/Impact.ush) für Rauch und Feuer. [CreateImpact.py](Tools/CreateImpact.py) erzeugt das Material `M_SF_Impact`. Das Wrack nutzt den eigenen Lackatlas, die Geometrie des Naval E und den [Schadensshader](Assets/Materials/Wreck.ush) aus [CreateWreck.py](Tools/CreateWreck.py). Triebwerksbrände verwenden dasselbe Aufprallmaterial, die inneren Flügelstege das abgekühlte Wrackmaterial. Der Knall entsteht in `SkySound.h` ohne Fremdaufnahmen.

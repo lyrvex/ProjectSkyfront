@@ -4,6 +4,23 @@
 
 Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit Enter, Leertaste oder Linksklick. Mit Esc gehst du zurück.
 
+## Wetter und Uhrzeit
+
+Öffne **Wetter & Zeit** im Hauptmenü oder in der Pause. W/S wählt die Zeile, A/D ändert den Wert. Du kannst auch auf die Minus- und Pluszeichen klicken. Esc übernimmt die Auswahl.
+
+- **Sonnig** und **Nebel** haben keinen Seitenwind. Im Nebel helfen die Lichter an der Bahn bei der Orientierung.
+- **Bewölkt**, **Regen** und **Gewitter** bringen zunehmende Böen von der linken Bahnseite. Achte beim Anflug auf seitlichen Versatz. Gewitter enthalten Blitzlicht und verzögerten Donner.
+- **Uhrzeit** stellt die volle Stunde ein. Der Zeitverlauf kann stehen bleiben, in Echtzeit laufen oder mit 120-facher Geschwindigkeit voranschreiten. Bei 120× dauert ein Tag zwölf Flugminuten. In der Pause bleibt die Uhr stehen.
+- Bei Dunkelheit und schlechter Sicht schaltet sich der Landescheinwerfer mit dem Fahrwerk ein. Die Positionslichter sitzen an den Flügelspitzen.
+
+![Sonnenuntergang auf der Startbahn](SkyfrontAbend.png)
+
+Die Regentropfen bewegen sich im Raum. Bei höherem Tempo ziehen sie am Jet vorbei. Auf der Kanzel laufen kleinere Tropfen mit dem Fahrtwind. Auf der Bahn verändern Pfützen und Wellenringe den Glanz des Asphalts.
+
+![Flug durch Regen über der Insel](SkyfrontRegen.png)
+
+![Lichter der Bahn und Positionslichter bei Nacht](SkyfrontNacht.png)
+
 ## Ton, Maus und Grafik
 
 Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S die Zeile und ändere den Wert mit A/D, den Plus- und Minus-Schaltflächen oder per Klick auf den Balken. **Esc** oder **Speichern und zurück** speichert deine Auswahl auf diesem Rechner.

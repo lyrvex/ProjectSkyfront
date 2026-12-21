@@ -1,5 +1,10 @@
 # Änderungen
 
+## 21. Dezember 2026
+
+- Räumlicher Niederschlag mit zwei Tiefenbereichen, Wasserperlen an der Kanzel und nassem Asphalt. Windows-Start mit optionaler 4K-Auflösung.
+- Wetter und Tageszeit vor dem Start und in der Pause wählbar. Seitenwind, Böen, Niederschlag und Gewitter mit Donner ergänzt. Positionslichter, Landescheinwerfer und zusätzliche Bahnbefeuerung helfen im Dunkeln.
+
 ## 20. Dezember 2026
 
 - Cockpit des Naval E mit Geländekarte, getrennten Tank- und Triebwerksanzeigen, Hydraulik- und Feuerwarnungen, automatischer Beleuchtung sowie beweglichem Steuerknüppel und Schubhebel. Der freie Blick reicht weiter nach unten. Die Cockpittasten bleiben ohne Funktion.

@@ -13,6 +13,8 @@
 
 ## Grenzen des Prototyps
 
+- Wetter ist eine vereinfachte Simulation. Seitenwind verschiebt die Flugbahn, Böen verändern die Steiggeschwindigkeit. Regentropfen, Sterne und Blitz bestehen aus Geometrie im Spielraum. Die Regentropfen sind keine vollständige Flüssigkeitssimulation. Es gibt keine Einzelkollision für jeden Tropfen. Die Spritzer werden auf der Bahn erzeugt und die Tropfen auf der Kanzel folgen einer vereinfachten gewölbten Fläche. Die Bahn hat keine eigene Nassreibung.
+
 - Das Flugmodell ist vereinfacht. Der Übergang vom freien Flug zum bodennahen Anflug braucht weitere Tests. Fahrwerk und Steuerflächen haben keine eigene Kraftberechnung.
 - Beim Laden trat vor dem ersten Spielton einmal ein leerer Audiopuffer auf. Im restlichen Testprotokoll trat der Fehler nicht erneut auf.
 - Die Pause hält die Flugbewegung an. Die Grafikkarte rendert die Szene weiter.
