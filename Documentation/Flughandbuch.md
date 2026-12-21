@@ -27,9 +27,10 @@ Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S di
 
 - **Ton** – Regle Gesamtlautstärke, Menümusik und Fluggeräusche getrennt. Bei stummen Fluggeräuschen entfallen auch die Warntöne. Zwei kurze Töne pro Sekunde warnen vor dem Boden, eine schnellere Folge vor Strömungsabriss.
 - **Maus** – Wenn du im Flug die Empfindlichkeit mit dem Mausrad änderst, kannst du diesen Wert hier speichern.
-- **Renderauflösung** – Zwischen 60 und 100 % bleibt die Fenstergröße gleich. Ein kleinerer Wert entlastet die Grafikkarte.
+- **Fenster oder Vollbild** – Wähle mit A/D oder den Pfeilen eine Fenstergröße oder randloses Vollbild in der Desktopauflösung.
+- **3D-Auflösung** – Der Regler von 60 bis 200 % zeigt die geplante Pixelzahl der Spielwelt. Beginne mit 100 %. Für mehr Bilder pro Sekunde senke den Wert. Für 3840 × 2160 wähle auf einem UHD-Desktop 100 % im Vollbild. Auf einem Full-HD-Desktop berechnet Skyfront bei 200 % dieselbe Pixelzahl und verkleinert das Bild für die Anzeige. Das kostet deutlich mehr Grafikleistung.
 
-![Die fünf Einstellungen im Spiel](Settings.png)
+![Die sechs Einstellungen im Spiel](Settings.png)
 
 ## Steuerung im Flug
 

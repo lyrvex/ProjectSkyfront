@@ -2,7 +2,7 @@
 
 ## 21. Dezember 2026
 
-- Räumlicher Niederschlag mit zwei Tiefenbereichen, Wasserperlen an der Kanzel und nassem Asphalt. Windows-Start mit optionaler 4K-Auflösung.
+- Räumlicher Niederschlag mit zwei Tiefenbereichen, Wasserperlen an der Kanzel und nassem Asphalt. Fenstergröße, Vollbild und 3D-Auflösung bis 200 % im Einstellungsmenü. Die Startdatei hat keine Auflösungsparameter mehr.
 - Wetter und Tageszeit vor dem Start und in der Pause wählbar. Seitenwind, Böen, Niederschlag und Gewitter mit Donner ergänzt. Positionslichter, Landescheinwerfer und zusätzliche Bahnbefeuerung helfen im Dunkeln.
 
 ## 20. Dezember 2026

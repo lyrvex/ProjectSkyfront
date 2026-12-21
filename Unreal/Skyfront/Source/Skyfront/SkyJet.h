@@ -84,9 +84,10 @@ public:
     void UpdateWeather(double Dt);
     void WeatherTrial();
     void WeatherSettings(bool Save);
-    int Options[5]={65,55,85,100,100};
+    TArray<FIntPoint> DisplayModes;
+    int Options[6]={65,55,85,100,100,1};
     static int MinSetting(int I){return I==3?30:I==4?60:0;}
-    static int MaxSetting(int I){return I==3?200:100;}
+    int MaxSetting(int I) const {return I==5?DisplayModes.Num()-1:(I==3 || I==4)?200:100;}
     void Settings(bool Save);
     TSharedPtr<struct FSkyAudioState,ESPMode::ThreadSafe> AudioState;
     UPROPERTY() TObjectPtr<class UAudioComponent> AudioPlayer;

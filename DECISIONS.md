@@ -4,6 +4,6 @@
 
 - **Fluggefühl** – Maus und Tastatur sollen für alle Grundmanöver ausreichen. Zentrieren lässt die Drehung auslaufen. So bleibt auch Rückenflug möglich. Der Jet kann durch anhaltendes Ziehen einen Looping fliegen.
 - **Flugzeug** – Der einsitzige Naval E orientiert sich an der F/A-18E. Außenmodell und Pilotensicht bleiben getrennt, damit feine Instrumentendetails nur im Cockpit gezeichnet werden müssen. Die frühere SF-22 bleibt mit ihren Quelldateien erhalten.
-- **Grafik** – Das erste Windows-Profil nutzt DirectX 11 und konventionelle Schatten. Höhere Wolkenqualität, bis zu 2048 Pixel Schattenauflösung und ein Full-HD-Fenster sind der Ausgangspunkt. Für langsamere Rechner bleiben die Renderauflösung und ein 720p-Start wählbar. Ziel sind stabile 60 FPS in Full HD auf der [Testhardware](HARDWARE.md).
+- **Grafik** – Das erste Windows-Profil nutzt DirectX 11 und konventionelle Schatten. Höhere Wolkenqualität, bis zu 2048 Pixel Schattenauflösung und Full HD bei 100 % sind der Ausgangspunkt auf dem Testrechner. Ausgabegröße und 3D-Auflösung werden im Spiel gewählt und lokal gespeichert. Ziel sind stabile 60 FPS in Full HD auf der [Testhardware](HARDWARE.md).
 - **Werkzeuge** – Modelle bevorzugt lokal in Blender erstellen. Die Binärdateien liegen direkt in Git, damit sich das Projekt ohne zusätzliche LFS-Einrichtung klonen lässt.
 - **Veröffentlichung** – Steam bleibt eine Option. Vor einer Entscheidung Kosten, Nutzungsrechte und einen Windows-Build auf einem sauberen System prüfen. Ausgaben und Veröffentlichung separat freigeben lassen.

@@ -1,6 +1,6 @@
 # Projektstand · 21. Dezember 2026
 
-**Skyfront 0.3** ist unter Windows als Unreal-Editor-Build spielbar. Auf der Inselkarte kann der Naval E starten, frei rollen, Loopings fliegen und landen. Über das Start- und Pausenmenü lassen sich Wetter, Uhrzeit, Ton, Maus und Renderauflösung einstellen.
+**Skyfront 0.3** ist unter Windows als Unreal-Editor-Build spielbar. Auf der Inselkarte kann der Naval E starten, frei rollen, Loopings fliegen und landen. Über das Start- und Pausenmenü lassen sich Wetter, Uhrzeit, Ton, Maus, Ausgabemodus und 3D-Auflösung einstellen.
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
@@ -8,6 +8,7 @@
 
 | Stand | Ergebnis |
 | --- | --- |
+| 21.12. · Grafikeinstellungen | Win64-Build und zwei Menüdurchläufe mit je sieben Bildern bestanden. Wechsel von 1600 × 900 auf 1280 × 720 im Flug und nach der Pause bestätigt. Automatische Landung mit 2,54 m/s nach 1.832 m. Der Menütest lässt die persönlichen Einstellungen unangetastet. Laden nach einem Neustart und 200 % im Vollbild sind noch manuell zu prüfen. |
 | 21.12. · Wetter und UHD | Win64-Build, acht eigenständige C++-Tests und neun Bilder bei 3840 × 2160 mit 100 % Renderauflösung bestanden. Regenflug 32,8 FPS, seitlicher Cockpitblick 36,5 FPS im Renderthread über je 87 Intervalle. Automatische Landung bei ruhigem Wetter mit 2,54 m/s nach 1.832 m. Die manuelle Platzrunde mit Seitenwind und eine längere Leistungsmessung bleiben offen. |
 | 20.12. · Cockpit | Win64-Build und DX11-Grafiktest mit 25 Aufnahmen bei 1280 × 720 bestanden. Archiv `Builds/Visual/20261220-193609`. [Karte und Systemanzeigen](Documentation/Flughandbuch.md) im Bild geprüft. Simulierter rechter Brand mit 62 % Tankinhalt, 35 % Gesamtschub und 5,9° seitlichem Knüppelausschlag. Automatische Landung mit 2,54 m/s nach 1.832 m bestanden. |
 | 20.12. · Systeme | Sieben C++-Tests, Win64-Build und DX11-Kollisionstest bestanden. Nach zwei Treffern blieben rechts 2,67 m. [Triebwerksbrand](Documentation/EngineFire.png), Leck und Hydraulikschaden bei 35 % Restschub im Bild geprüft. Mit den Schäden aus dem Test aus 18 cm Höhe auf der Bahn aufgesetzt (2,85 m/s). Reparatur und normaler Landetest (2,54 m/s, 1.832 m) bestanden. Vollständiger einmotoriger Rückflug und Nahansicht der Stege offen. |

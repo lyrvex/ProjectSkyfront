@@ -21,7 +21,7 @@ cd ProjectSkyfront
 
 1. Installiere Unreal Engine 5.7.4, Visual Studio 2022 mit C++-Buildtools und das Windows SDK. Die Skripte erwarten Unreal unter `D:\GameDev\UnrealEngine\UE_5.7`.
 2. Führe im Projektordner in PowerShell `.\Tools\BuildEditor.ps1` aus. Wiederhole den Build nach Änderungen am C++-Code.
-3. Doppelklicke auf **Skyfront.cmd**. Das Fenster startet mit bis zu 1920 × 1080 Pixeln. Für UHD auf einem 4K-Monitor **Skyfront 4K.cmd** doppelklicken oder in PowerShell `.\Skyfront.cmd 4k` wählen und die Renderauflösung auf 100 % stellen. Für ein kleineres Fenster in PowerShell `.\Skyfront.cmd 720p` ausführen. Beim ersten Start kann der Aufbau der Shader einige Minuten dauern.
+3. Doppelklicke auf **Skyfront.cmd**. Beim ersten Start kann der Aufbau der Shader einige Minuten dauern. Wähle im Hauptmenü oder in der Pause **Einstellungen** für Fenstergröße, randloses Vollbild und die [3D-Auflösung](Documentation/Flughandbuch.md).
 
 ### macOS · noch in Erprobung
 

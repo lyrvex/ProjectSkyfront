@@ -67,7 +67,7 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         }
     }
     const bool Pause=Screen==Paused;
-    const int Count=OptionsOpen?6:WeatherOpen?4:Help?1:(Pause?6:5);
+    const int Count=OptionsOpen?7:WeatherOpen?4:Help?1:(Pause?6:5);
     int W=0,H=0;
     PC->GetViewportSize(W,H);
     float X=0,Y=0;
@@ -103,11 +103,16 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         return true;
     }
     if(OptionsOpen){
+        if(MenuFrame==451) Selection=5;
         const bool Pick=Click && Hover>=0;
-        if(Escape || (Selection==5 && (Accept || Pick))){
+        if(Escape || (Selection==6 && (Accept || Pick))){
             Settings(true);
             OptionsOpen=false;
             Selection=0;
+        }else if(Selection==5){
+            const int Step=int(Press(EKeys::Right) || Press(EKeys::D) || (Pick && Pointer>=330))
+                -int(Press(EKeys::Left) || Press(EKeys::A) || (Pick && Pointer<330) || MenuFrame==454);
+            Options[5]=Accept?(Options[5]+1)%DisplayModes.Num():FMath::Clamp(Options[5]+Step,0,MaxSetting(5));
         }else if(Selection<5){
             int Delta=int(Press(EKeys::Right) || Press(EKeys::D) || MenuFrame==450)
                 -int(Press(EKeys::Left) || Press(EKeys::A));
@@ -238,14 +243,20 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             float Y=Y0+OptionsTop+I*Row+26;
             bool On=I==J.Selection;
             if(On) UI.Fill(Left-5,Y-26,OptionsWidth+5,52,Alpha(Paper,.105),10);
-            UI.Label(Labels[I],Left+15,Y-5,17,Paper);
+            UI.Label(I==4?FString::Printf(TEXT("3D-Auflösung  %d × %d"),J.DisplayModes[J.Options[5]].X*J.Options[4]/100,J.DisplayModes[J.Options[5]].Y*J.Options[4]/100):FString(Labels[I]),Left+15,Y-5,17,Paper);
             const float Ratio=float(J.Options[I]-J.MinSetting(I))/(J.MaxSetting(I)-J.MinSetting(I));
             UI.Fill(Left+16,Y+14,235,3,Alpha(Paper,.24));
             UI.Fill(Left+16,Y+14,235*Ratio,3,On?Signal:Mist);
             UI.Label(FString::Printf(TEXT("%d %%"),J.Options[I]),Left+350,Y,18,On?Gold:Paper,true);
             for(int D:{-1,1}) UI.Label(D<0?TEXT("−"):TEXT("+"),Left+350+D*58,Y,24,On?Gold:Mist,true);
         }
-        RowButton(5,OptionsTop+5*Row,OptionsWidth,TEXT("Speichern und zurück"),5);
+        const FIntPoint Size=J.DisplayModes[J.Options[5]];
+        const float Y=Y0+OptionsTop+5*Row+26;
+        const bool On=J.Selection==5;
+        if(On) UI.Fill(Left-5,Y-26,OptionsWidth+5,52,Alpha(Paper,.105),10);
+        UI.Label(Size==J.DisplayModes.Last()?TEXT("Vollbild (randlos)"):TEXT("Fenster"),Left+15,Y,17,Paper);
+        UI.Label(FString::Printf(TEXT("‹   %d × %d   ›"),Size.X,Size.Y),Left+330,Y,17,On?Gold:Paper,true);
+        RowButton(6,OptionsTop+6*Row,OptionsWidth,TEXT("Speichern und zurück"),5);
     }else if(J.Help){
         const TCHAR* Keys[]={TEXT("W / S"),TEXT("MAUS"),TEXT("LEERTASTE"),TEXT("A / D"),TEXT("Q / E"),TEXT("SHIFT"),TEXT("C / RMB"),TEXT("G / B"),TEXT("R / ESC"),TEXT("NACH CRASH")};
         const TCHAR* Actions[]={TEXT("Schub erhöhen oder senken"),TEXT("Nicken und rollen"),TEXT("Steuerung zentrieren"),TEXT("Rollen"),TEXT("Seitenruder"),TEXT("Nachbrenner bei Vollgas"),TEXT("Cockpit / freier Blick"),TEXT("Fahrwerk / Bremse"),TEXT("Neustart / Pause"),TEXT("WASD bewegen, Q / E Höhe")};

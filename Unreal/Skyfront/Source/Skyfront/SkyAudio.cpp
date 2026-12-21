@@ -1,4 +1,6 @@
 #include "SkyJet.h"
+#include "Engine/Engine.h"
+#include "GameFramework/GameUserSettings.h"
 #include "SkySound.h"
 #include "Misc/CommandLine.h"
 #include "Sound/SoundWaveProcedural.h"
@@ -18,17 +20,33 @@ struct FSkyAudioState {
 void ASkyJet::Settings(bool Save)
 {
     const TCHAR* Section=TEXT("Skyfront.Options");
-    const TCHAR* Keys[]={TEXT("Master"),TEXT("Music"),TEXT("Effects"),TEXT("Mouse"),TEXT("ResolutionScale")};
+    const TCHAR* Keys[]={TEXT("Master"),TEXT("Music"),TEXT("Effects"),TEXT("Mouse"),TEXT("ResolutionScale"),TEXT("DisplayMode")};
     const bool Test=FParse::Param(FCommandLine::Get(),TEXT("SkyMenuTest"));
-    if(!Test){
-        for(int I=0;I<5;I++){
+    if(DisplayModes.IsEmpty()){
+        FIntPoint Desktop=GEngine->GetGameUserSettings()->GetDesktopResolution();
+        if(Desktop.X<=0 || Desktop.Y<=0) Desktop=FIntPoint(1920,1080);
+        for(int Height:{720,1080,1440,2160}){
+            const int Width=Height*16/9;
+            if(Width<Desktop.X && Height<Desktop.Y) DisplayModes.Emplace(Width,Height);
+        }
+        DisplayModes.Add(Desktop);
+    }
+    const bool Benchmark=ImpactTest || FParse::Param(FCommandLine::Get(),TEXT("SkyWeatherTest"));
+    if(!Test && !Benchmark){
+        for(int I=0;I<UE_ARRAY_COUNT(Keys);I++){
             if(Save) GConfig->SetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
             else GConfig->GetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
         }
         if(Save) GConfig->Flush(false,GGameUserSettingsIni);
     }
-    for(int I=0;I<5;I++) Options[I]=FMath::Clamp(Options[I],MinSetting(I),MaxSetting(I));
+    for(int I=0;I<UE_ARRAY_COUNT(Keys);I++) Options[I]=FMath::Clamp(Options[I],MinSetting(I),MaxSetting(I));
     Sensitivity=Options[3]*.01;
+    if(Benchmark) return;
+    if(!Test || Save){
+        const FIntPoint Size=DisplayModes[Options[5]];
+        const auto Mode=Size==DisplayModes.Last()?EWindowMode::WindowedFullscreen:EWindowMode::Windowed;
+        UGameUserSettings::RequestResolutionChange(Size.X,Size.Y,Mode,false);
+    }
     if(auto* CVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
         CVar->Set(float(Options[4]),ECVF_SetByCode);
 }

@@ -69,7 +69,7 @@ WeatherModel.h berechnet Uhrzeit, Sonnenstand, Niederschlag, Seitenversatz und B
 
 ## Menü und Ton
 
-`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
+`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die sechs Optionen einschließlich Ausgabemodus und Renderfaktor unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
 
 Der Audiothread erzeugt die Samples mit `SkySound.h` aus einer Kopie des Flugzustands. Der Startparameter `-NoSound` überspringt die Audioinitialisierung.
 
