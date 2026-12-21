@@ -67,7 +67,9 @@ Die Schwellen tragen die Nummern **36** in Startrichtung und **18** in Gegenrich
 
 ## Felder im Tal
 
-Südlich der drei Bahnen liegen Weizenfelder und Weiden. Hecken und Bäume markieren die Feldgrenzen. In Bodennähe siehst du die einzelnen Büschel. Bei größerem Abstand übernimmt die Bodentextur. Halte beim Tiefflug Abstand zu Baumkronen und Felsen.
+Auf beiden Seiten der Flugplätze liegen 59 Weizenfelder und 54 Weiden. Die 36 Gruppen sind bei jedem Flug an derselben Stelle und eignen sich als Orientierungspunkte. Hecken und Bäume markieren die Feldgrenzen. In Bodennähe siehst du die einzelnen Büschel. Bei größerem Abstand übernimmt die Bodentextur. Halte beim Tiefflug Abstand zu Baumkronen und Felsen.
+
+![Feldgruppen rund um die Basis](SkyfrontFeldgruppen.png)
 
 ![Tiefflug über Felder und Hecken](SkyfrontTalflug.png)
 

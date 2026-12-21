@@ -419,6 +419,18 @@ void ASkyJet::BeginPlay()
     Haze->SetStartDistance(20000.f);
     // The Blender meshes have a 16 m crown tip and a buried trunk base.
     auto* Needles=Surface(TEXT("Conifer"),Paint({.025f,.075f,.045f}));
+    struct FFarmPlot { double X,Y,C,S,W,H; int Wheat; };
+    static constexpr FFarmPlot Plots[]={
+#include "FarmPlots.inl"
+    };
+    auto InFarm=[](double X,double Y){
+        for(const auto& P:Plots){
+            const double DX=X-P.X,DY=Y-P.Y;
+            if(std::abs(DX)>165. || std::abs(DY)>165.) continue;
+            if(std::abs(DX*P.C+DY*P.S)<P.W+7. && std::abs(DY*P.C-DX*P.S)<P.H+7.) return true;
+        }
+        return false;
+    };
     TSet<FIntPoint> Occupied;
     for(int Species=0;Species<2;++Species){
         auto* TreeMesh=LoadObject<UStaticMesh>(nullptr,Species?
@@ -451,7 +463,7 @@ void ASkyJet::BeginPlay()
                 const double W=Aspect*R*std::sin(Angle)+.23*Radius*std::sin(.032*U+Axis);
                 const double X=GX+U*std::cos(Axis)-W*std::sin(Axis);
                 const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
-                if((Y<0 && Y>-315 && X>-3610 && X<6010) || SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
+                if(InFarm(X,Y) || SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
                 const double Z=SkyfrontSim::GroundAt(X,Y);
                 if(Z<-6 || Z>350) continue;
                 const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
@@ -1144,10 +1156,11 @@ void ASkyJet::Tick(float Dt)
                 {TEXT("Shed"),155.,88.,11.,-2.,32.},
                 {TEXT("Threshold"),-135.,-40.,53.,-17.,14.},
                 {TEXT("Market"),867.,-847.,42.,-32.,118.},
-                {TEXT("Harvest"),-210.,-221.,1.62,-9.,12.},
-                {TEXT("Hedge"),-21.,-205.,6.9,-12.,-46.},
+                {TEXT("Farmland"),1100.,-210.,4120.,-89.,90.},
+                {TEXT("Harvest"),1301.,-285.,1.62,-9.,-69.},
+                {TEXT("Hedge"),1269.,-265.,6.9,-12.,95.},
                 {TEXT("Outcrop"),95.,-518.,3.4,-8.,-23.},
-                {TEXT("ValleyPass"),-1780.,-210.,36.,-16.,-11.}
+                {TEXT("ValleyPass"),-1600.,-1480.,145.,-24.,13.}
             };
             const int Index=FMath::Clamp((Frame-1)/125,0,int(UE_ARRAY_COUNT(Survey))-1);
             const auto& Shot=Survey[Index];

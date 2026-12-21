@@ -43,27 +43,31 @@
             }
         }
     }
-    // Alternate wheat and pasture. Keep paired tractor lanes free of stalks.
-    for(int Plot=0;Plot<40;++Plot){
-        const double Start=-3600.+Plot*240.;
-        if(Plot%2==0){
-            for(int RowIndex=0;RowIndex<40;++RowIndex){
-                const double RowDepth=4.+RowIndex*3.88;
-                if(std::abs(std::fmod(RowDepth,21.)-10.5)<1.76) continue;
-                for(int Column=0;Column<60;++Column)
-                    Place(14,Start+4.+Column*3.91+Range(-.21,.21),-140.-RowDepth+Range(-.17,.17),Range(.88,1.08),Range(-.17,.17)+(Flora.FRand()<.5?PI:0.));
+    // Use the same rotated plot axes as the ground shader, including tractor lanes.
+    for(const auto& P:Plots){
+        const double Angle=std::atan2(P.S,P.C);
+        if(P.Wheat){
+            for(double CropDepth=4.;CropDepth<2.*P.H-3.;CropDepth+=3.88){
+                if(std::abs(std::fmod(CropDepth,21.)-10.5)<1.76) continue;
+                for(double U=4.-P.W;U<P.W-3.;U+=3.91){
+                    const double A=U+Range(-.21,.21),B=CropDepth-P.H+Range(-.17,.17);
+                    Place(14,P.X+A*P.C-B*P.S,P.Y+A*P.S+B*P.C,Range(.88,1.08),
+                        Angle+Range(-.17,.17)+(Flora.FRand()<.5?PI:0.));
+                }
             }
         }
-        for(int J=0;J<43;++J){
-            const double X=Start+Range(-1.3,1.3),Y=-141.-J*3.74;
+        if(Flora.FRand()<.28) continue;
+        const double Side=Flora.FRand()<.5?-1.:1.;
+        for(double Along=3.-P.H;Along<P.H-3.;Along+=3.74){
+            const double U=Side*(P.W+Range(-.65,.65));
+            const double X=P.X+U*P.C-Along*P.S,Y=P.Y+U*P.S+Along*P.C;
             if(Flora.FRand()<.81) Place(Flora.RandRange(5,7),X,Y,Range(.69,1.44),Range(0,6.28));
-            if(J%7==3 && Flora.FRand()<.66)
-                Place(Flora.RandRange(0,2),X,Y,Range(.58,1.08),Range(0,6.28));
+            if(Flora.FRand()<.077) Place(Flora.RandRange(0,2),X,Y,Range(.58,1.08),Range(0,6.28));
         }
     }
     auto Wild=[&](double X,double Y){
         const double RoadY=470.+98.*sin(.00125*X)+43.*sin(.0031*X);
-        return (Y>245 || Y< -315) && !SkyfrontSim::Developed(X,Y)
+        return (Y>245 || Y< -125) && !InFarm(X,Y) && !SkyfrontSim::Developed(X,Y)
             && std::abs(std::abs(Y)-RoadY)>12.;
     };
     for(int RoadSide=0;RoadSide<2;++RoadSide){

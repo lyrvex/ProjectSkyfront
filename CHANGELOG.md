@@ -2,6 +2,8 @@
 
 ## 21. Dezember 2026
 
+- Die gerade Feldreihe durch 36 verstreute Gruppen mit insgesamt 113 unterschiedlich großen und gedrehten Parzellen ersetzt. Das alte Feldraster aus der Grundfarbe der Wiesen entfernt.
+
 - Gemischte Waldränder, Büsche, Felsgruppen, bewegte Grashalme und 40 Acker- und Weideparzellen südlich der Bahnen ergänzt.
 
 - Stadtviertel mit geschlossenen Straßenfronten, Innenhöfen und Markt. Neue Blender-Modelle für Gebäude, Straßenmöbel, Autos, Bäume, Tower, Hangars und Landebahnen.

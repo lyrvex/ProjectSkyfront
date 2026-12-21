@@ -7,6 +7,48 @@ assets=ue.EditorAssetLibrary
 lib=ue.MaterialEditingLibrary
 tools=ue.AssetToolsHelpers.get_asset_tools()
 
+def farm_shader():
+    # Bound each cluster before testing rotated plots. No texture derivatives in branches.
+    layout=root/'Unreal/Skyfront/Source/Skyfront/FarmPlots.inl'
+    groups={}
+    for line in layout.read_text().splitlines():
+        if line.startswith('{'):
+            x,y,c,s,w,h,wheat=map(float,line[1:-2].split(','))
+            groups.setdefault((c,s),[]).append((x,y,w,h,wheat))
+    # Skip entire regions outside their bounds before evaluating individual groups.
+    def regions(items):
+        if len(items)==1:
+            return items[0][4]
+        x0=min(i[0] for i in items)
+        x1=max(i[1] for i in items)
+        y0=min(i[2] for i in items)
+        y1=max(i[3] for i in items)
+        axis=0 if x1-x0>y1-y0 else 2
+        items.sort(key=lambda i:i[axis]+i[axis+1])
+        mid=len(items)//2
+        return (f'[branch] if(p.x>{x0:.1f} && p.x<{x1:.1f} && p.y>{y0:.1f} && p.y<{y1:.1f}){{'
+                +regions(items[:mid])+regions(items[mid:])+'}')
+
+    boxes=[]
+    parcel=0
+    for (c,s),plots in groups.items():
+        code=[]
+        left=min(x-abs(c)*w-abs(s)*h for x,y,w,h,_ in plots)-2
+        right=max(x+abs(c)*w+abs(s)*h for x,y,w,h,_ in plots)+2
+        bottom=min(y-abs(s)*w-abs(c)*h for x,y,w,h,_ in plots)-2
+        top=max(y+abs(s)*w+abs(c)*h for x,y,w,h,_ in plots)+2
+        code.append(f'[branch] if(p.x>{left:.1f} && p.x<{right:.1f} && p.y>{bottom:.1f} && p.y<{top:.1f}){{')
+        for x,y,w,h,wheat in plots:
+            parcel+=1
+            code.append(f"""{{float2 dxy=p-float2({x},{y});
+float2 q=float2(dot(dxy,float2({c},{s})),dot(dxy,float2({-s},{c})));
+float edgeDist=min({w}-abs(q.x),{h}-abs(q.y));
+if(edgeDist>rim){{rim=edgeDist;cropDepth=q.y+{h};cereal={wheat};parcel={parcel}.;}}}}""")
+        code.append('}')
+        boxes.append((left,right,bottom,top,'\n'.join(code)))
+    assert parcel>0
+    return regions(boxes)
+
 def texture(name):
     path=folder+'/'+name
     if not assets.does_asset_exist(path):
@@ -84,6 +126,14 @@ pavements=('Hills','Runway','WetRunway','Apron')
 effects={'Precip','Impact','Vapour','Exhaust'}
 local={'Finish','Titanium','Carbon','Slate','Visor','Wreck'}
 
+def ground_code(stem):
+    terrain=stem=='Hills'
+    src=root/'Assets/Materials'
+    code=(src/'Noise.ush').read_text()+'\n'+(src/'Ground.ush').read_text()
+    code=code.replace('SF_TERRAIN',str(int(terrain))).replace('SF_CONCRETE',str(int(stem=='Apron')))
+    code=code.replace('SF_FARMS',farm_shader() if terrain else '')
+    return code
+
 def ground(stem,base):
     terrain=stem=='Hills'
     coords=node(ue.MaterialExpressionWorldPosition,-1040,1030)
@@ -97,9 +147,7 @@ def ground(stem,base):
                            texture=photos[label],sampler_type=ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
     inputs['Masks']=node(ue.MaterialExpressionTextureObject,-440,2350,texture=works,
                          sampler_type=ue.MaterialSamplerType.SAMPLERTYPE_MASKS)
-    src=root/'Assets/Materials'
-    code=(src/'Noise.ush').read_text()+'\n'+(src/'Ground.ush').read_text()
-    code=code.replace('SF_TERRAIN',str(int(terrain))).replace('SF_CONCRETE',str(int(stem=='Apron')))
+    code=ground_code(stem)
     color=shader(code,inputs,410)
     assert lib.connect_material_property(color,'',P.MP_BASE_COLOR)
     bump=node(ue.MaterialExpressionTextureObject,-510,2690,texture=photos['TurfBump' if terrain else 'PavingBump'],
@@ -165,7 +213,12 @@ return normalize(float3((fine.{ch}-float2(dx,dy))*{strength},1.));""",inputs,875
     ue.log('SFDETAIL saved '+stem)
 
 if not ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),'ImportOnly'):
-    materials=(*pavements,*profiles)
+    hills_only=ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),'HillsOnly')
+    if hills_only:
+        # Rebuild the base tint too, so no previous terrain pattern survives.
+        import runpy
+        runpy.run_path(str(Path(__file__).with_name('CreateSurfaces.py')))
+    materials=('Hills',) if hills_only else (*pavements,*profiles)
     for stem in materials:
         name='M_SF_'+stem
         if stem=='Finish' and not assets.does_asset_exist(folder+'/'+name):
