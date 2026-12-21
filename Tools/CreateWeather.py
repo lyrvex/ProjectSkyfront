@@ -60,4 +60,7 @@ code=(src/'Noise.ush').read_text()+'\n'+(src/'Runway.ush').read_text().replace('
 c=custom(m,code,dict(Pos=pos,Wetness=wet,Seconds=time),ue.CustomMaterialOutputType.CMOT_FLOAT4)
 output(m,c,ue.MaterialProperty.MP_BASE_COLOR)
 output(m,c,ue.MaterialProperty.MP_ROUGHNESS,True)
+# Match the dry apron and soil at the boundary. Water restores stronger highlights.
+spec=custom(m,'return lerp(.12,.5,saturate(Wetness));',dict(Wetness=wet),ue.CustomMaterialOutputType.CMOT_FLOAT1)
+assert lib.connect_material_property(spec,'',ue.MaterialProperty.MP_SPECULAR)
 save(m)

@@ -32,6 +32,14 @@ Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S di
 
 ![Die sechs Einstellungen im Spiel](Settings.png)
 
+## Boden und Straßen
+
+Die Texturen der Spielwelt bleiben bei jeder Bildschirmauflösung verfügbar. Unreal wählt die Detailstufe abhängig von Entfernung und Blickwinkel. An den Straßenrändern gehen Asphalt, Schotter und Bewuchs ineinander über. Die gelben Linien zeigen die Rollwege am Flugplatz.
+
+![Übergang von der Fahrbahn ins Gras](SkyfrontLandstrasse.png)
+
+![Abzweigung von der Startbahn zum Rollweg](SkyfrontAbzweig.png)
+
 ## Steuerung im Flug
 
 | Eingabe | Wirkung |

@@ -1,11 +1,12 @@
 param(
-    [ValidateSet(720,1080)][int]$Height=720,
+    [ValidateSet(720,1080,2160)][int]$Height=720,
     [switch]$Orbit,
+    [switch]$Ground,
     [switch]$Hud,
     [switch]$RollMovie,
     [switch]$BankMovie
 )
-$width=if($Height -eq 1080){1920}else{1280}
+$width=[int]($Height*16/9)
 $extra=if($Orbit){'-SkyOrbit'}else{''}
 $scenes=@('Runway','Coast','Gear','Flyby','Sea','Hangar','Canopy')
 if($Orbit){$scenes+='Orbit'}
@@ -22,12 +23,18 @@ if($BankMovie){
 if($Hud -and $Orbit){throw 'HUD und Orbit getrennt testen'}
 $mode=if($Hud){'-SkyHUDTest'}else{'-SkyVisual'}
 if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHUD','LookHUD','DiveLeft','DiveRight','BankEntry','BankPush','BankHold','BankRecover','OrbitHUD','LoopHUD','LevelHUD','VerticalHUD','GearHalf','GearUp','GearDown')}
+if($Ground){
+    if($Hud -or $Orbit){throw 'Bodentest einzeln ausführen.'}
+    $extra='-SkyGroundTest'
+    $scenes=@('Shoulder','Junction','Road','Verge','Airfield')
+}
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 ${env:UE-ZenDataPath}='D:\GameDev\Cache\Zen'
 ${env:UE-LocalDataCachePath}='D:\GameDev\Cache\DerivedData'
 $editor='D:\GameDev\UnrealEngine\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe'
 if(Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue){throw 'Unreal ist bereits aktiv. Kein paralleler Grafiktest.'}
+if($Ground){New-Item Builds/Ground -ItemType Directory -Force | Out-Null}
 $started=Get-Date
 $p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$width -ResY=$Height -ForceRes -ExecCmds=`"r.ScreenPercentage 100`" $extra -dx11 -NoSplash -NoSound -NoLiveCoding $mode -unattended" -PassThru -Wait -WindowStyle Hidden
 if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
@@ -38,8 +45,8 @@ $metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYNAVAL |degenerate 
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
 foreach($scene in $scenes){
-    $shot=Get-Item "Builds/$scene.png"
-    if($shot.LastWriteTime -lt $started -or !($metrics -match "SKYRENDER $scene ")){throw "Fehlende Aufnahme oder Messung $scene"}
+    $shot=if($Ground){Get-Item "Builds/Ground/$scene.png"}else{Get-Item "Builds/$scene.png"}
+    if($shot.LastWriteTime -lt $started -or (!$Ground -and !($metrics -match "SKYRENDER $scene "))){throw "Fehlende Aufnahme oder Messung $scene"}
     Copy-Item -LiteralPath $shot.FullName -Destination $dir
     $png=[IO.File]::ReadAllBytes($shot.FullName)
     $w=[Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($png,16))
@@ -48,7 +55,7 @@ foreach($scene in $scenes){
     if($w -ne $width -or $h -ne $Height){throw "Bildgröße $scene ${w}x${h} weicht vom Soll ab"}
 }
 if($metrics -match 'degenerate triangles|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used'){throw "Grafikfehler. Siehe $dir/Metrics.txt"}
-if(!$Hud -and !($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überflug fehlgeschlagen'}
+if(!$Ground -and !$Hud -and !($metrics -match 'SKYFLY airborne=1 .*boost=1.00')){throw 'Überflug fehlgeschlagen'}
 if($Orbit -and !($metrics -match 'SKYORBIT .* 60\.\d+ seconds')){throw 'Dauertest unvollständig'}
 if($Hud -and (!($metrics -match 'SKYHUD GroundHUD ground=1') -or !($metrics -match 'SKYHUD AirHUD ground=0 boost=1.00'))){throw 'HUD-Szenen nicht erreicht'}
 if($Hud -and !($metrics -match 'SKYHUD low_warning=1')){throw 'Höhenwarnung fehlt'}
