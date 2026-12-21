@@ -65,6 +65,14 @@ Die Schwellen tragen die Nummern **36** in Startrichtung und **18** in Gegenrich
 
 </details>
 
+## Felder im Tal
+
+Südlich der drei Bahnen liegen Weizenfelder und Weiden. Hecken und Bäume markieren die Feldgrenzen. In Bodennähe siehst du die einzelnen Büschel. Bei größerem Abstand übernimmt die Bodentextur. Halte beim Tiefflug Abstand zu Baumkronen und Felsen.
+
+![Tiefflug über Felder und Hecken](SkyfrontTalflug.png)
+
+![Weizen vor der Basis](SkyfrontWeizen.png)
+
 ## Boden und Straßen
 
 Die Texturen der Spielwelt bleiben bei jeder Bildschirmauflösung verfügbar. Unreal wählt die Detailstufe abhängig von Entfernung und Blickwinkel. An den Straßenrändern gehen Asphalt, Schotter und Bewuchs ineinander über. Die gelben Linien zeigen die Rollwege am Flugplatz.

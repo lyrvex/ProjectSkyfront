@@ -16,7 +16,7 @@
 namespace
 {
     // One writer on the render thread, window selected by the comparison camera.
-    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD"),TEXT("DiveLeft"),TEXT("DiveRight"),TEXT("BankEntry"),TEXT("BankPush"),TEXT("BankHold"),TEXT("BankRecover"),TEXT("Dawn"),TEXT("Sunset"),TEXT("Overcast"),TEXT("Fog"),TEXT("Rain"),TEXT("Storm"),TEXT("Night"),TEXT("FlyRain"),TEXT("SideRain")};
+    constexpr const TCHAR* SceneNames[]={TEXT("Idle"),TEXT("Runway"),TEXT("Coast"),TEXT("Gear"),TEXT("Flyby"),TEXT("Sea"),TEXT("Hangar"),TEXT("Canopy"),TEXT("Orbit"),TEXT("GroundHUD"),TEXT("AirHUD"),TEXT("LowHUD"),TEXT("GearHalf"),TEXT("GearUp"),TEXT("GearDown"),TEXT("TurnHUD"),TEXT("VerticalHUD"),TEXT("CockpitHUD"),TEXT("OrbitHUD"),TEXT("LoopHUD"),TEXT("LevelHUD"),TEXT("PanelHUD"),TEXT("LookHUD"),TEXT("DiveLeft"),TEXT("DiveRight"),TEXT("BankEntry"),TEXT("BankPush"),TEXT("BankHold"),TEXT("BankRecover"),TEXT("Dawn"),TEXT("Sunset"),TEXT("Overcast"),TEXT("Fog"),TEXT("Rain"),TEXT("Storm"),TEXT("Night"),TEXT("FlyRain"),TEXT("SideRain"),TEXT("Harvest"),TEXT("Hedge"),TEXT("Outcrop"),TEXT("ValleyPass")};
     std::atomic<int> VisualPass{0};
     void MeasureRenderFrames(){
         static int Active=0;
@@ -47,6 +47,7 @@ namespace
 }
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "GameFramework/PlayerInput.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -450,7 +451,7 @@ void ASkyJet::BeginPlay()
                 const double W=Aspect*R*std::sin(Angle)+.23*Radius*std::sin(.032*U+Axis);
                 const double X=GX+U*std::cos(Axis)-W*std::sin(Axis);
                 const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
-                if(SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
+                if((Y<0 && Y>-315 && X>-3610 && X<6010) || SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
                 const double Z=SkyfrontSim::GroundAt(X,Y);
                 if(Z<-6 || Z>350) continue;
                 const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
@@ -473,22 +474,10 @@ void ASkyJet::BeginPlay()
             }
         }
         UE_LOG(LogTemp,Display,TEXT("SKYFOREST %s instances %d"),*TreeMesh->GetName(),Instances.Num());
-        FRandomStream Gardens(1804+Species);
-        auto Plant=[&](double X,double Y,double M){
-            const double Z=SkyfrontSim::GroundAt(X,Y);
-            const double Scale=M/16.;
-            Instances.Emplace(FQuat(FVector::UpVector,Gardens.FRand()*PI),
-                FVector(X,Y,Z)*100,FVector(Scale));
-            RegisterObstacle({X,Y,Z+M*.49},{M*.105,M*.105,M*.49},EHitKind::Tree);
-        };
-        for(int ITree=0;ITree<340;ITree++){
-            const double X=-3500.+ITree*28.+Gardens.FRandRange(-5,5);
-            const double Y=(Species?-1.:1.)*(470.+98.*sin(.00125*X)+43.*sin(.0031*X)+Gardens.FRandRange(12,21));
-            if(!SkyfrontSim::Developed(X,Y) && Gardens.FRand()>.34) Plant(X,Y,Gardens.FRandRange(5,13));
-        }
         Forest->AddInstances(Instances,false,false,false);
         Forest->RegisterComponent();
     }
+    #include "Nature.inl"
     auto* Wall=Paint({.14f,.155f,.165f});
     auto* Apron=Surface(TEXT("Apron"),Wall);
     Box({380,138,-.06},{700,152,.12},Apron);
@@ -1154,13 +1143,23 @@ void ASkyJet::Tick(float Dt)
                 {TEXT("Control"),41.,81.,28.,-3.,45.},
                 {TEXT("Shed"),155.,88.,11.,-2.,32.},
                 {TEXT("Threshold"),-135.,-40.,53.,-17.,14.},
-                {TEXT("Market"),867.,847.*-1.,42.,-32.,118.}
+                {TEXT("Market"),867.,-847.,42.,-32.,118.},
+                {TEXT("Harvest"),-210.,-221.,1.62,-9.,12.},
+                {TEXT("Hedge"),-21.,-205.,6.9,-12.,-46.},
+                {TEXT("Outcrop"),95.,-518.,3.4,-8.,-23.},
+                {TEXT("ValleyPass"),-1780.,-210.,36.,-16.,-11.}
             };
             const int Index=FMath::Clamp((Frame-1)/125,0,int(UE_ARRAY_COUNT(Survey))-1);
             const auto& Shot=Survey[Index];
             const double Z=SkyfrontSim::GroundAt(Shot.X,Shot.Y)+Shot.Height;
             View->SetFieldOfView(71.f);
-            View->SetWorldLocationAndRotation(FVector(Shot.X,Shot.Y,Z)*100.,FRotator(Shot.Pitch,Shot.Yaw,0.));
+            const int SubFrame=Frame%125;
+            const int FirstNature=int(UE_ARRAY_COUNT(Survey))-4;
+            if(Index>=FirstNature && SubFrame==23)
+                VisualPass.store(int(UE_ARRAY_COUNT(SceneNames))-4+Index-FirstNature);
+            if(SubFrame==106) VisualPass.store(0);
+            const double Travel=Index==FirstNature+3?SubFrame*1.72:0.;
+            View->SetWorldLocationAndRotation(FVector(Shot.X+Travel,Shot.Y,Z)*100.,FRotator(Shot.Pitch,Shot.Yaw,0.));
             if(Frame%125==110)
                 FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/
                     TEXT("../../Builds/Ground")/(FString(Shot.Name)+TEXT(".png"))),false,false);

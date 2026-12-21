@@ -6,10 +6,13 @@
 
 Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Die 30 × 30 km große Karte enthält jetzt drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Außenanzeige führen zur nächstgelegenen Bahnmitte.
 
+Die Landschaft enthält jetzt Mischwald an den Waldrändern, 40 Weizen- und Weideparzellen, Hecken, bewegte Gräser und Felsgruppen.
+
 ## Zuletzt geprüfte Spielstände
 
 | Stand | Ergebnis |
 | --- | --- |
+| 21.12. · Natur im Tal | Win64-Build und 17 DX11-Ansichten bei 3840 × 2160 bestanden. GTX 1070 im kurzen Tiefflug 29,7 FPS. Übergang zum flachen Weizen noch sichtbar. Kollision und automatische Landung (2,54 m/s nach 1.832 m) vor letzter Licht-, Reichweiten- und Ausrichtungsänderung geprüft. |
 | 21.12. · Blender-Stadt und Flugplätze | Blender 5.2.3 erzeugte 32 Module. Win64-Build und 13 Ansichten bei 3840 × 2160 bestanden. Unreal meldet 348 Häuser in zwei Orten. Sechs Kollisionsproben, Schadensablauf und Neustart bestanden. Automatische Landung auf der Basis mit 2,54 m/s nach 1.832 m. Ein manueller Nachtflug und längere Leistungsmessungen stehen aus. |
 | 21.12. · Insel und Flugplätze | Win64-Build und neun 4K-Ansichten erfolgreich. Unreal meldet drei Plätze, zwei Orte, 120 Wohnhäuser und 54.538 Bäume. Flight02 simulierte sechs Endanflüge ab 3 m Höhe und 80 m/s aus beiden Richtungen mit 2,05 m/s beim Aufsetzen und Stillstand nach 711,7 m. Automatische Unreal-Landung auf der Basis mit 2,54 m/s nach 1.832 m. Manuelle Landungen an den Nebenplätzen bleiben offen. |
 | 21.12. · 4K-Oberflächen | Win64-Build und Prüfung der 20 Materialausgänge bestanden. Flight02 prüft fünf Längsschnitte am Flugplatz. Automatische Landung mit 2,54 m/s nach 1.832 m. Sieben Außenansichten vor der letzten Farbkorrektur, abschließend fünf Bodenansichten und neun Wetterszenen bei 3840 × 2160. Im Renderthread über je 87 Intervalle 38,6 FPS bei Regen am Boden, 35,0 im Gewitter und 29,8 beim Regenflug. Keine Langzeitmessung. |

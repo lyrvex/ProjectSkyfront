@@ -58,6 +58,12 @@ Archipelago.h definiert drei parallele Bahnen, zwei Orte und die Geländeanpassu
 
 Neue Modelle immer in Blender erstellen. Die bearbeitbare Sammlung liegt unter Blender/Environment/District.blend. Für eine vollständige Neuerzeugung aus dem Skript zuerst manuelle Änderungen an der Sammlung sichern. Im Projektordner mit `C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/district.py` die Sammlung und 32 FBX-Dateien exportieren. Bei geschlossenem Unreal mit `.\Tools\CreateDistrict.ps1 -RefreshDistrict` reimportieren. UV0 dient den Tangenten, UV1 bis UV4 tragen lineare RGB-Werte und den Oberflächentyp. Das Material M_District verwendet die eigene 4K-Maske T_SF_Works4K. Der Bodentest erfasst auch Tower, Hangar, Schwelle und Markt.
 
+### Vegetation und Felder
+
+[meshkit.py](Blender/Scripts/meshkit.py) stellt die gemeinsamen Blender-Funktionen für Stadt und Natur bereit. Bei geschlossenem Unreal mit `C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/nature.py` die Naturbibliothek und FBX-Dateien erzeugen. Das Skript überschreibt Nature.blend, daher manuelle Änderungen vorher sichern. `.\Tools\CreateDistrict.ps1 -Nature -RefreshDistrict` erzeugt M_Nature und importiert die 15 Modelle neu.
+
+Nature.inl verteilt hierarchisch instanzierte Modelle mit festen Zufallswerten. Bäume und Felsen haben vereinfachte Trefferbereiche. Gras, Getreide und Büsche sind weich und lösen keine Treffer aus. Die 4K-Maske aus Tools/BakeStems.py erzeugt mit Pillow die feinen Halme, Helligkeitsunterschiede und Ähren auf gekreuzten Blender-Flächen. Die vierte zusätzliche UV-Ebene trägt die Biegung für eine zeitabhängige Windbewegung. Die maximale Sichtweite beträgt 88 m für Gras und 123 m für Weizen. In größerer Entfernung stellt Ground.ush die 40 Felder dar. Beide Dateien verwenden einen Start bei X = −3600 m und 240 × 160 m je Parzelle.
+
 ## Gelände und Materialien
 
 `Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.

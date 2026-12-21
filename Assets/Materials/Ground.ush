@@ -64,6 +64,22 @@ float3 mountains=BaseTint.rgb*(.42+4.4*dot(crags,float3(.3,.57,.13)));
 float3 ground=lerp(meadow,mountains,rockFace);
 ground=lerp(ground,BaseTint.rgb,smoothstep(580.,985.,Pos.z*.01));
 ground=lerp(BaseTint.rgb*(1.+.27*aggregate.g),ground,smoothstep(-20.,-13.,Pos.z*.01));
+// Crop strips match the windblown wheat and shelter belts in Nature.inl.
+float2 farm=float2(p.x+3600.,-p.y-140.);
+float parcel=floor(farm.x/240.);
+float within=frac(farm.x/240.)*240.;
+float rim=min(min(within,240.-within),min(farm.y,160.-farm.y));
+float cover=smoothstep(.15,3.8+px,rim+scatter)*step(0.,parcel)*step(parcel,39.);
+float cereal=1.-step(.5,frac(parcel*.5));
+float seedPlot=s.rand2(float2(parcel,17.));
+float laneSpacing=abs(frac(farm.y/21.)-.5)*21.;
+float tram=1.-smoothstep(.1,.32+px,abs(laneSpacing-.94));
+float furrows=.91+.065*cos(farm.y*19.63)*saturate(.31/px)-tram*.25*saturate(1.7/px);
+float3 arable=lerp(lerp(float3(.047,.094,.023),float3(.114,.162,.042),seedPlot),
+                   lerp(float3(.249,.172,.037),float3(.356,.247,.067),seedPlot),cereal);
+float3 cropTint=arable*furrows*(.83+.24*shade+.29*mottling.x+.13*aggregate.g);
+ground=lerp(ground,cropTint,cover*.88);
+ground*=1.-.29*cover*(1.-smoothstep(3.,7.,rim));
 // Country roads have a worn crown, broken edges, a gravel shoulder and a grassy bank.
 float center=470.+98.*sin(.00125*p.x)+43.*sin(.0031*p.x);
 float offset=abs(abs(p.y)-center);
