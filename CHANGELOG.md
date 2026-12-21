@@ -2,6 +2,8 @@
 
 ## 21. Dezember 2026
 
+- Stadtviertel mit geschlossenen Straßenfronten, Innenhöfen und Markt. Neue Blender-Modelle für Gebäude, Straßenmöbel, Autos, Bäume, Tower, Hangars und Landebahnen.
+
 - Zwei zusätzliche Flugplätze, zwei Orte, Zufahrten und Baumreihen auf der Insel. Die Cockpitkarte zeigt drei Bahnen. Die Flugführung markiert die nächste Bahnmitte.
 
 - Neue 4K-Fototexturen für Asphalt, Gras, Erde und Fels. Die Randstreifen der Landstraßen, Rollwege und Startbahn gehen über Schotter und Erde in die Wiesen über.

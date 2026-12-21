@@ -46,9 +46,24 @@ Die Namen OST und WEST bezeichnen die Lage entlang der Kartenachse. Die Kursanze
 
 Die beiden Orte liegen auf verschiedenen Seiten der Basis. Von der Hauptbahn aus erkennst du die Dächer, Straßen und Baumreihen am besten bei einem seitlichen Überflug. Wohnhäuser, Türme und Hangars sind Hindernisse. Rollwege und Vorfelder sind weiterhin keine zulässigen Landeflächen.
 
-![Flugplatz Ost mit Vorfeld und Tower](SkyfrontOst.png)
+Die Schwellen tragen die Nummern **36** in Startrichtung und **18** in Gegenrichtung. An der Basis stehen sechs gewölbte Hangars und ein Tower mit umlaufender Galerie. Bei einem Überflug der beiden Orte kannst du dich an den Uhrtürmen der Markthallen orientieren.
 
-![Überflug des südlichen Orts](SkyfrontOrt.png)
+![Anflug auf Bahn 36 mit Hangars und Tower](SkyfrontBahn36.png)
+
+![Häuserzeilen und Innenhöfe im Nordviertel](SkyfrontNord.png)
+
+![Kontrollturm der Basis](SkyfrontTower.png)
+
+![Hangars am Vorfeld](SkyfrontHallen.png)
+
+<details>
+<summary>Frühere Vergleichsbilder vor dem Blender-Umbau</summary>
+
+![Früherer Flugplatz Ost](SkyfrontOst.png)
+
+![Früherer südlicher Ort](SkyfrontOrt.png)
+
+</details>
 
 ## Boden und Straßen
 

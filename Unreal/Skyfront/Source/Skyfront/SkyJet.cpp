@@ -341,7 +341,6 @@ void ASkyJet::BeginPlay()
     auto* White=Surface(TEXT("Stripe"),Paint({.39f,.39f,.37f}));
     auto* Road=Paint({.055f,.065f,.08f});
 
-    auto* Orange=Paint({.95f,.25f,.025f});
     auto* Land=NewObject<UProceduralMeshComponent>(Field);
     Land->SetupAttachment(Root);
     Land->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -482,16 +481,6 @@ void ASkyJet::BeginPlay()
                 FVector(X,Y,Z)*100,FVector(Scale));
             RegisterObstacle({X,Y,Z+M*.49},{M*.105,M*.105,M*.49},EHitKind::Tree);
         };
-        for(auto Town:SkyfrontSim::Towns){
-            for(int A=-2;A<2;++A) for(int B=-2;B<2;++B){
-                const double X=Town.X+96.*A+48,Y=Town.Y+96.*B+48;
-                for(int T=-3;T<=3;++T){
-                    if(Gardens.FRand()<.22) continue;
-                    Plant(X+T*11.+Gardens.FRandRange(-2,2),Y+(Species?1.:-1.)*(A==-1 && B==0?25.:6.)+
-                        Gardens.FRandRange(-2,2),Gardens.FRandRange(6,14));
-                }
-            }
-        }
         for(int ITree=0;ITree<340;ITree++){
             const double X=-3500.+ITree*28.+Gardens.FRandRange(-5,5);
             const double Y=(Species?-1.:1.)*(470.+98.*sin(.00125*X)+43.*sin(.0031*X)+Gardens.FRandRange(12,21));
@@ -509,7 +498,7 @@ void ASkyJet::BeginPlay()
     Box({2330,47.5,-.06},{24,35,.12},Apron);
 
     WetSurface=UMaterialInstanceDynamic::Create(Surface(TEXT("WetRunway"),Surface(TEXT("Runway"),Road)),this);
-    Box({1200,0,-.05},{2500,60,.1},WetSurface);
+
     WeatherFX=NewObject<UProceduralMeshComponent>(Field);
     WeatherFX->SetupAttachment(Root);
     WeatherFX->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -517,283 +506,7 @@ void ASkyJet::BeginPlay()
     WeatherFX->SetTranslucentSortPriority(2);
     WeatherFX->SetMaterial(0,Surface(TEXT("Precip"),Base));
     WeatherFX->RegisterComponent();
-    for(int X=35;X<2390;X+=55) Box({double(X),0,.015},{25,.7,.03},White);
-    for(double Side:{-1.,1.}){
-        for(int K=0;K<6;K++)
-            for(double X:{-25.,2425.}) Box({X,Side*(3+K*4),.02},{32,2,.04},White);
-    }
-    auto* Lamp=Surface(TEXT("Lamp"),White);
-    auto* Siding=Surface(TEXT("Cladding"),Wall);
-    auto* Doors=Surface(TEXT("Shutter"),Road);
-    auto Batch=[&](UMaterialInterface* Material){
-        auto* Mesh=NewObject<UInstancedStaticMeshComponent>(Field);
-        Mesh->SetupAttachment(Root);
-        Mesh->SetStaticMesh(Cube);
-        Mesh->SetMaterial(0,Material);
-        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Mesh->RegisterComponent();
-        return Mesh;
-    };
-    auto* Fixtures=Batch(Lamp);
-    auto* Trim=Batch(Road);
-    auto* Safety=Batch(Orange);
-    auto* Signs=Batch(White);
-    auto Detail=[](UInstancedStaticMeshComponent* Mesh,FVector Pos,FVector Scale){
-        Mesh->AddInstance(FTransform(FQuat::Identity,Pos*100,Scale));
-    };
-    Fixtures->SetCastShadow(false);
-    // Recessed centreline lights and transverse bars at both thresholds.
-    for(int K=1;K<100;++K) Detail(Fixtures,{-50.+K*25.,0.,.13},{.57,.32,.16});
-    for(double X:{-46.,2446.})
-        for(int J=-9;J<=9;++J) Detail(Fixtures,{X,J*3.,.12},{.46,.46,.18});
-    for(double Side:{-1.,1.}){
-        for(int K=0;K<=50;++K){
-            const double X=-50.+K*50.;
-            if(Side>0 && (X==50 || X==650 || X==2350 || X==2300)) continue;
-            Detail(Trim,{X,Side*30.7,.015},{.56,.44,.33});
-            Detail(Fixtures,{X,Side*30.7,.30},{.64,.52,.38});
-        }
-    }
-    auto* Gables=NewObject<UProceduralMeshComponent>(Field);
-    Gables->SetupAttachment(Root);
-    Gables->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Gables->RegisterComponent();
-    V.Reset(); N.Reset(); I.Reset();
-    for(int K=0;K<6;K++){
-        const double X=200.+K*90;
-        RegisterObstacle({X,160,7},{30,22.7,7},EHitKind::Hangar);
-        for(int Strip=-5;Strip<=5;Strip++){
-            const double Roof=17.5-std::abs(Strip)*.575;
-            RegisterObstacle({X+Strip*5.6,160,(14.+Roof)*.5},{2.8,23.5,(Roof-14.)*.5},EHitKind::Hangar);
-        }
-        Box({X,160,7},{60,45,14},Siding);
-        for(double Side:{-1.,1.}){
-            const double Y=160+Side*22.5;
-            const int A=V.Num();
-            V.Emplace((X-30)*100,Y*100,1400);
-            V.Emplace(X*100,Y*100,1715);
-            V.Emplace((X+30)*100,Y*100,1400);
-            for(int J=0;J<3;J++) N.Emplace(0,Side,0);
-            if(Side<0) I.Append({A,A+1,A+2});
-            else I.Append({A,A+2,A+1});
-            Box({X+Side*15.25,160,15.71},{30.8,47,.37},Road)->SetRelativeRotation(FRotator(-Side*6,0,0));
-            Detail(Trim,{X+Side*30.48,160,14.04},{.39,47,.42});
-            Detail(Trim,{X+Side*29.66,137.25,7},{.24,.32,14});
-            Detail(Trim,{X+Side*24.38,137.08,6},{.66,.86,12});
-            Detail(Safety,{X+Side*24.38,136.59,1.42},{.64,.18,2.8});
-            for(double Z:{.66,1.47,2.28}) Detail(Trim,{X+Side*24.38,136.45,Z},{.65,.14,.29});
-            // Personnel doors and bollards.
-            Detail(Trim,{X+Side*27,137.36,1.34},{1.68,.37,2.68});
-            Detail(Safety,{X+Side*27,137.11,1.12},{.76,.17,.12});
-            Detail(Fixtures,{X+Side*27,137.07,2.98},{.94,.34,.11});
-            for(double Offset:{-1.3,1.3}) Detail(Safety,{X+Side*27+Offset,135.8,.59},{.22,.22,1.18});
-            for(int J=0;J<8;++J)
-                Detail(Trim,{X+Side*30.08,139.+J*6,6.98},{.28,.25,13.96});
-        }
-        Box({X,137.4,5.9},{48,.4,11.8},Doors);
-        Detail(Trim,{X,136.76,11.96},{49.6,1.66,.49});
-        Detail(Safety,{X,135.87,11.89},{49.6,.15,.19});
-        for(int Rib=-3;Rib<=3;Rib++){
-            Detail(Trim,{X+Rib*6,137.09,5.83},{.14,.28,11.66});
-            if(Rib%2==0) Detail(Fixtures,{X+Rib*6,136.34,11.63},{2.5,.52,.16});
-        }
-        // Bay numbers 1 to 6, viewed from the apron looking north.
-        constexpr int Digits[]={6,91,79,102,109,125};
-        Detail(Trim,{X,137.29,14.35},{4.25,.42,3.54});
-        for(int J=0;J<7;J++){
-            if(!(Digits[K]&(1<<J))) continue;
-            constexpr double DX[]={0,-.7,-.7,0,.7,.7,0},DZ[]={1.32,.66,-.66,-1.32,-.66,.66,0};
-            const bool Horizontal=J%3==0;
-            Detail(Signs,{X+DX[J],137.01,14.35+DZ[J]},Horizontal?FVector(1.58,.18,.27):FVector(.27,.18,1.22));
-        }
-    }
-    Gables->CreateMeshSection(0,V,I,N,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
-    Gables->SetMaterial(0,Siding);
-    RegisterObstacle({100,140,15},{5,5,15},EHitKind::Tower);
-    RegisterObstacle({100,140,31},{9.5,9.5,3.5},EHitKind::Tower);
-    RegisterObstacle({100,140,39},{.3,.3,5.6},EHitKind::Tower);
-    Box({100,140,15},{10,10,30},Road);
-    Box({100,140,28},{19,19,1},Wall);
-    Box({100,140,31},{16,16,5},Paint({.012f,.048f,.07f}));
-    Box({100,140,34},{18,18,1},Wall);
-    Box({100,140,39},{.45,.45,10},White);
-    Box({100,140,44},{.6,.6,1.2},Orange);
-    for(double Side:{-1.,1.}){
-        for(int Bar=0;Bar<=4;Bar++){
-            Box({100+Side*8.,132.+4.*Bar,31},{.24,.24,5},Wall);
-            Box({92.+4.*Bar,140+Side*8.,31},{.24,.24,5},Wall);
-        }
-        for(double Mark:{265.,2135.})
-            Box({Mark,Side*11.5,.025},{41,5,.04},White);
-        for(double Mark:{115.,415.,565.,1835.,1985.,2285.})
-            for(double Offset:{-1.1,1.1})
-                Box({Mark,Side*11.5+Offset,.025},{20,1.2,.04},White);
-    }
-    // The small fields share the main runway's dynamic rain material.
-    auto* Windows=Batch(Paint({.018f,.051f,.068f}));
-    auto* Stucco=Batch(Paint({.49f,.42f,.31f}));
-    auto* Lime=Batch(Paint({.66f,.66f,.57f}));
-    auto* Clay=Batch(Paint({.27f,.071f,.034f}));
-    auto* Zinc=Batch(Paint({.075f,.103f,.125f}));
-    auto* Brick=Batch(Paint({.32f,.14f,.085f}));
-    for(auto* Parts:{Windows,Stucco,Lime,Clay,Zinc,Brick})
-        Parts->SetCullDistances(360000,470000);
-    for(auto Air:SkyfrontSim::Fields){
-        const double C=Air.Centre;
-        if(C==1200.) continue;
-        Box({C,0,-.05},{Air.HalfLength*2,60,.1},WetSurface);
-        Box({C,106,-.06},{350,92,.12},Apron);
-        Box({C,45,-.06},{28,30,.12},Apron);
-        for(int J=-14;J<=14;J++) Detail(Signs,{C+J*55.,0,.017},{24,.84,.025});
-        for(double Side:{-1.,1.}){
-            for(int J=-29;J<=29;J++)
-                if(Side<0 || J!=0) Detail(Fixtures,{C+J*30.,Side*30.4,.17},{.57,.48,.32});
-            for(int J=-5;J<=5;J++)
-                Detail(Fixtures,{C+Side*897.,J*4.8,.12},{.68,.76,.22});
-            for(int J=-4;J<=4;J++)
-                if(J) Detail(Signs,{C+Side*864.,J*5.,.021},{34,2.,.032});
-            for(double Y:{-11.,11.}) Detail(Signs,{C+Side*658.,Y,.021},{36,4.2,.032});
-            for(double X:{C+Side*63.,C+Side*132.}){
-                Box({X,121,5.5},{50,32,11},Siding);
-                Box({X,104.8,4.6},{41,.45,9.2},Doors);
-                Detail(Zinc,{X,121,11.31},{52,34,.69});
-                Detail(Windows,{X,104.45,7.3},{40,.22,1.05});
-                for(double D:{-1.,1.}) Detail(Safety,{X+D*21,104.4,1.6},{.43,.45,3.2});
-                RegisterObstacle({X,121,5.85},{26,17,5.85},EHitKind::Hangar);
-            }
-        }
-        const double TX=C+(C<0?-23.:23.);
-        Detail(Lime,{TX,137,9},{7,7,18});
-        Detail(Windows,{TX,137,19},{11,11,3.7});
-        Detail(Zinc,{TX,137,21},{12,12,.55});
-        Detail(Fixtures,{TX,137,21.6},{.68,.68,.78});
-        RegisterObstacle({TX,137,9},{3.5,3.5,9},EHitKind::Tower);
-        RegisterObstacle({TX,137,19.5},{6,6,2.5},EHitKind::Tower);
-    }
-
-    // Four lots inside each street block with varied heights, roofs and gardens.
-    FRandomStream Lots(77219);
-    auto* Pavers=Batch(Paint({.24f,.228f,.20f}));
-    auto* Hedge=Batch(Paint({.041f,.097f,.027f}));
-    auto* CarBlue=Batch(Paint({.024f,.115f,.205f}));
-    auto* CarRed=Batch(Paint({.32f,.026f,.018f}));
-    for(auto* Parts:{Pavers,Hedge,CarBlue,CarRed}) Parts->SetCullDistances(175000,260000);
-    auto Parked=[&](double X,double Y,int Model){
-        auto* Lacquer=Model==0?CarBlue:Model==1?CarRed:Model==2?Lime:Zinc;
-        Detail(Lacquer,{X,Y,.61},{1.82,4.35,.76});
-        Detail(Windows,{X,Y+.28,1.14},{1.68,2.52,.62});
-        Detail(Lacquer,{X,Y+.28,1.48},{1.68,2.52,.1});
-        for(double Side:{-1.,1.}) for(double End:{-1.,1.})
-            Detail(Trim,{X+.86*Side,Y+1.41*End,.3},{.24,.69,.62});
-        RegisterObstacle({X,Y,.76},{.95,2.18,.77},EHitKind::Building);
-    };
-    FRandomStream Streets(710);
-    int Homes=0;
-    for(auto Town:SkyfrontSim::Towns){
-        for(int A=-2;A<2;++A) for(int B=-2;B<2;++B){
-            const double CX=Town.X+96.*A+48,CY=Town.Y+96.*B+48;
-            // A narrow sidewalk and kerb around the grass of each 96 m block.
-            for(double EdgeSide:{-1.,1.}){
-                Detail(Pavers,{CX,CY+EdgeSide*43.8,.034},{89.6,2.,.09});
-                Detail(Pavers,{CX+EdgeSide*43.8,CY,.034},{2.,85.6,.09});
-                for(double Corner:{-1.,1.}){
-                    const double PostX=CX+Corner*39.,PostY=CY+EdgeSide*43.;
-                    Detail(Trim,{PostX,PostY,2.6},{.13,.13,5.2});
-                    Detail(Zinc,{PostX,PostY,5.24},{.53,.61,.14});
-                    Detail(Fixtures,{PostX,PostY,5.14},{.34,.4,.08});
-                }
-            }
-            const bool Centre=A>=-1 && A<=0 && B>=-1 && B<=0;
-            if(A==-1 && B==0){
-                // Community hall and paved square. Northern village has a market canopy.
-                Detail(Pavers,{CX,CY,.01},{63,42,.04});
-                Detail(Pavers,{CX,CY-32,.01},{6,23,.04});
-                for(double Face:{-1.,1.}){
-                    for(int J=-3;J<=3;J++){
-                        Detail(Windows,{CX+J*4.8,CY+Face*9.54,6.6},{3.56,.18,6.2});
-                        Detail(Lime,{CX+J*4.8,CY+Face*9.7,3.46},{3.95,.49,.24});
-                    }
-                    Detail(Windows,{CX,CY+Face*9.74,2.1},{4.2,.23,4.2});
-                    Detail(Clay,{CX,CY+Face*11.,4.36},{6.,3.2,.31});
-                    Detail(Windows,{CX+Face*18.6,CY,6.3},{.26,14.4,6.7});
-                    for(int Car=0;Car<4;Car++) Parked(CX+Face*26.,CY+Car*5.-9.,Car);
-                }
-                if(Town.Y>0) for(int Stall=-2;Stall<=2;Stall++){
-                    const double StallX=CX+Stall*8.;
-                    Detail(Stall%2==0?Clay:Lime,{StallX,CY+16.,3.1},{7.,6.,.32});
-                    for(double Side:{-1.,1.})
-                        Detail(Trim,{StallX+Side*3.,CY+16.,1.51},{.18,.18,3.12});
-                    Detail(Stucco,{StallX,CY+15.,.62},{6.,1.4,1.3});
-                }
-                Detail(Stucco,{CX,CY,6.},{37.,19.,12.});
-                Detail(Zinc,{CX,CY,12.3},{39.,21.,.7});
-                Detail(Brick,{CX+13,CY,18},{9,9,16});
-                Detail(Windows,{CX+13,CY,25.},{10.,10.,3.});
-                Detail(Clay,{CX+13,CY,27.},{11.,11.,1.2});
-                RegisterObstacle({CX,CY,6.35},{19.5,10.5,6.35},EHitKind::Building);
-                RegisterObstacle({CX+13,CY,19.8},{5.5,5.5,7.9},EHitKind::Building);
-                continue;
-            }
-            for(double U:{-1.,1.}) for(double D:{-1.,1.}){
-                const double X=CX+U*22.+Lots.FRandRange(-4,4);
-                const double Y=CY+D*28.+Lots.FRandRange(-3,3);
-                const double W=Lots.FRandRange(13,22),L=Lots.FRandRange(10,15);
-                const int Floors=Centre?Lots.RandRange(3,5):Lots.RandRange(1,2);
-                const double H=3.1*Floors+.42;
-                auto* Facade=Lots.FRand()<.24?Brick:Lots.FRand()<.5?Stucco:Lime;
-                auto* Tiles=Lots.FRand()<(Town.Y<0?.69:.29)?Clay:Zinc;
-                const double Reach=43.-std::abs(Y-CY)-L*.5;
-                const double DriveX=X+U*(W*.5+2.7);
-                Detail(Pavers,{X,Y+D*(L+Reach)*.5,.015},{1.85,Reach+.6,.055});
-                Detail(Pavers,{DriveX,CY+D*34.,.016},{4.6,18.3,.058});
-                if(Streets.FRand()<.73) Parked(DriveX,CY+D*33.,Streets.RandRange(0,3));
-                if(!Centre){
-                    Detail(Hedge,{CX+U*40.7,CY+D*25.,.61},{1.1,31.,1.27});
-                    Detail(Hedge,{X-U*W*.27,CY+D*40.6,.57},{W*.39,1.,1.18});
-                    Detail(Stucco,{X,Y+D*(L*.5+.7),.15},{3.6,1.42,.3});
-                    Detail(Tiles,{X,Y+D*(L*.5+.83),2.72},{3.9,1.88,.18});
-                }else{
-                    Detail(Zinc,{X,Y+D*(L*.5+1.),2.84},{6.,2.1,.24});
-                    for(int Level=1;Level<Floors;++Level){
-                        Detail(Pavers,{X,Y+D*(L*.5+.7),Level*3.1+.44},{W*.56,1.5,.22});
-                        Detail(Zinc,{X,Y+D*(L*.5+1.4),Level*3.1+.92},{W*.56,.13,.86});
-                    }
-                }
-                Detail(Facade,{X,Y,H*.5},{W,L,H});
-                Detail(Trim,{X,Y,.25},{W+.26,L+.26,.52});
-                for(double Face:{-1.,1.}){
-                    const double Front=Y+Face*(L*.5+.09);
-                    for(int Floor=0;Floor<Floors;++Floor){
-                        for(int Pane=-2;Pane<=2;++Pane){
-                            if(!Floor && !Pane) continue;
-                            Detail(Windows,{X+Pane*W*.183,Front,Floor*3.1+1.94},{W*.104,.24,1.39});
-                        }
-                        Detail(Windows,{X+Face*(W*.5+.06),Y,Floor*3.1+1.94},{.19,L*.52,1.4});
-                    }
-                    Detail(Trim,{X,Front,1.2},{1.6,.25,2.41});
-                }
-                if(Centre){
-                    Detail(Zinc,{X,Y,H+.2},{W+.8,L+.8,.46});
-                    Detail(Stucco,{X-2,Y,H+.92},{3,2,1.12});
-                }else{
-                    const double Rise=(L+.94)*.5*.404;
-                    for(double Face:{-1.,1.}){
-                        const FRotator Tilt(0,0,Face*22.);
-                        Tiles->AddInstance(FTransform(Tilt,FVector(X,Y+Face*(L+.94)*.25,H+Rise*.5)*100,
-                            FVector(W+1,(L+.94)*.54,.35)));
-                    }
-                    Detail(Tiles,{X,Y,H+Rise},{W+1,.49,.39});
-                    Detail(Brick,{X+W*.27,Y+.8,H+Rise*.56},{.88,.86,Rise+1.6});
-                    // Fill the gable ends under the sloped roof.
-                    for(int G=0;G<6;G++)
-                        Detail(Facade,{X,Y,H+Rise*(G+.5)/6.},{W,L*(1.-(G+.5)/6.),Rise/6.});
-                }
-                RegisterObstacle({X,Y,(H+2.)*.5},{W*.5+.5,L*.5+.5,(H+2.)*.5},EHitKind::Building);
-                ++Homes;
-            }
-        }
-    }
-    UE_LOG(LogTemp,Display,TEXT("SKYISLAND fields=3 villages=2 homes=%d"),Homes);
+    #include "District.inl"
     SetActorLocation({0,0,160});
     if(!FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
        !FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")) &&
@@ -1437,7 +1150,11 @@ void ASkyJet::Tick(float Dt)
                 {TEXT("WestField"),-3680.,-80.,106.,-15.,14.},
                 {TEXT("EastField"),5370.,-92.,98.,-20.,143.},
                 {TEXT("SouthTown"),655.,-1105.,104.,-22.,42.},
-                {TEXT("NorthTown"),2233.,1020.,38.,-17.,-138.}
+                {TEXT("NorthTown"),2233.,1020.,64.,-24.,-138.},
+                {TEXT("Control"),41.,81.,28.,-3.,45.},
+                {TEXT("Shed"),155.,88.,11.,-2.,32.},
+                {TEXT("Threshold"),-135.,-40.,53.,-17.,14.},
+                {TEXT("Market"),867.,847.*-1.,42.,-32.,118.}
             };
             const int Index=FMath::Clamp((Frame-1)/125,0,int(UE_ARRAY_COUNT(Survey))-1);
             const auto& Shot=Survey[Index];
