@@ -117,6 +117,7 @@ void ASkyJet::BeginPlay()
         if(!Asset) UE_LOG(LogTemp,Warning,TEXT("Missing surface %s"),*Path);
         return Asset?Asset:Fallback;
     };
+    Base=Surface(TEXT("Finish"),Base);
     for(int K=0;K<13;++K){
         auto* Leg=NewObject<UProceduralMeshComponent>(this);
         Leg->SetupAttachment(Body);
@@ -478,11 +479,11 @@ void ASkyJet::BeginPlay()
     }
     auto* Wall=Paint({.14f,.155f,.165f});
     auto* Apron=Surface(TEXT("Apron"),Wall);
-    Box({380,138,-.04},{700,152,.12},Apron);
-    Box({25,77,-.04},{10,24,.12},Apron);
-    Box({1545,77,-.04},{1630,24,.12},Apron);
-    for(double X:{50.,650.}) Box({X,46,-.04},{24,32,.12},Apron);
-    Box({2330,47.5,-.04},{24,35,.12},Apron);
+    Box({380,138,-.06},{700,152,.12},Apron);
+    Box({25,77,-.06},{10,24,.12},Apron);
+    Box({1545,77,-.06},{1630,24,.12},Apron);
+    for(double X:{50.,650.}) Box({X,46,-.06},{24,32,.12},Apron);
+    Box({2330,47.5,-.06},{24,35,.12},Apron);
 
     WetSurface=UMaterialInstanceDynamic::Create(Surface(TEXT("WetRunway"),Surface(TEXT("Runway"),Road)),this);
     Box({1200,0,-.05},{2500,60,.1},WetSurface);
@@ -1237,6 +1238,26 @@ void ASkyJet::Tick(float Dt)
     }
     if(Visual){
         const int Frame=VisualFrame;
+        if(FParse::Param(FCommandLine::Get(),TEXT("SkyGroundTest"))){
+            struct FSurvey { const TCHAR* Name; double X,Y,Height,Pitch,Yaw; };
+            static const FSurvey Survey[]={
+                {TEXT("Shoulder"),140.,-29.,1.65,-19.,-18.},
+                {TEXT("Junction"),34.,21.,12.,-34.,44.},
+                {TEXT("Road"),0.,-474.,2.2,-16.,-8.},
+                {TEXT("Verge"),120.,-41.,.93,-33.,50.},
+                {TEXT("Airfield"),-67.,-77.,112.,-27.,25.}
+            };
+            const int Index=FMath::Clamp((Frame-1)/125,0,int(UE_ARRAY_COUNT(Survey))-1);
+            const auto& Shot=Survey[Index];
+            const double Z=SkyfrontSim::GroundAt(Shot.X,Shot.Y)+Shot.Height;
+            View->SetFieldOfView(71.f);
+            View->SetWorldLocationAndRotation(FVector(Shot.X,Shot.Y,Z)*100.,FRotator(Shot.Pitch,Shot.Yaw,0.));
+            if(Frame%125==110)
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/
+                    TEXT("../../Builds/Ground")/(FString(Shot.Name)+TEXT(".png"))),false,false);
+            if(Frame>=125*int(UE_ARRAY_COUNT(Survey))) FPlatformMisc::RequestExit(false);
+            return;
+        }
         const bool AtSea=Frame>2640;
         const bool AtHangar=Frame>2970;
         const bool AtCanopy=Frame>3300;

@@ -13,6 +13,8 @@ for stem,rough in [("Runway",.88),("Hills",.93),("Apron",.81),("Sea",.52),("Shut
         continue
     if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"HillsOnly") and stem!="Hills":
         continue
+    if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),"GroundOnly") and stem not in ("Hills","Runway","Apron"):
+        continue
     name="M_SF_"+stem
     path=folder+"/"+name
     m=assets.load_asset(path) if assets.does_asset_exist(path) else ue.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,ue.Material,ue.MaterialFactoryNew())

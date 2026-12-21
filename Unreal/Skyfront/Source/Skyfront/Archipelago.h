@@ -36,7 +36,10 @@ inline double Elevation(double X,double Y)
         -.045*std::abs(std::sin(.011*X-.009*Warp))+.064*Shore
         +.13*std::cos(.002*Y+.001*X);
     const double Buffer=std::clamp((std::hypot((X-1200.)*.6,Y)-1400.)/1200.,0.,1.);
-    return -.15+Peaks*Crags*Buffer+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
+    // Grade the infield to 12 mm below the paving, then ease back to the valley floor.
+    const double Infield=std::clamp((480.-std::abs(Y))/180.,0.,1.)
+        *std::clamp((1740.-std::abs(X-1200.))/300.,0.,1.);
+    return -.15+.138*Infield+Peaks*Crags*Buffer+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
 }
 // Match the two triangles used for each rendered cell.
 inline double GroundAt(double X,double Y)

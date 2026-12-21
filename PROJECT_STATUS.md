@@ -4,10 +4,13 @@
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
+Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Der Ausbau der Karte steht als Nächstes an.
+
 ## Zuletzt geprüfte Spielstände
 
 | Stand | Ergebnis |
 | --- | --- |
+| 21.12. · 4K-Oberflächen | Win64-Build und Prüfung der 20 Materialausgänge bestanden. Flight02 prüft fünf Längsschnitte am Flugplatz. Automatische Landung mit 2,54 m/s nach 1.832 m. Sieben Außenansichten vor der letzten Farbkorrektur, abschließend fünf Bodenansichten und neun Wetterszenen bei 3840 × 2160. Im Renderthread über je 87 Intervalle 38,6 FPS bei Regen am Boden, 35,0 im Gewitter und 29,8 beim Regenflug. Keine Langzeitmessung. |
 | 21.12. · Grafikeinstellungen | Win64-Build und zwei Menüdurchläufe mit je sieben Bildern bestanden. Wechsel von 1600 × 900 auf 1280 × 720 im Flug und nach der Pause bestätigt. Automatische Landung mit 2,54 m/s nach 1.832 m. Der Menütest lässt die persönlichen Einstellungen unangetastet. Laden nach einem Neustart und 200 % im Vollbild sind noch manuell zu prüfen. |
 | 21.12. · Wetter und UHD | Win64-Build, acht eigenständige C++-Tests und neun Bilder bei 3840 × 2160 mit 100 % Renderauflösung bestanden. Regenflug 32,8 FPS, seitlicher Cockpitblick 36,5 FPS im Renderthread über je 87 Intervalle. Automatische Landung bei ruhigem Wetter mit 2,54 m/s nach 1.832 m. Die manuelle Platzrunde mit Seitenwind und eine längere Leistungsmessung bleiben offen. |
 | 20.12. · Cockpit | Win64-Build und DX11-Grafiktest mit 25 Aufnahmen bei 1280 × 720 bestanden. Archiv `Builds/Visual/20261220-193609`. [Karte und Systemanzeigen](Documentation/Flughandbuch.md) im Bild geprüft. Simulierter rechter Brand mit 62 % Tankinhalt, 35 % Gesamtschub und 5,9° seitlichem Knüppelausschlag. Automatische Landung mit 2,54 m/s nach 1.832 m bestanden. |

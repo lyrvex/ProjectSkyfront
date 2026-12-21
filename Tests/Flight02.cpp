@@ -27,7 +27,10 @@ int main(){
     assert(Slow.Stall);
     for(int i=0;i<180;i++) Slow.Step(1./120,1,AssistedStick(Slow,-1,1),false);
     assert(!Slow.Stall);
-    for(int X=-50;X<=2450;X+=25)assert(GroundAt(X,0)<0);
+    // Check both runway edges and the grade under the taxiways and apron.
+    for(int X=-50;X<=2450;X+=25)
+        for(double Y:{-30.,0.,30.,77.,214.})
+            assert(std::abs(GroundAt(X,Y)+.012)<1.e-6);
     assert(GroundAt(13000,13000)==Sea && GroundAt(3900,-2850)>350);
     puts("PASS");
 }

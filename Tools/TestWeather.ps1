@@ -11,7 +11,7 @@ $start=Get-Date
 $p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$Width -ResY=$Height -ExecCmds=`"r.ScreenPercentage 100`" -ForceRes -dx11 -NoSplash -NoLiveCoding -SkyWeatherTest -unattended" -WindowStyle Hidden -PassThru -Wait
 $log='Builds/Weather/Weather.log'
 Copy-Item Unreal/Skyfront/Saved/Logs/Skyfront.log $log
-if($p.ExitCode -or (Select-String 'Error:|Ensure condition failed|Failed to compile' $log -Quiet)){throw 'Unreal-Fehler im Wettertest'}
+if($p.ExitCode -or (Select-String 'Error:|Ensure condition failed|Failed to compile|missing bUsedWith|Default Material will be used|Missing surface' $log -Quiet)){throw 'Unreal-Fehler im Wettertest'}
 foreach($shot in 'Dawn','Sunset','Overcast','Fog','Rain','Storm','Night','FlyRain','SideRain'){
     $file=Get-Item "Builds/Weather/$shot.png"
     if($file.LastWriteTime -lt $start -or !(Select-String "SKYWEATHER $shot " $log -Quiet)){throw "Fehlende Aufnahme $shot"}

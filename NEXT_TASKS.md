@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## Nächster Ausbau
+
+Nach der 4K-Überarbeitung die Karte ausbauen. Bei der nächsten manuellen Platzrunde die Übergänge an den drei Abzweigungen und die Leistung im Tiefflug prüfen. Beim Ergänzen von Straßen und Rollwegen Gelände, Fahrflächen und Randstreifen gemeinsam planen.
+
 ## Als Nächstes testen
 
 Bei Regen und Dunkelheit eine Platzrunde mit Seitenwind fliegen. Den Übergang von Abend zu Nacht bei 120× beobachten. Menü mit Maus und Tastatur bedienen und gespeicherte Startzeit nach Neustart kontrollieren.
