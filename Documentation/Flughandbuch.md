@@ -32,6 +32,24 @@ Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S di
 
 ![Die sechs Einstellungen im Spiel](Settings.png)
 
+## Drei Flugplätze auf der Insel
+
+Du startest auf der **Basis**. Alle Bahnen sind 60 Meter breit und verlaufen parallel. Ihre Mittelpunkte liegen jeweils 3,9 Kilometer auseinander.
+
+| Anzeige | Länge | Anflug ab der Basis |
+| --- | ---: | --- |
+| BASIS | 2.500 m | Startpunkt und längste Bahn |
+| OST | 1.800 m | In Startrichtung weiterfliegen, Kurs 000° |
+| WEST | 1.800 m | In Gegenrichtung anfliegen, Kurs 180° |
+
+Die Namen OST und WEST bezeichnen die Lage entlang der Kartenachse. Die Kursanzeige im Spiel beginnt in Startrichtung bei 000°. Die Führung springt zur nächstgelegenen Bahnmitte. Der Pfeil zeigt auch beim Überfliegen zurück, sobald du an dieser Mitte vorbeifliegst. Orientiere dich beim Endanflug an den weißen Schwellenmarkierungen und der Mittellinie.
+
+Die beiden Orte liegen auf verschiedenen Seiten der Basis. Von der Hauptbahn aus erkennst du die Dächer, Straßen und Baumreihen am besten bei einem seitlichen Überflug. Wohnhäuser, Türme und Hangars sind Hindernisse. Rollwege und Vorfelder sind weiterhin keine zulässigen Landeflächen.
+
+![Flugplatz Ost mit Vorfeld und Tower](SkyfrontOst.png)
+
+![Überflug des südlichen Orts](SkyfrontOrt.png)
+
 ## Boden und Straßen
 
 Die Texturen der Spielwelt bleiben bei jeder Bildschirmauflösung verfügbar. Unreal wählt die Detailstufe abhängig von Entfernung und Blickwinkel. An den Straßenrändern gehen Asphalt, Schotter und Bewuchs ineinander über. Die gelben Linien zeigen die Rollwege am Flugplatz.
@@ -67,7 +85,7 @@ Der Ring markiert die Mitte des Steuerknüppels. Der Pfeil zeigt Richtung und St
 Drücke **C**. Halte die **rechte Maustaste** und schau nach unten. Der Steuerknüppel folgt dem Mauspfeil und A/D. Links bewegt sich der Schubhebel mit W/S. Zentriere vor dem Umsehen bei Bedarf mit der Leertaste. Die Tasten und Schalter im Modell sind nicht bedienbar.
 
 - **Links** siehst du Fluglage, Geschwindigkeit, G-Last, Höhe und verfügbaren Gesamtschub.
-- **Rechts** zeigt die Karte das 30 km breite Fluggebiet. Oben ist Kurs 000°. Der weiße Pfeil zeigt Position und Flugrichtung. Orange markiert die Bahn. Ab mehr als 2,5 km Entfernung verbindet eine Linie den Jet mit der Bahnmitte. RWY zeigt die Entfernung in Kilometern.
+- **Rechts** zeigt die Karte das 30 km breite Fluggebiet. Oben ist Kurs 000°. Der weiße Pfeil zeigt Position und Flugrichtung. Orange markiert die nächste Bahn, die beiden anderen sind weiß. Ab mehr als 2,5 km Entfernung verbindet eine Linie den Jet mit der Bahnmitte. RWY zeigt die Entfernung in Kilometern.
 - **Unten** stehen die linke und rechte Seite nebeneinander. FUEL zeigt den Tankinhalt in Prozent, ENG die Schubhebelstellung des laufenden Triebwerks. OFF bedeutet ausgefallen oder Tank leer. FIRE zeigt einen Brand an, HYD LOW einen Hydraulikschaden und LEAK ein Leck. Bei einem Brand wechselt das Licht im Cockpit auf Rot.
 
 ![Simulierter Brand am rechten Triebwerk mit Tankleck und Hydraulikschaden](SystemsHUD.png)
@@ -89,7 +107,7 @@ Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfang
 - **Links unten** steht die Geschwindigkeit in km/h. Darunter steht die Belastung in G.
 - **Rechts unten** zeigt die große Zahl die Höhe über Grund (AGL). Ein negativer Wert in m/s darunter bedeutet Sinkflug.
 - **Oben** stehen Kurs und Peilung. Im Flug zeigt der Bogen über dem Mauspfeil die Querneigung. Der Zahlenwert bleibt auch bei mehr als 60° ablesbar.
-- **Unten links** siehst du Schub, Nachbrenner, Fahrwerk und Mausempfindlichkeit. Unten rechts zeigt der orange Pfeil zur Bahnmitte.
+- **Unten links** siehst du Schub, Nachbrenner, Fahrwerk und Mausempfindlichkeit. Unten rechts zeigt der orange Pfeil zur nächsten Bahnmitte.
 
 ## Hindernisse
 
@@ -125,7 +143,7 @@ Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne 
 
 ## Anflug und Warnungen
 
-Die orange Markierung im Kursband weist zur **Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
+Die orange Markierung im Kursband weist zur **nächsten Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
 
 Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei weniger als 486 km/h aus. Die Bewegung dauert zwei Sekunden. Nach **G** steuerst du es bis zur Landung selbst. In Bodennähe kann die Automatik es beim Sinken trotzdem ausfahren.
 

@@ -2,6 +2,8 @@
 
 ## 21. Dezember 2026
 
+- Zwei zusätzliche Flugplätze, zwei Orte, Zufahrten und Baumreihen auf der Insel. Die Cockpitkarte zeigt drei Bahnen. Die Flugführung markiert die nächste Bahnmitte.
+
 - Neue 4K-Fototexturen für Asphalt, Gras, Erde und Fels. Die Randstreifen der Landstraßen, Rollwege und Startbahn gehen über Schotter und Erde in die Wiesen über.
 - Zwei kachelbare 4K-Texturen mit sechs Detailkanälen für die Insel, den Flugplatz, den Jet und die Effekte ergänzt. Die Karte behält ihre Größe.
 

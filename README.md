@@ -1,6 +1,6 @@
 # Project Skyfront · 0.3
 
-Fliege den **Naval E** über eine 30 × 30 km große Inselgruppe. Starte auf der 2,5 km langen Bahn, wechsle ins Cockpit und versuche, auf derselben Bahn wieder zu landen.
+Fliege den **Naval E** über eine 30 × 30 km große Inselgruppe. Starte auf der 2,5 km langen Basisbahn, überfliege die beiden Orte und lande auf einem der [drei Flugplätze](Documentation/Flughandbuch.md#drei-flugplätze-auf-der-insel).
 
 [Mac-Entwicklerpaket und Hörprobe](https://github.com/lyrvex/ProjectSkyfront/releases/tag/v0.3-dev) · [Flughandbuch](Documentation/Flughandbuch.md) · [Projektstand](PROJECT_STATUS.md)
 

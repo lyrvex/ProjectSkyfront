@@ -27,7 +27,7 @@ Unreal vor dem Build und den Tests schließen. Die folgenden Befehle im Projekto
 | `.\Tools\TestWeather.ps1` | Neun Aufnahmen in 3840 × 2160 mit Wetter, Tageszeiten, Regenflug und Seitenblick. Mit `-Height 1080` für Full HD. Bilder unter `Builds/Weather`. Kurze Renderthread-Messungen im Weather.log. |
 | `.\Tools\TestMenu.ps1` | Prüft die Menüfolge einschließlich Einstellungen. Sieben Bilder unter `Builds/Menu`. |
 | `.\Tools\TestAudio.ps1` | Erzeugt in der Developer PowerShell von Visual Studio eine 23-sekündige Hörprobe unter `Builds/Skyfront-Audio.wav`. |
-| `.\Tools\TestVisual.ps1` | Sieben Außenansichten in 1280 × 720, mit `-Height 2160` in 3840 × 2160. Mit `-Ground -Height 2160` fünf Bodenansichten prüfen. Nach einem Materialneuaufbau vor dem Test `.\Tools\CreateDetail.ps1` ausführen. Bilder und Messdaten unter `Builds/Visual`. |
+| `.\Tools\TestVisual.ps1` | Sieben Außenansichten in 1280 × 720, mit `-Height 2160` in 3840 × 2160. Mit `-Ground -Height 2160` neun Bodenansichten prüfen. Nach einem Materialneuaufbau vor dem Test `.\Tools\CreateDetail.ps1` ausführen. Bilder und Messdaten unter `Builds/Visual`. |
 | `.\Tools\TestVisual.ps1 -Hud -Height 1080` | 20 Szenen mit simulierten Eingaben, Cockpit, Fluglage, Warnungen und Fahrwerk sowie drei Heckansichten für Landeklappen und Seitenruder sowie zwei Cockpitbilder mit simuliertem Systemausfall und Hebelbewegung. |
 | `.\Tools\TestVisual.ps1 -Orbit -Height 1080` | 60 Sekunden auf einer vorgegebenen Kreisbahn. Getrennt vom HUD-Test ausführen. |
 

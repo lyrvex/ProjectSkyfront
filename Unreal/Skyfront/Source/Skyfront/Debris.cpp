@@ -6,7 +6,7 @@ namespace {
 double SurfaceZ(FVector P)
 {
     const double X=P.X*.01,Y=P.Y*.01;
-    if(X>=-50 && X<=2450 && FMath::Abs(Y)<30) return 3.;
+    if(SkyfrontSim::OnRunway(X,Y)) return 3.;
     if(X>=30 && X<=730 && Y>=62 && Y<=214) return 2.;
     return 100.*SkyfrontSim::GroundAt(X,Y);
 }
@@ -17,7 +17,7 @@ void ASkyJet::StartBreakup()
     Body->SetVisibility(false,true);
     WreckFocus=ImpactOrigin;
     const double Energy=FMath::Clamp(CrashVelocity.Size()/10500.,.22,1.65);
-    const bool Structure=HitKind==EHitKind::Hangar || HitKind==EHitKind::Tower;
+    const bool Structure=HitKind==EHitKind::Building || HitKind==EHitKind::Hangar || HitKind==EHitKind::Tower;
     FRandomStream Random(1837+int(East*11+North*32+Bank*3));
     for(auto& D:Shards){
         D.Position=ImpactOrigin+ImpactRotation.RotateVector(D.Offset);
@@ -37,7 +37,7 @@ void ASkyJet::StartBreakup()
     for(int X=GX-2;X<=GX+2;X++) for(int Y=GY-2;Y<=GY+2;Y++){
         if(const auto* Bucket=Obstacles.Find(FIntPoint(X,Y)))
             for(const auto& Ob:*Bucket)
-                if(Ob.Kind==EHitKind::Hangar || Ob.Kind==EHitKind::Tower)
+                if(Ob.Kind==EHitKind::Building || Ob.Kind==EHitKind::Hangar || Ob.Kind==EHitKind::Tower)
                     Walls.AddUnique(FBox(Ob.Bounds.Min*100.,Ob.Bounds.Max*100.));
     }
 }
