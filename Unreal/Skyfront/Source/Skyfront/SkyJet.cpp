@@ -451,7 +451,7 @@ void ASkyJet::BeginPlay()
                 const double W=Aspect*R*std::sin(Angle)+.23*Radius*std::sin(.032*U+Axis);
                 const double X=GX+U*std::cos(Axis)-W*std::sin(Axis);
                 const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
-                if(std::abs(Y)<240 || (std::abs(X-1200.)<4800 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
+                if(SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
                 const double Z=SkyfrontSim::GroundAt(X,Y);
                 if(Z<-6 || Z>350) continue;
                 const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
@@ -474,6 +474,29 @@ void ASkyJet::BeginPlay()
             }
         }
         UE_LOG(LogTemp,Display,TEXT("SKYFOREST %s instances %d"),*TreeMesh->GetName(),Instances.Num());
+        FRandomStream Gardens(1804+Species);
+        auto Plant=[&](double X,double Y,double M){
+            const double Z=SkyfrontSim::GroundAt(X,Y);
+            const double Scale=M/16.;
+            Instances.Emplace(FQuat(FVector::UpVector,Gardens.FRand()*PI),
+                FVector(X,Y,Z)*100,FVector(Scale));
+            RegisterObstacle({X,Y,Z+M*.49},{M*.105,M*.105,M*.49},EHitKind::Tree);
+        };
+        for(auto Town:SkyfrontSim::Towns){
+            for(int A=-2;A<2;++A) for(int B=-2;B<2;++B){
+                const double X=Town.X+96.*A+48,Y=Town.Y+96.*B+48;
+                for(int T=-3;T<=3;++T){
+                    if(Gardens.FRand()<.22) continue;
+                    Plant(X+T*11.+Gardens.FRandRange(-2,2),Y+(Species?1.:-1.)*(A==-1 && B==0?25.:6.)+
+                        Gardens.FRandRange(-2,2),Gardens.FRandRange(6,14));
+                }
+            }
+        }
+        for(int ITree=0;ITree<340;ITree++){
+            const double X=-3500.+ITree*28.+Gardens.FRandRange(-5,5);
+            const double Y=(Species?-1.:1.)*(470.+98.*sin(.00125*X)+43.*sin(.0031*X)+Gardens.FRandRange(12,21));
+            if(!SkyfrontSim::Developed(X,Y) && Gardens.FRand()>.34) Plant(X,Y,Gardens.FRandRange(5,13));
+        }
         Forest->AddInstances(Instances,false,false,false);
         Forest->RegisterComponent();
     }
@@ -606,6 +629,171 @@ void ASkyJet::BeginPlay()
             for(double Offset:{-1.1,1.1})
                 Box({Mark,Side*11.5+Offset,.025},{20,1.2,.04},White);
     }
+    // The small fields share the main runway's dynamic rain material.
+    auto* Windows=Batch(Paint({.018f,.051f,.068f}));
+    auto* Stucco=Batch(Paint({.49f,.42f,.31f}));
+    auto* Lime=Batch(Paint({.66f,.66f,.57f}));
+    auto* Clay=Batch(Paint({.27f,.071f,.034f}));
+    auto* Zinc=Batch(Paint({.075f,.103f,.125f}));
+    auto* Brick=Batch(Paint({.32f,.14f,.085f}));
+    for(auto* Parts:{Windows,Stucco,Lime,Clay,Zinc,Brick})
+        Parts->SetCullDistances(360000,470000);
+    for(auto Air:SkyfrontSim::Fields){
+        const double C=Air.Centre;
+        if(C==1200.) continue;
+        Box({C,0,-.05},{Air.HalfLength*2,60,.1},WetSurface);
+        Box({C,106,-.06},{350,92,.12},Apron);
+        Box({C,45,-.06},{28,30,.12},Apron);
+        for(int J=-14;J<=14;J++) Detail(Signs,{C+J*55.,0,.017},{24,.84,.025});
+        for(double Side:{-1.,1.}){
+            for(int J=-29;J<=29;J++)
+                if(Side<0 || J!=0) Detail(Fixtures,{C+J*30.,Side*30.4,.17},{.57,.48,.32});
+            for(int J=-5;J<=5;J++)
+                Detail(Fixtures,{C+Side*897.,J*4.8,.12},{.68,.76,.22});
+            for(int J=-4;J<=4;J++)
+                if(J) Detail(Signs,{C+Side*864.,J*5.,.021},{34,2.,.032});
+            for(double Y:{-11.,11.}) Detail(Signs,{C+Side*658.,Y,.021},{36,4.2,.032});
+            for(double X:{C+Side*63.,C+Side*132.}){
+                Box({X,121,5.5},{50,32,11},Siding);
+                Box({X,104.8,4.6},{41,.45,9.2},Doors);
+                Detail(Zinc,{X,121,11.31},{52,34,.69});
+                Detail(Windows,{X,104.45,7.3},{40,.22,1.05});
+                for(double D:{-1.,1.}) Detail(Safety,{X+D*21,104.4,1.6},{.43,.45,3.2});
+                RegisterObstacle({X,121,5.85},{26,17,5.85},EHitKind::Hangar);
+            }
+        }
+        const double TX=C+(C<0?-23.:23.);
+        Detail(Lime,{TX,137,9},{7,7,18});
+        Detail(Windows,{TX,137,19},{11,11,3.7});
+        Detail(Zinc,{TX,137,21},{12,12,.55});
+        Detail(Fixtures,{TX,137,21.6},{.68,.68,.78});
+        RegisterObstacle({TX,137,9},{3.5,3.5,9},EHitKind::Tower);
+        RegisterObstacle({TX,137,19.5},{6,6,2.5},EHitKind::Tower);
+    }
+
+    // Four lots inside each street block with varied heights, roofs and gardens.
+    FRandomStream Lots(77219);
+    auto* Pavers=Batch(Paint({.24f,.228f,.20f}));
+    auto* Hedge=Batch(Paint({.041f,.097f,.027f}));
+    auto* CarBlue=Batch(Paint({.024f,.115f,.205f}));
+    auto* CarRed=Batch(Paint({.32f,.026f,.018f}));
+    for(auto* Parts:{Pavers,Hedge,CarBlue,CarRed}) Parts->SetCullDistances(175000,260000);
+    auto Parked=[&](double X,double Y,int Model){
+        auto* Lacquer=Model==0?CarBlue:Model==1?CarRed:Model==2?Lime:Zinc;
+        Detail(Lacquer,{X,Y,.61},{1.82,4.35,.76});
+        Detail(Windows,{X,Y+.28,1.14},{1.68,2.52,.62});
+        Detail(Lacquer,{X,Y+.28,1.48},{1.68,2.52,.1});
+        for(double Side:{-1.,1.}) for(double End:{-1.,1.})
+            Detail(Trim,{X+.86*Side,Y+1.41*End,.3},{.24,.69,.62});
+        RegisterObstacle({X,Y,.76},{.95,2.18,.77},EHitKind::Building);
+    };
+    FRandomStream Streets(710);
+    int Homes=0;
+    for(auto Town:SkyfrontSim::Towns){
+        for(int A=-2;A<2;++A) for(int B=-2;B<2;++B){
+            const double CX=Town.X+96.*A+48,CY=Town.Y+96.*B+48;
+            // A narrow sidewalk and kerb around the grass of each 96 m block.
+            for(double EdgeSide:{-1.,1.}){
+                Detail(Pavers,{CX,CY+EdgeSide*43.8,.034},{89.6,2.,.09});
+                Detail(Pavers,{CX+EdgeSide*43.8,CY,.034},{2.,85.6,.09});
+                for(double Corner:{-1.,1.}){
+                    const double PostX=CX+Corner*39.,PostY=CY+EdgeSide*43.;
+                    Detail(Trim,{PostX,PostY,2.6},{.13,.13,5.2});
+                    Detail(Zinc,{PostX,PostY,5.24},{.53,.61,.14});
+                    Detail(Fixtures,{PostX,PostY,5.14},{.34,.4,.08});
+                }
+            }
+            const bool Centre=A>=-1 && A<=0 && B>=-1 && B<=0;
+            if(A==-1 && B==0){
+                // Community hall and paved square. Northern village has a market canopy.
+                Detail(Pavers,{CX,CY,.01},{63,42,.04});
+                Detail(Pavers,{CX,CY-32,.01},{6,23,.04});
+                for(double Face:{-1.,1.}){
+                    for(int J=-3;J<=3;J++){
+                        Detail(Windows,{CX+J*4.8,CY+Face*9.54,6.6},{3.56,.18,6.2});
+                        Detail(Lime,{CX+J*4.8,CY+Face*9.7,3.46},{3.95,.49,.24});
+                    }
+                    Detail(Windows,{CX,CY+Face*9.74,2.1},{4.2,.23,4.2});
+                    Detail(Clay,{CX,CY+Face*11.,4.36},{6.,3.2,.31});
+                    Detail(Windows,{CX+Face*18.6,CY,6.3},{.26,14.4,6.7});
+                    for(int Car=0;Car<4;Car++) Parked(CX+Face*26.,CY+Car*5.-9.,Car);
+                }
+                if(Town.Y>0) for(int Stall=-2;Stall<=2;Stall++){
+                    const double StallX=CX+Stall*8.;
+                    Detail(Stall%2==0?Clay:Lime,{StallX,CY+16.,3.1},{7.,6.,.32});
+                    for(double Side:{-1.,1.})
+                        Detail(Trim,{StallX+Side*3.,CY+16.,1.51},{.18,.18,3.12});
+                    Detail(Stucco,{StallX,CY+15.,.62},{6.,1.4,1.3});
+                }
+                Detail(Stucco,{CX,CY,6.},{37.,19.,12.});
+                Detail(Zinc,{CX,CY,12.3},{39.,21.,.7});
+                Detail(Brick,{CX+13,CY,18},{9,9,16});
+                Detail(Windows,{CX+13,CY,25.},{10.,10.,3.});
+                Detail(Clay,{CX+13,CY,27.},{11.,11.,1.2});
+                RegisterObstacle({CX,CY,6.35},{19.5,10.5,6.35},EHitKind::Building);
+                RegisterObstacle({CX+13,CY,19.8},{5.5,5.5,7.9},EHitKind::Building);
+                continue;
+            }
+            for(double U:{-1.,1.}) for(double D:{-1.,1.}){
+                const double X=CX+U*22.+Lots.FRandRange(-4,4);
+                const double Y=CY+D*28.+Lots.FRandRange(-3,3);
+                const double W=Lots.FRandRange(13,22),L=Lots.FRandRange(10,15);
+                const int Floors=Centre?Lots.RandRange(3,5):Lots.RandRange(1,2);
+                const double H=3.1*Floors+.42;
+                auto* Facade=Lots.FRand()<.24?Brick:Lots.FRand()<.5?Stucco:Lime;
+                auto* Tiles=Lots.FRand()<(Town.Y<0?.69:.29)?Clay:Zinc;
+                const double Reach=43.-std::abs(Y-CY)-L*.5;
+                const double DriveX=X+U*(W*.5+2.7);
+                Detail(Pavers,{X,Y+D*(L+Reach)*.5,.015},{1.85,Reach+.6,.055});
+                Detail(Pavers,{DriveX,CY+D*34.,.016},{4.6,18.3,.058});
+                if(Streets.FRand()<.73) Parked(DriveX,CY+D*33.,Streets.RandRange(0,3));
+                if(!Centre){
+                    Detail(Hedge,{CX+U*40.7,CY+D*25.,.61},{1.1,31.,1.27});
+                    Detail(Hedge,{X-U*W*.27,CY+D*40.6,.57},{W*.39,1.,1.18});
+                    Detail(Stucco,{X,Y+D*(L*.5+.7),.15},{3.6,1.42,.3});
+                    Detail(Tiles,{X,Y+D*(L*.5+.83),2.72},{3.9,1.88,.18});
+                }else{
+                    Detail(Zinc,{X,Y+D*(L*.5+1.),2.84},{6.,2.1,.24});
+                    for(int Level=1;Level<Floors;++Level){
+                        Detail(Pavers,{X,Y+D*(L*.5+.7),Level*3.1+.44},{W*.56,1.5,.22});
+                        Detail(Zinc,{X,Y+D*(L*.5+1.4),Level*3.1+.92},{W*.56,.13,.86});
+                    }
+                }
+                Detail(Facade,{X,Y,H*.5},{W,L,H});
+                Detail(Trim,{X,Y,.25},{W+.26,L+.26,.52});
+                for(double Face:{-1.,1.}){
+                    const double Front=Y+Face*(L*.5+.09);
+                    for(int Floor=0;Floor<Floors;++Floor){
+                        for(int Pane=-2;Pane<=2;++Pane){
+                            if(!Floor && !Pane) continue;
+                            Detail(Windows,{X+Pane*W*.183,Front,Floor*3.1+1.94},{W*.104,.24,1.39});
+                        }
+                        Detail(Windows,{X+Face*(W*.5+.06),Y,Floor*3.1+1.94},{.19,L*.52,1.4});
+                    }
+                    Detail(Trim,{X,Front,1.2},{1.6,.25,2.41});
+                }
+                if(Centre){
+                    Detail(Zinc,{X,Y,H+.2},{W+.8,L+.8,.46});
+                    Detail(Stucco,{X-2,Y,H+.92},{3,2,1.12});
+                }else{
+                    const double Rise=(L+.94)*.5*.404;
+                    for(double Face:{-1.,1.}){
+                        const FRotator Tilt(0,0,Face*22.);
+                        Tiles->AddInstance(FTransform(Tilt,FVector(X,Y+Face*(L+.94)*.25,H+Rise*.5)*100,
+                            FVector(W+1,(L+.94)*.54,.35)));
+                    }
+                    Detail(Tiles,{X,Y,H+Rise},{W+1,.49,.39});
+                    Detail(Brick,{X+W*.27,Y+.8,H+Rise*.56},{.88,.86,Rise+1.6});
+                    // Fill the gable ends under the sloped roof.
+                    for(int G=0;G<6;G++)
+                        Detail(Facade,{X,Y,H+Rise*(G+.5)/6.},{W,L*(1.-(G+.5)/6.),Rise/6.});
+                }
+                RegisterObstacle({X,Y,(H+2.)*.5},{W*.5+.5,L*.5+.5,(H+2.)*.5},EHitKind::Building);
+                ++Homes;
+            }
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("SKYISLAND fields=3 villages=2 homes=%d"),Homes);
     SetActorLocation({0,0,160});
     if(!FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
        !FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")) &&
@@ -1055,7 +1243,7 @@ void ASkyJet::Tick(float Dt)
         if(Flight.Grounded){Bank=BankVelocity=0.;}
         else SkyfrontSim::RollStep(Step,RollInput,Bank,BankVelocity,V);
         const double Rad=FMath::DegreesToRadians(Bank);
-        const bool OnRunway=East>=-50 && East<=2450 && std::abs(North)<30;
+        const bool OnRunway=SkyfrontSim::OnRunway(East,North);
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
         const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         const FVector Previous(East,North,Flight.Height+1.6);
@@ -1103,7 +1291,7 @@ void ASkyJet::Tick(float Dt)
                 else Failed=Strike({-2.,K?Reach:-Reach,.2},EHitKind::Ground,Tilt);
             }
         }
-        const bool OnStrip=East>=-50 && East<=2450 && std::abs(North)<30;
+        const bool OnStrip=SkyfrontSim::OnRunway(East,North);
         if(!Flight.Grounded){ HasFlown=true; Landed=false; }
         if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>13 || WingUp<.951)))) Failed=true;
         if(Flight.Grounded && HasFlown && Flight.Speed<1 && !Failed) Landed=true;
@@ -1245,7 +1433,11 @@ void ASkyJet::Tick(float Dt)
                 {TEXT("Junction"),34.,21.,12.,-34.,44.},
                 {TEXT("Road"),0.,-474.,2.2,-16.,-8.},
                 {TEXT("Verge"),120.,-41.,.93,-33.,50.},
-                {TEXT("Airfield"),-67.,-77.,112.,-27.,25.}
+                {TEXT("Airfield"),-67.,-77.,112.,-27.,25.},
+                {TEXT("WestField"),-3680.,-80.,106.,-15.,14.},
+                {TEXT("EastField"),5370.,-92.,98.,-20.,143.},
+                {TEXT("SouthTown"),655.,-1105.,104.,-22.,42.},
+                {TEXT("NorthTown"),2233.,1020.,38.,-17.,-138.}
             };
             const int Index=FMath::Clamp((Frame-1)/125,0,int(UE_ARRAY_COUNT(Survey))-1);
             const auto& Shot=Survey[Index];
@@ -1349,7 +1541,7 @@ void ASkyHUD::DrawHUD()
     const FLinearColor Ink(.002f,.007f,.012f,.88f),Amber=Gold;
     if(Jet->Failed){
         const TCHAR* Reasons[]={TEXT("KONTAKT"),TEXT("HANGAR"),TEXT("KONTROLLTURM"),TEXT("BAUM"),
-            TEXT("BODENKONTAKT"),TEXT("WASSER"),TEXT("KARTENGRENZE")};
+            TEXT("BODENKONTAKT"),TEXT("WASSER"),TEXT("KARTENGRENZE"),TEXT("GEBÄUDE")};
         UI.Fade(0,Bottom-144,UI.W,144,0,.92,true);
         UI.Fill(40,Bottom-69,4,36,Signal);
         UI.Label(Reasons[int(Jet->HitKind)],60,Bottom-52,23,Paper,false,TEXT("BlackItalic"),true);
@@ -1366,9 +1558,10 @@ void ASkyHUD::DrawHUD()
         return;
     }
     const double Altitude=F.Height-Jet->Ground;
-    const double Distance=std::hypot(Jet->East-1200,Jet->North);
+    const double TargetX=SkyfrontSim::NearestField(Jet->East).Centre;
+    const double Distance=std::hypot(Jet->East-TargetX,Jet->North);
     const double Heading=FMath::RadiansToDegrees(Jet->Heading)+(F.Speed<0.?180.:0.);
-    const double Bearing=FMath::RadiansToDegrees(std::atan2(-Jet->North,1200.-Jet->East));
+    const double Bearing=FMath::RadiansToDegrees(std::atan2(-Jet->North,TargetX-Jet->East));
     const double Delta=FMath::UnwindDegrees(Bearing-Heading);
     auto Wrap=[](int Degrees){return (Degrees%360+360)%360;};
     const double Edge=SkyfrontSim::Half-std::max(std::abs(Jet->East-1200),std::abs(Jet->North));
@@ -1457,10 +1650,14 @@ void ASkyHUD::DrawHUD()
             Stroke(Right-5.31,J*5.31,Right+5.31,J*5.31,Dim,.6f);
         }
         const double MX=Right+Jet->North*5.31/15000.,MY=(1200.-Jet->East)*5.31/15000.;
-        if(Distance>2500.) Stroke(MX,MY,Right,0,Amber,.8f);
+        if(Distance>2500.) Stroke(MX,MY,Right,(1200.-TargetX)*5.31/15000.,Amber,.8f);
         // Keep the runway distinct from the white aircraft at approach distances.
-        for(double Offset:{-.42,.42})
-            Stroke(Right+Offset,-.63,Right+Offset,.63,Amber,1.7f);
+        for(auto Field:SkyfrontSim::Fields){
+            const double CentreY=(1200.-Field.Centre)*5.31/15000.;
+            const double Len=Field.HalfLength*5.31/15000.;
+            for(double Offset:{-.29,.29})
+                Stroke(Right+Offset,CentreY-Len,Right+Offset,CentreY+Len,TargetX==Field.Centre?Amber:Paper,1.55f);
+        }
         const double DX=sin(Jet->Heading),DY=-cos(Jet->Heading);
         Stroke(MX,MY,MX+DX*1.35,MY+DY*1.35,Paper,1.2f);
         for(double K:{-.45,.45})
@@ -1589,7 +1786,7 @@ void ASkyHUD::DrawHUD()
             const FVector2D P=Centre+V*16.,Q=Centre-V*10.+Side*K*10.,T=Centre-V*4.;
             UI.Tri(P,Q,T,Gold,Gold,Gold);
         }
-        UI.Label(FString::Printf(TEXT("BAHN    %.1f KM"),Distance/1000),NX+40,NY-9,16,Paper);
+        UI.Label(FString::Printf(TEXT("%s    %.1f KM"),TargetX<0?TEXT("WEST"):TargetX>3000?TEXT("OST"):TEXT("BASIS"),Distance/1000),NX+40,NY-9,16,Paper);
         UI.Label(Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
             FString::Printf(TEXT("%s  %.0f°"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta)),NX+40,NY+11,13,Gold);
     }

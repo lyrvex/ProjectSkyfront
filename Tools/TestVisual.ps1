@@ -26,7 +26,7 @@ if($Hud){$scenes=@('GroundHUD','AirHUD','LowHUD','TurnHUD','CockpitHUD','PanelHU
 if($Ground){
     if($Hud -or $Orbit){throw 'Bodentest einzeln ausführen.'}
     $extra='-SkyGroundTest'
-    $scenes=@('Shoulder','Junction','Road','Verge','Airfield')
+    $scenes=@('Shoulder','Junction','Road','Verge','Airfield','WestField','EastField','SouthTown','NorthTown')
 }
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
@@ -41,9 +41,10 @@ if($p.ExitCode){throw "SkyVisual $($p.ExitCode)"}
 $log='Unreal/Skyfront/Saved/Logs/Skyfront.log'
 $dir=Join-Path 'Builds/Visual' ($started.ToString('yyyyMMdd-HHmmss'))
 New-Item $dir -ItemType Directory -Force | Out-Null
-$metrics=Select-String $log -Pattern 'Description : NVIDIA|SKYNAVAL |degenerate triangles|SKYSTATION |SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
+$metrics=Select-String $log -Pattern 'SKYISLAND|Description : NVIDIA|SKYNAVAL |degenerate triangles|SKYSTATION |SKYHUD |SKYORBIT |ScreenPercentage =|SKYVISUAL shaders ready|SKYFOREST|SKYFLY|SKYRENDER|Failed to compile|Error:|Missing surface|missing bUsedWith|Default Material will be used' | ForEach-Object Line
 $metrics|Set-Content "$dir/Metrics.txt"
 $metrics
+if($Ground -and !($metrics -match 'SKYISLAND fields=3 villages=2 homes=120')){throw 'Siedlungen fehlen'}
 foreach($scene in $scenes){
     $shot=if($Ground){Get-Item "Builds/Ground/$scene.png"}else{Get-Item "Builds/$scene.png"}
     if($shot.LastWriteTime -lt $started -or (!$Ground -and !($metrics -match "SKYRENDER $scene "))){throw "Fehlende Aufnahme oder Messung $scene"}

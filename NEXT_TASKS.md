@@ -1,8 +1,8 @@
 # Nächste Aufgaben
 
-## Nächster Ausbau
+## Kartenausbau prüfen
 
-Nach der 4K-Überarbeitung die Karte ausbauen. Bei der nächsten manuellen Platzrunde die Übergänge an den drei Abzweigungen und die Leistung im Tiefflug prüfen. Beim Ergänzen von Straßen und Rollwegen Gelände, Fahrflächen und Randstreifen gemeinsam planen.
+West und Ost mit dem Naval E manuell aus beiden Richtungen anfliegen. Prüfen, wie sich die automatische Wahl der nächsten Bahn bei einer Platzrunde verhält. Die Wohngebiete bei Nacht und aus dem Cockpit prüfen. Bei der nächsten manuellen Platzrunde die Übergänge an den drei Abzweigungen und die Leistung im Tiefflug prüfen. Beim Ergänzen von Straßen und Rollwegen Gelände, Fahrflächen und Randstreifen gemeinsam planen.
 
 ## Als Nächstes testen
 

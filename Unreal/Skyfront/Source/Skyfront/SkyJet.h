@@ -17,7 +17,7 @@ class ASkyJet : public APawn
     GENERATED_BODY()
 public:
     ASkyJet();
-    enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary };
+    enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary, Building };
     struct FObstacle { FBox Bounds; EHitKind Kind; };
     TMap<FIntPoint,TArray<FObstacle>> Obstacles;
     void RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind);

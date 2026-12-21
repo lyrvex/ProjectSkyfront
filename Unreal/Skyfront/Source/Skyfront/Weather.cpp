@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Archipelago.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -202,7 +203,7 @@ void ASkyJet::PlaceWeather()
                 const double PY=Y-6000.*floor(Y/6000.)-3000.;
                 const double Radius=1.+Age*15.;
                 Quad({PX,PY,2.4},{Radius,0,0},{0,Radius,0},1,
-                     PX< -5000 || PX>245000 ?0.:Wet*.72*(1.-Age));
+                     !SkyfrontSim::OnRunway(.01*PX,.01*PY) ?0.:Wet*.72*(1.-Age));
             }
         }
         if(Cockpit){

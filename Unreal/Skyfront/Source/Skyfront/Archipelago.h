@@ -5,6 +5,26 @@ namespace SkyfrontSim
 {
 constexpr int Cell=75, Half=15000;
 constexpr double Sea=-22;
+struct Airfield { double Centre,HalfLength; };
+constexpr Airfield Fields[]={{1200.,1250.},{-2700.,900.},{5100.,900.}};
+inline Airfield NearestField(double X)
+{
+    return X < -750. ? Fields[1] : X > 3150. ? Fields[2] : Fields[0];
+}
+inline bool OnRunway(double X,double Y)
+{
+    const auto F=NearestField(X);
+    return std::abs(Y)<30. && std::abs(X-F.Centre)<=F.HalfLength;
+}
+struct Village { double X,Y; };
+constexpr Village Towns[]={{900.,-870.},{2150.,870.}};
+inline bool Developed(double X,double Y)
+{
+    for(auto T:Towns)
+        if((std::abs(X-T.X)<213 && std::abs(Y-T.Y)<213) ||
+            (std::abs(X-T.X)<10 && std::abs(Y)<870 && T.Y*Y>0)) return true;
+    return Y>0 && Y<630 && (std::abs(X-705)<10 || std::abs(std::abs(X-1200.)-3900.)<10);
+}
 inline double Ridge(double X,double Y,double A,double B,double W,double H)
 {
     const double U=(X-A)/W,V=(Y-B)/H;
@@ -39,7 +59,13 @@ inline double Elevation(double X,double Y)
     // Grade the infield to 12 mm below the paving, then ease back to the valley floor.
     const double Infield=std::clamp((480.-std::abs(Y))/180.,0.,1.)
         *std::clamp((1740.-std::abs(X-1200.))/300.,0.,1.);
-    return -.15+.138*Infield+Peaks*Crags*Buffer+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
+    const double Natural=-.15+.138*Infield+Peaks*Crags*Buffer+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
+    // Keep an extra grid cell under each paved edge and ease into the foothills.
+    double D=std::max(std::abs(std::abs(X-1200.)-3900.)-1000.,std::abs(Y)-240.);
+    for(auto T:Towns)
+        D=std::min(D,std::max(std::abs(X-T.X),std::abs(Y-T.Y))-300.);
+    const double U=std::clamp(D/630.,0.,1.);
+    return -.012+(Natural+.012)*U*U*(3.-2.*U);
 }
 // Match the two triangles used for each rendered cell.
 inline double GroundAt(double X,double Y)
