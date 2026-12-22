@@ -508,8 +508,13 @@ void ASkyJet::BeginPlay()
     WeatherFX->SetMaterial(0,Surface(TEXT("Precip"),Base));
     WeatherFX->RegisterComponent();
     #include "District.inl"
+    PrepareWeapons();
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyWeaponsTest"))){
+        Screen=Flying;
+        WeaponFrame=1;
+    }
     SetActorLocation({0,0,160});
-    if(!FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
+    if(!WeaponFrame && !FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
        !FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")) &&
        !FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))){
         Settings(false);
@@ -564,15 +569,17 @@ void ASkyJet::Tick(float Dt)
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC) return;
+    if(WeaponFrame){WeaponTrial();return;}
     if(WeatherFrame){
         if(WeatherFrame%130==24) VisualPass.store(29+(WeatherFrame-1)/130);
         if(WeatherFrame%130==112) VisualPass.store(0);
         WeatherTrial();
     }
+    const bool WasFlying=Screen==Flying;
     const bool InMenu=WeatherFrame?Screen!=Flying:HandleMenu(PC,Dt);
     if(WeatherCloud) UpdateWeather(Screen==Paused?0.:WeatherFrame?1./60.:FMath::Min(double(Dt),.1));
     UpdateAudio();
-    if(InMenu){PlaceWeather();return;}
+    if(InMenu){Arms.TriggerReady=false;PlaceWeather();return;}
     if(ImpactTest){
         ++ImpactFrame;
         Dt=1.f/60;
@@ -666,6 +673,7 @@ void ASkyJet::Tick(float Dt)
     }
     if(RestartFromMenu || (!ImpactTest && PC->WasInputKeyJustPressed(EKeys::R))){
         ResetImpact();
+        ResetWeapons();
         RepairJet();
         HitKind=EHitKind::None;
         RestartFromMenu=false;
@@ -1041,6 +1049,13 @@ void ASkyJet::Tick(float Dt)
         FRotator(std::clamp(FMath::RadiansToDegrees(Flight.Pitch),-5.,5.),Yaw,0.).Quaternion():
         FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion();
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
+    if(Failed) ResetWeapons();
+    else if(WasFlying && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame){
+        const bool Held=PC->IsInputKeyDown(EKeys::LeftMouseButton);
+        if(!Held) Arms.TriggerReady=true;
+        UpdateWeapons(FMath::Min(.1f,Dt),Arms.TriggerReady && (Held || PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)),
+            PC->WasInputKeyJustPressed(EKeys::F),PC->WasInputKeyJustPressed(EKeys::T));
+    }
     if(Failed && HitKind!=EHitKind::Boundary && !Visual && !HUDTest && !Testing){
         ImpactRotation=Flight.Grounded && CrashVelocity.Z< -600.?
             FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion():GetActorQuat();
@@ -1540,6 +1555,7 @@ void ASkyHUD::DrawHUD()
         UI.Label(Message,Mid,93,16,Night,true,TEXT("Black"));
     }
     if(Jet->FreeLook) return;
+    if(!F.Grounded) DrawWeapons(*Jet);
     if(!F.Grounded && !Jet->Cockpit){
         const double BankAngle=atan2(-Jet->GetActorRightVector().Z,Jet->GetActorUpVector().Z);
         for(int I=-6;I<=6;++I){

@@ -3,7 +3,7 @@ from pathlib import Path
 import unreal as ue
 root=Path(__file__).resolve().parents[1]
 nature=ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),'Nature')
-kit='Nature' if nature else 'District'
+kit='Weapons' if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(),'Weapons') else 'Nature' if nature else 'District'
 folder='/Game/Skyfront/'+kit
 assets=ue.EditorAssetLibrary
 lib=ue.MaterialEditingLibrary
@@ -31,7 +31,11 @@ def custom(inputs,code,slot,y,scalar=False):
     for key,item in inputs.items(): assert lib.connect_material_expressions(item,'',c,key)
     assert lib.connect_material_property(c,'',slot)
 P=ue.MaterialProperty
-if nature:
+if kit=='Weapons':
+    custom(coords,'return float3(TintR.x,TintG.x,TintB.x);',P.MP_BASE_COLOR,0)
+    custom(coords,'return SurfaceType.x>.7 ? float3(12.,4.3,.48) : float3(0.,0.,0.);',P.MP_EMISSIVE_COLOR,300)
+    custom(coords,'return .48-.24*SurfaceType.x;',P.MP_ROUGHNESS,500,True)
+elif nature:
     m.set_editor_property('two_sided',True)
     clock=node(ue.MaterialExpressionTime,-940,1480)
     tint=node(ue.MaterialExpressionPerInstanceRandom,-940,1700)

@@ -91,6 +91,27 @@ public:
     void Settings(bool Save);
     TSharedPtr<struct FSkyAudioState,ESPMode::ThreadSafe> AudioState;
     UPROPERTY() TObjectPtr<class UAudioComponent> AudioPlayer;
+    struct FShot {
+        FVector Position=FVector::ZeroVector, Direction=FVector::ForwardVector;
+        double Life=0., Speed=0.;
+        int Target=0;
+    };
+    struct FArmament {
+        static constexpr int Slots=26;
+        FShot Shots[Slots];
+        int Ammo=240, Rockets=2, Hits=0, Serial=0, Next=2;
+        bool Active=false, TriggerReady=false;
+        FVector Target=FVector::ZeroVector, Course=FVector::ForwardVector, Contact=FVector::ZeroVector;
+        double Lock=0., GunDelay=0., LaunchDelay=0., Burst=0., Flash=0., Feedback=0.;
+        bool Kill=false;
+    } Arms;
+    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> WeaponParts;
+    int WeaponFrame=0, WeaponCues=0;
+    void PrepareWeapons();
+    void ResetWeapons();
+    void WeaponTrial();
+    bool ShotBlocked(FVector A,FVector B,FVector& At) const;
+    void UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target);
     void StartAudio();
     void UpdateAudio();
     void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -147,6 +168,7 @@ class ASkyHUD : public AHUD
     GENERATED_BODY()
 public:
 
+    void DrawWeapons(const ASkyJet& J);
     void DrawMenu(const ASkyJet& J);
     void DrawHUD() override;
 };

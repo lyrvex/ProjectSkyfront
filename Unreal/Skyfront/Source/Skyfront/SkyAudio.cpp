@@ -67,6 +67,7 @@ void ASkyJet::StartAudio()
         {
             FScopeLock Scope(&State->Guard);
             Snapshot=State->Mix;
+            State->Mix.cues=0;
             State->Mix.latch=false;
             State->Mix.blast=false;
             State->Mix.landing=0.;
@@ -88,6 +89,8 @@ void ASkyJet::UpdateAudio()
     if(!AudioState) return;
     FScopeLock Scope(&AudioState->Guard);
     auto& M=AudioState->Mix;
+    M.cues|=WeaponCues;
+    WeaponCues=0;
     M.master=.01*Options[0]; M.music=.01*Options[1]; M.effects=.01*Options[2];
     M.menu=Screen==Intro || Screen==Start;
     M.paused=Screen==Paused;

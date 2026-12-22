@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## Waffentraining
+
+Im freien Flug mit echter Maus und Tastatur die Zielverfolgung aus Cockpit und Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
+
 ## Kartenausbau prüfen
 
 Die 36 Feldgruppen im freien Tiefflug bei verschiedenen Tageszeiten prüfen. Dabei das Ein- und Ausblenden der Halme sowie die Sicht auf Felder, Landstraßen und Waldränder kontrollieren. Anschließend die Straßenverläufe und die Unterschiede zwischen Stadtvierteln ausarbeiten.

@@ -2,6 +2,10 @@
 
 Die eigenen Inhalte entstanden im Skyfront-Projekt. Ihre Lizenz ist noch offen. Bei neuen Inhalten Quelle, Urheber, Nutzungsrechte und Exportpfad ergänzen.
 
+## Waffentraining
+
+Eigene Modelle Dart, Scout und Flare in Blender 5.2.3. Bearbeitbar unter Blender/Environment/Weapons.blend. Blender/Scripts/weapons.py exportiert nach Assets/Models/Weapons. Unreal-Import unter Content/Skyfront/Weapons. Eigene Synthese in SkySound.h für Kanone, Erfassung, Antrieb und Treffer. Keine externen Samples.
+
 ## Naval E
 
 | Bestandteil | Quelle und Ausgabe |

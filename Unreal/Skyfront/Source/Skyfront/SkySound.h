@@ -6,7 +6,9 @@
 namespace SkySound {
 constexpr int Rate=32000;
 constexpr double Tau=6.283185307179586;
+enum Cue { Cannon=1, Launch=2, Hit=4, Acquire=8 };
 struct Mix {
+    int cues=0;
     double master=.65, music=.55, effects=.85;
     double power=0, boost=0, speed=0;
     bool menu=false, paused=false, inside=false, gear=false, rolling=false;
@@ -20,6 +22,7 @@ class Synth {
     double low=0, mid=0, high=0, mod=0, fan=0, hiss=0;
     double master=0, music=0, effects=0, rpm=0, burner=0, air=0, wheels=0, servo=0;
     double boom=0, impact=0, lock=0, alarm=0, tone=0, cab=0;
+    double gun=0, plume=0, hit=0, ping=0, whizz=0, knock=0;
     int beat=0, alarmTick=0, warning=0;
     static double glide(double& x,double target,double k=.002){
         return x+=(target-x)*k;
@@ -50,6 +53,11 @@ class Synth {
     }
 public:
     void render(const Mix& m,int16_t* out,int count){
+        if(m.cues&Cannon) {gun=1.;knock=0.;}
+        if(m.cues&Launch) {plume=1.;whizz=0.;}
+        if(m.cues&Hit) hit=1.;
+        if(m.cues&Acquire) ping=1.;
+        if(m.menu || m.wreck) gun=plume=hit=ping=0.;
         if(m.landing>0) impact=m.landing;
         if(m.blast) boom=1.;
         if(!m.wreck) boom=0.;
@@ -83,6 +91,20 @@ public:
             fx+=m.rain*(.12*mid+.047*(noise-high))*(1.-.45*cab)+m.thunder*1.35*low;
             fx+=servo*(.035*sine(advance(tone,238+mod*130))+.16*mid);
             fx+=impact*(1.75*low+.35*high)+lock*(.76*mid+.27*noise);
+            // Short metal crack, rocket ignition and falling motor pitch, distant impact.
+            double weapons=0.;
+            if(gun>.0001){
+                weapons+=gun*(.34*sine(advance(knock,91+gun*163))+1.07*mid+gun*.44*noise);
+                gun*=.9986;
+            }
+            if(plume>.0001){
+                weapons+=plume*(1.72*low+.59*mid+.069*sine(advance(whizz,170+plume*560))
+                    +.5*high*std::pow(plume,12));
+                plume*=.99991;
+            }
+            if(hit>.0001){weapons+=hit*(2.5*low+.61*mid+hit*.22*noise);hit*=.99984;}
+            if(ping>.0001){weapons+=.128*ping*sine(advance(tone,1040));ping*=.99965;}
+            fx+=weapons*(1.-.33*cab);
             impact*=.99972;lock*=.9981;
             const int pos=alarmTick%(Rate/4);
             const bool pulse=warning && pos<Rate/8 && (warning==2 || alarmTick<Rate/2);

@@ -2,6 +2,8 @@
 
 ## Im Flug
 
+- Waffentraining mit einer geradeaus fliegenden Drohne. Keine Gegner-KI oder zerstörbare Kulisse. Die Waffengeräusche werden im bisherigen Mono-Mix ausgegeben.
+
 - Die freie Kamera nach dem Absturz prüft die Geländehöhe. Sie kann durch Gebäude und Trümmer fliegen. Aus dem Cockpit kann der erste Blick durch Rauch verdeckt sein. Mit S zurückfliegen und die Leertaste drücken, um das Wrack wieder anzuvisieren.
 
 - Beim ersten Grafiktest nach der Materialerstellung fehlte der frühe Feuerball. Beim zweiten Durchlauf war er sichtbar. Beim ersten Start auf einem anderen Rechner erneut prüfen.

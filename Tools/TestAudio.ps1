@@ -7,9 +7,11 @@ try {
     if($LASTEXITCODE){throw 'Audio test build failed'}
     & ./Builds/Audio.exe
     if($LASTEXITCODE){throw 'Audio test failed'}
-    $writer=[IO.BinaryWriter]::new([IO.File]::Create("$PWD/Builds/Skyfront-Audio.wav"))
+    foreach($name in "Skyfront-Audio","Weapons"){
+    $inputFile=if($name -eq "Weapons"){"Weapons"}else{"SkySound"}
+    $writer=[IO.BinaryWriter]::new([IO.File]::Create("$PWD/Builds/$name.wav"))
     try {
-        $pcm=[IO.File]::ReadAllBytes("$PWD/Builds/SkySound.pcm")
+        $pcm=[IO.File]::ReadAllBytes("$PWD/Builds/$inputFile.pcm")
         $writer.Write([Text.Encoding]::ASCII.GetBytes('RIFF'))
         $writer.Write([int](36+$pcm.Length))
         $writer.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '))
@@ -24,4 +26,5 @@ try {
         $writer.Write($pcm.Length)
         $writer.Write($pcm)
     } finally { $writer.Dispose() }
+    }
 } finally { Pop-Location }

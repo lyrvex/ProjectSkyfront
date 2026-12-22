@@ -96,3 +96,7 @@ Der Audiothread erzeugt die Samples mit `SkySound.h` aus einer Kopie des Flugzus
 Die [Testanleitung](Documentation/Projektuebergabe.md) listet die Aufrufe. `Flyby` nutzt die Flugphysik mit fester Schrittweite. `Orbit` gibt die Flugbahn vor und misst nach einer Aufwärmphase 60 Sekunden lang Spiel- und Renderthread. `SKYRENDER` beschreibt die Zeit zwischen Renderframes. Die tatsächliche Bildausgabe am Monitor ist damit nicht gemessen.
 
 Im HUD-Test prüfen `BankEntry` bis `BankRecover` die Nickbewegung in der Steilkurve bei 50 % Empfindlichkeit. Die Messung vergleicht Nasenspitze und Heck in Bildschirmkoordinaten, normiert auf 720 Zeilen.
+
+## Übungswaffen
+
+Weapons.cpp verwaltet zwei Raketen, 24 wiederverwendbare Leuchtspuren und eine Drohne in Metern. Die Zielnummer verhindert, dass eine Rakete nach einem Zielwechsel einer neuen Drohne folgt. Segmente werden gegen die Kollisionszellen und das Geländedreiecksnetz geprüft. Das HUD projiziert die Schussrichtung und die Drohne getrennt. SkyAudio.cpp übergibt die Ereignisse unter der vorhandenen Audiosperre an SkySound.h. Tests/Audio.cpp prüft die vier Signale einschließlich Abklingen und stummgeschalteter Effekte.
