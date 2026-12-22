@@ -32,7 +32,7 @@ Die Simulation berücksichtigt den verfügbaren Schub und ein Giermoment. Das Ro
 | Datei | Inhalt und Abhängigkeiten |
 | --- | --- |
 | `NavalPaint.bin` | Außenmodell mit 24 Gruppen. `SkyJet.cpp` liest Position, Normale und V-Koordinate je Eckpunkt. Kennungen 3 und 4 steuern Querruder und Vorflügel, 5 und 6 die Landeklappen und Seitenruder. Die Scharnierachsen in `PoseLandingSurfaces` sind in Zentimetern angegeben. Die optischen Ausschläge ändern die Kräfte des Flugmodells nicht. Bei Änderungen an `naval_wing.py` auch die Drehachsen prüfen. |
-| `Station.bin` | Neun Materialgruppen für die Pilotensicht. `Cockpit.cpp` lädt die Geometrie. Nach Änderungen an den Displayflächen die Projektion der drei Anzeigen in `ASkyHUD` prüfen. |
+| `Station.bin` | Format 0x53463333 mit neun Oberflächen und drei Baugruppen für Instrumententräger, Knüppel und Schubhebel. Der Export enthält 19 Abschnitte. `Cockpit.cpp` lädt die Geometrie. Nach Änderungen an den Displayflächen die Projektion der drei Anzeigen in `ASkyHUD` prüfen. |
 
 Vor dem Export Unreal schließen und bearbeitete Modelle sichern. Die Skripte ersetzen die Zieldateien. Im Projektordner mit Blender im Suchpfad ausführen.
 
@@ -99,10 +99,16 @@ Im HUD-Test prüfen `BankEntry` bis `BankRecover` die Nickbewegung in der Steilk
 
 ## Übungswaffen
 
-Weapons.cpp verwaltet zwei Raketen, 24 wiederverwendbare Leuchtspuren und eine Drohne in Metern. Die Zielnummer verhindert, dass eine Rakete nach einem Zielwechsel einer neuen Drohne folgt. Segmente werden gegen die Kollisionszellen und das Geländedreiecksnetz geprüft. Das HUD projiziert die Schussrichtung und die Drohne getrennt. SkyAudio.cpp übergibt die Ereignisse unter der vorhandenen Audiosperre an SkySound.h. Tests/Audio.cpp prüft die vier Signale einschließlich Abklingen und stummgeschalteter Effekte.
+Weapons.cpp verwaltet sechs Raketen, 24 wiederverwendbare Leuchtspuren und eine Drohne in Metern. Die Zielnummer verhindert, dass eine Rakete nach einem Zielwechsel einer neuen Drohne folgt. Segmente werden gegen die Kollisionszellen und das Geländedreiecksnetz geprüft. Das HUD projiziert die Schussrichtung und die Drohne getrennt. SkyAudio.cpp übergibt die Ereignisse unter der vorhandenen Audiosperre an SkySound.h. Tests/Audio.cpp prüft die vier Signale einschließlich Abklingen und stummgeschalteter Effekte.
 
-Die beiden Schienen haben unabhängige Belegungszustände. Beim Verlust einer Spitze bleibt eine bereits gestartete Dart im Flug. Die ersten 0,1 s verlaufen ohne Zielkorrektur. Pro Rakete stehen 24 wiederverwendete Rauchflächen in Abständen von 1,25 m zur Verfügung. Impact.ush unterscheidet den hellen Abgasstrahl (Heat 6) und die durchscheinende graue Spur (Heat 5) vom Feuer der Treffer. Beim Start mischt SkySound einen kurzen mechanischen Impuls mit ansteigendem, dann zunehmend gedämpftem Rauschen. Die elfsekündige Probe wiederholt dieselbe Sequenz nach 5,5 Sekunden im Cockpit. Die UV0-Koordinaten des zylindrischen Mantels liegen in der dritten U-Kachel und aktivieren den Schriftzug. Andere Flächen behalten lokale UVs für stabile Tangenten.
+Die sechs Schienen haben unabhängige Belegungszustände. Beim Verlust einer Spitze bleibt eine bereits gestartete Dart im Flug. Die ersten 0,1 s verlaufen ohne Zielkorrektur. Pro Rakete stehen 24 wiederverwendete Rauchflächen in Abständen von 1,25 m zur Verfügung. Impact.ush unterscheidet den hellen Abgasstrahl (Heat 6) und die durchscheinende graue Spur (Heat 5) vom Feuer der Treffer. Beim Start mischt SkySound einen kurzen mechanischen Impuls mit ansteigendem, dann zunehmend gedämpftem Rauschen. Die elfsekündige Probe wiederholt dieselbe Sequenz nach 5,5 Sekunden im Cockpit. Die UV0-Koordinaten des zylindrischen Mantels liegen in der dritten U-Kachel und aktivieren den Schriftzug. Andere Flächen behalten lokale UVs für stabile Tangenten.
 
 ## Nachbrenner am 22. Dezember 2026
 
 Die bestehende Düsengeometrie bleibt erhalten. UV1 trägt den radialen Richtungsvektor. Der zweite Motor erhält über einen Versatz in UV0 seine eigene zeitliche Phase. Exhaust.ush zeichnet Glühringe, Helligkeitsverlauf und ein mit der Schubstufe wachsendes Muster von Verdichtungen. Der Audiosynthesizer mischt tief gefiltertes Rauschen, Druckanstieg und kurze Spitzen zum Triebwerksgeräusch. Das ist eine grafische und akustische Annäherung. Es gibt keine Strömungsberechnung.
+
+## Helmvisier und Pilotensitz am 22. Dezember 2026
+
+naval_station.py lädt naval_controls.py und naval_pack.py. Die drei Gruppen teilen ein lokales Koordinatensystem in Zentimetern. Drehpunkte relativ zum Auge sind (33, 0, −68) und (36, −23, −39). Das Material M_SF_Cockpit liest Position und Oberflächennummer aus zwei UV-Kanälen. Die Neigung der Kamera beträgt im Geradeausblick −5° bei 90° Sichtfeld. Im Visier verwenden Kurs, Fluglage und Waffen dieselbe logische Bildfläche. H schaltet zwischen drei Stufen, Bild auf und Bild ab regeln die Helligkeit. Die Werte werden im Abschnitt Skyfront.Options gespeichert. Die Außenkamera zeigt im Flug keine Einblendungen. Nach dem Absturz bleibt die Bedienhilfe verfügbar.
+
+Die sechs Stationen liegen paarweise bei 6,918, 5,263 und 3,86 m seitlichem Abstand zur Mitte. Die äußeren beiden Unterflügelpaare tragen Dart, die inneren Pylone bleiben frei. Die Restspannweite entscheidet je Seite, welche Stationen noch verfügbar sind.

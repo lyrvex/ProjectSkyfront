@@ -2,6 +2,8 @@
 
 ## 22. Dezember 2026
 
+- Cockpit als Startansicht mit einstellbarem Helmvisier, Außenansicht ohne Flug-HUD. Blender-Instrumente, Steuerknüppel, Schubhebel, Pilot und Träger überarbeitet. Vier zusätzliche Dart unter den Flügeln ergänzt.
+
 - Die beiden Nachbrenner zeigen getrenntes Flackern, Glühringe und einen schubabhängigen Verlauf. Tiefes Rauschen und ein kurzer Druckanstieg ergänzen den Klang.
 
 - Dart in Blender neu modelliert und mit eigener Beschriftung an die Flügelenden gesetzt. Verlust einer Spitze entfernt die dort verbliebene Rakete.

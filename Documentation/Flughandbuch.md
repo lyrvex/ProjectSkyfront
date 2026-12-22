@@ -8,9 +8,9 @@ Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit E
 
 Starte und fliege mit freier Sicht geradeaus. **T** setzt eine Übungsdrohne etwa 560 m vor den Jet. Sie fliegt geradeaus. Mit **T** kannst du sie wieder entfernen. Bei blockierter Flugbahn erst steigen oder abdrehen.
 
-- **Linke Maustaste** feuert die Bordkanone. Halten für Dauerfeuer. Der kleine orange Kreis zeigt die Schussrichtung. Bei seitlicher Bewegung vorhalten.
-- **F** startet eine Dart von der linken, dann von der rechten Flügelspitze. Geht die Spitze verloren, fällt auch die dort verbliebene Rakete aus. Halte die Drohne kurz im vorderen Sichtfeld. Sobald der Zielring grün wird und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
-- **R** startet den Flug neu und füllt 240 Schuss und zwei Raketen auf. Am Boden sind beide Waffen gesperrt.
+- **Linke Maustaste** feuert die Bordkanone. Halten für Dauerfeuer. Die feste Marke im Helmvisier zeigt die Nasenrichtung. Der geflügelte Kreis zeigt die Flugbahn. Bei seitlicher Bewegung vorhalten.
+- **F** startet eine von sechs Dart. Zuerst feuern die Flügelspitzen, dann die äußeren und zuletzt die mittleren Unterflügelträger. Jedes Paar startet links vor rechts. Abgerissene Stationen werden übersprungen. Halte die Drohne kurz im vorderen Sichtfeld. Sobald LOCK erscheint und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
+- **R** startet den Flug neu und füllt 240 Schuss und sechs Raketen auf. Am Boden sind beide Waffen gesperrt.
 
 Nach einem Treffer verschwindet die Drohne. Drücke erneut **T** für das nächste Ziel. Bäume, Gebäude, Boden und Wasser stoppen Geschosse. Die Umgebung bleibt intakt. Unter **Einstellungen → Fluggeräusche** regelst du auch die Waffenlautstärke.
 
@@ -52,7 +52,7 @@ Du startest auf der **Basis**. Alle Bahnen sind 60 Meter breit und verlaufen par
 | OST | 1.800 m | In Startrichtung weiterfliegen, Kurs 000° |
 | WEST | 1.800 m | In Gegenrichtung anfliegen, Kurs 180° |
 
-Die Namen OST und WEST bezeichnen die Lage entlang der Kartenachse. Die Kursanzeige im Spiel beginnt in Startrichtung bei 000°. Die Führung springt zur nächstgelegenen Bahnmitte. Der Pfeil zeigt auch beim Überfliegen zurück, sobald du an dieser Mitte vorbeifliegst. Orientiere dich beim Endanflug an den weißen Schwellenmarkierungen und der Mittellinie.
+Die Namen OST und WEST bezeichnen die Lage entlang der Kartenachse. Die Kursanzeige im Spiel beginnt in Startrichtung bei 000°. Die Führung springt zur nächstgelegenen Bahnmitte. Nach dem Überflug wechselt die Peilmarke zur Seite der Rückflugrichtung. Orientiere dich beim Endanflug an den weißen Schwellenmarkierungen und der Mittellinie.
 
 Die beiden Orte liegen auf verschiedenen Seiten der Basis. Von der Hauptbahn aus erkennst du die Dächer, Straßen und Baumreihen am besten bei einem seitlichen Überflug. Wohnhäuser, Türme und Hangars sind Hindernisse. Rollwege und Vorfelder sind weiterhin keine zulässigen Landeflächen.
 
@@ -102,32 +102,34 @@ Die Texturen der Spielwelt bleiben bei jeder Bildschirmauflösung verfügbar. Un
 | Maus hoch / runter | Nase heben oder senken |
 | Maus seitlich oder A / D | Nach links oder rechts rollen |
 | Q / E | Seitenruder, auch zum Lenken am Boden |
-| Leertaste oder Mausrad drücken | Mauspfeil zentrieren |
+| Leertaste oder Mausrad drücken | Mausbefehl zentrieren |
 | Mausrad drehen | Empfindlichkeit von 30 bis 200 % ändern |
-| C | Zwischen Cockpit und Verfolgerkamera wechseln |
+| C | Zwischen Cockpit und Verfolgerkamera ohne Fluganzeigen wechseln |
+| H | Helmvisier voll, reduziert oder aus |
+| Bild auf / Bild ab | Helligkeit des Visiers einstellen |
 | Rechte Maustaste halten | Umsehen. In der Außenansicht regelt das Mausrad dabei den Abstand. |
 | G | Fahrwerk in der Luft ein- oder ausfahren |
 | B | Schub auf null setzen und am Boden bremsen |
 | Esc | Flugpause öffnen oder fortsetzen |
-| R | Jet, Mauspfeil und Fahrwerksautomatik zurücksetzen |
+| R | Jet, Mausbefehl und Fahrwerksautomatik zurücksetzen |
 
-Der Ring markiert die Mitte des Steuerknüppels. Der Pfeil zeigt Richtung und Stärke deines Befehls. Er bleibt ausgelenkt, bis du ihn zurückbewegst oder zentrierst. Auch beim Umsehen bleibt der Befehl aktiv. **Zentrieren stoppt den Steuerbefehl.** Der Jet dreht noch kurz nach und kann in Rückenlage bleiben.
+Ein kleiner beweglicher Ring zeigt im vollen Visier den Ausschlag des Steuerknüppels. Er bleibt ausgelenkt, bis du ihn zurückbewegst oder zentrierst. Auch beim Umsehen bleibt der Befehl aktiv. **Zentrieren stoppt den Steuerbefehl.** Der Jet dreht noch kurz nach und kann in Rückenlage bleiben.
 
 ## Instrumente im Cockpit
 
-![Naval E mit aktiver Inselkarte und beiden Tankanzeigen](NavalPanel.png)
+![Naval E mit aktiver Inselkarte und beiden Tankanzeigen](NavalVisor.png)
 
-Drücke **C**. Halte die **rechte Maustaste** und schau nach unten. Der Steuerknüppel folgt dem Mauspfeil und A/D. Links bewegt sich der Schubhebel mit W/S. Zentriere vor dem Umsehen bei Bedarf mit der Leertaste. Die Tasten und Schalter im Modell sind nicht bedienbar.
+Der Flug beginnt im Cockpit. Halte die **rechte Maustaste** und schau nach unten. Beim Blick auf die Konsolen blendet sich das Helmvisier automatisch aus. Der Steuerknüppel folgt dem Mausbefehl und A/D. Links bewegt sich der Schubhebel mit W/S. Zentriere vor dem Umsehen bei Bedarf mit der Leertaste. Die Tasten und Schalter im Modell sind nicht bedienbar.
 
 - **Links** siehst du Fluglage, Geschwindigkeit, G-Last, Höhe und verfügbaren Gesamtschub.
 - **Rechts** zeigt die Karte das 30 km breite Fluggebiet. Oben ist Kurs 000°. Der weiße Pfeil zeigt Position und Flugrichtung. Orange markiert die nächste Bahn, die beiden anderen sind weiß. Ab mehr als 2,5 km Entfernung verbindet eine Linie den Jet mit der Bahnmitte. RWY zeigt die Entfernung in Kilometern.
 - **Unten** stehen die linke und rechte Seite nebeneinander. FUEL zeigt den Tankinhalt in Prozent, ENG die Schubhebelstellung des laufenden Triebwerks. OFF bedeutet ausgefallen oder Tank leer. FIRE zeigt einen Brand an, HYD LOW einen Hydraulikschaden und LEAK ein Leck. Bei einem Brand wechselt das Licht im Cockpit auf Rot.
 
-![Simulierter Brand am rechten Triebwerk mit Tankleck und Hydraulikschaden](SystemsHUD.png)
+![Simulierter Brand am rechten Triebwerk mit Tankleck und Hydraulikschaden](NavalSystems.png)
 
 Bei 70 % Hebelstellung und einem ausgefallenen Triebwerk zeigt das funktionierende Triebwerk ENG 70. Links stehen dann 35 % verfügbarer Gesamtschub.
 
-![Blick auf Steuerknüppel und Schubhebel](ControlsHUD.png)
+![Blick auf Steuerknüppel und Schubhebel](NavalControls.png)
 
 ## Manöver üben
 
@@ -135,18 +137,21 @@ Beginne mit waagerechten Flügeln etwa 1.200 m über der Bahn. Achte beim Abfang
 
 - **Rolle** – Halte bei rund 540 km/h A oder D. Lass kurz vor der gewünschten Lage los und zentriere. Steuere zum Korrigieren kurz gegen.
 - **Kurve** – Rolle in Schräglage, nimm den seitlichen Ausschlag zurück und ziehe nach oben. In Rückenlage bewegt sich die Nase dabei zum Boden.
-- **Looping** – Fliege mit rund 630 km/h, vollem Schub und Nachbrenner. Ziehe den Pfeil bis zum oberen Anschlag. Zentriere kurz bevor die Nase nach dem Abtauchen wieder den Horizont erreicht.
+- **Looping** – Fliege mit rund 630 km/h, vollem Schub und Nachbrenner. Ziehe den Steuerknüppel bis zum oberen Anschlag. Zentriere kurz bevor die Nase nach dem Abtauchen wieder den Horizont erreicht.
 
-## Außenansicht ablesen
+## Helmvisier
 
-- **Links unten** steht die Geschwindigkeit in km/h. Darunter steht die Belastung in G.
-- **Rechts unten** zeigt die große Zahl die Höhe über Grund (AGL). Ein negativer Wert in m/s darunter bedeutet Sinkflug.
-- **Oben** stehen Kurs und Peilung. Im Flug zeigt der Bogen über dem Mauspfeil die Querneigung. Der Zahlenwert bleibt auch bei mehr als 60° ablesbar.
-- **Unten links** siehst du Schub, Nachbrenner, Fahrwerk und Mausempfindlichkeit. Unten rechts zeigt der orange Pfeil zur nächsten Bahnmitte.
+**H** schaltet die Anzeige um. Helligkeit und Stufe bleiben beim Neustart erhalten. Auch mit ausgeschaltetem Visier kannst du die Instrumente im Cockpit ablesen.
+
+- **Links** stehen Geschwindigkeit in km/h, G-Last, Schub und Fahrwerk. AB bedeutet Nachbrenner.
+- **Rechts** stehen Höhe über Grund, Steig- oder Sinkrate in m/s und Entfernung zur nächsten Bahnmitte.
+- **Oben** stehen Kurs und Peilung. In der Mitte folgt die Leiter der Fluglage. Gestrichelte Linien markieren negative Winkel.
+- **GUN und DART** zeigen den Vorrat. Die sechs Stationen liegen in drei Paaren. Die äußeren Markierungen stehen für die Spitzen.
+- **C** schaltet zur Außenansicht ohne Flugdaten und Zielmarken. Für den Anflug und das Waffentraining wieder ins Cockpit wechseln.
 
 ## Hindernisse
 
-Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Ein Streifkontakt kann die Spitze eines Flügels, ein Höhenruder oder ein Seitenleitwerk abreißen. Das HUD nennt die betroffene Seite. Die Prozentzahl bezeichnet den verlorenen Anteil des äußeren Flügels. Steuere gegen das Wegrollen zur beschädigten Seite und versuche eine flache Landung. Weitere Treffer können den Rest des Flügels kosten.
+Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und dem Kontrollturm. Ein Streifkontakt kann die Spitze eines Flügels, ein Höhenruder oder ein Seitenleitwerk abreißen. CHECK SYS weist auf Schäden hin. Prüfe beide Seiten am unteren Display. Die älteren Schadensbilder zeigen das damalige Außen-HUD. Steuere gegen das Wegrollen zur beschädigten Seite und versuche eine flache Landung. Weitere Treffer können den Rest des Flügels kosten.
 
 ![Treffer an der rechten Tragfläche im Streifkontakt-Test](Graze.png)
 
@@ -178,7 +183,7 @@ Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne 
 
 ## Anflug und Warnungen
 
-Die orange Markierung im Kursband weist zur **nächsten Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
+Die kleine Peilmarke unter dem Kursband weist zur **nächsten Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
 
 Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei weniger als 486 km/h aus. Die Bewegung dauert zwei Sekunden. Nach **G** steuerst du es bis zur Landung selbst. In Bodennähe kann die Automatik es beim Sinken trotzdem ausfahren.
 
@@ -186,6 +191,6 @@ Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei w
 
 ![Heckansicht im Modelltest mit ausgefahrenen Klappen und rechtem Seitenruderausschlag](RudderRight.png)
 
-- **STRÖMUNGSABRISS** – Senke die Nase und erhöhe den Schub.
-- **BODEN** – Unter 65 m über Grund sinkst du mit mehr als 6 m/s. Verringere die Sinkrate und richte die Flügel aus.
-- **Kartenrand** – Kehre zur Insel zurück. Nach Verlassen der Karte oder einer missglückten Landung startest du mit **R** neu.
+- **STALL** – Senke die Nase und erhöhe den Schub.
+- **PULL UP** – Unter 65 m über Grund sinkst du mit mehr als 6 m/s. Verringere die Sinkrate und richte die Flügel aus.
+- **TURN BACK** – Kehre zur Insel zurück. Nach Verlassen der Karte oder einer missglückten Landung startest du mit **R** neu.

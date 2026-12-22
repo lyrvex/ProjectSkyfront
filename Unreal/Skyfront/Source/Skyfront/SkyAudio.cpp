@@ -33,6 +33,12 @@ void ASkyJet::Settings(bool Save)
     }
     const bool Benchmark=ImpactTest || FParse::Param(FCommandLine::Get(),TEXT("SkyWeatherTest"));
     if(!Test && !Benchmark){
+        if(!Save){
+            GConfig->GetInt(Section,TEXT("VisorMode"),VisorMode,GGameUserSettingsIni);
+            GConfig->GetInt(Section,TEXT("VisorGain"),VisorGain,GGameUserSettingsIni);
+            VisorMode=FMath::Clamp(VisorMode,0,2);
+            VisorGain=FMath::Clamp(VisorGain,2,10);
+        }
         for(int I=0;I<UE_ARRAY_COUNT(Keys);I++){
             if(Save) GConfig->SetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
             else GConfig->GetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);

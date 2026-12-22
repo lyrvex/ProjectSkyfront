@@ -1,7 +1,10 @@
 """Single-seat E cockpit, eye-local cm. Keep the legacy station generator reproducible."""
 from pathlib import Path
 src=Path(__file__).with_name('station.py').read_text()
-exec(src.split('# Instrument binnacle')[0])
+exec(src.split('# Instrument binnacle')[0].replace('segments=2','segments=4'))
+colors.update(graphite=(.049,.057,.062),rubber=(.015,.018,.021),slate=(.085,.102,.107),
+              alloy=(.174,.187,.178),ceramic=(.65,.69,.65))
+for key,tint in colors.items():bpy.data.materials[key].diffuse_color=(*tint,1)
 # Broader banks, side consoles, closed floor. All rebuilt around a lower central instrument stack.
 for sign in [-1,1]:
     box('Sidewall',32,sign*51,-35,19,49,144,'slate',1)
@@ -11,7 +14,7 @@ for sign in [-1,1]:
     for k in range(8):
         box('Sill attachment',14+8*k,sign*41,-9.6,3.5,2,4.6,'graphite',.23)
         box('Catch',14+8*k,sign*41,-8.44,1,.46,2,'alloy',.16)
-exec(src[src.index('# Closed footwell'):src.index('# Auxiliary fuse strips')])
+exec(src[src.index('# Closed footwell'):src.index("        for j in range(3):\n            y=sign*(30+j*4)")]+src[src.index("    box('Pedal',73"):src.index('# Auxiliary fuse strips')])
 def stripe(name,x,start,end,d,mat='alloy',depth=.27):
     a,b=start;c,e=end
     return box(name,x,(a+c)*.5,(b+e)*.5,math.hypot(c-a,e-b),d,depth,mat,min(.13,d*.24),math.atan2(e-b,c-a))
@@ -115,15 +118,6 @@ for j in range(-14,15):
     t=j*.117
     screw(56.93,52*sin(t),40.4*cos(t)-8)
 for s in [-1,1]:
-    box('Mirror shell',55,s*45.9,6.76,5.86,16.61,2.92,'graphite',1.26,-s*.43)
-    box('Polished inset',53.38,s*45.9,6.76,5.04,15.5,.638,'alloy',.29,-s*.43)
-    for k in range(6):
-        x=24+k*8
-        box('Padded bolster',x,s*40.48,-20.3,1.88,14.2,7.83,'graphite',.79)
-        box('Side trim',x,s*39.46,-16.31,.32,.72,7.69,'rubber',.15)
-        box('Tie plate',x,s*39.29,-18.48,.43,2.1,3.8,'slate',.17)
-        box('Latch',x,s*38.89,-18.49,.58,.61,2.31,'alloy',.16)
-        box('Harness conduit',x,s*40.21,-29.4,1.46,1.7,8.15,'rubber',.26)
     box('Canopy latch',54,s*45,-6.68,6.49,5.26,8.35,'graphite',.62)
     box('Canopy lock',52,s*43,-4.93,2.12,2.28,8.09,'guard',.51)
 box('Mirror shell',55,0,29.56,19.44,4.32,2.82,'graphite',1.03)
@@ -146,6 +140,11 @@ for s in [-1,1]:
     labels.append(legend('BRT       MODE       CONT',71.34,20.58*s,-11.34,.425))
     labels.append(legend('DIM     /     DAY',66.98,29.31*s,-33.16,.513))
 bpy.context.view_layer.update()
+for side in [-1,1]:
+    labels.append(legend('BRT    DDI    OFF',70.1,20.58*side,-28.64,.52))
+    labels.append(legend('FIRE EXT',69.19,34.8*side,-15.99,.53))
+    labels.append(legend('NIGHT    /    DAY',66.98,29.31*side,-38.92,.48))
+    for j in range(4):labels.append(legend(['L','R','GEN','HYD'][j],68.01,side*(23.4+j*2.33),-40.43,.47))
 for ob,x,y,z in labels:
     m=bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     for v in m.vertices:v.co=(x*.01,y*.01+v.co.x,z*.01+v.co.y)
@@ -153,11 +152,11 @@ for ob,x,y,z in labels:
     scene.collection.objects.link(bpy.data.objects.new(ob.name,m))
     bpy.data.objects.remove(ob,do_unlink=True)
 bpy.context.view_layer.update()
-pack=src[src.index("out=root/"):]
-pack=pack.replace("idx.append(verts.setdefault(row,len(verts)))","idx.append(verts.setdefault(row,len(verts)))")
-pack=pack.replace('        f.write(struct.pack(\'<3fII\'',"""        idx=[v for j in range(0,len(idx),3) if len(set(idx[j:j+3]))==3 for v in idx[j:j+3]]
-        f.write(struct.pack('<3fII'""")
-exec(pack)
+exec(Path(__file__).with_name('naval_controls.py').read_text())
+for ob in scene.objects:
+    if ob.name.startswith(('Windscreen','Conduit','Anatomic grip','Mirror surround','Accordion boot','Throttle horn')):
+        for face in ob.data.polygons:face.use_smooth=len(face.vertices)==4
+exec(Path(__file__).with_name('naval_pack.py').read_text())
 exec(Path(__file__).with_name('naval_instruments.py').read_text())
 # Mirror Y only for the right-handed Blender view. Unreal uses positive Y on the right.
 for o in scene.objects:

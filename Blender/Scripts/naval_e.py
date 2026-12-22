@@ -101,34 +101,6 @@ dorsal('Cockpit tub',[(x,w*1.03,z-.075,.095,.46) for x,w,z,h in can],'Ink')
 box('Seat',(4.036,0,1.29),(.27,.535,.53),'Carbon',(0,-.26,0),.065)
 box('Headbox',(3.99,0,1.518),(.256,.376,.236),'Carbon',(0,-.19,0),.047)
 for s in [-1,1]:
-    rod('Harness',(4.49,.126*s,1.35),(4.57,.194*s,1.12),.029,'Ink')
-    oval('Ear cup',(4.48,.152*s,1.463),(.077,.024,.083),'Ink')
-    rod('Visor latch',(4.48,.168*s,1.478),(4.595,.138*s,1.512),.017,'Titanium')
-    oval('Sleeve',(4.442,s*.24,1.165),(.113,.079,.157),'Oxygen')
-    # Right hand on the stick. The left forearm stays along the throttle quadrant.
-    y=.041 if s<0 else .282
-    x=4.808 if s<0 else 4.691
-    z=1.233 if s<0 else 1.16
-    elbow=Vector((4.488,s*.226,1.151))
-    wrist=Vector((x,s*y,z))
-    rod('Folded sleeve',elbow,wrist,.067,'Oxygen',16,.046)
-    for k in (.35,.62,.75):
-        c=elbow.lerp(wrist,k)
-        rod('Crease',c,c+(wrist-elbow)*.053,.071-.021*k,'Oxygen',16,.055-.013*k)
-    rod('Cuff',elbow.lerp(wrist,.87),wrist,.051,'Ink',16,.047)
-    box('Glove',(x+.043,s*y,z+.007),(.105,.082,.084),'Carbon',(0,-.235,.06*s),.026)
-    for i in range(4):
-        rod('Finger',(x+.081,s*(y+.027),z+.043-i*.021),(x+.103,s*(y-.025),z+.036-i*.021),.012,'Carbon',9)
-    rod('Thumb',(x+.021,s*(y-.039),z+.018),(x+.079,s*(y-.025),z+.062),.018,'Ink')
-    rod('Control grip',(x+.073,s*y,1.064),(x+.061,s*y,z+.069),.024,'Carbon')
-    box('Red switch',(x+.066,s*y,z+.072),(.031,.024,.014),'Port')
-    box('Shoulder panel',(4.413,s*.299,1.209),(.111,.014,.094),'Ink',(0,-.08,0),.005)
-    for k in range(3):
-        box('Patch stripe',(4.424,s*.308,1.238-.022*k),(.062,.006,.007),'Slate')
-    rod('Harness strap',(4.351,s*.136,1.364),(4.604,s*.163,1.265),.037,'Ink',8)
-    box('Buckle',(4.552,s*.158,1.288),(.051,.079,.063),'Titanium',(0,.5,0))
-    rod('Dark visor rim',(4.442,s*.141,1.525),(4.557,s*.14,1.557),.013,'Carbon')
-    rod('Bayonet',(4.497,s*.136,1.453),(4.615,s*.073,1.392),.013,'Ink')
     box('Seat rail',(4.063,s*.237,1.347),(.082,.045,.477),'Ink',(0,-.23,0))
     for k in range(5):
         box('Latch',(4.049+.015*k,s*.262,1.497-.066*k),(.029,.008,.021),'Titanium')
@@ -136,16 +108,7 @@ for s in [-1,1]:
     for j in range(6):
         rod('Fastener',(4.04+.224*j,s*.484,1.059),(4.04+.224*j,s*.508,1.059),.009,'Titanium')
     rod('Seat handle',(4.168,s*.18,1.556),(4.192,s*.18,1.417),.016,'Amber')
-for k in range(9):
-    t=k/8
-    oval('Oxygen hose',(4.676+.066*sin(t*pi),-.159*t,1.36-.245*t),(.033,.033,.033),'Carbon')
-oval('Flight suit',(4.43,0,1.189),(.28,.281,.22),'Oxygen')
-for k in range(2):
-    hoop('Helmet tape',[(4.486+.166*cos(i*pi/20),.034*(-1 if k==1 else 1),1.472+.18*sin(i*pi/20)) for i in range(5,19)],.008,'Slate')
-box('Visor mount',(4.619,0,1.563),(.045,.109,.047),'Ink',(0,.65,0))
-oval('Helmet',(4.486,0,1.472),(.166,.156,.182),'Chalk')
-oval('Visor',(4.591,0,1.485),(.108,.151,.093),'Carbon')
-oval('Mask',(4.61,0,1.377),(.08,.091,.073),'Oxygen')
+exec(Path(__file__).with_name('naval_pilot.py').read_text())
 box('Glare shield',(5.407,0,1.136),(.52,.67,.182),'Carbon',(0,.12,0),.064)
 box('Head up glass',(5.42,0,1.317),(.018,.3,.279),'Visor',(0,-.3,0))
 exec(Path(__file__).with_name('naval_wing.py').read_text())
@@ -184,9 +147,16 @@ for s in [-1,1]:
     articulated_wing(s,[(1.36,.457,1.41,-3.74,.178),(1.96,.437,.995,-3.69,.151),(4.56,.284,-.498,-3.53,.095),(6.681,.146,-1.69,-3.446,.066)])
     foil('Stabilator',[(1.03,.169,-4.18,-7.11,.089),(1.771,.126,-4.64,-7.487,.079),(3.36,.04,-6.766,-8.35,.05),(3.575,.035,-7.04,-8.06,.046)])
     articulated_fin(s)
-    box('Tip rail',(-2.448,s*6.735,.145),(2.956,.21,.164),'Slate',(0,0,0),.041)
-    box('Rail strip',(-2.45,s*6.838,.154),(2.72,.004,.046),'Ink',b=.001)
-    box('Navigation lamp',(-1.221,s*6.78,.194),(.24,.1,.093),'Port' if s<0 else 'Starboard',b=.031)
+    loft('Tip launcher',[(x,s*6.735,z,w,h,.61) for x,z,w,h in [
+        (-3.937,.154,.023,.021),(-3.85,.152,.066,.049),(-3.55,.149,.093,.073),
+        (-3.39,.149,.098,.076),(-1.51,.149,.098,.076),(-1.29,.155,.091,.069),
+        (-1.107,.159,.068,.048),(-.977,.163,.019,.019)]],'Slate',28)
+    for dz in [-.028,.028]:
+        rod('Guide lip',(-3.51,s*6.831,.149+dz),(-1.46,s*6.831,.149+dz),.012,'Titanium',12)
+    for x in [-3.34,-2.96,-1.91,-1.57]:
+        rod('Launcher stud',(x,s*6.817,.149),(x,s*6.849,.149),.019,'Ink',16)
+        rod('Launcher screw',(x,s*6.849,.149),(x,s*6.852,.149),.009,'Titanium',8)
+    oval('Navigation lamp',(-1.269,s*6.787,.198),(.112,.045,.031),'Port' if s>0 else 'Starboard')
     for k in range(7):
         x=-.66-k*.425
         box('Wing fold knuckle',(x,4.553*s,.284+.1*(1-((x+1.6)/2.3)**2)),(.301,.066,.048),'Slate')

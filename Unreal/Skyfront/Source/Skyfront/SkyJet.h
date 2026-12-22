@@ -97,14 +97,14 @@ public:
         int Target=0;
     };
     struct FArmament {
-        static constexpr int Slots=26;
+        static constexpr int Stations=6, Slots=Stations+24;
         FShot Shots[Slots];
-        bool Mounted[2]={true,true};
+        bool Mounted[Stations]={true,true,true,true,true,true};
         static constexpr int Trails=24;
-        FVector Wake[2][Trails]{};
-        int Samples[2]={};
-        double BurstLength=0., Fade[2]={};
-        int Ammo=240, Rockets=2, Hits=0, Serial=0, Next=2;
+        FVector Wake[Stations][Trails]{};
+        int Samples[Stations]={};
+        double BurstLength=0., Fade[Stations]={};
+        int Ammo=240, Rockets=Stations, Hits=0, Serial=0, Next=Stations;
         bool Active=false, TriggerReady=false;
         FVector Target=FVector::ZeroVector, Course=FVector::ForwardVector, Contact=FVector::ZeroVector;
         double Lock=0., GunDelay=0., LaunchDelay=0., Burst=0., Flash=-1., Feedback=0.;
@@ -130,6 +130,7 @@ public:
     double BankVelocity=0, CameraHeading=0, CameraBank=0;
     FQuat FollowAttitude=FQuat::Identity;
     bool Cockpit=false;
+    int VisorMode=0, VisorGain=8;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Interior;
     double LookYaw=0, LookPitch=0, OrbitZoom=1;
     bool FreeLook=false;

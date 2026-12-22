@@ -10,12 +10,12 @@ Eigene Modelle Dart, Scout und Flare in Blender 5.2.3. Bearbeitbar unter Blender
 
 | Bestandteil | Quelle und Ausgabe |
 | --- | --- |
-| Außenmodell und Steuerflächen | [naval_e.py](Blender/Scripts/naval_e.py) nutzt `naval_panels.py`, `naval_fit.py` und `naval_wing.py`. Daraus entstehen [Naval_E.blend](Blender/Aircraft/Naval_E.blend), [Naval_E.glb](Assets/Models/Naval_E.glb) und `FlightData/NavalPaint.bin`. |
-| Cockpit | [naval_station.py](Blender/Scripts/naval_station.py) nutzt `station.py` und `naval_instruments.py` für [Naval_E_Cockpit.blend](Blender/Aircraft/Naval_E_Cockpit.blend) und `FlightData/Station.bin`. |
+| Außenmodell und Steuerflächen | [naval_e.py](Blender/Scripts/naval_e.py) nutzt `naval_pilot.py`, `naval_panels.py`, `naval_fit.py` und `naval_wing.py`. Daraus entstehen [Naval_E.blend](Blender/Aircraft/Naval_E.blend), [Naval_E.glb](Assets/Models/Naval_E.glb) und `FlightData/NavalPaint.bin`. |
+| Cockpit | [naval_station.py](Blender/Scripts/naval_station.py) nutzt `station.py`, `naval_controls.py`, `naval_pack.py` und `naval_instruments.py` für [Naval_E_Cockpit.blend](Blender/Aircraft/Naval_E_Cockpit.blend) und `FlightData/Station.bin`. |
 | Geländedetails und Oberflächen | [BakeDetail.py](Tools/BakeDetail.py) erzeugt aus mathematischen Funktionen und einem festen Zufallsstartwert zwei eigene Maskentexturen mit je 4096 × 4096 Pixeln. T_SF_Land4K enthält Gras, Fels und Sand. T_SF_Works4K enthält Asphaltkörnung, Beton und gebürstetes Metall. Keine externen Bildvorlagen. |
 | Lackierung und Abzeichen | [PaintNaval.py](Tools/PaintNaval.py) erzeugt [NavalPaint.png](Assets/Materials/NavalPaint.png) in 4096 × 4096 Pixeln. Unreal nutzt `NavalPaint.uasset` mit den Materialien aus `CreateLivery.py`. |
 
-Als visuelle Referenzen dienten Fotos, [Maßangaben der US Navy](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2383479/fa-18a-d-hornet-and-fa-18ef-super-hornet-strike-fighter/), eine [Dreiseitenansicht](https://commons.wikimedia.org/wiki/File:F18_schem_02.gif) und ein [Cockpitfoto](https://commons.wikimedia.org/wiki/File:F-18E_cockpit_m02006112600499.jpg). Daraus wurden keine Bilder oder Modelle eingebettet.
+Als visuelle Referenzen dienten Fotos, [Maßangaben der US Navy](https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2383479/fa-18a-d-hornet-and-fa-18ef-super-hornet-strike-fighter/), eine [Dreiseitenansicht](https://commons.wikimedia.org/wiki/File:F18_schem_02.gif) und ein [Cockpitfoto](https://commons.wikimedia.org/wiki/File:F-18E_cockpit_m02006112600499.jpg). Weitere Bildreferenzen sind die [Pilotenausrüstung](https://www.airlant.usff.navy.mil/Press-Room/News-Stories/Article/3503575/vfa-83-conducts-airborne-change-of-command/) und [Unterflügelträger](https://www.twz.com/air/navy-ea-18g-growlers-get-aim-9x-super-hornets-can-now-carry-more-sidewinders). Daraus wurden keine Bilder oder Modelle eingebettet.
 
 **Vor einer Veröffentlichung prüfen** – Bezeichnung, Hoheitszeichen, Beschriftungen und kommerzielle Nutzungsrechte. Die Kennung NE 101 ist für das Spiel gewählt und keiner konkreten Maschine zugeordnet.
 
@@ -30,7 +30,7 @@ Als visuelle Referenzen dienten Fotos, [Maßangaben der US Navy](https://www.nav
 - **Menü und HUD** – Eigene Vektorgrafik in `FlightUI.h`. Die Schrift stammt aus Unreals mitgelieferter Slate-Standardschriftfamilie Roboto. Es wurden keine externen Schriftdateien hinzugefügt.
 - **Absturz** – Eigener [Shader](Assets/Materials/Impact.ush) für Rauch und Feuer. [CreateImpact.py](Tools/CreateImpact.py) erzeugt das Material `M_SF_Impact`. Das Wrack nutzt den eigenen Lackatlas, die Geometrie des Naval E und den [Schadensshader](Assets/Materials/Wreck.ush) aus [CreateWreck.py](Tools/CreateWreck.py). Triebwerksbrände verwenden dasselbe Aufprallmaterial, die inneren Flügelstege das abgekühlte Wrackmaterial. Der Knall entsteht in `SkySound.h` ohne Fremdaufnahmen.
 - **Wald** – [conifers.py](Blender/Scripts/conifers.py) erzeugt [Conifers.blend](Blender/Environment/Conifers.blend) sowie `Spruce.fbx` und `Fir.fbx` in [Assets/Models](Assets/Models). Unreal-Meshes unter `Content/Skyfront/Forest`.
-- **Cockpitbedienelemente** – Steuerknüppel und Schubhebel entstehen in Cockpit.cpp aus Zylindern, Kugeln und Quadern der Unreal BasicShapes. Die Karte nutzt das eigene Höhenfeld.
+- **Cockpitbedienelemente** – Steuerknüppel und Schubhebel stammen aus dem eigenen Blender-Modell. Cockpit.cpp animiert beide Gruppen. Das Material M_SF_Cockpit kombiniert die vorhandene Works4K-Oberfläche mit den Farben der Bauteile. Die Karte nutzt das eigene Höhenfeld.
 - **Engine-Inhalte** – BasicShapes, BasicShapeMaterial und `m_SimpleVolumetricCloud_Inst` stammen aus Unreal Engine 5.7.4.
 - **Musik und Fluggeräusche** – [SkySound.h](Unreal/Skyfront/Source/Skyfront/SkySound.h) erzeugt das D-Moll-Motiv, Turbine, Fahrtwind, Mechanik, Bodenlauf und Warnsignale zur Laufzeit. Keine externen Samples.
 
@@ -45,3 +45,5 @@ Die eigenen Versionen 1 bis 4 und die Pilotensicht bleiben unter [Blender/Aircra
 Als visuelle Orientierung dienten die [Bugkanone der F/A-18E/F bei General Dynamics](https://www.gdots.com/wp-content/uploads/2025/11/400003005-20mm-F-A-18-E-F-Gatling-Gun-System-ARMAMENT.pdf) und die [Flügelspitzenbelegung im Super-Hornet-Handbuch, S. 11](https://downloads.justflight.com/products/JFF003245/FA-18%20Super%20Hornet%20Manual.pdf#page=11). Keine fremden Modelle, Fotos oder Tonaufnahmen übernommen.
 
 22.12.2026 · Eigener Nachbrenner-Shader in Assets/Materials/Exhaust.ush auf der bestehenden Geometrie. Tools/CreateExhaust.ps1 erzeugt M_SF_Exhaust. Eigene Synthese und Hörprobe ohne fremde Samples.
+
+22.12.2026 · Eigene Blender-Geometrie für Helmschale, Visier, Maske, sitzenden Piloten, Schienen, Träger und Bedienelemente. M_SF_Cockpit verwendet die vorhandene Projektmaske T_SF_Works4K. Das Foto der US Navy zur VFA-83 diente als visuelle Referenz für Haltung und Ausrüstung. Keine fremden Modelle, Audio- oder Bilddaten eingebettet.

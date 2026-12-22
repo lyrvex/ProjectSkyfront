@@ -1,8 +1,12 @@
 # Nächste Aufgaben
 
+## Cockpit und Helmvisier
+
+H und Bild auf/ab im Flug prüfen. Gespeicherte Werte nach einem Neustart kontrollieren. Bei schrägem Blick, Dämmerung und hellem Himmel den Kontrast der Beschriftungen beurteilen. An einer echten Platzrunde die Sicht über die Instrumentenhaube prüfen.
+
 ## Waffentraining
 
-Nachbrenner in der Dämmerung und bei schnellen Schubwechseln mit freiem Blick und in der Außenansicht kontrollieren. Bei einer Kurve prüfen, wie die Spur nach der Zündung steht. Bei Dämmerung auf die Helligkeit des Mündungsfeuers achten. Im freien Flug mit echter Maus und Tastatur die Zielverfolgung aus Cockpit und Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
+Nachbrenner in der Dämmerung und bei schnellen Schubwechseln mit freiem Blick und in der Außenansicht kontrollieren. Bei einer Kurve prüfen, wie die Spur nach der Zündung steht. Bei Dämmerung auf die Helligkeit des Mündungsfeuers achten. Im freien Flug mit echter Maus und Tastatur die Zielverfolgung im Helmvisier, sechs Starts, den Wechsel zur HUD-freien Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
 
 ## Kartenausbau prüfen
 

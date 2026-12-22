@@ -14,13 +14,21 @@
 #endif
 
 namespace {
-constexpr int Scout=26, Throats=27, Muzzle=29, Sparks=30, Clouds=44, Gas=53, Trails=56, Jets=Trails+48, PartCount=Jets+36;
+// Paired tip, outboard and middle rails in naval_fit.py. Alternate left/right.
+constexpr int Rails=6, Scout=Rails+24, Throats=Scout+1, Muzzle=Throats+Rails;
+constexpr int Sparks=Muzzle+1, Clouds=Sparks+14, Gas=Clouds+9, Trails=Gas+3;
+constexpr int Jets=Trails+Rails*24, PartCount=Jets+14*Rails+8;
 constexpr double LockTime=.55;
-FVector Station(int Side){return FVector(-2.448,Side?6.918:-6.918,.149);}
+FVector Station(int I){
+    const FVector Mounts[]={{-2.448,6.918,.149},{-1.927,5.263,-.413043},{-1.111,3.86,-.46346}};
+    const FVector P=Mounts[I/2];
+    return {P.X,I%2?P.Y:-P.Y,P.Z};
+}
 }
 
 void ASkyJet::PrepareWeapons()
 {
+    static_assert(Rails==FArmament::Stations && FArmament::Trails==24);
     auto* Skin=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Weapons/M_Weapons.M_Weapons"));
     auto* Dart=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Dart.Dart"));
     auto* LightMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Flare.Flare"));
@@ -40,12 +48,12 @@ void ASkyJet::PrepareWeapons()
         Part->SetupAttachment(GetRootComponent());
         Part->SetAbsolute(true,true,true);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Part->SetStaticMesh(I<2?Dart:I==Scout?Drone:I>=Clouds?Card:LightMesh);
+        Part->SetStaticMesh(I<Rails?Dart:I==Scout?Drone:I>=Clouds?Card:LightMesh);
         if(I>=Clouds){
             auto* Mat=Part->CreateDynamicMaterialInstance(0,PuffMaterial);
             Mat->SetScalarParameterValue(TEXT("Seed"),float(I)*.37f);
         } else Part->SetMaterial(0,Skin);
-        Part->SetCastShadow(I<2 || I==Scout);
+        Part->SetCastShadow(I<Rails || I==Scout);
         Part->SetVisibility(false);
         Part->RegisterComponent();
         WeaponParts.Add(Part);
@@ -119,22 +127,22 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         Mat->SetScalarParameterValue(TEXT("PuffAlpha"),float(Opacity));
         Show(I,P,(View->GetComponentLocation()*.01-P).Rotation().Quaternion(),FVector(Size));
     };
-    for(int I=0;I<2;I++){
-        if(A.Mounted[I] && SpanLeft[I]<6.84){
+    for(int I=0;I<Rails;I++){
+        if(A.Mounted[I] && SpanLeft[I%2]<(I<2?6.84:FMath::Abs(Station(I).Y)+.08)){
             A.Mounted[I]=false;
             --A.Rockets;
         }
     }
     // Overlapping hot gas fades from white at the nozzle into a turbulent fringe.
     auto Flame=[&](int Bank,FVector P,FVector Axis,double Length,double Phase){
-        const int Layers=Bank<2?14:8;
+        const int Layers=Bank<Rails?14:8;
         for(int J=0;J<Layers;J++){
             const double T=(J+.35)/Layers;
             const double Ripple=FMath::Sin(Phase*82.+J*2.7);
-            const double Size=(Bank<2 ? .27+.08*T+.022*Ripple : .21+.12*T+.047*Ripple)*Length;
+            const double Size=(Bank<Rails ? .27+.08*T+.022*Ripple : .21+.12*T+.047*Ripple)*Length;
             Puff(Jets+Bank*14+J,P+Axis*(T*Length),Size,Phase*3.+T,
-                Bank<2 ? 6. : 1.46-.61*T+.082*Ripple,
-                Bank<2 ? .54*(1.-T) : .97-.73*T*T);
+                Bank<Rails ? 6. : 1.46-.61*T+.082*Ripple,
+                Bank<Rails ? .54*(1.-T) : .97-.73*T*T);
         }
     };
     A.GunDelay=A.GunDelay>0. && Gun?A.GunDelay-Dt:FMath::Max(0.,A.GunDelay-Dt);
@@ -172,14 +180,16 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     if(Ready && Gun && A.Ammo && A.GunDelay<=0.){
         auto& Shot=A.Shots[A.Next];
         Shot={Tip,Forward,1.45,920.+Flight.Speed,0};
-        if(++A.Next==FArmament::Slots) A.Next=2;
+        if(++A.Next==FArmament::Slots) A.Next=Rails;
         A.GunDelay+=.08;
         A.Flash=.067;
         --A.Ammo;
         WeaponCues|=SkySound::Cannon;
     }
     if(Ready && Launch && A.Rockets && A.LaunchDelay<=0.){
-        const int Side=A.Mounted[0]?0:1;
+        int Side=0;
+        while(Side<Rails && !A.Mounted[Side]) ++Side;
+        check(Side<Rails);
         A.Mounted[Side]=false;
         A.Shots[Side]={Origin+Pose.RotateVector(Station(Side)),Forward,5.,Flight.Speed+18.,
             A.Lock>=LockTime?A.Serial:0};
@@ -189,7 +199,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     }
     for(int I=0;I<FArmament::Slots;I++){
         auto& Shot=A.Shots[I];
-        const bool Rocket=I<2;
+        const bool Rocket=I<Rails;
         if(Rocket && (Shot.Life<=3.25+Dt)) WeaponParts[Throats+I]->SetVisibility(false);
         if(Shot.Life<=0.){
             if(Rocket && A.Mounted[I])
@@ -253,7 +263,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             }
         }
     }
-    for(int I=0;I<2;I++){
+    for(int I=0;I<Rails;I++){
         const int Count=A.Samples[I];
         if(!Count) continue;
         if(A.Shots[I].Life<=3.25) A.Fade[I]+=Dt;
@@ -272,7 +282,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     if(Pulse>0.){
         GunLight->SetIntensity(float(4200.*Pulse*Pulse));
         const double Length=(1.34+.28*FMath::Sin(A.Ammo*8.))*Pulse;
-        Flame(2,Tip,Forward,Length,A.Ammo+A.Flash);
+        Flame(Rails,Tip,Forward,Length,A.Ammo+A.Flash);
         Show(Muzzle,Tip+Forward*(Length*.22),Pose,FVector(Length*.44,.054*Pulse,.054*Pulse));
     }
     else WeaponParts[Muzzle]->SetVisibility(false);
@@ -308,27 +318,35 @@ void ASkyHUD::DrawWeapons(const ASkyJet& J)
     using namespace FlightUI;
     FDisplay UI(Canvas);
     const auto& A=J.Arms;
-    const float Mid=UI.W*.5f, Y=J.Cockpit?55.f:UI.H-43.f;
-    const FLinearColor Ready(.22,1.,.61);
+    const float Mid=UI.W*.5f, Gain=.10f*J.VisorGain;
+    const float Y=UI.H*.5f-UI.W*.5f*FMath::Tan(FMath::DegreesToRadians(5.f));
+    const FLinearColor Tint(.18f*Gain,Gain,.52f*Gain);
     const bool Locked=A.Lock>=LockTime;
-    UI.Fill(Mid-157,Y-19,314,38,Alpha(Night,.84f),6);
-    UI.Label(FString::Printf(TEXT("LMB   %03d"),A.Ammo),Mid-138,Y,14,A.Ammo?Paper:Signal);
-    UI.Label(FString::Printf(TEXT("F   %d"),A.Rockets),Mid-39,Y,14,A.Rockets?Gold:Signal);
-    UI.Label(A.Feedback>0.?TEXT("WEG BLOCKIERT"):A.Active?(Locked?TEXT("ERFASST"):TEXT("T   ZIEL AUS")):TEXT("T   ÜBUNGSZIEL"),
-        Mid+79,Y,13,Locked?Ready:Paper,true);
-    const FVector P=Project(J.GetActorLocation()+J.GetActorForwardVector()*56000.);
-    if(P.Z>0.) UI.Ring(P.X/UI.S,P.Y/UI.S,12,Gold,1.7);
-    if(A.Active){
-        const FVector Q=Project(A.Target*100.);
-        if(Q.Z>0.){
-            const float X=Q.X/UI.S,H=Q.Y/UI.S;
-            const auto Tint=Locked?Ready:Gold;
-            for(int I=0;I<4;I++) UI.Ring(X,H,23,Tint,2.,90*I+19,90*I+71,10);
-            if(A.Lock>0.) UI.Ring(X,H,28,Tint,2.,-90,-90+360*A.Lock/LockTime);
-            UI.Label(FString::Printf(TEXT("%.0f M"),FVector::Dist(A.Target,J.GetActorLocation()*.01)),X,H+44,14,Tint,true,TEXT("Bold"),true);
+    if(!J.VisorMode && !J.FreeLook){
+        UI.Label(FString::Printf(TEXT("GUN  %03d"),A.Ammo),Mid-197,Y-61,14,Tint,true,TEXT("Medium"),true);
+        UI.Label(FString::Printf(TEXT("DART  %d"),A.Rockets),Mid+197,Y-61,14,Tint,true,TEXT("Medium"),true);
+        for(int I=0;I<Rails;I++){
+            const float X=Mid+197+(I%2?1:-1)*(26-I/2*9);
+            UI.Stroke(X-3,Y-47,X+3,Y-47,Tint,1.);
+            if(A.Mounted[I]) UI.Stroke(X,Y-50,X,Y-44,Tint,2.);
         }
     }
-    if(A.Kill && A.Burst>0. && !(J.WeaponFrame>=175 && J.WeaponFrame<=220)) UI.Label(FString::Printf(TEXT("TREFFER   /   %d"),A.Hits),Mid,UI.H*.29,19,Ready,true,TEXT("Bold"),true);
+    if(A.Active){
+        const FVector Q=Project(A.Target*100.);
+        const float X=Q.X/UI.S,H=Q.Y/UI.S;
+        if(Q.Z>0. && X>25 && X<UI.W-25 && H>25 && H<UI.H-25){
+            const float R=Locked?19:24;
+            for(float D:{-1.f,1.f})for(float E:{-1.f,1.f}){
+                UI.Stroke(X+D*R,H+E*R,X+D*(R-9),H+E*R,Tint,1.8);
+                UI.Stroke(X+D*R,H+E*R,X+D*R,H+E*(R-9),Tint,1.8);
+            }
+            if(A.Lock>0.) UI.Ring(X,H,R+5,Tint,1.3,-90,-90+360*A.Lock/LockTime);
+            UI.Label(FString::Printf(TEXT("%s  %.0f M"),Locked?TEXT("LOCK"):TEXT("TGT"),
+                FVector::Dist(A.Target,J.GetActorLocation()*.01)),X,H>Y-15?H-R-17:H+R+17,13,Tint,true,TEXT("Medium"),true);
+        }
+    }
+    if(A.Feedback>0. || (A.Kill && A.Burst>0.))
+        UI.Label(A.Feedback>0.?TEXT("BLOCKED"):TEXT("HIT"),Mid,Y-71,15,Tint,true,TEXT("Bold"),true);
 }
 
 // Scripted range pass. Uses the same projectile, target and hit paths as the player.
@@ -336,7 +354,7 @@ void ASkyJet::WeaponTrial()
 {
     const int Frame=WeaponFrame++;
 #if WITH_EDITOR
-    if((Frame==15 || Frame==41) && GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+    if((Frame==15 || Frame==41 || Frame==80) && GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 #endif
     const FVector Here(Frame*2.5,0.,350.);
     SetActorLocationAndRotation(Here*100.,FRotator::ZeroRotator);
@@ -358,12 +376,27 @@ void ASkyJet::WeaponTrial()
         if(Frame==205) Detail({-10.,-7.6,.72},{-8.6,0.,.04});
         if(Frame==209) Detail({-14.,0.,.65},{-7.65,0.,.04});
     }
+    if(Frame==28) Detail({1.1,-7.2,-1.27},{-1.4,-4.4,-.23});
+    if(Frame==33) Detail({5.22,-1.32,1.71},{4.51,0.,1.35});
+    if(Frame==37) Detail({7.,-9.,-4.5},{-1.5,0.,.1});
     if(Frame==42) Detail({-1.6,-9.35,1.05},Station(0));
     if(Frame>=48 && Frame<=54) Detail({1.,-11.,1.35},{-1.,-6.92,.14});
+    if(Frame==267) Detail({.5,-8.7,-1.12},{-1.,-5.,-.26});
+    if(Frame==65 || Frame==283) SetCockpit(true);
+    if(Frame==103 || Frame==301) SetCockpit(false);
+    if(Frame==283){FreeLook=true; LookPitch=-15.;}
+    if(Frame==301){FreeLook=false; LookPitch=0.;}
+    if(Frame==88) VisorMode=2;
+    if(Frame==91) VisorMode=1;
+    if(Frame==95) VisorMode=0;
+    if(Cockpit){
+        View->SetFieldOfView(90.f);
+        View->SetWorldLocationAndRotation((Here+FVector(4.51,0.,1.49))*100.,FRotator(Frame>=283?-20.:-5.,0.,0.));
+    }else View->SetFieldOfView(75.f);
     if(Frame==63) Detail({7.,-17.,2.6},{6.,-6.92,.1});
     if(Frame==165) Detail({11.9,5.1,2.4},{6.77,0.,.75});
     if(Frame==151 || Frame==156) Detail({10.3,-1.69,1.56},{8.25,0.,.81});
-    UpdateWeapons(1./60.,Frame==1 || (Frame>=155 && Frame<=167),Frame==1 || Frame==52 || Frame==221 || Frame==264,
+    UpdateWeapons(1./60.,Frame==1 || (Frame>=155 && Frame<=167),Frame==1 || Frame==52 || Frame==221 || Frame==264 || Frame==305 || Frame==345 || Frame==385,
         Frame==1 || Frame==4 || Frame==150);
     // Warm up translucent draws out of sight before the first capture.
     if(Frame==18){
@@ -377,23 +410,26 @@ void ASkyJet::WeaponTrial()
         else {UE_LOG(LogTemp,Display,TEXT("SKYWEAPONS passed %s"),Label);}
     };
     if(Frame==1){
-        Check(!Arms.Active && Arms.Ammo==240 && Arms.Rockets==2,TEXT("ground"));
+        Check(!Arms.Active && Arms.Ammo==240 && Arms.Rockets==Rails,TEXT("ground"));
         FVector Point;
         Check(ShotBlocked({100,100,39},{100,180,39},Point) && ShotBlocked({0,0,50},{0,0,-10},Point),TEXT("world"));
     }
     if(Frame==49) Check(Arms.Lock>=LockTime,TEXT("lock"));
-    if(Frame==145) Check(!Arms.Active && Arms.Hits==1 && Arms.Rockets==1,TEXT("missile"));
+    if(Frame==145) Check(!Arms.Active && Arms.Hits==1 && Arms.Rockets==Rails-1,TEXT("missile"));
     if(Frame==213) Check(Arms.Hits==2 && Arms.Ammo<240,TEXT("gun"));
-    if(Frame==270){
-        Check(!Arms.Rockets && Arms.Shots[1].Life<4.4,TEXT("empty"));
+    if(Frame==265) Check(Arms.Rockets==3 && Arms.Shots[2].Life>0. && Arms.Mounted[3],TEXT("underwing"));
+    if(Frame==425){
+        Check(!Arms.Rockets && Arms.Shots[5].Life<4.4,TEXT("empty"));
         ResetWeapons();
-        Check(Arms.Rockets==2 && Arms.Ammo==240 && Arms.Hits==0,TEXT("reset"));
+        Check(Arms.Rockets==Rails && Arms.Ammo==240 && Arms.Hits==0,TEXT("reset"));
         SpanLeft[0]=4.;
         UpdateWeapons(1./60.,false,true,false);
-        Check(!Arms.Rockets && Arms.Shots[0].Life<=0. && Arms.Shots[1].Life>0.,TEXT("rail"));
+        Check(Arms.Rockets==3 && !Arms.Mounted[2] && Arms.Mounted[4] && Arms.Shots[0].Life<=0. && Arms.Shots[1].Life>0.,TEXT("rail"));
         FPlatformMisc::RequestExit(false);
     }
-    const TCHAR* Name=Frame==179?TEXT("Dry"):Frame==190?TEXT("Reheat"):
+    const TCHAR* Name=Frame==28?TEXT("Pylons"):Frame==33?TEXT("Pilot"):Frame==37?TEXT("Loadout"):
+        Frame==89?TEXT("Stowed"):Frame==93?TEXT("Reduced"):Frame==97?TEXT("Visor"):Frame==267?TEXT("RailLaunch"):Frame==295?TEXT("Console"):
+        Frame==179?TEXT("Dry"):Frame==190?TEXT("Reheat"):
         Frame==201?TEXT("Burner"):Frame==205?TEXT("BurnerSide"):Frame==209?TEXT("BurnerRear"):
         Frame==63?TEXT("Separation"):Frame==42?TEXT("Dart"):Frame==53?TEXT("Ignition"):Frame==151?TEXT("Port"):
         Frame==156?TEXT("Flash"):Frame==56?TEXT("Launch"):Frame==142?TEXT("Hit"):Frame==165?TEXT("Gun"):nullptr;

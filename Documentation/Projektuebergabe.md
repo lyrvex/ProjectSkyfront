@@ -23,7 +23,7 @@ Unreal vor dem Build und den Tests schließen. Die folgenden Befehle im Projekto
 | --- | --- |
 | `.\Tools\BuildEditor.ps1` | Kompiliert SkyfrontEditor für Win64. |
 | `.\Tools\TestFlight.ps1` | Automatischer Start und Landung ohne Grafik. In `Builds/skytest.log` muss `SKYTEST landed=1` stehen. |
-| `.\Tools\TestWeapons.ps1` | Übungsflug mit Bodensperre, Kollision, Zielerfassung, Raketen- und Kanonentreffer, leerem Vorrat und Neustart. Zusätzlich Ausfall einer Schiene und 13 Bilder unter Builds/Weapons, davon fünf zum Nachbrenner. Sein Material mit Tools/CreateExhaust.ps1 neu aufbauen. Zuerst mit Python und Pillow Tools/PaintDart.py starten, dann Blender/Scripts/weapons.py in Blender ausführen und mit Tools/CreateDistrict.ps1 -Weapons -RefreshDistrict importieren. Tools/CreateImpact.ps1 baut auch das Material für Düsenglanz und Kondensspur. Die Mündung gehört zum Flugzeugexport aus Blender/Scripts/naval_e.py. |
+| `.\Tools\TestWeapons.ps1` | Übungsflug mit Bodensperre, Kollision, Zielerfassung, Raketen- und Kanonentreffer, leerem Vorrat und Neustart. Zusätzlich Ausfall einer Schiene und 21 Bilder unter Builds/Weapons, davon fünf zum Nachbrenner sowie Pilot, Cockpit, Träger und Unterflügelstart. Sein Material mit Tools/CreateExhaust.ps1 neu aufbauen. Zuerst mit Python und Pillow Tools/PaintDart.py starten, dann Blender/Scripts/weapons.py in Blender ausführen und mit Tools/CreateDistrict.ps1 -Weapons -RefreshDistrict importieren. Tools/CreateImpact.ps1 baut auch das Material für Düsenglanz und Kondensspur. Die Mündung gehört zum Flugzeugexport aus Blender/Scripts/naval_e.py. |
 | `.\Tools\TestImpact.ps1` | Sechs Kollisionsproben, zwei Treffer am selben Flügel, Bruchflächen, Systemausfall, vorbereitetes Aufsetzen mit einem Triebwerk, Reparatur, Bauchlandung, Hangartreffer, freie Kamera mit Fokus auf das Wrack, Neustart und steiler Aufprall auf die Bahn. Feuer, Rauch und das ausgebrannte Wrack in den Bildern unter `Builds/Impact` auch visuell prüfen. |
 | `.\Tools\TestWeather.ps1` | Neun Aufnahmen in 3840 × 2160 mit Wetter, Tageszeiten, Regenflug und Seitenblick. Mit `-Height 1080` für Full HD. Bilder unter `Builds/Weather`. Kurze Renderthread-Messungen im Weather.log. |
 | `.\Tools\TestMenu.ps1` | Prüft die Menüfolge einschließlich Einstellungen. Sieben Bilder unter `Builds/Menu`. |
@@ -39,3 +39,5 @@ Der eigenständige Test `Tests/JetSystems.cpp` prüft beide Seiten, Gegensteuern
 ## Stand wiederherstellen
 
 Mit `git log --oneline` den gewünschten Commit suchen. In einem freien Ordner mit `git worktree add --detach ..\SkyfrontRestore <Commit-ID>` auschecken und dort neu kompilieren. Die laufende Arbeitskopie bleibt erhalten. Externe Sicherungen getrennt aufbewahren.
+
+Cockpit nach Änderungen mit Blender/Scripts/naval_station.py und Tools/CreateCockpit.ps1 erzeugen. Das Außenmodell einschließlich Pilot und Träger mit Blender/Scripts/naval_e.py neu exportieren. Station.bin und den passenden C++-Leser gemeinsam aktualisieren.

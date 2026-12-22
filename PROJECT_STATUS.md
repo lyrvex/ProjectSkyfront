@@ -4,7 +4,7 @@
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
-Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Die 30 × 30 km große Karte enthält jetzt drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Außenanzeige führen zur nächstgelegenen Bahnmitte.
+Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Die 30 × 30 km große Karte enthält jetzt drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Helmvisier führen zur nächstgelegenen Bahnmitte.
 
 Die Landschaft enthält jetzt Mischwald an den Waldrändern, 113 Weizen- und Weideparzellen in 36 Gruppen auf beiden Seiten der Bahnen, Hecken, bewegte Gräser und Felsgruppen.
 
@@ -12,6 +12,7 @@ Die Landschaft enthält jetzt Mischwald an den Waldrändern, 113 Weizen- und Wei
 
 | Stand | Ergebnis |
 | --- | --- |
+| 22.12. · Helmvisier und sechs Dart | Win64, neun Waffentests mit 21 Bildern und 25 Bilder im Flugtest mit DX11 in Full HD. Unterflügelstart, Verlust mehrerer Stationen, sechs Starts, Reset und alle Visierstufen geprüft. Bei PanelHUD zwei lange Frames. |
 | 22.12. · Nachbrenner und Zündkern | Abschließender Win64-Build und acht Spieltests bestanden. 13 DX11-Bilder in 1920 × 1080, darunter fünf Düsenansichten. Zündkern direkt an der Schiene sichtbar. Audiotest mit 6,5 s Nachbrennerprobe und 11 s Waffenprobe bestanden. |
 | 22.12. · Waffentraining | Win64 und acht DX11-Prüfungen mit acht Bildern in Full HD bestanden. Schienenausfall, Boden- und Hindernissperre, Erfassung, beide Treffer, leerer Vorrat und Reset geprüft. Helle Düse und graue Spur beim Abflug sichtbar, direkt beim Ablösen teils noch ausgeblendet. Vier Audiosignale und 11 s Hörvergleich geprüft. |
 | 21.12. · Verteilte Felder | Win64, 614.629 Positionsproben und 18 DX11-Aufnahmen in 3840 × 2160 bestanden. Keine Rasterreste in der Draufsicht. Verlegte Tiefflugkamera 25,0 FPS über 82 Intervalle auf der GTX 1070. |

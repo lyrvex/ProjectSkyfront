@@ -13,14 +13,27 @@ for s in [-1,1]:
     for y,x,length,depth in [(2.635,-.736,2.77,.67),(3.86,-1.146,2.43,.563),(5.263,-1.962,1.899,.427)]:
         top=.541-.061*y
         low=top-depth
-        fairing('Station',s*y,[(x+length*.405,top),(x+length*.545,low+.101),(x+length*.506,low),
-             (x-length*.396,low),(x-length*.525,low+.12),(x-length*.482,top)],.079,'Slate',.015)
-        box('Pylon rail',(x+.035,s*y,low+.01),(length*.881,.174,.059),'Ink',b=.011)
+        # Airfoil cross sections, flared root, narrow shoulders and a recessed lower guide.
+        rings=[]
+        for t,half,shift in [(0,.068,.015),(.08,.084,.013),(.24,.089,0),(.78,.098,-.021),(.92,.12,-.05),(1.03,.15,-.06)]:
+            rings.append([(x+length*((.425+.065*t)*cos(a)+shift-.05*(1-t)),s*y+half*sin(a)*(1+.29*cos(a)),low+t*depth)
+                for a in [k*pi/24 for k in range(48)]])
+        skin('Station fairing',rings,'Slate')
+        loft('Lower shoe',[(x+.035+length*u,s*y,low+.012,w,h,.63)
+            for u,w,h in [(-.46,.015,.015),(-.4,.064,.043),(-.3,.082,.051),(.31,.082,.051),(.434,.055,.036),(.47,.018,.013)]],'Titanium',24)
+        if y>3:
+            loft('Launcher spine',[(x+.035+u,s*y,low-.072,w,h,.65) for u,w,h in [
+                (-1.17,.017,.021),(-1.09,.051,.046),(-.85,.069,.061),(.8,.069,.061),
+                (1.016,.057,.05),(1.153,.024,.021)]],'Slate',24)
+            for side in (-1,1):
+                rod('Runner',(x-.99,s*y+side*.029,low-.128),(x+1.052,s*y+side*.029,low-.128),.012,'Ink',12)
         for t in [-1,1]:
-            box('Lug',(x+.24*t*length,s*y,low+.011),(.19,.317,.082),'Titanium')
-            box('Station plate',(x+.244*t*length,s*(y+.081),low+.178),(.305,.009,.125),'Ink',b=.002)
             for k in (-1,1):
-                rod('Retainer',(x+.24*t*length,s*y,low+.125),(x+.24*t*length,s*y+k*.195,low-.012),.027,'Titanium')
+                u=x+.204*t*length
+                rod('Sway brace',(u,s*y,low+.131),(u,s*y+k*.132,low+.009),.021,'Titanium',16,.013)
+                rod('Shoe seat',(u,s*y+k*.132,low+.004),(u,s*y+k*.132,low+.019),.025,'Ink',16)
+                for dx in [-.059,0,.059]:
+                    rod('Pylon stud',(u+dx,s*y+k*.052,low+.174),(u+dx,s*y+k*.099,low+.174),.009,'Titanium',12)
     # Straight facet breaks and swept lips at the leading edge.
     for k in range(4):
         x=-.54-.298*k

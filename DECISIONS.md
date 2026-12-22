@@ -11,3 +11,7 @@
 ## 22. Dezember 2026 · Übungsbewaffnung
 
 Die Dart ist ein eigenes Übungsmodell. Ihre Position folgt den vorhandenen Endschienen des Naval E. Am Flugzeug ändert sich nur die Mündungsverkleidung vor dem Cockpit. Die Lackierung bleibt erhalten. Der schnelle Klang der Kanone entsteht unabhängig vom Bildtakt im Audiopuffer.
+
+## 22. Dezember 2026 · Pilotensicht
+
+Das Cockpit ist die Hauptansicht. Die Verfolgerkamera bleibt für freie Aufnahmen ohne Flug-HUD. In den Instrumenten bleiben Karten- und Systemdaten unabhängig vom Visier sichtbar. Das Visier verwendet die bisherigen metrischen Einheiten. Sechs Dart sind eine Spielkonfiguration. Der Pilot sitzt im Außenmodell mit geschlossenem Visier und angelegter Maske.
