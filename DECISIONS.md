@@ -7,3 +7,7 @@
 - **Grafik** – Das erste Windows-Profil nutzt DirectX 11 und konventionelle Schatten. Höhere Wolkenqualität, bis zu 2048 Pixel Schattenauflösung und Full HD bei 100 % sind der Ausgangspunkt auf dem Testrechner. Ausgabegröße und 3D-Auflösung werden im Spiel gewählt und lokal gespeichert. Ziel sind stabile 60 FPS in Full HD auf der [Testhardware](HARDWARE.md).
 - **Werkzeuge** – Modelle bevorzugt lokal in Blender erstellen. Die Binärdateien liegen direkt in Git, damit sich das Projekt ohne zusätzliche LFS-Einrichtung klonen lässt.
 - **Veröffentlichung** – Steam bleibt eine Option. Vor einer Entscheidung Kosten, Nutzungsrechte und einen Windows-Build auf einem sauberen System prüfen. Ausgaben und Veröffentlichung separat freigeben lassen.
+
+## 22. Dezember 2026 · Übungsbewaffnung
+
+Die Dart ist ein eigenes Übungsmodell. Ihre Position folgt den vorhandenen Endschienen des Naval E. Am Flugzeug ändert sich nur die Mündungsverkleidung vor dem Cockpit. Die Lackierung bleibt erhalten. Der schnelle Klang der Kanone entsteht unabhängig vom Bildtakt im Audiopuffer.

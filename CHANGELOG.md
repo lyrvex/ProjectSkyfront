@@ -1,5 +1,11 @@
 # Änderungen
 
+## 22. Dezember 2026
+
+- Dart in Blender neu modelliert und mit eigener Beschriftung an die Flügelenden gesetzt. Verlust einer Spitze entfernt die dort verbliebene Rakete.
+- Kanonenöffnung, Lichtblitz und Rauch auf dem Nasenrücken ergänzt. Der Raketenstart zeigt Beschleunigung, flackernden Abgasstrahl und eine abklingende Spur. Treffer werfen Funken und Rauch auf.
+- Kanonensalven, Zündung und Antriebsgeräusch mit eigenem Cockpitfilter neu synthetisiert.
+
 ## 21. Dezember 2026
 
 - Bordkanone, zwei Raketen, Übungsdrohne und vier synthetisierte Waffengeräusche ergänzt.

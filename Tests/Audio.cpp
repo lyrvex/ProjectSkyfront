@@ -56,15 +56,18 @@ int main(){
     std::fclose(sample);
     auto* demo=std::fopen("Builds/Weapons.pcm","wb");
     assert(demo);
-    Synth preview;
-    Mix run;
-    run.power=.58; run.speed=150.;
-    for(int tick=0;tick<550;tick++){
-        run.cues=tick>=50 && tick<128 && tick%8==0?Cannon:
-            tick==185?Acquire:tick==245?Launch:tick==380?Hit:0;
-        if(tick>515) run.master=0;
-        preview.render(run,pcm.data(),Rate/100);
-        std::fwrite(pcm.data(),sizeof(int16_t),Rate/100,demo);
+    for(bool inside:{false,true}){
+        Synth preview;
+        Mix run;
+        run.inside=inside;
+        run.power=.58; run.speed=150.;
+        for(int tick=0;tick<550;tick++){
+            run.cues=tick>=50 && tick<128 && tick%8==0?Cannon:
+                tick==185?Acquire:tick==245?Launch:tick==380?Hit:0;
+            if(tick>515) run.master=0;
+            preview.render(run,pcm.data(),Rate/100);
+            std::fwrite(pcm.data(),sizeof(int16_t),Rate/100,demo);
+        }
     }
     std::fclose(demo);
     m={};

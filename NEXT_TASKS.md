@@ -2,7 +2,7 @@
 
 ## Waffentraining
 
-Im freien Flug mit echter Maus und Tastatur die Zielverfolgung aus Cockpit und Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
+Bei einer Kurve prüfen, wie die Spur nach der Zündung steht. Bei Dämmerung auf die Helligkeit des Mündungsfeuers achten. Im freien Flug mit echter Maus und Tastatur die Zielverfolgung aus Cockpit und Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
 
 ## Kartenausbau prüfen
 

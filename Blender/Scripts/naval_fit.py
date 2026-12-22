@@ -41,6 +41,21 @@ for s in [-1,1]:
         t=j/11
         x=3.76+1.898*t
         rod('Canopy bolt',(x,s*(.501-.097*t),1.042),(x,s*(.537-.085*t),1.045),.009,'Titanium',8)
+# Dorsal gun fairing. The front rim stays open over a recessed carbon throat.
+loft('Gun saddle',[(x,0,z,w,h,1) for x,z,w,h in [
+    (7.21,.843,.107,.041),(7.54,.834,.177,.084),(7.94,.828,.15,.099),
+    (8.19,.816,.108,.103),(8.27,.815,.096,.097)]],'Titanium',40)
+for j in range(32):
+    def lip(x,r,k):
+        a=k*pi/16
+        return (x,r*cos(a),.84+r*sin(a))
+    skin('Muzzle rim',[[lip(x,r,k) for x,r in [(8.263,.084),(8.343,.078),(8.343,.063),(8.263,.063)]]
+         for k in (j,j+1)],'Titanium',False)
+rod('Gun recess',(8.271,0,.84),(8.283,0,.84),.064,'Carbon',40)
+for s in [-1,1]:
+    for j in range(7):
+        x=7.49+j*.074
+        box('Gas vent',(x,s*.093,.902-j*.0006),(.036,.073,.012),'Carbon',(s*-.44,0,s*.27),.004)
 # Tank radius and vertical position keep the belly clear with weight on wheels.
 fairing('Belly rack',0,[(1.63,-.31),(1.521,-.731),(-1.628,-.731),(-1.955,-.326)],.138)
 loft('External tank',[(x,0,-.896,w,w,1) for x,w in [(-3.085,.033),(-2.951,.079),(-2.52,.194),(-2.055,.279),(-1.617,.332),(-1.112,.349),(.91,.349),(1.646,.332),(2.106,.274),(2.39,.189),(2.561,.118),(2.637,.028)]],'Slate',48)

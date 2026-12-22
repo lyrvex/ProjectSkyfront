@@ -9,7 +9,7 @@ Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit E
 Starte und fliege mit freier Sicht geradeaus. **T** setzt eine Übungsdrohne etwa 560 m vor den Jet. Sie fliegt geradeaus. Mit **T** kannst du sie wieder entfernen. Bei blockierter Flugbahn erst steigen oder abdrehen.
 
 - **Linke Maustaste** feuert die Bordkanone. Halten für Dauerfeuer. Der kleine orange Kreis zeigt die Schussrichtung. Bei seitlicher Bewegung vorhalten.
-- **F** startet eine Rakete. Halte die Drohne kurz im vorderen Sichtfeld. Sobald der Zielring grün wird und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
+- **F** startet eine Dart von der linken, dann von der rechten Flügelspitze. Geht die Spitze verloren, fällt auch die dort verbliebene Rakete aus. Halte die Drohne kurz im vorderen Sichtfeld. Sobald der Zielring grün wird und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
 - **R** startet den Flug neu und füllt 240 Schuss und zwei Raketen auf. Am Boden sind beide Waffen gesperrt.
 
 Nach einem Treffer verschwindet die Drohne. Drücke erneut **T** für das nächste Ziel. Bäume, Gebäude, Boden und Wasser stoppen Geschosse. Die Umgebung bleibt intakt. Unter **Einstellungen → Fluggeräusche** regelst du auch die Waffenlautstärke.

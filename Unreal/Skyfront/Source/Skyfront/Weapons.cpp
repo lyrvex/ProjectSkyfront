@@ -7,14 +7,16 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "UnrealClient.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/PointLightComponent.h"
 #if WITH_EDITOR
 #include "ShaderCompiler.h"
 #endif
 
 namespace {
-constexpr int Scout=26, Engines=27, Muzzle=29, Sparks=30, PartCount=44;
+constexpr int Scout=26, Muzzle=27, Sparks=28, Clouds=42, Gas=51, Trails=54, Jets=Trails+48, PartCount=Jets+36;
 constexpr double LockTime=.55;
-FVector Station(int Side){return FVector(-.57,Side?3.47:-3.47,-.54);}
+FVector Station(int Side){return FVector(-2.448,Side?6.918:-6.918,.149);}
 }
 
 void ASkyJet::PrepareWeapons()
@@ -23,14 +25,26 @@ void ASkyJet::PrepareWeapons()
     auto* Dart=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Dart.Dart"));
     auto* LightMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Flare.Flare"));
     auto* Drone=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Scout.Scout"));
-    check(Skin && Dart && Drone && LightMesh);
+    auto* Card=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/VapourCard.VapourCard"));
+    check(Skin && Dart && Drone && LightMesh && Card && PuffMaterial);
+    GunLight=NewObject<UPointLightComponent>(this);
+    GunLight->SetupAttachment(GetRootComponent());
+    GunLight->SetRelativeLocation({872.,0.,99.});
+    GunLight->SetLightColor(FLinearColor(1.f,.37f,.09f));
+    GunLight->SetAttenuationRadius(345.f);
+    GunLight->SetCastShadows(false);
+    GunLight->SetVisibility(false);
+    GunLight->RegisterComponent();
     for(int I=0;I<PartCount;I++){
         auto* Part=NewObject<UStaticMeshComponent>(this);
         Part->SetupAttachment(GetRootComponent());
         Part->SetAbsolute(true,true,true);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Part->SetStaticMesh(I<2?Dart:I==Scout?Drone:LightMesh);
-        Part->SetMaterial(0,Skin);
+        Part->SetStaticMesh(I<2?Dart:I==Scout?Drone:I>=Clouds?Card:LightMesh);
+        if(I>=Clouds){
+            auto* Mat=Part->CreateDynamicMaterialInstance(0,PuffMaterial);
+            Mat->SetScalarParameterValue(TEXT("Seed"),float(I)*.37f);
+        } else Part->SetMaterial(0,Skin);
         Part->SetCastShadow(I<2 || I==Scout);
         Part->SetVisibility(false);
         Part->RegisterComponent();
@@ -42,6 +56,7 @@ void ASkyJet::ResetWeapons()
 {
     Arms=FArmament{};
     WeaponCues=0;
+    GunLight->SetVisibility(false);
     for(auto& Part:WeaponParts) Part->SetVisibility(false);
 }
 
@@ -95,6 +110,33 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         Part->SetWorldTransform(FTransform(Q,P*100.,Scale));
         Part->SetVisibility(true);
     };
+    bool Visible[PartCount]={};
+    auto Puff=[&](int I,FVector P,double Size,double Age,double Heat,double Opacity){
+        Visible[I]=true;
+        auto* Mat=CastChecked<UMaterialInstanceDynamic>(WeaponParts[I]->GetMaterial(0));
+        Mat->SetScalarParameterValue(TEXT("Age"),float(Age));
+        Mat->SetScalarParameterValue(TEXT("Heat"),float(Heat));
+        Mat->SetScalarParameterValue(TEXT("PuffAlpha"),float(Opacity));
+        Show(I,P,(View->GetComponentLocation()*.01-P).Rotation().Quaternion(),FVector(Size));
+    };
+    for(int I=0;I<2;I++){
+        if(A.Mounted[I] && SpanLeft[I]<6.84){
+            A.Mounted[I]=false;
+            --A.Rockets;
+        }
+    }
+    // Overlapping hot gas fades from white at the nozzle into a turbulent fringe.
+    auto Flame=[&](int Bank,FVector P,FVector Axis,double Length,double Phase){
+        const int Layers=Bank<2?14:8;
+        for(int J=0;J<Layers;J++){
+            const double T=(J+.35)/Layers;
+            const double Ripple=FMath::Sin(Phase*82.+J*2.7);
+            const double Size=(Bank<2 ? .27+.08*T+.022*Ripple : .21+.12*T+.047*Ripple)*Length;
+            Puff(Jets+Bank*14+J,P+Axis*(T*Length),Size,Phase*3.+T,
+                Bank<2 ? 6. : 1.46-.61*T+.082*Ripple,
+                Bank<2 ? .54*(1.-T) : .97-.73*T*T);
+        }
+    };
     A.GunDelay=A.GunDelay>0. && Gun?A.GunDelay-Dt:FMath::Max(0.,A.GunDelay-Dt);
     A.LaunchDelay-=Dt;
     A.Burst-=Dt;
@@ -126,19 +168,20 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     const bool Locked=A.Lock>=LockTime;
     A.Lock=Track?FMath::Min(LockTime,A.Lock+Dt):0.;
     if(!Locked && A.Lock>=LockTime) WeaponCues|=SkySound::Acquire;
-    const FVector Tip=Origin+Pose.RotateVector({9.6,.33,.14});
+    const FVector Tip=Origin+Pose.RotateVector({8.343,0.,.84});
     if(Ready && Gun && A.Ammo && A.GunDelay<=0.){
         auto& Shot=A.Shots[A.Next];
         Shot={Tip,Forward,1.45,920.+Flight.Speed,0};
         if(++A.Next==FArmament::Slots) A.Next=2;
         A.GunDelay+=.08;
-        A.Flash=.045;
+        A.Flash=.067;
         --A.Ammo;
         WeaponCues|=SkySound::Cannon;
     }
     if(Ready && Launch && A.Rockets && A.LaunchDelay<=0.){
-        const int Side=2-A.Rockets;
-        A.Shots[Side]={Origin+Pose.RotateVector(Station(Side)),Forward,5.,Flight.Speed+110.,
+        const int Side=A.Mounted[0]?0:1;
+        A.Mounted[Side]=false;
+        A.Shots[Side]={Origin+Pose.RotateVector(Station(Side)),Forward,5.,Flight.Speed+18.,
             A.Lock>=LockTime?A.Serial:0};
         A.LaunchDelay=.55;
         --A.Rockets;
@@ -147,21 +190,22 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     for(int I=0;I<FArmament::Slots;I++){
         auto& Shot=A.Shots[I];
         const bool Rocket=I<2;
-        if(Rocket) WeaponParts[Engines+I]->SetVisibility(false);
         if(Shot.Life<=0.){
-            if(Rocket && I>=2-A.Rockets && SpanLeft[I]>3.5)
+            if(Rocket && A.Mounted[I])
                 Show(I,Origin+Pose.RotateVector(Station(I)),Pose,FVector(1.));
             else WeaponParts[I]->SetVisibility(false);
             continue;
         }
         if(Rocket){
             Shot.Speed=FMath::Min(660.,Shot.Speed+440.*Dt);
-            if(A.Active && Shot.Target && Shot.Target==A.Serial){
+            if(Shot.Life<4.90 && A.Active && Shot.Target && Shot.Target==A.Serial){
                 const FVector Seek=(A.Target-Shot.Position).GetSafeNormal();
                 Shot.Direction=(Shot.Direction+(Seek-Shot.Direction)*FMath::Min(1.,Dt*9.)).GetSafeNormal();
             }
         }
-        const FVector Next=Shot.Position+Shot.Direction*(Shot.Speed*Dt);
+        // The rail has already advanced with the jet during the release frame.
+        const double Travel=(Shot.Speed-(Rocket && Shot.Life==5.?Flight.Speed:0.))*Dt;
+        const FVector Next=Shot.Position+Shot.Direction*Travel;
         const bool Hit=ShotBlocked(Shot.Position,Next,Block);
         const FVector End=Hit?Block:Next;
         const bool Kill=A.Active && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);
@@ -170,7 +214,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             if(A.Burst<=0. || !A.Kill || Kill){
                 A.Contact=Kill?A.Target:End;
                 A.Kill=Kill;
-                A.Burst=Kill?.85:Rocket?.49:.18;
+                A.BurstLength=A.Burst=Kill?.85:Rocket?.49:.18;
             }
             WeaponCues|=SkySound::Hit;
             Shot.Life=0.;
@@ -178,19 +222,76 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         Shot.Position=End;
         Shot.Life-=Dt;
         if(Shot.Life<=0.){WeaponParts[I]->SetVisibility(false);continue;}
-        const FQuat Facing=Shot.Direction.Rotation().Quaternion();
-        Show(I,End,Facing,Rocket?FVector(1.):FVector(12.,.21,.21));
-        if(Rocket) Show(Engines+I,End-Shot.Direction*3.,Facing,FVector(3.2,.53,.53));
+        const FQuat Facing=Rocket && Shot.Life>4.9?Pose:Shot.Direction.Rotation().Quaternion();
+        Show(I,End,Facing,Rocket?FVector(1.):FVector(8.,.084,.084));
+        if(Rocket && Shot.Life>3.25){
+            const double Age=5.-Shot.Life;
+            const double Length=(1.46+.11*FMath::Sin(117.*Age))*FMath::Min(1.,Shot.Life*8.-26.);
+            const FVector Nozzle=End-Shot.Direction*1.52;
+            Flame(I,Nozzle,-Shot.Direction,Length,Age);
+            // Space samples in metres instead of frames. Keep old smoke in world space.
+            const FVector Tail=Nozzle-Shot.Direction*Length;
+            if(!A.Samples[I]){
+                A.Wake[I][0]=Tail;
+                A.Samples[I]=1;
+            }
+            const FVector Prev=A.Wake[I][(A.Samples[I]-1)%FArmament::Trails];
+            const FVector Path=Tail-Prev;
+            const int Steps=FMath::FloorToInt(Path.Size()/1.25);
+            const FVector StepDir=Path.GetSafeNormal()*1.25;
+            for(int K=1;K<=Steps;K++){
+                const int N=A.Samples[I]++%FArmament::Trails;
+                A.Wake[I][N]=Prev+K*StepDir;
+            }
+        }
+    }
+    for(int I=0;I<2;I++){
+        const int Count=A.Samples[I];
+        if(!Count) continue;
+        if(A.Shots[I].Life<=3.25) A.Fade[I]+=Dt;
+        if(A.Fade[I]>.32) continue;
+        for(int J=0;J<FMath::Min(Count,FArmament::Trails);J++){
+            const double U=double(J)/FArmament::Trails;
+            const FVector P=A.Wake[I][(Count-1-J)%FArmament::Trails];
+            Puff(Trails+I*FArmament::Trails+J,P,2.47+U*1.38+A.Fade[I]*6.,U+A.Fade[I],
+                5.,.30*(1.-U)*(1.-A.Fade[I]/.32));
+        }
     }
     if(A.Active) Show(Scout,A.Target,A.Course.Rotation().Quaternion(),FVector(1.));
     else WeaponParts[Scout]->SetVisibility(false);
-    if(A.Flash>0.) Show(Muzzle,Tip+Forward*.93,Pose,FVector(2.,.57,.57));
+    const double Pulse=FMath::Clamp(A.Flash/.067,0.,1.);
+    GunLight->SetVisibility(Pulse>0.);
+    if(Pulse>0.){
+        GunLight->SetIntensity(float(4200.*Pulse*Pulse));
+        const double Length=(1.34+.28*FMath::Sin(A.Ammo*8.))*Pulse;
+        Flame(2,Tip,Forward,Length,A.Ammo+A.Flash);
+        Show(Muzzle,Tip+Forward*(Length*.22),Pose,FVector(Length*.44,.054*Pulse,.054*Pulse));
+    }
     else WeaponParts[Muzzle]->SetVisibility(false);
-    for(int I=Sparks;I<PartCount;I++){
+    if(A.Flash>-.12){
+        for(int J=0;J<3;J++){
+            const double U=(.067-A.Flash)/.187;
+            Puff(Gas+J,Tip+Forward*(.22+.33*J-U*2.)+GetActorUpVector()*(.09+.44*U),
+                .29+U+.09*J,U,Pulse*(.69-.12*J),.58*(1.-U));
+        }
+    }
+    const double Elapsed=A.BurstLength-A.Burst;
+    if(A.Burst>0.){
+        const double U=Elapsed/A.BurstLength;
+        const double Size=A.Kill?18.:A.BurstLength>.3?7.:1.3;
+        for(int J=0;J<Gas-Clouds;J++){
+            const FVector Ray=FRotator(13.*J-28.,137.*J,0.).Vector();
+            Puff(Clouds+J,A.Contact+Size*(Ray*.56*FMath::Sqrt(U)+FVector::UpVector*.29*U),
+                Size*(.38+U),U,1.22*FMath::Exp(-3.*U),1.-U*U);
+        }
+    }
+    for(int I=Clouds;I<PartCount;I++)
+        if(!Visible[I] && WeaponParts[I]->IsVisible()) WeaponParts[I]->SetVisibility(false);
+    for(int I=Sparks;I<Clouds;I++){
         if(A.Burst<=0.){WeaponParts[I]->SetVisibility(false);continue;}
         const FVector Ray=FRotator((I-Sparks)*9.-31.,I*137.,0.).Vector();
-        const double Radius=A.Kill?(.85-A.Burst)*28.:(.5-A.Burst)*6.;
-        Show(I,A.Contact+Ray*Radius,Ray.Rotation().Quaternion(),FVector(9.,2.,2.)*A.Burst);
+        const double Radius=Elapsed*(A.Kill?28.:6.);
+        Show(I,A.Contact+Ray*Radius-FVector::UpVector*(4.9*Elapsed*Elapsed),Ray.Rotation().Quaternion(),FVector(4.,.23,.23)*A.Burst);
     }
 }
 
@@ -227,17 +328,33 @@ void ASkyJet::WeaponTrial()
 {
     const int Frame=WeaponFrame++;
 #if WITH_EDITOR
-    if(Frame==15 && GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+    if((Frame==15 || Frame==41) && GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 #endif
     const FVector Here(Frame*2.5,0.,350.);
     SetActorLocationAndRotation(Here*100.,FRotator::ZeroRotator);
+    for(auto& Leg:Legs) Leg->SetVisibility(false);
     Flight.Speed=150.;
     Flight.Grounded=Frame==1;
     Flight.Height=350.;
     East=Here.X;
     View->SetWorldLocationAndRotation((Here+FVector(-25.,0.,6.))*100.,FRotator(-10.,0.,0.));
+    auto Detail=[&](FVector Eye,FVector Aim){
+        View->SetWorldLocationAndRotation((Here+Eye)*100.,(Aim-Eye).Rotation());
+    };
+    if(Frame==42) Detail({-1.6,-9.35,1.05},Station(0));
+    if(Frame==52 || Frame==53) Detail({1.,-11.,1.35},{-1.,-6.92,.14});
+    if(Frame==63) Detail({7.,-17.,2.6},{6.,-6.92,.1});
+    if(Frame==165) Detail({11.9,5.1,2.4},{6.77,0.,.75});
+    if(Frame==151 || Frame==156) Detail({10.3,-1.69,1.56},{8.25,0.,.81});
     UpdateWeapons(1./60.,Frame==1 || (Frame>=155 && Frame<=167),Frame==1 || Frame==52 || Frame==221 || Frame==264,
         Frame==1 || Frame==4 || Frame==150);
+    // Warm up translucent draws out of sight before the first capture.
+    if(Frame==18){
+        for(int I=Clouds;I<PartCount;I++){
+            WeaponParts[I]->SetWorldLocation((Here-FVector(100.,0.,0.))*100.);
+            WeaponParts[I]->SetVisibility(true);
+        }
+    }
     auto Check=[](bool Good,const TCHAR* Label){
         if(!Good){UE_LOG(LogTemp,Error,TEXT("SKYWEAPONS failed %s"),Label);}
         else {UE_LOG(LogTemp,Display,TEXT("SKYWEAPONS passed %s"),Label);}
@@ -254,9 +371,13 @@ void ASkyJet::WeaponTrial()
         Check(!Arms.Rockets && Arms.Shots[1].Life<4.4,TEXT("empty"));
         ResetWeapons();
         Check(Arms.Rockets==2 && Arms.Ammo==240 && Arms.Hits==0,TEXT("reset"));
+        SpanLeft[0]=4.;
+        UpdateWeapons(1./60.,false,true,false);
+        Check(!Arms.Rockets && Arms.Shots[0].Life<=0. && Arms.Shots[1].Life>0.,TEXT("rail"));
         FPlatformMisc::RequestExit(false);
     }
-    const TCHAR* Name=Frame==56?TEXT("Launch"):Frame==124?TEXT("Hit"):Frame==165?TEXT("Gun"):nullptr;
+    const TCHAR* Name=Frame==63?TEXT("Separation"):Frame==42?TEXT("Dart"):Frame==53?TEXT("Ignition"):Frame==151?TEXT("Port"):
+        Frame==156?TEXT("Flash"):Frame==56?TEXT("Launch"):Frame==142?TEXT("Hit"):Frame==165?TEXT("Gun"):nullptr;
     if(Name) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/
         TEXT("../../Builds/Weapons")/(FString(Name)+TEXT(".png"))),false,false);
 }

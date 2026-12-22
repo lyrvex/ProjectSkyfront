@@ -61,6 +61,20 @@ def save(name):
             tile=(i*5+i//3)%8+(8 if name=='Wheat' else 0)
             for x,y in [(0,0),(1,0),(1,1),(0,1)]:
                 coords.extend(((tile%4+.004+x*.992)/4,1-(tile//4+.996-y*.992)/4))
+    if name=='VapourCard':
+        coords=[0,0,1,0,1,1,0,1]
+    if name=='Dart':
+        for face in mesh.polygons:
+            if abs(face.normal.x)>.01 or shades[face.index]!=rgb('c9ced0') or len(face.vertices)!=4:
+                continue
+            if any(abs(math.hypot(*mesh.vertices[i].co.yz)-.071)>.0001 for i in face.vertices):
+                continue
+            for loop,index in zip(face.loop_indices,face.vertices):
+                x,y,z=mesh.vertices[index].co
+                angle=math.atan2(y,z)/(2*pi)
+                if face.center.y<0 and angle>.49: angle-=1
+                if face.center.y>0 and angle<-.49: angle+=1
+                coords[2*loop:2*loop+2]=[2+(x+1.6)/3.2,.5-angle]
     plane.data.foreach_set('uv',coords)
     # Store linear face colours and surface type in independent UV U components.
     mesh_height=max(.01,max(v.co.z for v in mesh.vertices))

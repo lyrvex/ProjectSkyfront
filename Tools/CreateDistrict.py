@@ -32,9 +32,28 @@ def custom(inputs,code,slot,y,scalar=False):
     assert lib.connect_material_property(c,'',slot)
 P=ue.MaterialProperty
 if kit=='Weapons':
-    custom(coords,'return float3(TintR.x,TintG.x,TintB.x);',P.MP_BASE_COLOR,0)
-    custom(coords,'return SurfaceType.x>.7 ? float3(12.,4.3,.48) : float3(0.,0.,0.);',P.MP_EMISSIVE_COLOR,300)
-    custom(coords,'return .48-.24*SurfaceType.x;',P.MP_ROUGHNESS,500,True)
+    uv=node(ue.MaterialExpressionTextureCoordinate,-970,-180,coordinate_index=0)
+    job=ue.AssetImportTask()
+    job.filename=str(root/'Assets/Materials/DartWrap.png')
+    job.destination_path=folder
+    job.automated=True
+    job.replace_existing=True
+    job.factory=ue.TextureFactory()
+    tools.import_asset_tasks([job])
+    wrap=job.get_objects()[0]
+    wrap.set_editor_property('compression_settings',ue.TextureCompressionSettings.TC_DEFAULT)
+    wrap.set_editor_property('srgb',True)
+    assert assets.save_loaded_asset(wrap,False)
+    decal=node(ue.MaterialExpressionTextureObject,-940,-340,texture=wrap)
+    detail=dict(coords,UV=uv,MaskTex=tex,WrapTex=decal)
+    custom(detail,'''float3 coat=float3(TintR.x,TintG.x,TintB.x);
+        float grain=Texture2DSample(MaskTex,MaskTexSampler,UV).r;
+        float marking=Texture2DSample(WrapTex,WrapTexSampler,UV).r;
+        return coat*(.86+.25*grain)*(UV.x>1.9 ? marking*1.4 : 1.);''',P.MP_BASE_COLOR,0)
+    custom(coords,'return abs(SurfaceType.x-.75)<.02 ? float3(25.,7.,.72) : float3(0.,0.,0.);',P.MP_EMISSIVE_COLOR,300)
+    custom(detail,'''float wear=Texture2DSample(MaskTex,MaskTexSampler,UV).g;
+        return .44-.36*SurfaceType.x+.14*wear;''',P.MP_ROUGHNESS,500,True)
+    custom(coords,'return abs(SurfaceType.x-.45)<.02 ? .76 : .09;',P.MP_METALLIC,710,True)
 elif nature:
     m.set_editor_property('two_sided',True)
     clock=node(ue.MaterialExpressionTime,-940,1480)
@@ -133,4 +152,4 @@ for src in sorted((root/'Assets/Models'/kit).glob('*.fbx')):
     ext=bounds.max-bounds.min
     ue.log(kit+' %s %.1f %.1f %.1f'%(src.stem,ext.x,ext.y,ext.z))
     assert len(mesh.get_editor_property('static_materials'))==1,src.stem
-    assert ext.x>0 and ext.y>0 and ext.z>0,src.stem
+    assert (ext.x>0 or src.stem=="VapourCard") and ext.y>0 and ext.z>0,src.stem

@@ -99,13 +99,19 @@ public:
     struct FArmament {
         static constexpr int Slots=26;
         FShot Shots[Slots];
+        bool Mounted[2]={true,true};
+        static constexpr int Trails=24;
+        FVector Wake[2][Trails]{};
+        int Samples[2]={};
+        double BurstLength=0., Fade[2]={};
         int Ammo=240, Rockets=2, Hits=0, Serial=0, Next=2;
         bool Active=false, TriggerReady=false;
         FVector Target=FVector::ZeroVector, Course=FVector::ForwardVector, Contact=FVector::ZeroVector;
-        double Lock=0., GunDelay=0., LaunchDelay=0., Burst=0., Flash=0., Feedback=0.;
+        double Lock=0., GunDelay=0., LaunchDelay=0., Burst=0., Flash=-1., Feedback=0.;
         bool Kill=false;
     } Arms;
     UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> WeaponParts;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> GunLight;
     int WeaponFrame=0, WeaponCues=0;
     void PrepareWeapons();
     void ResetWeapons();

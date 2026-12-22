@@ -12,10 +12,10 @@ $p=Start-Process $editor -ArgumentList "`"$project`" -game -windowed -ResX=1920 
 $log=Join-Path $dir 'Weapons.log'
 Copy-Item (Join-Path $root 'Unreal/Skyfront/Saved/Logs/Skyfront.log') $log
 if($p.ExitCode -or (Select-String -LiteralPath $log -Pattern 'Error:|Failed to compile|Default Material will be used|Ensure condition failed' -Quiet)){throw "Unreal-Fehler, siehe $log"}
-foreach($case in 'ground','world','lock','missile','gun','empty','reset'){
+foreach($case in 'ground','world','lock','missile','gun','empty','reset','rail'){
     if(!(Select-String -LiteralPath $log -SimpleMatch -Pattern "SKYWEAPONS passed $case" -Quiet)){throw "Fehler bei $case"}
 }
-foreach($shot in 'Gun','Launch','Hit'){
+foreach($shot in 'Gun','Launch','Hit','Dart','Ignition','Port','Flash','Separation'){
     if((Get-Item (Join-Path $dir "$shot.png")).LastWriteTime -lt $start){throw "Bild fehlt $shot"}
 }
 Select-String -LiteralPath $log -Pattern 'SKYWEAPONS'
