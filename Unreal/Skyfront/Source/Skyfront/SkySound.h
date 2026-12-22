@@ -23,6 +23,7 @@ class Synth {
     double master=0, music=0, effects=0, rpm=0, burner=0, air=0, wheels=0, servo=0;
     double boom=0, impact=0, lock=0, alarm=0, tone=0, cab=0;
     double gun=0, plume=0, hit=0, ping=0, whizz=0, knock=0, jetBass=0, jetBand=0, flutter=0, hitPitch=0;
+    double rumble=0, turbine=0, surge=0;
     double rotor=0, crack=0, drive=0, ring=0, launchKick=0, cabinFilter=0;
     int beat=0, alarmTick=0, warning=0;
     static double glide(double& x,double target,double k=.002){
@@ -82,7 +83,15 @@ public:
             const double whine=advance(hiss,485+rpm*1030+mod*180);
             const double thrust=(.18+.82*rpm)*(.67*low+.22*mid+.039*sine(phase)
                 +.019*sine(whine)+.012*sine(2*whine));
-            const double jet=thrust+burner*(1.16*low+.23*mid+.046*sine(phase*2));
+            // Low exhaust rumble, intermittent jet crackle and a slower pressure rise.
+            glide(rumble,noise,.009);
+            glide(surge,burner,.00022);
+            const double roar=(1.74*rumble+1.23*(low-rumble)+.20*mid)*
+                std::clamp(1.+6.*mod,.73,1.29);
+            const double flutterTone=sine(advance(turbine,51.+17.*surge+mod*260.));
+            const double jet=thrust+surge*(roar+.048*flutterTone+
+                .59*std::max(0.,mid-.34)*(noise-high)*(1.-.86*cab))+
+                std::max(0.,burner-surge)*1.32*low;
             const double wind=air*air*(.48*mid+.16*(high-mid));
             double fx=(jet+wind)*(1.-.56*cab)+wheels*(.38*low+.07*mid);
             if(m.wreck){

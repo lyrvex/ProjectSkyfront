@@ -2,7 +2,7 @@
 
 ## Waffentraining
 
-Bei einer Kurve prüfen, wie die Spur nach der Zündung steht. Bei Dämmerung auf die Helligkeit des Mündungsfeuers achten. Im freien Flug mit echter Maus und Tastatur die Zielverfolgung aus Cockpit und Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
+Nachbrenner in der Dämmerung und bei schnellen Schubwechseln mit freiem Blick und in der Außenansicht kontrollieren. Bei einer Kurve prüfen, wie die Spur nach der Zündung steht. Bei Dämmerung auf die Helligkeit des Mündungsfeuers achten. Im freien Flug mit echter Maus und Tastatur die Zielverfolgung aus Cockpit und Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
 
 ## Kartenausbau prüfen
 

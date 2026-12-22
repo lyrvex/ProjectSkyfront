@@ -12,6 +12,7 @@ Die Landschaft enthält jetzt Mischwald an den Waldrändern, 113 Weizen- und Wei
 
 | Stand | Ergebnis |
 | --- | --- |
+| 22.12. · Nachbrenner und Zündkern | Abschließender Win64-Build und acht Spieltests bestanden. 13 DX11-Bilder in 1920 × 1080, darunter fünf Düsenansichten. Zündkern direkt an der Schiene sichtbar. Audiotest mit 6,5 s Nachbrennerprobe und 11 s Waffenprobe bestanden. |
 | 22.12. · Waffentraining | Win64 und acht DX11-Prüfungen mit acht Bildern in Full HD bestanden. Schienenausfall, Boden- und Hindernissperre, Erfassung, beide Treffer, leerer Vorrat und Reset geprüft. Helle Düse und graue Spur beim Abflug sichtbar, direkt beim Ablösen teils noch ausgeblendet. Vier Audiosignale und 11 s Hörvergleich geprüft. |
 | 21.12. · Verteilte Felder | Win64, 614.629 Positionsproben und 18 DX11-Aufnahmen in 3840 × 2160 bestanden. Keine Rasterreste in der Draufsicht. Verlegte Tiefflugkamera 25,0 FPS über 82 Intervalle auf der GTX 1070. |
 | 21.12. · Natur im Tal | Win64-Build und 17 DX11-Ansichten bei 3840 × 2160 bestanden. GTX 1070 im kurzen Tiefflug 29,7 FPS. Übergang zum flachen Weizen noch sichtbar. Kollision und automatische Landung (2,54 m/s nach 1.832 m) vor letzter Licht-, Reichweiten- und Ausrichtungsänderung geprüft. |

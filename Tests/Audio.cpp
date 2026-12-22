@@ -70,6 +70,19 @@ int main(){
         }
     }
     std::fclose(demo);
+    auto* reheat=std::fopen("Builds/Burner.pcm","wb");
+    assert(reheat);
+    Synth engines;
+    Mix jet;
+    jet.power=1.; jet.speed=175.;
+    for(int tick=0;tick<650;tick++){
+        jet.boost=std::clamp(std::min((tick-100)/48.,(525-tick)/35.),0.,1.);
+        jet.inside=tick>=325;
+        if(tick>615) jet.master=0.;
+        engines.render(jet,pcm.data(),Rate/100);
+        std::fwrite(pcm.data(),sizeof(int16_t),Rate/100,reheat);
+    }
+    std::fclose(reheat);
     m={};
     m.wreck=true; m.blast=true;
     synth.render(m,pcm.data(),Rate);

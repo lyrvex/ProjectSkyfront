@@ -7,8 +7,8 @@ try {
     if($LASTEXITCODE){throw 'Audio test build failed'}
     & ./Builds/Audio.exe
     if($LASTEXITCODE){throw 'Audio test failed'}
-    foreach($name in "Skyfront-Audio","Weapons"){
-    $inputFile=if($name -eq "Weapons"){"Weapons"}else{"SkySound"}
+    foreach($name in "Skyfront-Audio","Weapons","Burner"){
+    $inputFile=if($name -eq "Skyfront-Audio"){"SkySound"}else{$name}
     $writer=[IO.BinaryWriter]::new([IO.File]::Create("$PWD/Builds/$name.wav"))
     try {
         $pcm=[IO.File]::ReadAllBytes("$PWD/Builds/$inputFile.pcm")

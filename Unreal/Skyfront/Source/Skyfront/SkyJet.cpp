@@ -221,7 +221,7 @@ void ASkyJet::BeginPlay()
     Exhaust=UMaterialInstanceDynamic::Create(Surface(TEXT("Exhaust"),Base),this);
     V.Reset(); I.Reset();
     N.Reset();
-    TArray<FVector2D> Profile;
+    TArray<FVector2D> Profile,Radial;
     constexpr int Segments=32;
     for(double Y:{-63.1,63.1}){
         auto Ring=[&](double X,double Radius,FVector2D UV,bool Join){
@@ -230,7 +230,9 @@ void ASkyJet::BeginPlay()
                 const double A=2.*PI*J/Segments;
                 V.Emplace(X,Y+Radius*std::cos(A),4.2+Radius*std::sin(A));
                 N.Add(UV.Y<0?FVector(0,std::cos(A),std::sin(A)):FVector(-1,0,0));
-                Profile.Add(UV);
+                // Keep the original geometry. A separate UV carries the nozzle clock angle.
+                Profile.Add(UV+FVector2D(Y>0?2.:0.,0.));
+                Radial.Emplace(std::cos(A),std::sin(A));
                 if(Join){
                     const int A0=Offset+J,B0=Offset+(J+1)%Segments;
                     I.Append({A0,B0,A0-Segments,B0,B0-Segments,A0-Segments});
@@ -244,8 +246,9 @@ void ASkyJet::BeginPlay()
         Ring(-942,36,{.44,-1},true);
         Ring(-1160,1,{1,-1},true);
         const int K=Y>0;
-        Plume->CreateMeshSection(K,V,I,N,Profile,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+        Plume->CreateMeshSection(K,V,I,N,Profile,Radial,TArray<FVector2D>(),TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
         Plume->SetMaterial(K,Exhaust);
+        Radial.Reset();
         V.Reset(); I.Reset(); N.Reset(); Profile.Reset();
         if(PuffMaterial){
             auto* Fire=NewObject<UProceduralMeshComponent>(this);

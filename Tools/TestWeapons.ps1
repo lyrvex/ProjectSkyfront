@@ -15,7 +15,7 @@ if($p.ExitCode -or (Select-String -LiteralPath $log -Pattern 'Error:|Failed to c
 foreach($case in 'ground','world','lock','missile','gun','empty','reset','rail'){
     if(!(Select-String -LiteralPath $log -SimpleMatch -Pattern "SKYWEAPONS passed $case" -Quiet)){throw "Fehler bei $case"}
 }
-foreach($shot in 'Gun','Launch','Hit','Dart','Ignition','Port','Flash','Separation'){
+foreach($shot in 'Gun','Launch','Hit','Dart','Ignition','Port','Flash','Separation','Dry','Reheat','Burner','BurnerSide','BurnerRear'){
     if((Get-Item (Join-Path $dir "$shot.png")).LastWriteTime -lt $start){throw "Bild fehlt $shot"}
 }
 Select-String -LiteralPath $log -Pattern 'SKYWEAPONS'

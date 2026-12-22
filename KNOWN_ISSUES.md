@@ -2,7 +2,7 @@
 
 ## Im Flug
 
-- Waffentraining mit einer geradeaus fliegenden Drohne. Keine Gegner-KI oder zerstörbare Kulisse. Die Waffengeräusche sind synthetisch und bleiben trotz Cockpitfilter mono. Die Salve fasst schnelle Einzelimpulse akustisch zusammen. Der Zähler folgt den simulierten Schüssen. Rauch und Funken sind kurze grafische Effekte. Seitenwind verfrachtet den Rauch noch nicht. Nach dem Materialwechsel fehlten beim ersten Grafiklauf vorübergehend Start- und Trefferwolke. Mit warmem Cache waren beide sichtbar. In der frühesten Nahaufnahme beim Lösen von der Schiene fehlt der Strahl noch, drei Bilder später ist er sichtbar. Kaltstart an einem anderen PC prüfen.
+- Waffentraining mit einer geradeaus fliegenden Drohne. Keine Gegner-KI oder zerstörbare Kulisse. Die Waffengeräusche sind synthetisch und bleiben trotz Cockpitfilter mono. Die Salve fasst schnelle Einzelimpulse akustisch zusammen. Der Zähler folgt den simulierten Schüssen. Rauch und Funken sind kurze grafische Effekte. Seitenwind verfrachtet den Rauch noch nicht. Nach dem Materialwechsel fehlten beim ersten Grafiklauf vorübergehend Start- und Trefferwolke. Mit warmem Cache waren beide sichtbar. Der zusätzliche Zündkern ist in der letzten Aufnahme schon an der Schiene sichtbar. Der durchscheinende Dunst kann verzögert einsetzen. Kaltstart an einem anderen PC prüfen.
 
 - Die freie Kamera nach dem Absturz prüft die Geländehöhe. Sie kann durch Gebäude und Trümmer fliegen. Aus dem Cockpit kann der erste Blick durch Rauch verdeckt sein. Mit S zurückfliegen und die Leertaste drücken, um das Wrack wieder anzuvisieren.
 

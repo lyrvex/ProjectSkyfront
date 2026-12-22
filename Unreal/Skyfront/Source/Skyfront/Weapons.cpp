@@ -14,7 +14,7 @@
 #endif
 
 namespace {
-constexpr int Scout=26, Muzzle=27, Sparks=28, Clouds=42, Gas=51, Trails=54, Jets=Trails+48, PartCount=Jets+36;
+constexpr int Scout=26, Throats=27, Muzzle=29, Sparks=30, Clouds=44, Gas=53, Trails=56, Jets=Trails+48, PartCount=Jets+36;
 constexpr double LockTime=.55;
 FVector Station(int Side){return FVector(-2.448,Side?6.918:-6.918,.149);}
 }
@@ -190,6 +190,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     for(int I=0;I<FArmament::Slots;I++){
         auto& Shot=A.Shots[I];
         const bool Rocket=I<2;
+        if(Rocket && (Shot.Life<=3.25+Dt)) WeaponParts[Throats+I]->SetVisibility(false);
         if(Shot.Life<=0.){
             if(Rocket && A.Mounted[I])
                 Show(I,Origin+Pose.RotateVector(Station(I)),Pose,FVector(1.));
@@ -221,13 +222,20 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         }
         Shot.Position=End;
         Shot.Life-=Dt;
-        if(Shot.Life<=0.){WeaponParts[I]->SetVisibility(false);continue;}
+        if(Shot.Life<=0.){
+            WeaponParts[I]->SetVisibility(false);
+            if(Rocket) WeaponParts[Throats+I]->SetVisibility(false);
+            continue;
+        }
         const FQuat Facing=Rocket && Shot.Life>4.9?Pose:Shot.Direction.Rotation().Quaternion();
         Show(I,End,Facing,Rocket?FVector(1.):FVector(8.,.084,.084));
         if(Rocket && Shot.Life>3.25){
             const double Age=5.-Shot.Life;
             const double Length=(1.46+.11*FMath::Sin(117.*Age))*FMath::Min(1.,Shot.Life*8.-26.);
             const FVector Nozzle=End-Shot.Direction*1.52;
+            // The incandescent nozzle stays visible while translucent passes warm up.
+            const double CoreLength=Length*.22;
+            Show(Throats+I,Nozzle-Shot.Direction*(CoreLength*.5),Facing,FVector(CoreLength,.077,.077));
             Flame(I,Nozzle,-Shot.Direction,Length,Age);
             // Space samples in metres instead of frames. Keep old smoke in world space.
             const FVector Tail=Nozzle-Shot.Direction*Length;
@@ -320,7 +328,7 @@ void ASkyHUD::DrawWeapons(const ASkyJet& J)
             UI.Label(FString::Printf(TEXT("%.0f M"),FVector::Dist(A.Target,J.GetActorLocation()*.01)),X,H+44,14,Tint,true,TEXT("Bold"),true);
         }
     }
-    if(A.Kill && A.Burst>0.) UI.Label(FString::Printf(TEXT("TREFFER   /   %d"),A.Hits),Mid,UI.H*.29,19,Ready,true,TEXT("Bold"),true);
+    if(A.Kill && A.Burst>0. && !(J.WeaponFrame>=175 && J.WeaponFrame<=220)) UI.Label(FString::Printf(TEXT("TREFFER   /   %d"),A.Hits),Mid,UI.H*.29,19,Ready,true,TEXT("Bold"),true);
 }
 
 // Scripted range pass. Uses the same projectile, target and hit paths as the player.
@@ -341,8 +349,17 @@ void ASkyJet::WeaponTrial()
     auto Detail=[&](FVector Eye,FVector Aim){
         View->SetWorldLocationAndRotation((Here+Eye)*100.,(Aim-Eye).Rotation());
     };
+    if(Frame>=175 && Frame<=219){
+        const float TestBoostStart=180.f;
+        const float B=FMath::Clamp(FMath::Min((Frame-TestBoostStart)/18.f,(219-Frame)/9.f),0.f,1.f);
+        Exhaust->SetScalarParameterValue(TEXT("Boost"),B);
+        Exhaust->SetScalarParameterValue(TEXT("Power"),1.f);
+        Detail({-13.6,-4.8,1.66},{-8.5,0.,.04});
+        if(Frame==205) Detail({-10.,-7.6,.72},{-8.6,0.,.04});
+        if(Frame==209) Detail({-14.,0.,.65},{-7.65,0.,.04});
+    }
     if(Frame==42) Detail({-1.6,-9.35,1.05},Station(0));
-    if(Frame==52 || Frame==53) Detail({1.,-11.,1.35},{-1.,-6.92,.14});
+    if(Frame>=48 && Frame<=54) Detail({1.,-11.,1.35},{-1.,-6.92,.14});
     if(Frame==63) Detail({7.,-17.,2.6},{6.,-6.92,.1});
     if(Frame==165) Detail({11.9,5.1,2.4},{6.77,0.,.75});
     if(Frame==151 || Frame==156) Detail({10.3,-1.69,1.56},{8.25,0.,.81});
@@ -376,7 +393,9 @@ void ASkyJet::WeaponTrial()
         Check(!Arms.Rockets && Arms.Shots[0].Life<=0. && Arms.Shots[1].Life>0.,TEXT("rail"));
         FPlatformMisc::RequestExit(false);
     }
-    const TCHAR* Name=Frame==63?TEXT("Separation"):Frame==42?TEXT("Dart"):Frame==53?TEXT("Ignition"):Frame==151?TEXT("Port"):
+    const TCHAR* Name=Frame==179?TEXT("Dry"):Frame==190?TEXT("Reheat"):
+        Frame==201?TEXT("Burner"):Frame==205?TEXT("BurnerSide"):Frame==209?TEXT("BurnerRear"):
+        Frame==63?TEXT("Separation"):Frame==42?TEXT("Dart"):Frame==53?TEXT("Ignition"):Frame==151?TEXT("Port"):
         Frame==156?TEXT("Flash"):Frame==56?TEXT("Launch"):Frame==142?TEXT("Hit"):Frame==165?TEXT("Gun"):nullptr;
     if(Name) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/
         TEXT("../../Builds/Weapons")/(FString(Name)+TEXT(".png"))),false,false);

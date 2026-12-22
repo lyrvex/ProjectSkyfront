@@ -43,3 +43,5 @@ Die eigenen Versionen 1 bis 4 und die Pilotensicht bleiben unter [Blender/Aircra
 22.12.2026 · Eigene Dart-Fassung mit 2.024 Blender-Punkten, vier hinteren und vier vorderen Flächen, Sucherkappe und Übungsstreifen. Die eigene Textur DartWrap.png (4096 × 512) entsteht mit Tools/PaintDart.py und der Pillow-Standardschrift. Rauheit und feine Unebenheiten im Farbauftrag nutzen die vorhandene Works4K-Maske. Die Blender-Fläche VapourCard verwendet M_SF_Impact. Die Kanonenöffnung in Naval_E.blend entsteht in naval_fit.py.
 
 Als visuelle Orientierung dienten die [Bugkanone der F/A-18E/F bei General Dynamics](https://www.gdots.com/wp-content/uploads/2025/11/400003005-20mm-F-A-18-E-F-Gatling-Gun-System-ARMAMENT.pdf) und die [Flügelspitzenbelegung im Super-Hornet-Handbuch, S. 11](https://downloads.justflight.com/products/JFF003245/FA-18%20Super%20Hornet%20Manual.pdf#page=11). Keine fremden Modelle, Fotos oder Tonaufnahmen übernommen.
+
+22.12.2026 · Eigener Nachbrenner-Shader in Assets/Materials/Exhaust.ush auf der bestehenden Geometrie. Tools/CreateExhaust.ps1 erzeugt M_SF_Exhaust. Eigene Synthese und Hörprobe ohne fremde Samples.

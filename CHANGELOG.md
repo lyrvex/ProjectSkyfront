@@ -2,6 +2,8 @@
 
 ## 22. Dezember 2026
 
+- Die beiden Nachbrenner zeigen getrenntes Flackern, Glühringe und einen schubabhängigen Verlauf. Tiefes Rauschen und ein kurzer Druckanstieg ergänzen den Klang.
+
 - Dart in Blender neu modelliert und mit eigener Beschriftung an die Flügelenden gesetzt. Verlust einer Spitze entfernt die dort verbliebene Rakete.
 - Kanonenöffnung, Lichtblitz und Rauch auf dem Nasenrücken ergänzt. Der Raketenstart zeigt Beschleunigung, flackernden Abgasstrahl und eine abklingende Spur. Treffer werfen Funken und Rauch auf.
 - Kanonensalven, Zündung und Antriebsgeräusch mit eigenem Cockpitfilter neu synthetisiert.
