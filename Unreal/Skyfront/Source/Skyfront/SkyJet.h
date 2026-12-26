@@ -62,8 +62,9 @@ public:
     ScreenState Screen=Intro;
     bool Help=false, MenuInitialized=false, RestartFromMenu=false;
     float MenuTime=0, LastX=-1, LastY=-1;
-    int Selection=0, MenuFrame=0;
-    bool OptionsOpen=false;
+    int Selection=0, MenuFrame=0, DragSetting=-1;
+    bool OptionsOpen=false, MenuOrbit=false;
+    float MenuYaw=0, MenuHeight=235, MenuFov=54;
     int Options[5]={65,55,85,100,100};
     static int MinSetting(int I){return I==3?30:I==4?60:0;}
     static int MaxSetting(int I){return I==3?200:100;}

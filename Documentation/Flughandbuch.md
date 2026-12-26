@@ -2,17 +2,23 @@
 
 [Spiel starten und abheben](../README.md) · [Bekannte Probleme](../KNOWN_ISSUES.md)
 
-Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit Enter, Leertaste oder Linksklick. Mit Esc gehst du zurück.
+Im Hauptmenü liegen **Steuerung**, **Einstellungen** und **Beenden** oben rechts. Über **Flug starten** unten rechts kommst du auf die Bahn. Wähle mit der Maus, den Pfeiltasten oder **W/S** und bestätige mit Enter, Leertaste oder Linksklick. Esc schließt die Untermenüs.
+
+Ziehe mit der linken Maustaste über den Jet, um die Kamera zu drehen und ihre Höhe zu ändern. Zoome mit dem Mausrad. Drücke es über dem Jet, um die Ausgangsansicht wiederherzustellen. Die Karte unten links zeigt den Bereich um die Bahn. In der Pause bleibt das aktuelle Flugbild stehen.
+
+[Menüvorschau](MenuPreview.png) · [Steuerungsübersicht](ControlsPreview.png)
 
 ## Ton, Maus und Grafik
 
-Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S die Zeile und ändere den Wert mit A/D, den Plus- und Minus-Schaltflächen oder per Klick auf den Balken. **Esc** oder **Speichern und zurück** speichert deine Auswahl auf diesem Rechner.
+Wähle im Hauptmenü oder in der Flugpause **Einstellungen**. Wechsle mit W/S die Zeile und ändere den Wert mit A/D, den Plus- und Minus-Schaltflächen oder durch Klicken und Ziehen auf dem Balken. **Esc** oder **Speichern** speichert deine Auswahl auf diesem Rechner.
 
 - **Ton** – Regle Gesamtlautstärke, Menümusik und Fluggeräusche getrennt. Bei stummen Fluggeräuschen entfallen auch die Warntöne. Zwei kurze Töne pro Sekunde warnen vor dem Boden, eine schnellere Folge vor Strömungsabriss.
 - **Maus** – Wenn du im Flug die Empfindlichkeit mit dem Mausrad änderst, kannst du diesen Wert hier speichern.
 - **Renderauflösung** – Zwischen 60 und 100 % bleibt die Fenstergröße gleich. Ein kleinerer Wert entlastet die Grafikkarte.
 
-![Die fünf Einstellungen im Spiel](Settings.png)
+![Vorschau der fünf Einstellungen](SettingsPreview.png)
+
+Die Menübilder zeigen den Entwurf mit einer Blender-Szene und Ersatzschrift. Beleuchtung und Typografie können in Unreal abweichen.
 
 ## Steuerung im Flug
 

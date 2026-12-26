@@ -4,7 +4,11 @@ Fliege den **Naval E** über eine 30 × 30 km große Inselgruppe. Starte auf der
 
 [Mac-Entwicklerpaket und Hörprobe](https://github.com/lyrvex/ProjectSkyfront/releases/tag/v0.3-dev) · [Flughandbuch](Documentation/Flughandbuch.md) · [Projektstand](PROJECT_STATUS.md)
 
-![Naval E auf der Startbahn im Skyfront-Hauptmenü](Documentation/StartMenu.png)
+![Entwurf des neuen Skyfront-Menüs](Documentation/MenuPreview.png)
+
+*Menüvorschau mit dem Naval E aus dem Projekt. Modell und Beispielumgebung wurden in Blender gerendert. Die Oberfläche stammt aus dem Menücode mit Ersatzschrift. Der Unreal-Bildtest steht noch aus.*
+
+Ziehe im Hauptmenü mit der linken Maustaste über den Jet, um ihn von allen Seiten anzusehen. Drehe das Mausrad zum Zoomen und drücke es zum Zurücksetzen. Unten rechts startest du den Flug.
 
 Auf `main` sind bereits [Kollisionen mit Hangars, Tower und Bäumen](Documentation/Flughandbuch.md#hindernisse) eingebaut. Die DMG für 0.3 enthält diesen Schritt noch nicht.
 

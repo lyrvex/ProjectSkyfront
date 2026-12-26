@@ -8,6 +8,12 @@
 
 Die Flugänderungen aus [PR #17](https://github.com/lyrvex/ProjectSkyfront/pull/17) sind seit `11bea7b` in `main`. Der neue Windows-Starter prüft vor dem Start auf Updates und ruft den Unreal-Build auf. Der Git-Abgleich wurde mit lokalen Testkopien unter Linux geprüft, einschließlich Offlinebetrieb, eigenen Dateien, abweichenden Commits und anderen Branches. Die installierte Windows-Kopie und ihre Verknüpfung sind aus der Cloud nicht erreichbar. **Zuerst am PC** die [PC-Übergabe](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc) durchführen. Ein Windows-Build der Änderungen ist noch offen.
 
+## Hauptmenü und Pause
+
+[Hauptmenü](Documentation/MenuPreview.png) · [Einstellungen](Documentation/SettingsPreview.png) · [Steuerung](Documentation/ControlsPreview.png)
+
+Die Vorschaubilder zeigen das Menülayout mit Ersatzschrift und dem in Blender gerenderten Projektmodell in einer Beispielumgebung. Die neue Kamera lässt sich vor dem Flug drehen und zoomen. Die Menüsteuerung wurde mit simulierten Eingaben und einem Ersatz für die Unreal-Schnittstellen über 650 Frames sowie mit Mausgesten geprüft. Alle 13 portablen C++-Tests bestanden. Der Layouttest deckt 960 × 540, 1280 × 720, 1280 × 1024, 1920 × 1080 und 3440 × 1440 ab. Der tatsächliche Unreal-Build, die Darstellung und der Test mit echter Maus sind noch offen.
+
 ## Prüfungen für den Windows-Build
 
 Alle zwölf portablen C++-Tests liefen unter Linux erfolgreich. Die sieben Szenarien aus `RunwayChecks.h` wurden mit dem Flugmodell durchgerechnet. PowerShell 7 akzeptierte ein simuliertes vollständiges Testprotokoll und lehnte ein Protokoll ohne den weichen Grasaufsetzer ab. Der tatsächliche Unreal-Durchlauf mit Hindernissen und Neustarts steht aus.
