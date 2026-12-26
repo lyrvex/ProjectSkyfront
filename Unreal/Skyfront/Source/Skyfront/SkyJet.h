@@ -12,6 +12,7 @@
 #include "WeatherModel.h"
 #include "Operations.h"
 #include "Sortie.h"
+#include "InputCoreTypes.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -22,6 +23,14 @@ public:
     ASkyJet();
     UPROPERTY() TObjectPtr<class UTexture2D> Theater;
     Ops::World Battle;
+    RiverOps::Network Network;
+    SkyfrontSim::Loadout BeforeHangar;
+    bool DeploymentReady() const;
+    void PrepareNetwork();
+    void UpdateNetwork(double Dt);
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> RiverModels;
+    double GroundService=0.;
+    bool Served=true,ShowRoutes=false,RegionMap=false;
     int OpsFrame=0;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Traffic;
     UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> Interceptors;
@@ -96,6 +105,13 @@ public:
     void WeatherSettings(bool Save);
     TArray<FIntPoint> DisplayModes;
     int SettingsTab=0;
+    int Listening=-1;
+    FKey Controls[16]={EKeys::W,EKeys::S,EKeys::A,EKeys::D,EKeys::Q,EKeys::E,EKeys::B,EKeys::G,
+        EKeys::C,EKeys::H,EKeys::F,EKeys::T,EKeys::X,EKeys::Z,EKeys::M,EKeys::V};
+    int Detail[6]={2,2,2,1,1,0};
+    void LoadoutSlot(bool Write);
+    double StickGain=1.,LastLoad=0.;
+    int LastGEffect=-1;
     int Extra[12]={0,0,2,100,100,100,0,0,0,0,1,1};
     int Options[6]={65,55,85,100,100,1};
     SkyfrontSim::FlightMode ActiveMode=SkyfrontSim::FlightMode::Free;

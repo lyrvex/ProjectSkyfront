@@ -1,4 +1,5 @@
 #pragma once
+#include "Theater.h"
 #include <cmath>
 #include <algorithm>
 namespace SkyfrontSim
@@ -12,7 +13,7 @@ inline double Grid(int I){
 inline double PitchAt(double X){
     return X < -30000 || X>=30000?300.:X < -15000 || X>=15000?150.:75.;
 }
-inline double River(double X){return 17600.+1450.*std::sin(X*.00031)+540.*std::sin(X*.00069);}
+inline double River(double X){return RiverOps::Channel(X);}
 
 constexpr double Sea=-22;
 struct Airfield { double Centre,HalfLength; };
@@ -23,6 +24,7 @@ inline Airfield NearestField(double X)
 }
 inline bool OnRunway(double X,double Y)
 {
+    if(RiverOps::Landing(X,Y)>=0)return true;
     const auto F=NearestField(X);
     return std::abs(Y)<30. && std::abs(X-F.Centre)<=F.HalfLength;
 }
@@ -40,7 +42,7 @@ inline double Ridge(double X,double Y,double A,double B,double W,double H)
     const double U=(X-A)/W,V=(Y-B)/H;
     return std::exp(-U*U-V*V);
 }
-inline double Elevation(double X,double Y)
+inline double NaturalElevation(double X,double Y)
 {
     const double Coast=std::max(0.,std::hypot((X-1000)/8500,Y/4400)-.66);
     const double Shore=std::sin(.001*X+.0008*Y)+.44*std::sin(.0024*Y-.0012*X);
@@ -95,6 +97,7 @@ inline double Elevation(double X,double Y)
     const double U=std::clamp(D/630.,0.,1.);
     return -.012+(Natural+.012)*U*U*(3.-2.*U);
 }
+inline double Elevation(double X,double Y){return RiverOps::Grade(X,Y,NaturalElevation(X,Y));}
 // Match the two triangles used for each rendered cell.
 inline double GroundAt(double X,double Y)
 {

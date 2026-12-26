@@ -1,5 +1,10 @@
 # Änderungen
 
+## 26.12.2026 · Flugplätze und Nachschub
+
+Sechs weitere Flugplätze, Straßen, drei zerstörbare Brücken, Konvois, Radar, Industrie, Hafen und fahrender Träger. F3 funktioniert auch in der Pause und speichert eine Beladung. F8 öffnet die Gebietsübersicht, F9 die Diagnose. Hinzu kommen Tastenbelegung, Gamepad-Stick, Rollhilfe, Grafikeinstellungen und bewegliche Sturmzentren über der Flussregion.
+
+
 ## 26.12.2026 · Flight Deck
 
 F3 öffnet die Einsatzvorbereitung mit Central und West. Zusätzliche Einstellungsseiten, Wetterradar, Flares, F-16-Instrumente als lokale Option, 80-km-Gelände und Kartenexport ergänzt. Die Flugplatz-KI prüft das Wetter und bricht einen Endanflug bei belegter Bahn ab. Die Kanone simuliert 100 Schuss pro Sekunde, jede fünfte Patrone hat eine Leuchtspur. Unterflügelstationen zünden 120 ms nach dem Auslösen. Win64 und Simulationen bestanden. Kein Spielstart.

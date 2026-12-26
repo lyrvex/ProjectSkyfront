@@ -1,5 +1,21 @@
 # Technischer Aufbau
 
+## 26.12.2026 · Flussregion und Prüfung ohne Spielstart
+
+Theater.h enthält die Positionen, Straßen, Geländeeinschnitte, Fahrzeuge und Vorräte. Archipelago.h nutzt dieselben Koordinaten für Höhen, Ballistik und Radkontakt. RiverDistrict.cpp platziert die zehn Blender-Module in Metern, animiert Kolonnen, Radare und Schiff und blendet getroffene Ziele aus. District.inl instanziert die bestehenden Tower, Hallen und Lampen. Die ursprüngliche KI in Operations.h bleibt auf den drei Inselplätzen stationiert.
+
+Die beiden Blender-Skripte erzeugen die Modelle und danach eine separate Ansicht. Vor einer Neuerzeugung manuelle Änderungen an der Blend-Datei sichern. Die Laufzeitdaten liegen bereits im Repository. Für die automatisierten Prüfungen reicht der letzte Befehl.
+
+~~~powershell
+C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/theater.py
+C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/theater_view.py
+.\Tools\BakeChart.cmd
+.\Tools\VerifySortie.cmd
+~~~
+
+VerifySortie läuft mit Visual Studio 2022 und Node.js. Die Tests schreiben nach Builds. Der Test für die optionale Cockpitvariante läuft bei vorhandener lokaler Station.bin mit. Das Spiel bleibt geschlossen.
+
+
 ## 26.12.2026 · Flight Deck lokal erzeugen
 
 Vom Projektordner aus mit Blender 5.2.3 im Hintergrund ausführen. Die Konvertierung legt die F-16-Teile und Lizenztexte lokal ab. Sie ersetzt die lokalen Ausgaben Falcon.blend, FlightDeck.glb und Saved/Falcon/Station.bin. Manuelle Bearbeitungen vorher separat speichern.

@@ -59,6 +59,32 @@ void ASkyJet::Settings(bool Save)
             if(Save) GConfig->SetInt(Section,ExtraKeys[I],Extra[I],GGameUserSettingsIni);
         }
         if(Save) GConfig->Flush(false,GGameUserSettingsIni);
+        const TCHAR* DetailKeys[]={TEXT("TerrainRange"),TEXT("Shadows"),TEXT("AA"),TEXT("Shake"),TEXT("GEffects"),TEXT("RollAssist")};
+        for(int I=0;I<6;++I){
+            if(!Save)GConfig->GetInt(Section,DetailKeys[I],Detail[I],GGameUserSettingsIni);
+            Detail[I]=FMath::Clamp(Detail[I],0,I<3?3:1);
+            if(Save)GConfig->SetInt(Section,DetailKeys[I],Detail[I],GGameUserSettingsIni);
+        }
+        int GainSteps=4;
+        if(!Save && GConfig->GetInt(Section,TEXT("Gamepad"),GainSteps,GGameUserSettingsIni))StickGain=GainSteps*.25;
+        StickGain=FMath::Clamp(StickGain,.25,2.);
+        if(Save)GConfig->SetInt(Section,TEXT("Gamepad"),FMath::RoundToInt(StickGain*4.),GGameUserSettingsIni);
+        for(int I=0;I<16;++I){
+            const auto BindName=FString::Printf(TEXT("Bind%d"),I);
+            if(Save)GConfig->SetString(Section,*BindName,*Controls[I].ToString(),GGameUserSettingsIni);
+            else{
+                FString Value;
+                if(GConfig->GetString(Section,*BindName,Value,GGameUserSettingsIni) && Value.Len()==1 && Value[0]>='A' && Value[0]<='Z' && Value!=TEXT("R") && Value!=TEXT("Y")){
+                    FKey Candidate{FName(*Value)};
+                    if(Candidate.IsValid())Controls[I]=Candidate;
+                }
+            }
+        }
+        if(Save)GConfig->Flush(false,GGameUserSettingsIni);
+        if(auto* Range=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ViewDistanceScale")))Range->Set(.5f+.25f*Detail[0],ECVF_SetByGameSetting);
+        if(auto* Shadows=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ShadowQuality")))Shadows->Set(Detail[1],ECVF_SetByGameSetting);
+        if(auto* AA=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.AntiAliasingQuality")))AA->Set(Detail[2],ECVF_SetByGameSetting);
+        if(auto* CloudSteps=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud.ViewRaySampleMaxCount")))CloudSteps->Set(64<<Extra[2],ECVF_SetByGameSetting);
         if(auto* Sync=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync")))Sync->Set(Extra[0],ECVF_SetByGameSetting);
         if(auto* Cap=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))Cap->Set(Extra[1]*30.f,ECVF_SetByGameSetting);
     }

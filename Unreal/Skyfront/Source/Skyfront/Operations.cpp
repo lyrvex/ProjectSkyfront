@@ -82,9 +82,11 @@ void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
     O.velocity=Coords(GetActorForwardVector()*Flight.Speed);O.velocity.z=Flight.Climb;
     O.ground=Flight.Grounded;
     auto Key=[&](FKey K){return Screen==Flying && PC->WasInputKeyJustPressed(K);};
+    if(!Cockpit || Key(Controls[14]) || Key(Controls[15]))RegionMap=false;
+    if(Cockpit && Key(EKeys::F8)){RegionMap=!RegionMap;O.map=O.radio=false;}
     if(!Cockpit)O.map=O.radio=false;
-    if(Cockpit && Key(EKeys::M)){O.map=!O.map;O.radio=false;if(O.map)O.choice=O.mission>=0?O.mission:O.recommend();}
-    if(Cockpit && Key(EKeys::V)){O.radio=!O.radio;O.map=false;}
+    if(Cockpit && Key(Controls[14])){O.map=!O.map;O.radio=false;if(O.map)O.choice=O.mission>=0?O.mission:O.recommend();}
+    if(Cockpit && Key(Controls[15])){O.radio=!O.radio;O.map=false;}
     const FKey Numbers[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
     if(O.map){
         for(int K=0;K<8;K++)if(Key(Numbers[K]))O.choice=K;
@@ -171,6 +173,44 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
     auto Txt=[&](FString T,float A,float B,float Size,FLinearColor C){
         D.Label(T,X+A,Y+B,Size,C,false,TEXT("Medium"),true);
     };
+    if(J.RegionMap && J.Theater){
+        D.Fill(X,Y,996,568,Panel);
+        Canvas->K2_DrawTexture(J.Theater,FVector2D((X+22)*D.S,(Y+22)*D.S),FVector2D(524*D.S,524*D.S),
+            FVector2D(0,0),FVector2D(1,1),FLinearColor::White);
+        auto PlotArea=[&](double A,double B){return FVector2D(X+284+B*.00655,Y+284+(1200.-A)*.00655);};
+        auto Marker=[&](double A,double B,double R,FLinearColor C){
+            const auto P=PlotArea(A,B);D.Ring(P.X,P.Y,R,C,1.8);
+        };
+        Txt(TEXT("F8     /     TAL UND KÜSTE"),572,43,20,Paper);
+        Txt(TEXT("PLATZ              BAHN    FUEL    AMMO    JETS"),572,86,14,Dim);
+        for(int I=0;I<6;I++){
+            const auto& Site=RiverOps::Ports[I];
+            const auto& S=J.Network.stock[I];
+            const auto Tint=S.owner?Signal:Aqua;
+            const bool Closed=J.Weather.Closed(Site.x,Site.y) || S.runway<72;
+            Marker(Site.x,Site.y,6.,Tint);
+            const auto P=PlotArea(Site.x,Site.y);
+            D.Label(FString::Printf(TEXT("%hs"),Site.name),P.X+9,P.Y,12,Tint);
+            const int Row=122+I*43;
+            Txt(FString::Printf(TEXT("%hs"),Site.name),572,Row,15,Tint);
+            Txt(Closed?TEXT("HOLD"):FString::Printf(TEXT("%d %%"),S.runway),695,Row,14,Closed?Gold:Paper);
+            Txt(FString::FromInt(S.fuel),770,Row,15,Paper);
+            Txt(FString::FromInt(S.ammo),846,Row,15,Paper);
+            Txt(FString::FromInt(S.planes),926,Row,15,Paper);
+            const auto& Truck=J.Network.trucks[I];
+            if(Truck.alive)Marker(J.Network.lane(I),Truck.y,2.4,Truck.halt?Gold:Tint);
+        }
+        for(const auto& Field:Ops::Sites)Marker(Field.x,0.,5.,Field.side?Signal:Aqua);
+        for(int I=0;I<3;I++){
+            const bool Open=J.Network.intact[I];
+            Marker(RiverOps::Crossing(I),RiverOps::SpanCentre(I),4.,Open?Paper:Signal);
+            Txt(FString::Printf(TEXT("B%d   %s"),I+1,Open?TEXT("OFFEN"):TEXT("DEFEKT")),572+I*133,398,14,Open?Paper:Signal);
+        }
+        Marker(J.East,J.North,9.,Gold);
+        Txt(FString::Printf(TEXT("Lieferungen   %d"),J.Network.shipments),572,455,16,Aqua);
+        Txt(TEXT("M    Einsätze       V    Funk       F9    Routen"),572,519,14,Dim);
+        return true;
+    }
     if(O.map){
         D.Fill(X,Y,996,568,Panel);
         D.Fill(X,Y,996,3,Aqua);

@@ -464,8 +464,10 @@ void ASkyJet::BeginPlay()
         Forest->InstancingRandomSeed=1581+Species;
         TArray<FTransform> Instances;
         FRandomStream Groves(914),Rand(773+Species);
-        for(int Grove=0;Grove<340;Grove++){
-            const double GX=Groves.FRandRange(-4000,6800),GY=Groves.FRandRange(-3300,3300);
+        for(int Grove=0;Grove<444;Grove++){
+            const bool Outer=Grove>=340;
+            const double GX=Outer?Groves.FRandRange(-22200,24800):Groves.FRandRange(-4000,6800);
+            const double GY=Outer?Groves.FRandRange(14300,23900):Groves.FRandRange(-3300,3300);
             const double Radius=Groves.FRandRange(56,158),Aspect=Groves.FRandRange(.45,1.);
             const double Mature=Groves.FRandRange(15,25);
             const double Axis=Groves.FRand()*PI;
@@ -480,7 +482,7 @@ void ASkyJet::BeginPlay()
                 const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
                 if(InFarm(X,Y) || SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
                 const double Z=SkyfrontSim::GroundAt(X,Y);
-                if(Z<-6 || Z>350) continue;
+                if(Z<-6 || Z>350 || (Outer && (Z<12. || RiverOps::Highway(X,Y)))) continue;
                 const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
                 if(Occupied.Contains(CellKey)) continue;
                 Occupied.Add(CellKey);
@@ -523,6 +525,7 @@ void ASkyJet::BeginPlay()
     WeatherFX->SetMaterial(0,Surface(TEXT("Precip"),Base));
     WeatherFX->RegisterComponent();
     #include "District.inl"
+    PrepareNetwork();
     PrepareWeapons();
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyOpsTest"))){
         Screen=Flying;SetCockpit(true);OpsFrame=1;
@@ -702,6 +705,8 @@ void ASkyJet::Tick(float Dt)
     if(ResetFlight){
         ResetImpact();
         if(ActiveMode!=SkyfrontSim::FlightMode::Free) Sortie={};
+        if(Sortie.Base>=2 && !DeploymentReady())Sortie.Base=0;
+        Served=true;GroundService=0.;
         ResetWeapons();
         RepairJet();
         if(!ImpactTest) SetCockpit(true);
@@ -723,12 +728,19 @@ void ASkyJet::Tick(float Dt)
         HasFlown=Failed=Landed=false;
         LastLanding={}; Flares=Sortie.Decoys; FlareTime=0.;
         if(ActiveMode==SkyfrontSim::FlightMode::Free && Sortie.Valid() && !ImpactTest){
-            auto& Store=Battle.bases[Sortie.Base];
-            if(Sortie.Base==1) East=-3420.;
+            if(Sortie.Base>=2){
+                const auto& Port=RiverOps::Ports[Sortie.Base-2];
+                East=Port.x-Port.half()+75.;North=Port.y;
+                auto& Depot=Network.stock[Sortie.Base-2];
+                Depot.ammo-=Sortie.Count();Depot.fuel-=Sortie.Fuel;--Depot.planes;
+            }else{
+                auto& Store=Battle.bases[Sortie.Base];
+                if(Sortie.Base==1)East=-3420.;
+                Store.ammo-=Sortie.Job==4?0:Sortie.Count();
+                Store.fuel-=Sortie.Fuel;--Store.planes;
+            }
             for(auto& Unit:Systems.Unit) Unit.Fuel=Sortie.Fuel*.01;
-            Battle.pilot={East,0,1.6};Battle.ground=true;
-            Store.ammo-=Sortie.Job==4?0:Sortie.Count();
-            Store.fuel-=Sortie.Fuel; --Store.planes;
+            Battle.pilot={East,North,1.6};Battle.ground=true;
             if(Sortie.Job>=0) Battle.accept(Sortie.Job);
         }
         if(ActiveMode!=SkyfrontSim::FlightMode::Free){
@@ -753,9 +765,9 @@ void ASkyJet::Tick(float Dt)
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
     const bool HUDTest=FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest"));
     if(Visual || HUDTest) ++VisualFrame;
-    if(!ImpactTest && !Visual && !HUDTest && PC->WasInputKeyJustPressed(EKeys::C)) SetCockpit(!Cockpit);
+    if(!ImpactTest && !Visual && !HUDTest && PC->WasInputKeyJustPressed(Controls[8])) SetCockpit(!Cockpit);
     if(Cockpit && !HUDTest && !Visual && !ImpactTest && !WeatherFrame){
-        const bool Cycle=PC->WasInputKeyJustPressed(EKeys::H);
+        const bool Cycle=PC->WasInputKeyJustPressed(Controls[9]);
         const int Gain=int(PC->WasInputKeyJustPressed(EKeys::PageUp))-int(PC->WasInputKeyJustPressed(EKeys::PageDown));
         if(Cycle || Gain){
             VisorMode=(VisorMode+int(Cycle))%3;
@@ -1010,19 +1022,28 @@ void ASkyJet::Tick(float Dt)
         LookYaw*=Return;
         LookPitch*=Return;
     }
-    const double KeyboardRoll=Key(EKeys::D)-Key(EKeys::A);
+    auto StickAxis=[&](FKey Axis){
+        if(Testing || Visual || HUDTest || ImpactTest || FreeLook)return 0.;
+        const double Raw=PC->GetInputAnalogKeyState(Axis);
+        return std::abs(Raw)<.12?0.:std::clamp(std::copysign((std::abs(Raw)-.12)/.88,Raw)*StickGain,-1.,1.);
+    };
+    const double PadRoll=StickAxis(EKeys::Gamepad_LeftX);
+    const double PadPitch=StickAxis(EKeys::Gamepad_LeftY)*(Extra[6]?-1.:1.);
+    const double KeyboardRoll=std::clamp(Key(Controls[3])-Key(Controls[2])+PadRoll,-1.,1.);
 
 
-    if(!Visual && !Testing && !HUDTest && !Failed && PC->WasInputKeyJustPressed(EKeys::G))
+    if(!Visual && !Testing && !HUDTest && !Failed && PC->WasInputKeyJustPressed(Controls[7]))
         Wheels.Toggle(Flight.Grounded);
-    bool Brake=Key(EKeys::B)>0;
+    bool Brake=Key(Controls[6])>0;
     constexpr double Step=1./120;
     Accumulator+=RunwayCheck>=0?Step*12.:DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:FMath::Min(Dt,.15f);
     while(Accumulator>=Step && !Failed){
         Accumulator-=Step;
-        Power=Brake?0:std::clamp(Power+Step*.4*(Key(EKeys::W)-Key(EKeys::S)),0.,1.);
+        Power=Brake?0:std::clamp(Power+Step*.4*(Key(Controls[0])-Key(Controls[1])),0.,1.);
         Mouse.Advance(Step);
         double RollInput=Flyby?.32:(KeyboardRoll!=0 ? KeyboardRoll : Mouse.Roll());
+        if(Detail[5] && !Flight.Grounded && std::abs(RollInput)<.02 && !Testing && !HUDTest && !Visual)
+            RollInput=std::clamp(-FMath::UnwindDegrees(Bank)*.018,-.68,.68);
         const double V=std::hypot(Flight.Speed,Flight.Climb);
         if(Damaged && !Flight.Grounded){
             const double L=(6.85-SpanLeft[0])/4.75,R=(6.85-SpanLeft[1])/4.75;
@@ -1051,7 +1072,13 @@ void ASkyJet::Tick(float Dt)
             if(T==1640) Mouse.Move(0,-180);
             Brake=HasFlown && Flight.Grounded;
         }
-        if(Battle.enabled && Flight.Grounded && Flight.Speed<10){
+        if(Flight.Grounded && Flight.Speed<10 && North>9000.){
+            const int StripId=RiverOps::Landing(East,North);
+            if(StripId>=0 && (Network.stock[StripId].owner!=0 || Network.stock[StripId].runway<72 ||
+                Weather.Closed(RiverOps::Ports[StripId].x,RiverOps::Ports[StripId].y))){
+                Power=0.;Brake=true;Battle.say("Bahn gesperrt");
+            }
+        }else if(Battle.enabled && Flight.Grounded && Flight.Speed<10 && std::abs(North)<35.){
             const int FieldId=East < -750.?1:East>3150.?2:0;
             const auto& FieldState=Battle.bases[FieldId];
             if(FieldId==2 || !FieldState.open()){
@@ -1060,14 +1087,14 @@ void ASkyJet::Tick(float Dt)
             }
         }
         Systems.Step(Step,Power,Burner);
-        const double Pedal=(Key(EKeys::E)-Key(EKeys::Q))*(1.-.46*(LostFin[0]+LostFin[1]))*Systems.Control()
+        const double Pedal=(Key(Controls[5])-Key(Controls[4]))*(1.-.46*(LostFin[0]+LostFin[1]))*Systems.Control()
                           +Systems.Yaw(Power);
         CrashVelocity=FVector(std::cos(Heading)*Flight.Speed,std::sin(Heading)*Flight.Speed,Flight.Climb)*100.;
         if(Wheels.Collapsed){
             Power=0.;
             Wheels.Slide(Flight,Step);
         }else{
-            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power)*(Battle.transport?.74:1.)*(1.-.13*Weather.Ice)*Sortie.Agility(),Mouse.Pitch()*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
+            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power)*(Battle.transport?.74:1.)*(1.-.13*Weather.Ice)*Sortie.Agility(),(PadPitch!=0.?PadPitch:Mouse.Pitch())*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
             Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         }
         const auto& Axes=Flight.Axes;
@@ -1146,15 +1173,15 @@ void ASkyJet::Tick(float Dt)
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
     if(Failed){ResetWeapons();if(Traffic.Num()>31){Traffic[30]->SetVisibility(false);Traffic[31]->SetVisibility(false);}}
     else if(WasFlying && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame){
-        if(PC->WasInputKeyJustPressed(EKeys::X)) WX=!WX;
+        if(PC->WasInputKeyJustPressed(Controls[12])) WX=!WX;
         FlareTime=FMath::Max(0.,FlareTime-Dt);
-        if(!Flight.Grounded && Flares>0 && FlareTime<=0. && PC->WasInputKeyJustPressed(EKeys::Z)){
+        if(!Flight.Grounded && Flares>0 && FlareTime<=0. && PC->WasInputKeyJustPressed(Controls[13])){
             --Flares; FlareTime=.9;
         }
         const bool Held=PC->IsInputKeyDown(EKeys::LeftMouseButton);
         if(!Held) Arms.TriggerReady=true;
         UpdateWeapons(FMath::Min(.1f,Dt),Arms.TriggerReady && (Held || PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)),
-            PC->WasInputKeyJustPressed(EKeys::F),PC->WasInputKeyJustPressed(EKeys::T));
+            PC->WasInputKeyJustPressed(Controls[10]),PC->WasInputKeyJustPressed(Controls[11]));
     }
     if(Failed && HitKind!=EHitKind::Boundary && !Visual && !HUDTest && !Testing){
         ImpactRotation=Flight.Grounded && CrashVelocity.Z< -600.?
@@ -1187,16 +1214,20 @@ void ASkyJet::Tick(float Dt)
     AnimateControls(KeyboardRoll!=0.?KeyboardRoll:Mouse.Roll());
     if(Cockpit){
         View->SetFieldOfView(90.f);
+        const double Kick=Detail[3]?std::max(0.,IgnitionTime)*2.1:0.;
         View->SetWorldLocationAndRotation(GetActorTransform().TransformPosition({451,0,149}),
-             GetActorQuat()*FRotator(LookPitch-5.,LookYaw,0).Quaternion());
+             GetActorQuat()*FRotator(LookPitch-5.+Kick,LookYaw,0).Quaternion());
     }else{
         // Let the jet move in frame while the camera catches up. Keep free look independent.
         const double Framing=std::clamp(-LocalPitch*.46,-1.7,3.8)*(1.-Weight);
         View->SetWorldLocationAndRotation(Eye,ViewAngle*FRotator(Framing,0.,0.).Quaternion());
     }
     PlaceWeather();
-    if(WasFlying && !Failed && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame)
+    if(WasFlying && !Failed && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame){
+        if(PC->WasInputKeyJustPressed(EKeys::F9))ShowRoutes=!ShowRoutes;
+        UpdateNetwork(FMath::Min(.1f,Dt));
         UpdateTraffic(FMath::Min(.1f,Dt),PC);
+    }
     const double Condense=Flight.Grounded?0.:std::clamp((std::abs(Flight.Load)-3.)/4.5,0.,1.);
     Mist+=(Condense-Mist)*Ease;
     Vapour->SetScalarParameterValue(TEXT("Boost"),Cockpit?0.f:float(Mist));
@@ -1346,7 +1377,7 @@ void ASkyJet::Tick(float Dt)
     // Rotations use the oblique hinge lines defined in naval_wing.py.
     const double RollDemand=KeyboardRoll!=0.?KeyboardRoll:Mouse.Roll();
     const double SpeedMS=std::hypot(Flight.Speed,Flight.Climb);
-    PoseLandingSurfaces(CameraDt,SpeedMS,Key(EKeys::E)-Key(EKeys::Q));
+    PoseLandingSurfaces(CameraDt,SpeedMS,Key(Controls[5])-Key(Controls[4]));
     const double Deflection=RollDemand*std::clamp(24.-.04*SpeedMS,10.,22.);
     const double SlowWing=std::clamp((132.-SpeedMS)/58.,0.,1.);
     const double TargetDroop=std::clamp(13.*SlowWing+75.*std::max(0.,Flight.Incidence),0.,22.);
@@ -1404,10 +1435,14 @@ void ASkyHUD::DrawHUD()
         return;
     }
     const double Altitude=F.Height-Jet->Ground;
-    const double TargetX=SkyfrontSim::NearestField(Jet->East).Centre;
-    const double Distance=std::hypot(Jet->East-TargetX,Jet->North);
+    double TargetX=SkyfrontSim::NearestField(Jet->East).Centre,TargetY=0.;
+    double Distance=std::hypot(Jet->East-TargetX,Jet->North);
+    for(const auto& Port:RiverOps::Ports){
+        const double Range=std::hypot(Jet->East-Port.x,Jet->North-Port.y);
+        if(Range<Distance){TargetX=Port.x;TargetY=Port.y;Distance=Range;}
+    }
     const double Heading=FMath::RadiansToDegrees(Jet->Heading)+(F.Speed<0.?180.:0.);
-    const double Bearing=FMath::RadiansToDegrees(std::atan2(-Jet->North,TargetX-Jet->East));
+    const double Bearing=FMath::RadiansToDegrees(std::atan2(TargetY-Jet->North,TargetX-Jet->East));
     const double Delta=FMath::UnwindDegrees(Bearing-Heading);
     auto Wrap=[](int Degrees){return (Degrees%360+360)%360;};
     const double Edge=SkyfrontSim::Half-std::max(std::abs(Jet->East-1200),std::abs(Jet->North));
@@ -1508,13 +1543,19 @@ void ASkyHUD::DrawHUD()
             }
         }
         const double MX=Right+Jet->North*5.31/40000.,MY=(1200.-Jet->East)*5.31/40000.;
-        if(Distance>2500.) Stroke(MX,MY,Right,(1200.-TargetX)*5.31/40000.,Amber,.8f);
+        if(Distance>2500.) Stroke(MX,MY,Right+TargetY*5.31/40000.,(1200.-TargetX)*5.31/40000.,Amber,.8f);
         // Keep the runway distinct from the white aircraft at approach distances.
         for(auto Field:SkyfrontSim::Fields){
             const double CentreY=(1200.-Field.Centre)*5.31/40000.;
             const double Len=Field.HalfLength*5.31/40000.;
             for(double Offset:{-.29,.29})
-                Stroke(Right+Offset,CentreY-Len,Right+Offset,CentreY+Len,TargetX==Field.Centre?Amber:Paper,1.55f);
+                Stroke(Right+Offset,CentreY-Len,Right+Offset,CentreY+Len,TargetY==0. && TargetX==Field.Centre?Amber:Paper,1.55f);
+        }
+        for(int SiteId=0;SiteId<6;SiteId++){
+            const auto& Site=RiverOps::Ports[SiteId];
+            const double U=Right+Site.y*5.31/40000.,V0=(1200.-Site.x)*5.31/40000.;
+            const auto Color=Jet->Network.stock[SiteId].owner?Signal:TargetX==Site.x && TargetY==Site.y?Amber:Lime;
+            Stroke(U,V0-.19,U,V0+.19,Color,1.8f);
         }
         const double DX=sin(Jet->Heading),DY=-cos(Jet->Heading);
         Stroke(MX,MY,MX+DX*1.35,MY+DY*1.35,Paper,1.2f);

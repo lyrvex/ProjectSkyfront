@@ -58,10 +58,10 @@ void ASkyJet::UpdateWeather(double Dt)
     const bool Dim=Sky.Sun()<.22 || Mode>=2;
     LandingBeam->SetVisibility(Dim && !Wrecked && Wheels.Extension>.6);
     for(int K=0;K<2;++K) PositionLights[K]->SetVisibility(!Wrecked && SpanLeft[K]>6.6);
-    if(Sky.Mode<5 && LastSky==Mode && FMath::Abs(LastClock-Sky.Clock)<.012 && LastFlash==Sky.Flash) return;
+    if(Sky.Mode<5 && LastSky==Mode && (LastLoad==Flight.Load || (std::abs(LastLoad)<2.7 && std::abs(Flight.Load)<2.7)) && LastGEffect==Detail[4] && FMath::Abs(LastClock-Sky.Clock)<.012 && LastFlash==Sky.Flash) return;
     const bool Changed=LastSky!=Mode;
     LastSky=Mode;
-    LastClock=Sky.Clock;
+    LastClock=Sky.Clock;LastLoad=Flight.Load;LastGEffect=Detail[4];
     LastFlash=Sky.Flash;
     const float Dark=float(Sky.Night);
     const float SunUp=FMath::Max(0.f,float(Sky.Sun()));
@@ -95,7 +95,9 @@ void ASkyJet::UpdateWeather(double Dt)
     Grade.BloomIntensity=.42f+.48f*Dark;
     Grade.ColorSaturation=FVector4(1.,1.,1.,Mode==2 || Mode==4?.52:Mode>=1?.8:.99);
     Grade.bOverride_ColorGain=true;
-    Grade.ColorGain=FVector4(1.-Dark*.37,1.-Dark*.18,1.,1.);
+    const double Blackout=Cockpit && Detail[4]?std::clamp((Flight.Load-5.8)/4.,0.,.86):0.;
+    const double Redout=Cockpit && Detail[4]?std::clamp((-Flight.Load-2.7)/3.,0.,.77):0.;
+    Grade.ColorGain=FVector4((1.-Dark*.37)*(1.-Blackout),(1.-Dark*.18)*(1.-Blackout-Redout),1.-Blackout-Redout,1.);
 }
 
 void ASkyJet::WeatherTrial()
@@ -159,7 +161,7 @@ void ASkyJet::PlaceWeather()
     FRandomStream Random(56839);
     // Follow the same moving centre as the WX map and local wind sampler.
     if(Sky.Mode==6 || Sky.Mode==5){
-        const double X=3400.*sin(T*.004),Y=2600.*cos(T*.006);
+        const double X=Sky.CentreX(),Y=Sky.CentreY();
         const double Z=SkyfrontSim::GroundAt(X,Y);
         const bool Funnel=Sky.Mode==6;
         const int Samples=(Funnel?1700:2700)>>(2-Extra[2]);
@@ -213,14 +215,14 @@ void ASkyJet::PlaceWeather()
             }
         }
         // Short-lived expanding impact crowns on the actual runway plane.
-        if(Eye.Z<11000. && FMath::Abs(Eye.Y)<7800. && Eye.X> -12000. && Eye.X<252000.){
+        if(Eye.Z<11000. && SkyfrontSim::OnRunway(.01*Eye.X,.01*Eye.Y)){
             for(int I=0;I<850;++I){
                 const double Phase=T*2.9+Random.FRand();
                 const double Age=Phase-floor(Phase);
                 const double X=Random.FRand()*9200.+floor(Phase)*2833.;
                 const double Y=Random.FRand()*6000.+floor(Phase)*1333.;
                 const double PX=X-9200.*floor((X-Eye.X)/9200.+.5);
-                const double PY=Y-6000.*floor(Y/6000.)-3000.;
+                const double PY=Y-6000.*floor((Y-Eye.Y)/6000.+.5);
                 const double Radius=1.+Age*15.;
                 Quad({PX,PY,2.4},{Radius,0,0},{0,Radius,0},1,
                      !SkyfrontSim::OnRunway(.01*PX,.01*PY) ?0.:Wet*.72*(1.-Age));

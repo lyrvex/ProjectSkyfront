@@ -1,12 +1,11 @@
 # Nächste Aufgaben
 
-## 26.12.2026 · Offene Arbeiten am erweiterten Fluggebiet
+## 26.12.2026 · Nächste Prüfungen und Erweiterungen
 
-1. Beim nächsten ausdrücklich gewünschten Spieltest HUD-Ränder, MFDs, F2, F3, X, Z, Beladung, Seitenwechsel, Rückkehr und Neustart kontrollieren. Kamerafahrten und Kaltstart mit der bisherigen Version vergleichen.
-2. Eigenständige Flugzeugtypen und Außenlasten, weitere Beladungsvorgaben und gespeicherte Konfigurationen, Sitzungsmodus mit fortlaufender Eroberung, Fraktionen, Schwierigkeit und Eingabebelegung einschließlich HOTAS ergänzen.
-3. Zusätzliche Hauptbasen und kurze Pisten, Industrie, Hafen, Träger, Straßen- und Schienennetz, zerstörbare Brücken, Konvois sowie Editorhilfen in Blender und Unreal ausarbeiten. Geländeteile dynamisch laden. Radarabschattung, Bodenverkehr und Konfliktfreiheit im Dauertest prüfen.
-4. Wetterfronten, Sturmflut, Schnee, Wassersäulen, Vulkane, optische und radargestützte Sensoren, Staub und Trümmer weiterentwickeln. Hitzeflimmern, Rückstoß und räumliche Tonquellen ausarbeiten. Rechte an der Cockpitkombination vor Auslieferung klären.
-
+1. Beim nächsten ausdrücklich gewünschten Spieltest HUD, freie Sicht, MFDs, F2, F3, F8, F9, Tastenwechsel, linken Gamepad-Stick, gespeichertes Set und Neustart kontrollieren. Leistung, 4K, Speicher und Kaltstart messen.
+2. Anfluglichter, Sichtlinien, Kontaktflächen, Dienst am Boden und Sperren im Spiel prüfen. Den laufenden Inselbetrieb mit den sechs zusätzlichen Standorten verbinden. Verkehr, Schaden und Konvois im Langzeittest prüfen.
+3. Vollständige Fraktionswahl und Kampagne, Trägerbetrieb, weitere Flugzeugtypen, Außenlasten und HOTAS ergänzen. Dynamisches Laden der Geländeteile, verzweigte Straßen, Bahnverkehr und ausgedehnte Infrastruktur weiterentwickeln.
+4. Wetterfronten, Sturmflut, Schnee, Wassersäulen, Vulkane, Sensoren, Staub, Trümmer und Hitzeflimmern weiterentwickeln. Originale Tonreferenzen und Rechte der lokalen Instrumentenvariante vor Auslieferung klären.
 
 ## 26.12.2026 · Nach der Zusammenführung
 

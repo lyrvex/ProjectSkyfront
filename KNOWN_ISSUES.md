@@ -1,8 +1,15 @@
 # Bekannte Probleme
 
+## 26.12.2026 · Regionale Simulation
+
+Die sechs neuen Plätze haben eigene Bestände und vereinfachte Besitzwechsel. KI-Flugpläne, Funkziele und Frachtaufträge verwenden weiterhin die drei Inselplätze. Die Kolonnen folgen festen Straßen mit rechtwinkligen Abzweigungen. Schäden an einer Kolonne betreffen alle drei Fahrzeuge. Bei Neustart ohne ausreichenden Bestand am gewählten Außenplatz erfolgt der Rückfall auf Central. Die Karte M zeigt nur den Kernbereich, F8 zeigt die Region.
+
+Träger und Hafen sind sichtbare Modelle. Deckbetrieb, alle Kollisionsflächen an den neuen Industriebauten und eine durchgehende Bahnlogistik fehlen. Die Gruppe mit 16 frei belegbaren Buchstabentasten und der linke Gamepad-Stick decken noch keine vollständige HOTAS-Steuerung ab. Das Wetter, die Auflösung und die Sichtbarkeit im Cockpit sind im Spiel ungeprüft.
+
+
 ## 26.12.2026 · Ungeprüfte Darstellung und Grenzen
 
-Keine Spiel- oder Unreal-Bildtests nach dem Umbau. Sicht durch die HUD-Öffnung, Ablesbarkeit der kleinen Ziffern, Abdeckung durch die Blenden und Anzeigen im freien Blick kontrollieren. Die Arbeitsansicht in Blender zeigt keine Live-Instrumente. Keine Messung der 4K-Leistung oder der Ladezeit. 80 km bezeichnet den nutzbaren Raum. Flugplätze, Straßen und Bebauung liegen weiterhin überwiegend im bisherigen Zentralbereich.
+Keine Spiel- oder Unreal-Bildtests nach dem Umbau. Sicht durch die HUD-Öffnung, Ablesbarkeit der kleinen Ziffern, Abdeckung durch die Blenden und Anzeigen im freien Blick kontrollieren. Die Arbeitsansicht in Blender zeigt keine Live-Instrumente. Keine Messung der 4K-Leistung oder der Ladezeit. 80 km bezeichnet den nutzbaren Raum. Die Hauptorte bleiben auf der Zentralinsel.
 
 Die Wettermodelle nutzen parametrisierte Zellen, bestehende Unreal-Wolken, Nebel und Partikel. Tornadoschaden, Flugabwehr, Flares, Munitionsarten und akustische Annäherungen sind vereinfachte Spielregeln. Das Youtube-Material war für die Analyse nicht erreichbar. Kein Abgleich mit realen Tonspuren. Die erste Konvertierung und der Betrieb der Fremdmodelle bleiben lokal.
 

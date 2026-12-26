@@ -1,5 +1,10 @@
 # Entwicklung und Tests
 
+## 26.12.2026 · Wiederherstellung der kombinierten Fassung
+
+Die versionierte Fassung enthält das ausgebaute Naval-E-Cockpit, die Waffen, den Inselbetrieb und die Flussregion. Für die lokal ergänzten Instrumente den [Blender-Import](../TECHNICAL_DESIGN.md#26122026--flight-deck-lokal-erzeugen) verwenden. Der Stand ist auch ohne diesen Import mit dem bisherigen Cockpit nutzbar. Die lokalen Einstellungen, die erzeugte Variante und Build-Ausgaben sind keine Git-Dateien. Tools/VerifySortie.cmd und Tools/BuildEditor.ps1 prüfen den Stand ohne Spielstart.
+
+
 Zuerst den [Projektstand](../PROJECT_STATUS.md), die [nächsten Aufgaben](../NEXT_TASKS.md) und die [bekannten Probleme](../KNOWN_ISSUES.md) lesen. Für die Mitarbeit gelten die [Arbeitsregeln](../AGENTS.md).
 
 | Frage | Dokument |

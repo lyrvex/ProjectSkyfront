@@ -262,7 +262,15 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         Shot.FirstStep=-1.;
         const double Drop=Rocket?Timing.drop:0.;
         const FVector Next=Shot.Position+Shot.Direction*Travel-FVector(0,0,Drop);
-        const bool Hit=ShotBlocked(Shot.Position,Next,Block);
+        bool Hit=ShotBlocked(Shot.Position,Next,Block);
+        if(FMath::Max(Next.Y,Shot.Position.Y)>11500. && FMath::Min(Next.Z,Shot.Position.Z)<65.){
+            const FVector Span=(Hit?Block:Next)-Shot.Position;
+            const int Samples=FMath::Max(1,FMath::CeilToInt(Span.Size()/3.));
+            for(int Q=1;Q<=Samples;Q++){
+                const FVector TestAt=Shot.Position+Span*(double(Q)/Samples);
+                if(Network.strike(TestAt.X,TestAt.Y,TestAt.Z)){Block=TestAt;Hit=true;break;}
+            }
+        }
         const FVector End=Hit?Block:Next;
         const bool Kill=A.Active && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);
         if(Kill || Hit){
@@ -428,7 +436,7 @@ void ASkyJet::WeaponTrial()
     Flight.Height=350.;
     East=Here.X;
     View->SetWorldLocationAndRotation((Here+FVector(-25.,0.,6.))*100.,FRotator(-10.,0.,0.));
-    auto Detail=[&](FVector Eye,FVector Aim){
+    auto DetailView=[&](FVector Eye,FVector Aim){
         View->SetWorldLocationAndRotation((Here+Eye)*100.,(Aim-Eye).Rotation());
     };
     if(Frame>=175 && Frame<=219){
@@ -436,16 +444,16 @@ void ASkyJet::WeaponTrial()
         const float B=FMath::Clamp(FMath::Min((Frame-TestBoostStart)/18.f,(219-Frame)/9.f),0.f,1.f);
         Exhaust->SetScalarParameterValue(TEXT("Boost"),B);
         Exhaust->SetScalarParameterValue(TEXT("Power"),1.f);
-        Detail({-13.6,-4.8,1.66},{-8.5,0.,.04});
-        if(Frame==205) Detail({-10.,-7.6,.72},{-8.6,0.,.04});
-        if(Frame==209) Detail({-14.,0.,.65},{-7.65,0.,.04});
+        DetailView({-13.6,-4.8,1.66},{-8.5,0.,.04});
+        if(Frame==205) DetailView({-10.,-7.6,.72},{-8.6,0.,.04});
+        if(Frame==209) DetailView({-14.,0.,.65},{-7.65,0.,.04});
     }
-    if(Frame==28) Detail({1.1,-7.2,-1.27},{-1.4,-4.4,-.23});
-    if(Frame==33) Detail({5.22,-1.32,1.71},{4.51,0.,1.35});
-    if(Frame==37) Detail({7.,-9.,-4.5},{-1.5,0.,.1});
-    if(Frame==42) Detail({-1.6,-9.35,1.05},Station(0));
-    if(Frame>=48 && Frame<=54) Detail({1.,-11.,1.35},{-1.,-6.92,.14});
-    if(Frame==267) Detail({.5,-8.7,-1.12},{-1.,-5.,-.26});
+    if(Frame==28) DetailView({1.1,-7.2,-1.27},{-1.4,-4.4,-.23});
+    if(Frame==33) DetailView({5.22,-1.32,1.71},{4.51,0.,1.35});
+    if(Frame==37) DetailView({7.,-9.,-4.5},{-1.5,0.,.1});
+    if(Frame==42) DetailView({-1.6,-9.35,1.05},Station(0));
+    if(Frame>=48 && Frame<=54) DetailView({1.,-11.,1.35},{-1.,-6.92,.14});
+    if(Frame==267) DetailView({.5,-8.7,-1.12},{-1.,-5.,-.26});
     if(Frame==65 || Frame==283) SetCockpit(true);
     if(Frame==103 || Frame==301) SetCockpit(false);
     if(Frame==283){FreeLook=true; LookPitch=-15.;}
@@ -457,9 +465,9 @@ void ASkyJet::WeaponTrial()
         View->SetFieldOfView(90.f);
         View->SetWorldLocationAndRotation((Here+FVector(4.51,0.,1.49))*100.,FRotator(Frame>=283?-20.:-5.,0.,0.));
     }else View->SetFieldOfView(75.f);
-    if(Frame==63) Detail({7.,-17.,2.6},{6.,-6.92,.1});
-    if(Frame==165) Detail({11.9,5.1,2.4},{6.77,0.,.75});
-    if(Frame==151 || Frame==156) Detail({10.3,-1.69,1.56},{8.25,0.,.81});
+    if(Frame==63) DetailView({7.,-17.,2.6},{6.,-6.92,.1});
+    if(Frame==165) DetailView({11.9,5.1,2.4},{6.77,0.,.75});
+    if(Frame==151 || Frame==156) DetailView({10.3,-1.69,1.56},{8.25,0.,.81});
     UpdateWeapons(1./60.,Frame==1 || (Frame>=155 && Frame<=167),Frame==1 || Frame==52 || Frame==221 || Frame==264 || Frame==305 || Frame==345 || Frame==385,
         Frame==1 || Frame==4 || Frame==150);
     // Warm up translucent draws out of sight before the first capture.

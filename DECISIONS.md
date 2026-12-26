@@ -1,5 +1,10 @@
 # Projektentscheidungen
 
+## 26.12.2026 · Betrieb der Außenplätze
+
+Die drei bisherigen Plätze behalten ihre Aufträge und KI-Warteschlangen. Sechs weitere Standorte haben eigene Bestände und Besitzverhältnisse innerhalb der laufenden Sitzung. Ein Neustart des Flugs lässt diese Gebietsdaten stehen. Die Gebietsansicht liegt auf F8, damit M im Menü und im Einsatz unverändert bleibt. Die Tastenbelegung und ein Beladungssatz werden in den lokalen Unreal-Benutzereinstellungen abgelegt.
+
+
 ## 26.12.2026 · Lokale Modellvariante
 
 Die F-16-Instrumente werden durch einen versionierten Blender-Import lokal erzeugt. Die bisherigen Naval-E-Quellen und die bisherige Station.bin bleiben erhalten. Autorennachweise und GPL-Text liegen neben den heruntergeladenen Quellen. Keine externe Veröffentlichung der kombinierten Variante. Die drei Flugplätze bleiben an ihren bisherigen Orten, damit Start-, Missions- und Landetests vergleichbar bleiben.

@@ -1,14 +1,30 @@
 # Flughandbuch für den Naval E
 
+## Neun Flugplätze und die Flussregion
+
+Öffne **F3** im Hauptmenü oder in der Pause. Neben Central und West stehen auf der Karte Kestrel, Reed und Cape zur Auswahl. Ridge, Slate und Delta liegen anfangs in gegnerischer Hand. Klicke einen Kreis an, um Bahnzustand, Treibstoff, Munition und verfügbare Jets zu prüfen. Reed und Slate haben je 1.050 m Bahn. Wähle für den ersten Versuch einen der vier neuen Plätze mit 2.600 m Bahn.
+
+**Set speichern** merkt sich die sechs Stationen, Tankfüllung und Flares. **Set laden** holt diese Werte zurück. Esc verwirft Änderungen an der laufenden Auswahl. Ein Einsatzstart aus der Pause ersetzt den bisherigen Flug.
+
+- **F8** öffnet im Cockpit die Gebietskarte. Gold markiert die eigene Position, Rot gegnerische Plätze und gesperrte Brücken. **M** öffnet weiterhin die Aufträge der drei Inselplätze. **F9** zeigt die Anfluglinien, Rollwege, Brückenverbindungen und Radarradien der neuen Plätze.
+- Auf einer befreundeten neuen Bahn nach der Landung unter 2 m/s abbremsen. Bei ausreichenden Vorräten erfolgt der Service nach sechs Sekunden. Bei beschädigter Industrie dauert er 18 Sekunden. Ab 72 Prozent Bahnzustand ist die Piste einsatzbereit. Die Regionalbestände überstehen einen Flugneustart bis zum Beenden.
+- Sechs Kolonnen mit je drei Fahrzeugen fahren zwischen den gegenüberliegenden Stützpunkten. Ein Brückentreffer unterbricht die Route. Treffer auf Tanklager, Werk oder Radar beeinflussen Treibstoff, Munition, Reparatur und Luftabwehr. Im freien Flug bleibt T die Übungsdrohne. Die regionalen Bodenziele reagieren auf direkte Treffer.
+- Im Reiter **Tasten** eine Aktion anklicken und einen Buchstaben drücken. R und Y bleiben reserviert. Bei Doppelbelegung tauschen die Aktionen ihre Tasten. **Details** bietet Sichtweite, Schatten, Kantenglättung, Rückstoß der Cockpitkamera, G-Effekte, Rollhilfe und Empfindlichkeit des linken Gamepad-Sticks.
+
+![Blender-Modellstudie von Hafen und Träger, für die Ansicht nebeneinander angeordnet](Quay.png)
+
+Die Resolute fährt im offenen Meer. Deckstarts und Fangseillandungen sind noch nicht verfügbar.
+
+
 ## 26.12.2026 · Vom Hangar in den Flug
 
-**F3** oder **Hangar** öffnet die Einsatzvorbereitung. Wähle Central oder West in der Liste oder auf der Karte. Rot ist die gegnerische Basis. Bei Wettersperre ist der Start im Hangar blockiert. Ein Klick auf eine Station schaltet die dort verfügbare Rakete ein oder aus. Luftkampf, Leicht und Leer ändern alle Stationen. Die Tankfüllung wechselt in Viertelschritten, der Flare-Vorrat in Zehnerschritten. Die Werte für Masse und Schub sind Spielparameter. Cargo startet in Central und sperrt die Bewaffnung.
+**F3** oder **Hangar** öffnet die Einsatzvorbereitung. Wähle Central oder West in der Liste oder einen eigenen Platz auf der Karte. Rot kennzeichnet Gegner. Bei Wettersperre ist der Start im Hangar blockiert. Ein Klick auf eine Station schaltet die dort verfügbare Rakete ein oder aus. Luftkampf, Leicht und Leer ändern alle Stationen. Die Tankfüllung wechselt in Viertelschritten, der Flare-Vorrat in Zehnerschritten. Die Werte für Masse und Schub sind Spielparameter. Cargo startet in Central und sperrt die Bewaffnung.
 
-Wähle Frei, CAP, CAS, Strike, SEAD oder Cargo und bestätige mit Enter. Der direkte Flugstart im Hauptmenü nutzt die Standardbeladung. R wiederholt den Start mit den gewählten Vorgaben und setzt den laufenden Einsatz zurück. Die Flugplatzbestände gelten für einen Durchgang.
+Wähle Frei, CAP, CAS, Strike, SEAD oder Cargo und bestätige mit Enter. Der direkte Flugstart im Hauptmenü nutzt die Standardbeladung. R wiederholt den Start mit den gewählten Vorgaben und setzt den laufenden Einsatz zurück. Die Bestände der drei Inselplätze gelten für einen Durchgang.
 
 - **X** schaltet die Wetteranzeige auf der rechten Karte um. **Z** löst im Flug einen Täuschkörper aus.
 - **F** startet erst an den Spitzen, dann unter dem Flügel. Die beiden Raketenarten verwenden das Dart-Außenmodell. Ein L im neuen Visier zeigt die Zielerfassung, die Zahl daneben die Entfernung in Kilometern.
-- **Tab** oder Klick in den Einstellungen wechselt zwischen Basis, Grafik, Audio, Flug und Visier. Die Einheitenauswahl gilt für Geschwindigkeit, Höhe und Steigrate im neuen HUD. In der imperialen Einstellung sind dies Knoten, Fuß und Fuß pro Minute.
+- **Tab** oder Klick in den Einstellungen wechselt zwischen Basis, Grafik, Audio, Flug, Visier, Tasten und Details. Die Einheitenauswahl gilt für Geschwindigkeit, Höhe und Steigrate im neuen HUD. In der imperialen Einstellung sind dies Knoten, Fuß und Fuß pro Minute.
 - **F2** öffnet die Wetterwahl. Hurrikan, Tornado, Sandsturm, Blizzard und Dynamisch ergänzen die fünf bisherigen Vorgaben. Die Wetterdarstellung ist experimentell.
 
 ![Höhen und Küsten des 80-km-Fluggebiets](Theater.png)

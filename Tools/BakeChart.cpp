@@ -26,7 +26,8 @@ int main(int argc,char** argv){
             int red=sea?7:42*light,green=sea?30:87*light,blue=sea?44:86*light;
             if(shore){red=94;green=171;blue=169;}
             if(Developed(x,y)||Developed(x+16,y+16)||Developed(x-16,y-16)){red=142;green=153;blue=142;}
-            if(OnRunway(x,y)){red=146;green=254;blue=186;}
+            if(RiverOps::Highway(x,y)||RiverOps::Highway(x-10,y-10)||RiverOps::Highway(x+10,y+10)){red=192;green=174;blue=140;}
+            if(OnRunway(x,y)||OnRunway(x,y-12)||OnRunway(x,y+12)){red=146;green=254;blue=186;}
             row[c*4]=blue;row[c*4+1]=green;row[c*4+2]=red;row[c*4+3]=255;
         }
         if(std::fwrite(row.data(),1,row.size(),out)!=row.size())return 3;

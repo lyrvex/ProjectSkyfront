@@ -7,11 +7,25 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "UnrealClient.h"
+#include "Misc/ConfigCacheIni.h"
 
 namespace {
 constexpr float IntroLength=5.f;
 constexpr float Row=62.f, Top=255.f, OptionsTop=202.f, HelpTop=536.f;
 constexpr float Left=66.f, Width=323.f, OptionsWidth=446.f;
+}
+
+void ASkyJet::LoadoutSlot(bool Write)
+{
+    const TCHAR* Section=TEXT("Skyfront.Hangar");
+    auto Proposed=Sortie;
+    auto Slot=[&](const TCHAR* Name,int& Value){
+        if(Write)GConfig->SetInt(Section,Name,Value,GGameUserSettingsIni);
+        else GConfig->GetInt(Section,Name,Value,GGameUserSettingsIni);
+    };
+    Slot(TEXT("Stations"),Proposed.Mask);Slot(TEXT("Fuel"),Proposed.Fuel);Slot(TEXT("Decoys"),Proposed.Decoys);
+    if(Write)GConfig->Flush(false,GGameUserSettingsIni);
+    else if(Proposed.Valid())Sortie=Proposed;
 }
 
 bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
@@ -67,12 +81,36 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         float PX=0,PY=0;
         const bool Pick=Click && PC->GetMousePosition(PX,PY);
         PX=PX/Zoom-Left;PY=(PY-VH*.5f)/Zoom+360;
+        if(Listening>=0){
+            if(Escape){Listening=-1;return true;}
+            for(TCHAR Letter='A';Letter<='Z';Letter++){
+                if(Letter=='R' || Letter=='Y')continue;
+                const FKey Candidate{FName(*FString::Chr(Letter))};
+                if(!Press(Candidate))continue;
+                for(auto& Assigned:Controls)if(Assigned==Candidate)Assigned=Controls[Listening];
+                Controls[Listening]=Candidate;Listening=-1;Settings(true);break;
+            }
+            return true;
+        }
         if(Press(EKeys::Tab) || (Pick && PX>=0 && PX<450 && PY>=166 && PY<198)){
-            SettingsTab=Pick?int(PX/90):(SettingsTab+1)%5;Selection=0;return true;
+            SettingsTab=Pick?int(PX*7/450):(SettingsTab+1)%7;Selection=0;return true;
         }
         if(SettingsTab){
             if(Escape || (Pick && PY>478 && PY<536 && PX>=0 && PX<446)){
                 Settings(true);OptionsOpen=false;SettingsTab=Selection=0;return true;
+            }
+            if(SettingsTab==5){
+                if(Pick && PX>=0 && PX<444 && PY>=205 && PY<461)Listening=int(PY-205)/32+(PX>=222?8:0);
+                return true;
+            }
+            if(SettingsTab==6){
+                if(Pick && PX>=0 && PX<445 && PY>=205 && PY<457){
+                    const int Id=int(PY-205)/36,Dir=PX<302?-1:1;
+                    if(Id==6)StickGain=FMath::Clamp(StickGain+Dir*.25,.25,2.);
+                    else Detail[Id]=(Detail[Id]+4+Dir)%(Id<3?4:2);
+                    Settings(true);
+                }
+                return true;
             }
             if(Press(EKeys::W) || Press(EKeys::Up))Selection=(Selection+2)%3;
             if(Press(EKeys::S) || Press(EKeys::Down))Selection=(Selection+1)%3;
@@ -155,22 +193,28 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         return true;
     }
     using namespace SkyMenu;
-    if(!Pause && Screen==Start){
+    if(Pause || Screen==Start){
         int VW,VH;PC->GetViewportSize(VW,VH);
         const float Zoom=FlightUI::Scale(VW,VH);
         float PX=0,PY=0;
         const bool Pick=Click && PC->GetMousePosition(PX,PY);
         PX/=Zoom;PY/=Zoom;
-        if(!Hangar && (Press(EKeys::F3) || (Pick && Rect{504,17,173,54}.Has(PX,PY)))){
-            Hangar=true;MenuOrbit=false;return true;
+        if(!Hangar && (Press(EKeys::F3) || (!Pause && Pick && Rect{504,17,173,54}.Has(PX,PY)))){
+            BeforeHangar=Sortie;Hangar=true;MenuOrbit=false;return true;
         }
         if(Hangar){
             const float X0=VW/Zoom*.5f-470,Y0=VH/Zoom*.5f-252;
             PX-=X0;PY-=Y0;
             auto Chosen=[&](float X,float Y,float Span){return Pick && Rect{X,Y,Span,42}.Has(PX,PY);};
-            if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Hangar=false;return true;}
+            if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Sortie=BeforeHangar;Hangar=false;return true;}
             for(int K=0;K<2;K++) if(Chosen(28,114+54*K,304) || (Pick && FMath::Abs(PX-122)<8 && FMath::Abs(PY-318-(1200.-Ops::Sites[K].x)*188./80000.)<4.5)){
                 Sortie.Base=K;if(K && Sortie.Job==4)Sortie.Job=-1;
+            }
+            if(Pick)for(int K=0;K<6;K++){
+                const auto& Site=RiverOps::Ports[K];
+                if(std::hypot(PX-122-Site.y*188./80000.,PY-318-(1200.-Site.x)*188./80000.)<10.){
+                    Sortie.Base=K+2;if(Sortie.Job==4)Sortie.Job=-1;
+                }
             }
             for(int K=0;K<6;K++){
                 if(Chosen(362+K*91,114,84)) Sortie.Mask^=1<<K;
@@ -178,12 +222,14 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
                     Sortie.Job=K-1;if(K==5)Sortie.Base=0;
                 }
             }
+            if(Chosen(230,436,172))LoadoutSlot(true);
+            if(Chosen(412,436,172))LoadoutSlot(false);
             if(Chosen(362,176,154))Sortie.Mask=63;
             if(Chosen(526,176,154))Sortie.Mask=3;
             if(Chosen(690,176,154))Sortie.Mask=0;
             if(Chosen(362,236,205))Sortie.Fuel=Sortie.Fuel==100?25:Sortie.Fuel+25;
             if(Chosen(578,236,205))Sortie.Decoys=(Sortie.Decoys+10)%40;
-            if(!(Accept || Chosen(667,436,242)) || Weather.Closed(Ops::Sites[Sortie.Base].x,0.))return true;
+            if(!(Accept || Chosen(667,436,242)) || !DeploymentReady())return true;
             Hangar=false;SelectedMode=ActiveMode=SkyfrontSim::FlightMode::Free;
             RestartFromMenu=true;SetCockpit(true);Screen=Flying;Cursor(false);
             View->PostProcessSettings.ColorSaturation.W=.992;View->PostProcessSettings.VignetteIntensity=.34f;
@@ -377,11 +423,33 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         UI.Label(Sky.Mode==4?TEXT("Gewitter mit Blitzlicht und starken Böen"):Sky.Mode==3?
             TEXT("Geringe Sicht in Bodennähe"):TEXT("Die Vorschau zeigt die gewählten Bedingungen."),Left+14,Y0+541,15,Mist);
     }else if(J.OptionsOpen){
-        const TCHAR* Pages[]={TEXT("Basis"),TEXT("Grafik"),TEXT("Audio"),TEXT("Flug"),TEXT("Visier")};
+        const TCHAR* Pages[]={TEXT("Basis"),TEXT("Grafik"),TEXT("Audio"),TEXT("Flug"),TEXT("Visier"),TEXT("Tasten"),TEXT("Details")};
         const auto Mint=FLinearColor(.074f,1.f,.283f);
-        for(int I=0;I<5;I++){
-            UI.Label(Pages[I],Left+45+90*I,Y0+182,15,J.SettingsTab==I?Mint:Mist,true);
-            if(J.SettingsTab==I)UI.Fill(Left+10+90*I,Y0+197,70,1,Mint);
+        for(int I=0;I<7;I++){
+            UI.Label(Pages[I],Left+32+450.f*I/7,Y0+182,13,J.SettingsTab==I?Mint:Mist,true);
+            if(J.SettingsTab==I)UI.Fill(Left+4+450.f*I/7,Y0+197,56,1,Mint);
+        }
+        if(J.SettingsTab==5 || J.SettingsTab==6){
+            if(J.SettingsTab==5){
+                const TCHAR* Labels[]={TEXT("Schub +"),TEXT("Schub −"),TEXT("Rollen links"),TEXT("Rollen rechts"),TEXT("Ruder links"),TEXT("Ruder rechts"),TEXT("Bremse"),TEXT("Fahrwerk"),
+                    TEXT("Kamera"),TEXT("Visier"),TEXT("Rakete"),TEXT("Ziel"),TEXT("Wetterradar"),TEXT("Flare"),TEXT("Karte"),TEXT("Funk")};
+                for(int I=0;I<16;I++){
+                    const float X=Left+(I/8)*222,Y=Y0+221+(I%8)*32;
+                    UI.Label(Labels[I],X+8,Y,15,Paper);
+                    UI.Label(J.Listening==I?FString(TEXT("…")):J.Controls[I].ToString(),X+180,Y,16,Mint,true);
+                }
+                UI.Label(J.Listening>=0?TEXT("A–Z außer R und Y     ESC   Abbrechen"):TEXT("Aktion anklicken   ·   Belegte Tasten tauschen"),Left+10,Y0+470,14,Mist);
+            }else{
+                const TCHAR* Labels[]={TEXT("Sichtweite"),TEXT("Schatten"),TEXT("Kantenglättung"),TEXT("Kamerarückstoß"),TEXT("G-Kräfte im Blickfeld"),TEXT("Rollstabilisierung"),TEXT("Gamepad")};
+                for(int I=0;I<7;I++){
+                    const float Y=Y0+223+36*I;
+                    const auto Value=I==6?FString::Printf(TEXT("%.0f %%"),100.*J.StickGain):I==0?FString::Printf(TEXT("%d %%"),50+25*J.Detail[I]):I<3?FString::FromInt(J.Detail[I]):FString(J.Detail[I]?TEXT("Ein"):TEXT("Aus"));
+                    UI.Label(Labels[I],Left+10,Y,16,Paper);
+                    UI.Label(FString::Printf(TEXT("‹     %s     ›"),*Value),Left+307,Y,16,Mint,true);
+                }
+            }
+            UI.Label(TEXT("ESC   Speichern und zurück"),Left+12,Y0+506,17,Mint);
+            return;
         }
         if(J.SettingsTab){
             const TCHAR* Names[]={TEXT("V-Sync"),TEXT("FPS-Limit"),TEXT("Niederschlag"),TEXT("Triebwerk"),TEXT("Waffen"),TEXT("Funk und Warnungen"),
@@ -423,8 +491,18 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
     }else if(J.Help){
         const TCHAR* Keys[]={TEXT("W / S"),TEXT("MAUS"),TEXT("LEERTASTE"),TEXT("A / D"),TEXT("Q / E"),TEXT("SHIFT"),TEXT("C / RMB"),TEXT("G / B"),TEXT("R / ESC"),TEXT("NACH CRASH"),TEXT("LMB / F"),TEXT("T"),TEXT("H"),TEXT("BILD ↑ / ↓"),TEXT("M / V")};
         const TCHAR* Actions[]={TEXT("Schub erhöhen oder senken"),TEXT("Nicken und rollen"),TEXT("Steuerung zentrieren"),TEXT("Rollen"),TEXT("Seitenruder"),TEXT("Nachbrenner bei Vollgas"),TEXT("Cockpit / freier Blick"),TEXT("Fahrwerk / Bremse"),TEXT("Neustart / Pause"),TEXT("WASD bewegen, Q / E Höhe"),TEXT("Bordkanone / Rakete"),TEXT("Übungsdrohne ein / aus"),TEXT("Visier voll / reduziert / aus"),TEXT("Visier heller / dunkler"),TEXT("Einsatzkarte / Funk")};
+        const int ActionIds[]={0,-1,-1,2,4,-1,8,7,-1,-1,10,11,9,-1,14};
         for(int I=0;I<UE_ARRAY_COUNT(Keys);++I){
-            UI.Key(Keys[I],Left,Y0+179+23*I,111);
+            FString Binding=Keys[I];
+            const int Id=ActionIds[I];
+            if(Id>=0){
+                Binding=J.Controls[Id].ToString();
+                if(Id<6 || Id==14)Binding+=TEXT(" / ")+J.Controls[Id+1].ToString();
+                if(Id==8)Binding+=TEXT(" / RMB");
+                if(Id==7)Binding+=TEXT(" / ")+J.Controls[6].ToString();
+                if(Id==10)Binding=TEXT("LMB / ")+Binding;
+            }
+            UI.Key(*Binding,Left,Y0+179+23*I,111);
             UI.Label(Actions[I],Left+134,Y0+179+23*I,16,Paper,false,TEXT("Medium"));
         }
         RowButton(0,HelpTop,Width,TEXT("Zurück"),5);
@@ -479,7 +557,22 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         if(J.Theater) Canvas->K2_DrawTexture(J.Theater,FVector2D((X0+28)*UI.S,(Y0+224)*UI.S),
             FVector2D(188*UI.S,188*UI.S),FVector2D(0,0),FVector2D(1,1),White);
         else Map(UI,X0+30,Y0+239);
-        T(TEXT("80 × 80 km"),227,270);T(TEXT("3 Flugplätze"),227,297);
+        T(TEXT("80 × 80 km"),227,238,14);T(TEXT("9 Flugplätze"),227,259,14);
+        for(int K=0;K<6;K++){
+            const auto& Site=RiverOps::Ports[K];
+            const auto& S=J.Network.stock[K];
+            const float MX=X0+122+Site.y*188./80000., MY=Y0+318+(1200.-Site.x)*188./80000.;
+            UI.Ring(MX,MY,4,S.owner?FLinearColor(1.f,.26f,.13f):Lime,1.8);
+            if(Kit.Base==K+2){
+                UI.Ring(MX,MY,7,White,1.);
+                T(FString::Printf(TEXT("%hs"),Site.name),227,287,15);
+                T(S.owner?TEXT("GEGNER"):J.Weather.Closed(Site.x,Site.y)?TEXT("WETTER"):TEXT("VERBÜNDET"),227,309,12);
+                T(FString::Printf(TEXT("RWY %d %%"),S.runway),227,333,14);
+                T(FString::Printf(TEXT("F %d   A %d"),S.fuel,S.ammo),227,355,14);
+                T(FString::Printf(TEXT("JET %d"),S.planes),227,377,14);
+            }
+        }
+        if(Kit.Base<2){T(TEXT("Platz auf"),227,304,14);T(TEXT("der Karte"),227,325,14);T(TEXT("anklicken"),227,346,14);}
         for(int K=0;K<3;K++) UI.Ring(X0+122,Y0+318+(1200.-Ops::Sites[K].x)*188./80000.,3.2,
             K==2?FLinearColor(1.f,.26f,.13f):K==Kit.Base?Lime:White,1.4);
         const TCHAR* Jobs[]={TEXT("FREI"),TEXT("CAP"),TEXT("CAS"),TEXT("STRIKE"),TEXT("SEAD"),TEXT("CARGO")};
@@ -493,8 +586,9 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         Button(FString::Printf(TEXT("FLARE   %02d   +"),Kit.Decoys),578,236,205,false);
         T(Kit.Job==4?TEXT("Transport ab CENTRAL   /   Waffen gesperrt"):FString::Printf(TEXT("%d kg     /     %d Raketen     /     Schub zu Gewicht %.2f"),Kit.Weight(),Kit.Count(),196000./(9.81*Kit.Weight())),362,392,17);
         Button(TEXT("ESC   ZURÜCK"),27,436,165,false);
-        const bool Ready=!J.Weather.Closed(Ops::Sites[Kit.Base].x,0.);
-        Button(Ready?TEXT("EINSATZ STARTEN"):TEXT("WETTERSPERRE"),667,436,242,Ready);
+        Button(TEXT("SET SPEICHERN"),230,436,172,false);Button(TEXT("SET LADEN"),412,436,172,false);
+        const bool Ready=J.DeploymentReady();
+        Button(Ready?TEXT("EINSATZ STARTEN"):TEXT("START GESPERRT"),667,436,242,Ready);
         return;
     }
     if(Sub || Pause) UI.Fill(0,0,W,H,Alpha(Ink,Sub?.91f:.54f));
@@ -527,6 +621,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             if(Selected) UI.Fill(T.X+12,84,T.W-24,3,Lime);
         }
         if(!Pause) UI.Label(TEXT("Hangar  F3"),584,44,16,White,true);
+        else UI.Label(TEXT("F3    Hangar"),Mid,H*.47f-65,15,Lime,true);
         UI.Label(TEXT("Wetter & Zeit  F2"),395,44,16,White,true);
         if(Pause){
             UI.Label(TEXT("FLUGPAUSE"),Mid,H*.47f,62,White,true,TEXT("Black"),true);

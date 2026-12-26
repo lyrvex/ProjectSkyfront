@@ -8,9 +8,11 @@ struct Conditions {
     double Clock=15., Seconds=0.;
     double Night=0., Rain=0., Flash=0.;
     double Local=0., Ice=0., Rotation=0., Down=0.;
+    double CentreX()const{return 19700.*std::sin(Seconds*.0016);}
+    double CentreY()const{return 2600.+24100.*std::sin(Seconds*.00117);}
     double CellAt(double X,double Y) const {
         const double T=Seconds;
-        const double U=X-3400.*std::sin(T*.004), V=Y-2600.*std::cos(T*.006);
+        const double U=X-CentreX(), V=Y-CentreY();
         const double R=std::hypot(U,V);
         if(Mode==5){
             const double Band=std::cos(.0018*R-3.*std::atan2(V,U)+.035*T);
@@ -23,7 +25,7 @@ struct Conditions {
     }
     void Sample(double X,double Y,double Z,double Dt){
         Local=CellAt(X,Y);
-        const double U=X-3400.*std::sin(Seconds*.004);
+        const double U=X-CentreX();
         Rotation=Mode==5 || Mode==6?Local*U/std::max(400.,std::abs(U)):0.;
         Down=(Mode==4 || Mode==9)?std::max(0.,Local-.74)*48.*std::clamp(1.-Z/1300.,0.,1.):0.;
         Ice=std::clamp(Ice+Dt*(Mode==8 && Z>600.?.024*Local:-.013),0.,1.);

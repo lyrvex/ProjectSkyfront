@@ -1,5 +1,10 @@
 # Asset-Register
 
+## 26.12.2026 · Infrastruktur an Fluss und Küste
+
+Eigene Modelle für Skyfront. Blender/Environment/Theater.blend enthält zwei Flugplatzvarianten, Straße, Fachwerkbrücke, Tanklager, Fabrik mit Gleisen, Radar, Lkw, Kai und den Träger Resolute. Die bearbeitbaren Objekte und 59 Farbgruppen in Unreal/Skyfront/Content/FlightData/Theater.bin entstehen mit Blender/Scripts/theater.py. Die [Modellansicht](Documentation/Quay.png) stammt aus theater_view.py. Die [Geländekarte](Documentation/Theater.png) zeigt das Raster mit Straßen und neun Pisten. Die Übersicht und die Modellansicht enthalten keine importierten Cockpitteile.
+
+
 ## 26. Dezember 2026 · Lokale F-16-Variante und Karte
 
 Die lokale Cockpitvariante kombiniert das eigene Naval-E-Cockpit mit Teilen des [FlightGear F-16](https://github.com/NikolaiVChr/f16/tree/01fbeda944e8630af447296100650b1bec729a9d). © 2023 Erik Hofman und [Mitwirkende](https://github.com/NikolaiVChr/f16/blob/01fbeda944e8630af447296100650b1bec729a9d/authors.txt), [GPL 2 oder später](https://github.com/NikolaiVChr/f16/blob/01fbeda944e8630af447296100650b1bec729a9d/copyright.txt). Bezogen wurden die AC3D-Modelle cockpit, f16_war_hud, mfd und beide MLU-Seitenkonsolen. Blender importiert ausgewählte Teile, ordnet Achsen und Materialien zu und richtet die drei MFDs und das HUD auf den bestehenden Sitz aus. Rahmen, Bug, Schubhebel und Steuerknüppel des Naval E bleiben erhalten. Die drei MFDs sind eine eigene Anordnung.

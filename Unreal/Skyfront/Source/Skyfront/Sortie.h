@@ -12,6 +12,6 @@ struct Loadout {
     }
     double Agility()const{return 1.+(21800.-Weight())/130000.;}
     bool Valid()const{return Mask>=0 && Mask<=63 && Fuel>=25 && Fuel<=100 && Decoys>=0 && Decoys<=30 &&
-        (Base==0 || Base==1) && Job>=-1 && Job<=4 && !(Job==4 && Base!=0);}
+        (Base>=0 && Base<8) && Job>=-1 && Job<=4 && !(Job==4 && Base!=0);}
 };
 }

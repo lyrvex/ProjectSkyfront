@@ -69,6 +69,8 @@ struct Flight {
 struct Package {Point p;int base=-1;double units=0;};
 struct World {
     Base bases[3];
+    int territory[6]={0,0,0,1,1,1};
+    bool earlyWarning[6]={true,true,true,true,true,true};
     Flight jets[Count];
     struct Round {Point p,v;int id=-1;double life=0;} rounds[Count];
     Package loads[3];
@@ -102,6 +104,18 @@ struct World {
         return site(front(side),t==Support?2:t==Suppress?1:0);
     }
     bool hot(Point p,int side)const{
+        if(p.y>6500.)for(int i=0;i<6;i++){
+            const auto& base=RiverOps::Ports[i];
+            const Point eye{base.x+105,base.y+360,30};
+            const double range=dist(eye,p);
+            if(territory[i]==side || range>=(earlyWarning[i]?5100.:950.))continue;
+            bool clear=true;
+            for(double d=90.;d<range;d+=90.){
+                const auto ray=eye+(p-eye)*(d/range);
+                if(ray.z<SkyfrontSim::GroundAt(ray.x,ray.y)){clear=false;break;}
+            }
+            if(clear)return true;
+        }
         for(int b=0;b<3;b++)if(Sites[b].side!=side && bases[b].sam && dist(site(b,1),p)<1850)return true;
         return false;
     }

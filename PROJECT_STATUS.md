@@ -1,5 +1,12 @@
 # Projektstand · 26. Dezember 2026
 
+## 26.12.2026 · Neun Plätze und Nachschub
+
+Der lokale Windows-Stand enthält GitHub main 8899e99 und den zuvor gesicherten Ausbau mit Cockpit, Waffen und Funk. Hinzu kommen nach 7af4f20 vier Hauptbahnen, zwei kurze Pisten, ein Straßennetz mit drei zerstörbaren Brücken, sechs Kolonnen, regionale Bestände, Industrie, ein Hafen und ein fahrender Träger. F3 erlaubt den Wiedereinstieg aus der Pause, F8 zeigt die Region. Tasten, eine Beladung und weitere Optionen sind speicherbar. [Flughandbuch](Documentation/Flughandbuch.md) und [Grenzen](KNOWN_ISSUES.md).
+
+Win64 Development unter Unreal 5.7.4 gebaut. Beim zweiten Durchgang meldete der Compiler einen Namenskonflikt im Testkameracode von Weapons.cpp. Nach Umbenennung erfolgreich kompiliert und verlinkt. Tools/VerifySortie.cmd bestand mit 17 C++-Tests und der Einsatzsimulation. Getestet wurden unter anderem zwölf Anflugrichtungen, 144.000 Fahrzeugpositionen, alle drei Sperren, Reparatur, Einnahme, Nachschub und verringerte Radarreichweite. Der Blender-Export hat zehn Module, 59 Farbgruppen und 28.208 Dreiecke. Alle neun Pistenmarkierungen sind in der Karte vorhanden. Keine Ausführung des Spiels. Die F-16-Konvertierung bleibt lokal und ist über das versionierte Skript reproduzierbar.
+
+
 ## 26.12.2026 · Flight Deck, erster Ausbau
 
 Lokale F-16-Instrumente auf dem Naval E, projiziertes HUD, WX-Anzeige, Hangar und weitere Einstellungen, zwei Startsequenzen, neue Wettervorgaben und [80-km-Karte](Documentation/Theater.png). Die drei bestehenden Flugplätze und die bisherigen Modelle bleiben erhalten. Siehe [Bedienung](Documentation/Flughandbuch.md), [Quellen](ASSET_REGISTER.md) und [offene Aufgaben](NEXT_TASKS.md).
