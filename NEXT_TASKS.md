@@ -2,6 +2,8 @@
 
 ## Als Nächstes testen
 
+**Manueller Start und Anflug** – Im Unreal-Editor mit echter Maus ab 270 km/h ziehen, einen zweiten Start später einleiten und einen Start mit Leertaste und B abbrechen. Im Cockpit und von außen prüfen, ob das Bugrad zuerst abhebt und die Nase beim Übergang ruhig bleibt. Beide Bahnenden mit Kurs 000° und 180° anfliegen. Raute und Meterwerte oberhalb, unterhalb und seitlich des Gleitpfads in 720p und Full HD prüfen. Freier Blick und Bodenwarnung sollen die Anzeige ausblenden.
+
 1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch die Balken per Klick verstellen und die freie Kamera nach einem Absturz aus dem Cockpit prüfen.
 2. **Ton und Einstellungen** – Zwischen Cockpit und Außenansicht wechseln. Nachbrenner, Bodenwarnung und Landung anhören. Lautstärke, Maustempo und Renderauflösung ändern und nach einem Neustart kontrollieren.
 3. **Platzrunde** – Start, Kurve und Landung in einer Sitzung fliegen. Die Ablesbarkeit der neuen Skalen bei tief stehender Sonne und beim Rollen prüfen. Kleine Ausschläge, den Wechsel in die Rückenlage, den freien Blick und das Abfangen bei geringer Geschwindigkeit beurteilen. Bei Änderungen am Nickverhalten die Szenen `BankEntry` bis `BankRecover` vergleichen.

@@ -4,6 +4,10 @@
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
+## Manueller Start und Anflug im Quellcode
+
+Alle neun plattformunabhängigen C++-Tests liefen unter Linux mit GCC erfolgreich durch. Mit simuliertem Ziehen ab 270 bzw. 324 km/h hob der Jet nach 379,8 bzw. 532,3 m ab. Ohne Ziehen blieb er auch mit Nachbrenner bis zum Bahnende am Boden. Der Startabbruch wurde ebenfalls geprüft. Für beide Anflugrichtungen lag der 3°-Gleitpfad an insgesamt 28.782 Geländestichproben mindestens 15,15 m über dem Boden. Unreal-Build, Bildprüfung und manuelle Eingaben für diese Änderungen stehen noch aus.
+
 ## Zuletzt geprüfte Spielstände
 
 | Stand | Ergebnis |

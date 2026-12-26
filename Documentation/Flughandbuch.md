@@ -72,9 +72,25 @@ Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne 
 
 ![Rauch über dem Naval E nach einer Kollision mit dem Hangar](Impact.png)
 
+## Selbst abheben
+
+Halte **W**, um Schub aufzubauen. Ab etwa **270 km/h** ziehst du mit der Maus nach oben. Das Bugrad hebt sich zuerst. Wie früh du ziehst, bestimmt zusammen mit dem Tempo, wann die Haupträder den Boden verlassen. Zentriere mit der **Leertaste**, sobald du steigst. Zum Abbrechen auf der Bahn zentrierst du und hältst **B**, solange noch genug Bremsweg bleibt.
+
 ## Anflug und Warnungen
 
 Die orange Markierung im Kursband weist zur **Bahnmitte**. Richte den Jet vor dem Aufsetzen entlang der Bahn aus. Rechts im HUD siehst du die Höhe über Grund und die Steig- oder Sinkrate.
+
+### Die Raute im Endanflug
+
+Fliege mit Kurs **000°** oder **180°** auf ein Bahnende zu. Ab 3.500 m vor der Schwelle erscheint oben links die Anflughilfe, wenn du höchstens 200 m neben der verlängerten Mittellinie liegst und dein Kurs höchstens 30° abweicht. Die Entfernung neben **ANFLUG** gilt für den Bahnanfang. Der orange Pfeil unten rechts zeigt weiter zur Mitte.
+
+- Liegt die Raute links, liegt auch die Mittellinie links von dir. Korrigiere vorsichtig und richte den Jet wieder parallel zur Bahn aus.
+- Liegt die Raute oben, bist du unter dem 3°-Gleitpfad. Verringere die Sinkrate. Die ideale Höhe beträgt 1 km vor der Schwelle etwa 67 m über Bahnniveau, an der Schwelle 15 m.
+- Halte die Raute im Kreis. Am Rand der Skala zeigen die Meterwerte die volle Abweichung. Beim freien Blick, bei Flugwarnungen und nach Überfliegen der Schwelle verschwindet die Anzeige.
+
+Du steuerst den Jet selbst. Achte beim Eindrehen auf die Berge und beim Abfangen auf die Sinkrate.
+
+### Fahrwerk und Klappen
 
 Das Fahrwerk fährt im Steigflug über 35 m ein und im Sinkflug unter 60 m bei weniger als 486 km/h aus. Die Bewegung dauert zwei Sekunden. Nach **G** steuerst du es bis zur Landung selbst. In Bodennähe kann die Automatik es beim Sinken trotzdem ausfahren.
 

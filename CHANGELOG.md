@@ -1,5 +1,10 @@
 # Änderungen
 
+## In Entwicklung
+
+- Zum Abheben muss der Pilot ziehen, auch mit vollem Nachbrenner. Die Nase dreht sich um die Hauptfahrwerksachse und geht beim Abheben fließend in die Fluglage über.
+- Eine Raute im HUD zeigt beim Anflug auf beide Bahnenden die Abweichung von der Mittellinie und vom 3°-Gleitpfad. Der Pilot steuert weiterhin selbst.
+
 ## 20. Dezember 2026
 
 - Lokale Schäden an Tragflächen und Leitwerken mit Folgen für Steuerung und Geschwindigkeit. Bei harten Landungen kann das Fahrwerk brechen.

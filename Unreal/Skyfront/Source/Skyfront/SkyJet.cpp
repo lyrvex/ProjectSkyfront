@@ -4,6 +4,7 @@
 #include "Serialization/MemoryReader.h"
 #include "Pilot.h"
 #include "Archipelago.h"
+#include "Runway.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "UnrealClient.h"
@@ -974,7 +975,7 @@ void ASkyJet::Tick(float Dt)
         if(Flight.Grounded){Bank=BankVelocity=0.;}
         else SkyfrontSim::RollStep(Step,RollInput,Bank,BankVelocity,V);
         const double Rad=FMath::DegreesToRadians(Bank);
-        const bool OnRunway=East>=-50 && East<=2450 && std::abs(North)<30;
+        const bool OnRunway=SkyfrontSim::Runway::Contains(East,North);
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
         const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         const FVector Previous(East,North,Flight.Height+1.6);
@@ -1000,6 +1001,7 @@ void ASkyJet::Tick(float Dt)
             SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
             Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         }
+        Wheels.Rotate(Step,Flight,Mouse.Pitch()>0.);
         const auto& Axes=Flight.Axes;
         if(std::hypot(Axes.North(),Axes.East())>.0001)
             Heading=std::atan2(Axes.North(),Axes.East());
@@ -1019,7 +1021,7 @@ void ASkyJet::Tick(float Dt)
                 else Failed=Strike({-2.,K?Reach:-Reach,.2},EHitKind::Ground,Tilt);
             }
         }
-        const bool OnStrip=East>=-50 && East<=2450 && std::abs(North)<30;
+        const bool OnStrip=SkyfrontSim::Runway::Contains(East,North);
         if(!Flight.Grounded){ HasFlown=true; Landed=false; }
         if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>13 || WingUp<.951)))) Failed=true;
         if(Flight.Grounded && HasFlown && Flight.Speed<1 && !Failed) Landed=true;
@@ -1045,14 +1047,14 @@ void ASkyJet::Tick(float Dt)
     }
     const double Yaw=FMath::RadiansToDegrees(Heading);
     const double Collapse=Flight.Grounded && Flight.TouchdownRate>6.?1.-Wheels.Extension:0.;
-    const FVector P(East*100,North*100,160+Flight.Height*100-36.*Collapse);
+    const FVector P(East*100,North*100,160+(Flight.Height+Wheels.PivotLift())*100-36.*Collapse);
     const auto& Basis=Flight.Axes;
     const double VisibleBank=Bank;
     const double VisiblePitch=Flight.Pitch;
-    const double LocalPitch=FMath::RadiansToDegrees(Flight.Incidence)*
+    const double LocalPitch=FMath::RadiansToDegrees(Wheels.PitchOffset)+FMath::RadiansToDegrees(Flight.Incidence)*
         std::clamp((Flight.Height-Ground-3.)/8.,0.,1.);
     const FQuat Track=Flight.Grounded?
-        FRotator(std::clamp(FMath::RadiansToDegrees(Flight.Pitch),-5.,5.),Yaw,0.).Quaternion():
+        FRotator(0.,Yaw,0.).Quaternion():
         FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion();
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
     if(Failed && HitKind!=EHitKind::Boundary && !Visual && !HUDTest && !Testing){
@@ -1423,6 +1425,32 @@ void ASkyHUD::DrawHUD()
         UI.Label(FString::Printf(TEXT("BAHN    %.1f KM"),Distance/1000),NX+40,NY-9,16,Paper);
         UI.Label(Distance<20?TEXT("BAHNMITTE"):FMath::Abs(Delta)<3.?TEXT("GERADEAUS"):
             FString::Printf(TEXT("%s  %.0f°"),Delta<0?TEXT("LINKS"):TEXT("RECHTS"),FMath::Abs(Delta)),NX+40,NY+11,13,Gold);
+    }
+    if(!F.Grounded && !Warning && !Jet->FreeLook){
+        const auto Guide=SkyfrontSim::Runway::Approach(Jet->East,Jet->North,F.Height,Jet->Heading);
+        if(Guide.Visible){
+            // The diamond marks the desired path relative to the aircraft.
+            const float X=87,Y=72;
+            UI.Fill(32,19,296,106,Alpha(Night,.79f),8);
+            UI.Stroke(X-37,Y,X+37,Y,Mist);
+            UI.Stroke(X,Y-37,X,Y+37,Mist);
+            UI.Ring(X,Y,7,Paper,1.5f);
+            const float DX=X+float(std::clamp(Guide.AxisRight,-34.,34.));
+            const float DY=Y+float(std::clamp(Guide.Above*2.,-34.,34.));
+            const bool Aligned=std::abs(Guide.AxisRight)<5. && std::abs(Guide.Above)<3.;
+            const auto Cue=Aligned?Paper:Gold;
+            for(float D:{-1.f,1.f}){
+                UI.Stroke(DX-6,DY,DX,DY+D*6,Cue,2.5f);
+                UI.Stroke(DX+6,DY,DX,DY+D*6,Cue,2.5f);
+            }
+            UI.Label(FString::Printf(TEXT("ANFLUG   %.0f M"),Guide.Distance),146,43,16,Paper);
+            UI.Label(std::abs(Guide.AxisRight)<5.?TEXT("AUF ACHSE"):
+                FString::Printf(TEXT("ACHSE %.0f M %s"),std::abs(Guide.AxisRight),
+                    Guide.AxisRight>0.?TEXT("RECHTS"):TEXT("LINKS")),146,72,13,Paper);
+            UI.Label(std::abs(Guide.Above)<3.?TEXT("GLEITPFAD   3°"):
+                FString::Printf(TEXT("%.0f M ZU %s"),std::abs(Guide.Above),
+                    Guide.Above>0.?TEXT("HOCH"):TEXT("TIEF")),146,99,13,Cue);
+        }
     }
     if(Jet->Damaged && !Warning){
         for(int K=0;K<2;++K){
