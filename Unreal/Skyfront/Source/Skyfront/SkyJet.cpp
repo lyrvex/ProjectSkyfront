@@ -4,7 +4,7 @@
 #include "Serialization/MemoryReader.h"
 #include "Pilot.h"
 #include "Archipelago.h"
-#include "Runway.h"
+#include "RunwayChecks.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "UnrealClient.h"
@@ -95,6 +95,8 @@ void ASkyJet::BeginPlay()
     Super::BeginPlay();
     ImpactTest=FParse::Param(FCommandLine::Get(),TEXT("SkyCrashTest"));
     if(ImpactTest) Screen=Flying;
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
+       FParse::Param(FCommandLine::Get(),TEXT("SkyRunwayChecks"))) RunwayCheck=0;
     // Request the impact shader before the first collision, even on a cold editor cache.
     PuffMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Materials/M_SF_Impact.M_SF_Impact"));
     for(const TCHAR* Mode:{TEXT("SkyTest"),TEXT("SkyVisual"),TEXT("SkyHUDTest"),TEXT("SkyQuickStart")})
@@ -719,6 +721,14 @@ void ASkyJet::Tick(float Dt)
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
     }
+    if(RunwayCheck>=0 && TestTicks==0){
+        if(Wheels.Collapsed || Wheels.Extension<.99 || Failed || Damaged){
+            UE_LOG(LogTemp,Error,TEXT("SKYSURFACE reset failed"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        SkyfrontSim::Runway::Trials[RunwayCheck].Setup(Flight,East,Heading);
+    }
     if(Wrecked){FlyCamera(PC,Dt);AnimateImpact(Dt);return;}
     if(Damaged) MoveDebris(FMath::Min(.08f,Dt));
     const bool Visual=FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"));
@@ -925,8 +935,8 @@ void ASkyJet::Tick(float Dt)
         Power=1.;
         Accumulator=0;
     }
-    auto Key=[this,PC,Visual,HUDTest](FKey K){return !ImpactTest && !Visual && !HUDTest && PC->IsInputKeyDown(K)?1.:0.;};
     const bool Testing=FParse::Param(FCommandLine::Get(),TEXT("SkyTest"));
+    auto Key=[this,PC,Visual,HUDTest,Testing](FKey K){return !ImpactTest && !Visual && !HUDTest && !Testing && PC->IsInputKeyDown(K)?1.:0.;};
     FreeLook=Key(EKeys::RightMouseButton)>0 || (HUDTest && VisualFrame>=901 && VisualFrame<961) || (HUDTest && VisualFrame>=1801 && VisualFrame<1901);
     const int Wheel=int(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp))-int(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown));
     if(FreeLook && !Cockpit) OrbitZoom=std::clamp(OrbitZoom-Wheel*.08,.64,2.);
@@ -957,7 +967,7 @@ void ASkyJet::Tick(float Dt)
         Wheels.Toggle(Flight.Grounded);
     bool Brake=Key(EKeys::B)>0;
     constexpr double Step=1./120;
-    Accumulator+=DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:FMath::Min(Dt,.15f);
+    Accumulator+=RunwayCheck>=0?Step*12.:DoubleStepCapture?Step*2.:(Flyby || HUDTest)?Step:FMath::Min(Dt,.15f);
     while(Accumulator>=Step && !Failed){
         Accumulator-=Step;
         Power=Brake?0:std::clamp(Power+Step*.4*(Key(EKeys::W)-Key(EKeys::S)),0.,1.);
@@ -980,7 +990,10 @@ void ASkyJet::Tick(float Dt)
         const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         const FVector Previous(East,North,Flight.Height+1.6);
         bool WasAirborne=!Flight.Grounded;
-        if (Testing) {
+        if(RunwayCheck>=0){
+            ++TestTicks;
+            SkyfrontSim::Runway::Trials[RunwayCheck].Drive(East,Mouse,Power,Brake);
+        }else if(Testing){
             const int32 T=TestTicks++;
             Power=T<1540?std::min(1.,T/300.):0.;
             if(T<1540 && Flight.Speed>75 && Mouse.Target.Up==0) Mouse.Move(0,180);
@@ -1038,7 +1051,20 @@ void ASkyJet::Tick(float Dt)
             else if(Failed) HitKind=Ground<=SkyfrontSim::Sea?EHitKind::Water:EHitKind::Ground;
         }
     }
-    if(TestTicks>0 && (Failed || Landed || TestTicks>=7200)){
+    if(RunwayCheck>=0){
+        const auto& Trial=SkyfrontSim::Runway::Trials[RunwayCheck];
+        if(Trial.Sink==0. && !Flight.Grounded && Mouse.Target.Up==0.) Failed=true;
+        const bool Pass=!Failed && !Damaged && Trial.Passed(East,Flight,Wheels);
+        if(Pass || Failed || TestTicks>=7200){
+            UE_LOG(LogTemp,Display,TEXT("SKYSURFACE case=%d pass=%d x=%.1f speed=%.1f sink=%.2f collapsed=%d"),
+                RunwayCheck,int(Pass),East,Flight.Speed,Flight.TouchdownRate,int(Wheels.Collapsed));
+            if(!Pass){FPlatformMisc::RequestExit(false);return;}
+            if(++RunwayCheck==int32(UE_ARRAY_COUNT(SkyfrontSim::Runway::Trials))) RunwayCheck=-1;
+            TestTicks=0;
+            RestartFromMenu=true;
+            return;
+        }
+    }else if(TestTicks>0 && (Failed || Landed || TestTicks>=7200)){
         UE_LOG(LogTemp,Display,TEXT("SKYTEST landed=%d touchdown=%.2f distance=%.1f"),int32(Landed),Flight.TouchdownRate,East);
         FPlatformMisc::RequestExit(false);
     }

@@ -103,7 +103,7 @@ public:
     double FlapAngle=18., RudderAngle=0.;
     void PoseLandingSurfaces(double Dt,double Speed,double Pedal);
     double TrimAngle=0., Differential=0., AileronAngle=0., DroopAngle=0.;
-    int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
+    int32 RunwayCheck=-1, TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;
 };

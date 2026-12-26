@@ -8,6 +8,10 @@
 
 Die Flugänderungen aus [PR #17](https://github.com/lyrvex/ProjectSkyfront/pull/17) sind seit `11bea7b` in `main`. Der neue Windows-Starter prüft vor dem Start auf Updates und ruft den Unreal-Build auf. Der Git-Abgleich wurde mit lokalen Testkopien unter Linux geprüft, einschließlich Offlinebetrieb, eigenen Dateien, abweichenden Commits und anderen Branches. Die installierte Windows-Kopie und ihre Verknüpfung sind aus der Cloud nicht erreichbar. **Zuerst am PC** die [PC-Übergabe](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc) durchführen. Ein Windows-Build der Änderungen ist noch offen.
 
+## Prüfungen für den Windows-Build
+
+Alle zwölf portablen C++-Tests liefen unter Linux erfolgreich. Die sieben Szenarien aus `RunwayChecks.h` wurden mit dem Flugmodell durchgerechnet. PowerShell 7 akzeptierte ein simuliertes vollständiges Testprotokoll und lehnte ein Protokoll ohne den weichen Grasaufsetzer ab. Der tatsächliche Unreal-Durchlauf mit Hindernissen und Neustarts steht aus.
+
 ## Manueller Start und Anflug im Quellcode
 
 Alle elf plattformunabhängigen C++-Tests liefen unter Linux mit GCC erfolgreich durch. Der Jet überrollte beide Bahnenden mit rund 229 m/s ohne Schaden. Beim Ziehen 250 m hinter der Bahn hob er nach weiteren 3,3 m ab. Beim Bremsen direkt nach dem Bahnende kam er nach rund 2.029 m zum Stehen. Bei 2,57 m/s Sinkgeschwindigkeit blieb das Fahrwerk auf beiden Oberflächen intakt, bei 5,06 m/s nur auf der Bahn und bei 8,06 m/s knickte es auf beiden ein.
