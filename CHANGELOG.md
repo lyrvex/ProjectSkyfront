@@ -1,5 +1,10 @@
 # Änderungen
 
+## 26.12.2026 · Gemeinsame Windows-Version
+
+Der lokale Stand b6d0be3 mit Cockpitausbau, sechs Dart, Bordkanone, Wetter und Einsatzbetrieb enthält jetzt auch die Änderungen aus GitHub 8899e99 für das Hauptmenü, den manuellen Start und das Landetraining.
+
+
 ## 23. Dezember 2026
 
 - Die Instrumentenhaube hat ein durchgehendes Profil. Seitenkonsolen, Bedieneinheiten und Displayrahmen wurden in Blender neu geformt.

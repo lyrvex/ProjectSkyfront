@@ -5,6 +5,7 @@
 #include "GameFramework/HUD.h"
 #include "FlightState.h"
 #include "LandingGear.h"
+#include "LandingPractice.h"
 #include "MouseStick.h"
 #include "ProceduralMeshComponent.h"
 #include "JetSystems.h"
@@ -93,6 +94,12 @@ public:
     void WeatherSettings(bool Save);
     TArray<FIntPoint> DisplayModes;
     int Options[6]={65,55,85,100,100,1};
+    SkyfrontSim::FlightMode ActiveMode=SkyfrontSim::FlightMode::Free;
+    SkyfrontSim::FlightMode SelectedMode=SkyfrontSim::FlightMode::Free;
+    SkyfrontSim::Touchdown LastLanding;
+    int DragSetting=-1;
+    bool MenuOrbit=false;
+    float MenuYaw=0, MenuHeight=235, MenuFov=54;
     static int MinSetting(int I){return I==3?30:I==4?60:0;}
     int MaxSetting(int I) const {return I==5?DisplayModes.Num()-1:(I==3 || I==4)?200:100;}
     void Settings(bool Save);
@@ -163,7 +170,7 @@ public:
     double FlapAngle=18., RudderAngle=0.;
     void PoseLandingSurfaces(double Dt,double Speed,double Pedal);
     double TrimAngle=0., Differential=0., AileronAngle=0., DroopAngle=0.;
-    int32 TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
+    int32 RunwayCheck=-1, TestTicks=0; bool HasFlown=false, Failed=false, Landed=false;
     UPROPERTY() TObjectPtr<class UCameraComponent> View;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Body;
 };

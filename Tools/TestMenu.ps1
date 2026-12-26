@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force Builds/Menu | Out-Null
 $start=Get-Date
 $p=Start-Process $editor -ArgumentList "$PWD\Unreal\Skyfront\Skyfront.uproject -game -windowed -ResX=$Width -ResY=$Height -ForceRes -dx11 -NoSplash -NoLiveCoding -SkyMenuTest -unattended" -PassThru -Wait -WindowStyle Hidden
 if($p.ExitCode){throw "SkyMenuTest $($p.ExitCode)"}
-foreach($shot in 'Intro','Start','Controls','Settings','Flight','Pause','Resume'){
+foreach($shot in 'Intro','Start','Controls','Settings','Flight','Pause','Resume','Practice','Approach000','Approach180','RunwayReset'){
     $file=Get-Item "Builds/Menu/$shot.png"
     if($file.LastWriteTime -lt $start){throw "Aufnahme fehlt: $shot"}
     $file.FullName

@@ -1,5 +1,10 @@
 # Projektstand · 23. Dezember 2026
 
+## 26.12.2026 · Gemeinsame Windows-Version
+
+Der lokale Stand b6d0be3 mit Cockpitausbau, sechs Dart, Bordkanone, Wetter und Einsatzbetrieb enthält jetzt auch die Änderungen aus GitHub 8899e99 für das Hauptmenü, den manuellen Start und das Landetraining. Win64 Development erfolgreich gebaut. Der separate Einsatztest meldete OPS OK. Spielstart auf Wunsch beendet. Die gemeinsame Version wurde im Spiel noch nicht geprüft.
+
+
 **Skyfront 0.3** ist unter Windows als Unreal-Editor-Build spielbar. Auf der Inselkarte kann der Naval E starten, frei rollen, Loopings fliegen und landen. Über das Start- und Pausenmenü lassen sich Wetter, Uhrzeit, Ton, Maus, Ausgabemodus und 3D-Auflösung einstellen.
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)

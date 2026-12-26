@@ -1,5 +1,10 @@
 # Nächste Aufgaben
 
+## 26.12.2026 · Nach der Zusammenführung
+
+Beim nächsten gewünschten Spieltest Cockpit, sechs Waffenstationen, Bordkanone, Einsatzkarte und Funk gemeinsam mit dem neuen Menü, Wetter, Start und beiden Trainingsanflügen prüfen. Auf allen drei Bahnen Asphalt und Gras vergleichen.
+
+
 ## Einsätze und Verkehr
 
 Mit echter Eingabe auf Central abheben und West anfliegen. Tab und Y im Funk prüfen. Den Transporter mit voller und abgeworfener Ladung vergleichen. Bei Platzsperre Warteschlange, Ausweichflug und Spieler auf der Bahn gemeinsam prüfen. Zeit bis zur ersten KI-Begegnung und Ladepause beim Aktivieren messen. Verkehrskonflikte auch abseits der Bahn lösen. Spielertransporter mit eigenem Cockpit, Flugmodell und Kollisionshülle ausstatten. Die beschädigte Westbahn durch eine eigene kurze Piste ergänzen. Funktexte einsprechen, Missionsfortschritt speichern und Bodenverbände ausbauen.

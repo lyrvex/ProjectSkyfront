@@ -1,5 +1,31 @@
 # Flughandbuch für den Naval E
 
+Im Hauptmenü den Jet mit gedrückter linker Maustaste drehen, mit dem Mausrad zoomen und per Mittelklick zurücksetzen. F2 öffnet Wetter und Zeit.
+
+## Selbst abheben
+
+Halte **W**, um Schub aufzubauen. Ab etwa **270 km/h** ziehst du mit der Maus nach oben. Das Bugrad hebt sich zuerst. Wie früh du ziehst, bestimmt zusammen mit dem Tempo, wann die Haupträder den Boden verlassen. Zentriere mit der **Leertaste**, sobald du steigst. Zum Abbrechen auf der Bahn zentrierst du und hältst **B**, solange noch genug Bremsweg bleibt.
+
+Rollst du über das Bahnende oder seitlich auf Gras, bleibt das Fahrwerk beim Übergang intakt. Der Jet rollt mit höherem Widerstand weiter. Mit **B** bremst du, mit **Q/E** lenkst du. Bei ausreichender Geschwindigkeit kannst du mit der Maus noch abheben. Achte auf den Bremsweg, Hindernisse und das Gelände.
+
+## Landetraining
+
+Drücke im Hauptmenü **M** oder klicke unten links auf **Freier Flug**. Jedes Mal wechselst du zum nächsten Modus. Auf **Anflug 000°** folgt **Anflug 180°**, dann wieder **Freier Flug**. Bestätige mit **Flug starten**.
+
+![Menüentwurf mit ausgewähltem Anflug 000°](PracticePreview.png)
+
+1. Du beginnst 1.600 m vor der Schwelle mit 360 km/h, ausgefahrenem Fahrwerk und 4 % Schub. Die Maschine liegt auf dem 3°-Gleitpfad, rund 99 m über Bahnniveau.
+2. Steuere selbst. Bei zentrierter Maus flacht der Sinkflug ab. Bewege die Maus nach etwa einer Sekunde leicht nach unten und beobachte die [Raute](#die-raute-im-endanflug). Korrigiere in kleinen Schritten. An der Schwelle solltest du etwa 15 m hoch sein.
+3. Halte die Flügel waagerecht und beobachte die Sinkrate. Zentriere nach dem Aufsetzen mit der Leertaste und bremse mit **B**.
+4. Öffne mit **Esc** die Pause. Dort siehst du die Sinkrate beim letzten Aufsetzen und den Fahrwerkszustand. Auf der Bahn kommen die Strecke ab der gewählten Schwelle und der Abstand zur Mittellinie hinzu. Abseits der Bahn steht dort **Gelände**.
+
+Mit **R** wiederholst du im Flug denselben Versuch. In der Pause wählst du mit **M** einen anderen Modus und bestätigst mit **Neu starten**. **Fortsetzen** oder **Esc** verwirft den Wechsel. Beim Neustart wird der Landewert gelöscht.
+
+### Die Raute im Endanflug
+
+Beim Anflug auf die Hauptbahn zeigt die Raute im Helmvisier die Abweichung von der Achse und dem 3°-Gleitpfad.
+
+
 [Spiel starten und abheben](../README.md) · [Bekannte Probleme](../KNOWN_ISSUES.md)
 
 Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit Enter, Leertaste oder Linksklick. Mit Esc gehst du zurück.
