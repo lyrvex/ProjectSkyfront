@@ -53,7 +53,7 @@ Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen
 
 ## Menü und Ton
 
-`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
+`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `MenuLayout.h` stellt gemeinsame Koordinaten für Anzeige und Maus bereit. `MenuArt.h` zeichnet das Zeichen, die Mausgesten und eine beim ersten Aufruf berechnete Karte aus dem Höhenfeld. Ein logischer Pixel entspricht 146 m. Die Kamerawerte des Hauptmenüs bleiben von der Flugsteuerung getrennt. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
 
 Der Audiothread erzeugt die Samples mit `SkySound.h` aus einer Kopie des Flugzustands. Der Startparameter `-NoSound` überspringt die Audioinitialisierung.
 

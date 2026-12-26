@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- Das neue Hauptmenü zeigt den Naval E über die volle Breite. Ziehen, Mausrad und Mittelklick steuern die Kamera. Oben liegt die Navigation, unten die Geländekarte und der Start. Intro, Pause, zweispaltige Hilfe und ziehbare Einstellungsregler verwenden das neue Design. Das Flug-HUD bleibt unverändert.
 - Der Windows-Flugtest prüft beide Bahnenden mit Bremsen und spätem Abheben, Landungen auf Gras und Asphalt sowie den Neustart nach einem Fahrwerksschaden.
 - Unter Windows sucht `Skyfront.cmd` vor dem Spielstart im sauberen offiziellen Git-Klon nach neuen Ständen von `main` und startet den Unreal-Build. Mit `--local` entfällt der Abruf.
 - Der Jet kann über das Bahnende und die Seitenränder rollen, bremsen und wieder abheben. Auf ebenem Gras sind Landungen bis 4 m/s Sinkgeschwindigkeit mit intaktem Fahrwerk möglich. Auf der Bahn bleibt die Grenze bei 6 m/s.
