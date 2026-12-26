@@ -2,6 +2,10 @@
 
 Zu Beginn jeder Sitzung zuerst [Projektstand](PROJECT_STATUS.md), [nächste Aufgaben](NEXT_TASKS.md) und [bekannte Probleme](KNOWN_ISSUES.md) lesen. Weitere relevante Projektdateien einbeziehen. Aktuelle Befunde haben Vorrang. Ziele und Einstieg stehen in der [Projektübergabe](Documentation/Projektuebergabe.md).
 
+## Erste Aufgabe am Windows-PC
+
+Bei der nächsten Skyfront-Sitzung auf dem Windows-PC des Projektinhabers zuerst die [PC-Übergabe](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc) ausführen. Die tatsächlich genutzte Spielkopie und Verknüpfung prüfen, lokale Arbeit schützen, den GitHub-Stand von `main` übernehmen, neu bauen und den Spielstart verifizieren. Die Flugänderungen aus PR #17 gehören dazu. Den Stand auf GitHub und den letzten nachgewiesenen Windows-Build getrennt angeben. Danach die Prüfergebnisse in `PROJECT_STATUS.md` und die offenen Punkte in `NEXT_TASKS.md` nachtragen.
+
 ## Arbeitsweise
 
 - Auf Deutsch arbeiten und Schritte für Einsteiger verständlich erklären. Unter Windows `D:\GameDev` und die Windows-Skripte nutzen, unter macOS den lokalen Klon.
@@ -33,4 +37,4 @@ Die Projektdateien im Hauptordner pflegen. Nach jedem abgeschlossenen Entwicklun
 
 Bei der Auswahl von Assets, Musik, Schriftarten und Plugins die kommerziellen Nutzungsrechte prüfen und im `ASSET_REGISTER.md` dokumentieren. Steam bleibt eine Option.
 
-Die [Anleitung zur Wiederherstellung](Documentation/Projektuebergabe.md) aktuell halten. Sinnvolle lokale Git-Commits erstellen. Änderungen im Team auf einem Aufgabenbranch vorbereiten und über Pull Requests zusammenführen. Am Ende eigene abgeschlossene Änderungen samt Dokumentation auf GitHub aktualisieren und die Synchronisierung prüfen.
+Die [Anleitung zur Wiederherstellung](Documentation/Projektuebergabe.md) aktuell halten. Sinnvolle lokale Git-Commits erstellen. Änderungen im Team auf einem Aufgabenbranch vorbereiten und über Pull Requests zusammenführen. Nach jedem abgeschlossenen und geprüften Entwicklungsschritt im Auftrag des Projektinhabers die eigenen Änderungen samt Dokumentation auf GitHub aktualisieren. Über einen Pull Request nach `main` übernehmen und den Remote-Stand prüfen. Nur den eigenen geprüften Branch zusammenführen. Offene Konflikte, erforderliche Freigaben oder fehlgeschlagene Prüfungen melden. Keine fremden Arbeiten überschreiben. Auf dem Windows-PC auch die verwendete Spielkopie aktualisieren. In der Cloud den ausstehenden PC-Test dokumentieren.

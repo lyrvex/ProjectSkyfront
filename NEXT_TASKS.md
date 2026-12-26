@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## Zuerst am Windows-PC
+
+Vor weiteren Features [Spielkopie aktualisieren und Start prüfen](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc). Der neue Starter muss einmal in die bestehende Kopie gelangen. Danach den tatsächlich gebauten Commit, den Start über die Verknüpfung und das Ergebnis der Tests dokumentieren.
+
 ## Als Nächstes testen
 
 **Bahnende und Graslandung** – Mit neutraler Maus und Nachbrenner über beide Bahnenden rollen. Bremsen und spätes Abheben getrennt prüfen. Auf einer freien Grasfläche bei 3 und 5 m/s Sinkgeschwindigkeit aufsetzen. Prüfen, ob beim zweiten Versuch das Fahrwerk einknickt, der Jet ausrutscht und nach R wieder bereit ist. Auf der Bahn müssen 5 m/s ohne Schaden bleiben.

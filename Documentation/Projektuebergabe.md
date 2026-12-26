@@ -9,6 +9,17 @@ Zuerst den [Projektstand](../PROJECT_STATUS.md), die [nächsten Aufgaben](../NEX
 | Woher stammen die Modelle und Materialien? | [Asset-Register](../ASSET_REGISTER.md) |
 | Was hat sich geändert? | [Änderungsprotokoll](../CHANGELOG.md) |
 
+## Erste Aufgabe am Windows-PC
+
+1. Prüfe den Zielpfad der verwendeten Skyfront-Verknüpfung und suche den Projektordner mit `Skyfront.cmd` und `Unreal\Skyfront\Skyfront.uproject`. Der Starter führt das Spiel über Unreal Editor aus. Eine andere Kopie oder ein separat gepacktes Spiel bekommt dadurch kein Update. Sicherstellen, dass Skyfront und der zugehörige Editor geschlossen sind. Keine laufende Arbeit beenden.
+2. Prüfe in diesem Ordner `git remote -v`, `git status -sb` und `git branch --show-current`. Beim offiziellen Klon `git fetch origin main` ausführen und die aktuellen `AGENTS.md`, `PROJECT_STATUS.md` und `NEXT_TASKS.md` auf `origin/main` lesen. Bei sauberem `main` mit `git merge --ff-only --no-overwrite-ignore origin/main` aktualisieren. Vergleiche `git rev-parse HEAD` und `git rev-parse origin/main`. Bei lokalen Arbeiten, eigener Historie oder fehlendem Git-Klon die bestehende Kopie behalten und den offiziellen Stand separat in einen freien Ordner klonen. Keine lokalen Dateien verwerfen.
+3. Auf einem neuen PC Git for Windows, UE 5.7.4, Visual Studio 2022 mit C++ und Windows SDK prüfen. Bei abweichendem Engine-Pfad `UE_ROOT` für die Sitzung setzen. Über `.\Skyfront.cmd` aktualisieren, bauen und starten. Falls die bestehende Verknüpfung den Starter umgeht, eine neue, eindeutig benannte Verknüpfung zum richtigen `Skyfront.cmd` anlegen und das Original erhalten.
+4. Überprüfe, dass das Spielmenü wirklich erscheint. Nach dem Schließen über die Verknüpfung erneut testen. Die [Testliste](../NEXT_TASKS.md) enthält manuellen Start mit der Maus, beide Bahnenden, Graslandungen und Anflughilfe. Keine Pfeiltasten zur Flugsteuerung hinzufügen. Windows-Build, Start, geprüften Commit und verbleibende Punkte im Projektstand festhalten. Keine persönlichen Pfade veröffentlichen.
+
+## Update beim Start
+
+`Skyfront.cmd` nutzt die mit Git for Windows gelieferte Shell für `Tools/SyncMain.sh`. Ein unveränderter offizieller Klon auf `main` holt den Stand von GitHub per HTTPS vor dem Build. Der Abgleich ist nur als Fast-Forward möglich. Offline, bei lokalen Änderungen, auf Arbeitsbranches oder ohne Git bleibt der lokale Quellstand erhalten. Bei einem fehlgeschlagenen Merge oder Build stoppt der Starter. `Skyfront.cmd --local` überspringt den Netzwerkabruf. Zum Prüfen des Abgleichs ohne Zugriff auf GitHub in Git Bash `bash Tests/SyncMain.sh` ausführen.
+
 ## Änderungen vorbereiten
 
 Eine Aufgabe im Team abstimmen und von einem aktuellen `main` abzweigen. Vor Änderungen an Blender- und Unreal-Dateien klären, wer daran arbeitet. Änderungen samt Testnotiz als Pull Request einreichen. Git verwaltet die Binärdateien direkt.
