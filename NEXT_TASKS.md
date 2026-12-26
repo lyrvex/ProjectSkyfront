@@ -6,6 +6,8 @@ Vor weiteren Features [Spielkopie aktualisieren und Start prüfen](Documentation
 
 ## Als Nächstes testen
 
+Nach dem Windows-Build das Spiel schließen und `.\Tools\TestFlight.ps1` ausführen. Sieben erfolgreiche Bahn- und Geländetests sowie die abschließende Landung im Protokoll prüfen.
+
 **Bahnende und Graslandung** – Mit neutraler Maus und Nachbrenner über beide Bahnenden rollen. Bremsen und spätes Abheben getrennt prüfen. Auf einer freien Grasfläche bei 3 und 5 m/s Sinkgeschwindigkeit aufsetzen. Prüfen, ob beim zweiten Versuch das Fahrwerk einknickt, der Jet ausrutscht und nach R wieder bereit ist. Auf der Bahn müssen 5 m/s ohne Schaden bleiben.
 
 **Manueller Start und Anflug** – Im Unreal-Editor mit echter Maus ab 270 km/h ziehen, einen zweiten Start später einleiten und einen Start mit Leertaste und B abbrechen. Im Cockpit und von außen prüfen, ob das Bugrad zuerst abhebt und die Nase beim Übergang ruhig bleibt. Beide Bahnenden mit Kurs 000° und 180° anfliegen. Raute und Meterwerte oberhalb, unterhalb und seitlich des Gleitpfads in 720p und Full HD prüfen. Freier Blick und Bodenwarnung sollen die Anzeige ausblenden.
