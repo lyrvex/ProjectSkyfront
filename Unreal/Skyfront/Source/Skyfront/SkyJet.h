@@ -5,6 +5,7 @@
 #include "GameFramework/HUD.h"
 #include "FlightState.h"
 #include "LandingGear.h"
+#include "LandingPractice.h"
 #include "MouseStick.h"
 #include "ProceduralMeshComponent.h"
 #include "SkyJet.generated.h"
@@ -62,6 +63,9 @@ public:
     ScreenState Screen=Intro;
     bool Help=false, MenuInitialized=false, RestartFromMenu=false;
     float MenuTime=0, LastX=-1, LastY=-1;
+    SkyfrontSim::FlightMode ActiveMode=SkyfrontSim::FlightMode::Free;
+    SkyfrontSim::FlightMode SelectedMode=SkyfrontSim::FlightMode::Free;
+    SkyfrontSim::Touchdown LastLanding;
     int Selection=0, MenuFrame=0, DragSetting=-1;
     bool OptionsOpen=false, MenuOrbit=false;
     float MenuYaw=0, MenuHeight=235, MenuFov=54;

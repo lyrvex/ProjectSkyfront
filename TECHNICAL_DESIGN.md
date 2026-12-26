@@ -51,6 +51,12 @@ Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen
 | `CreateExhaust.ps1` | Düsenmaterial mit den Parametern `Power` und `Boost` erstellen. |
 | `CreateForest.ps1` | Fehlende FBX-Meshes aus `conifers.py` importieren und das Waldmaterial aktualisieren. Geänderte vorhandene Meshes im Editor neu importieren. |
 
+## Landetraining
+
+`LandingPractice.h` setzt beim Neustart nach dem Zurücksetzen von Jet, Fahrwerk und Kamera die Anfangsbedingungen. Die Höhe für den Anflug und die vorhandene Raute kommt aus `Runway::GlideHeight`. Danach läuft dieselbe Simulation mit 120 Hz wie im freien Flug. `SelectedMode` ist die Vorauswahl im Menü. `ActiveMode` bleibt bis zum Start oder bestätigten Neustart bestehen. R verwendet immer den aktiven Modus.
+
+Beim Übergang von der Luft zum Boden zeichnet `Touchdown::Capture` nach Auswertung von Untergrund und Kollisionen den letzten überstandenen Kontakt auf. Die Strecke wird vom gewählten Bahnende gemessen. Die Auswertung bleibt beim Ausrollen erhalten und wird beim Neustart gelöscht. `Tests/LandingPractice.cpp` prüft beide Richtungen mit und ohne Steuereingaben.
+
 ## Menü und Ton
 
 `FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `MenuLayout.h` stellt gemeinsame Koordinaten für Anzeige und Maus bereit. `MenuArt.h` zeichnet das Zeichen, die Mausgesten und eine beim ersten Aufruf berechnete Karte aus dem Höhenfeld. Ein logischer Pixel entspricht 146 m. Die Kamerawerte des Hauptmenüs bleiben von der Flugsteuerung getrennt. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.

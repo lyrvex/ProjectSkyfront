@@ -2,7 +2,7 @@
 
 [Spiel starten und abheben](../README.md) · [Bekannte Probleme](../KNOWN_ISSUES.md)
 
-Im Hauptmenü liegen **Steuerung**, **Einstellungen** und **Beenden** oben rechts. Über **Flug starten** unten rechts kommst du auf die Bahn. Wähle mit der Maus, den Pfeiltasten oder **W/S** und bestätige mit Enter, Leertaste oder Linksklick. Esc schließt die Untermenüs.
+Im Hauptmenü liegen **Steuerung**, **Einstellungen** und **Beenden** oben rechts. Über **Flug starten** unten rechts kommst du im freien Flug auf die Bahn. Wähle mit der Maus, den Pfeiltasten oder **W/S** und bestätige mit Enter, Leertaste oder Linksklick. Esc schließt die Untermenüs.
 
 Ziehe mit der linken Maustaste über den Jet, um die Kamera zu drehen und ihre Höhe zu ändern. Zoome mit dem Mausrad. Drücke es über dem Jet, um die Ausgangsansicht wiederherzustellen. Die Karte unten links zeigt den Bereich um die Bahn. In der Pause bleibt das aktuelle Flugbild stehen.
 
@@ -74,7 +74,7 @@ Du kannst auf freiem, ebenem Gras landen. Halte die Flügel waagerecht und achte
 | Mausrad | Vorwärts oder rückwärts fahren |
 | Leertaste | Den Blick einmal auf die Trümmer ausrichten |
 
-Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
+Mit **R** startest du im freien Flug wieder auf der Bahn. Im Landetraining beginnst du den gewählten Anflug von vorn. Am Kartenrand endet der Versuch ohne Absturzsequenz.
 
 ![Rauch über dem Naval E nach einer Kollision mit dem Hangar](Impact.png)
 
@@ -83,6 +83,19 @@ Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne 
 Halte **W**, um Schub aufzubauen. Ab etwa **270 km/h** ziehst du mit der Maus nach oben. Das Bugrad hebt sich zuerst. Wie früh du ziehst, bestimmt zusammen mit dem Tempo, wann die Haupträder den Boden verlassen. Zentriere mit der **Leertaste**, sobald du steigst. Zum Abbrechen auf der Bahn zentrierst du und hältst **B**, solange noch genug Bremsweg bleibt.
 
 Rollst du über das Bahnende oder seitlich auf Gras, bleibt das Fahrwerk beim Übergang intakt. Der Jet rollt mit höherem Widerstand weiter. Mit **B** bremst du, mit **Q/E** lenkst du. Bei ausreichender Geschwindigkeit kannst du mit der Maus noch abheben. Achte auf den Bremsweg, Hindernisse und das Gelände.
+
+## Landetraining
+
+Drücke im Hauptmenü **M** oder klicke unten links auf **Freier Flug**. Jedes Mal wechselst du zum nächsten Modus. Auf **Anflug 000°** folgt **Anflug 180°**, dann wieder **Freier Flug**. Bestätige mit **Flug starten**.
+
+![Menüentwurf mit ausgewähltem Anflug 000°](PracticePreview.png)
+
+1. Du beginnst 1.600 m vor der Schwelle mit 360 km/h, ausgefahrenem Fahrwerk und 4 % Schub. Die Maschine liegt auf dem 3°-Gleitpfad, rund 99 m über Bahnniveau.
+2. Steuere selbst. Bei zentrierter Maus flacht der Sinkflug ab. Bewege die Maus nach etwa einer Sekunde leicht nach unten und beobachte die [Raute](#die-raute-im-endanflug). Korrigiere in kleinen Schritten. An der Schwelle solltest du etwa 15 m hoch sein.
+3. Halte die Flügel waagerecht und beobachte die Sinkrate. Zentriere nach dem Aufsetzen mit der Leertaste und bremse mit **B**.
+4. Öffne mit **Esc** die Pause. Dort siehst du die Sinkrate beim letzten Aufsetzen und den Fahrwerkszustand. Auf der Bahn kommen die Strecke ab der gewählten Schwelle und der Abstand zur Mittellinie hinzu. Abseits der Bahn steht dort **Gelände**.
+
+Mit **R** wiederholst du im Flug denselben Versuch. In der Pause wählst du mit **M** einen anderen Modus und bestätigst mit **Neu starten**. **Fortsetzen** oder **Esc** verwirft den Wechsel. Beim Neustart wird der Landewert gelöscht.
 
 ## Anflug und Warnungen
 

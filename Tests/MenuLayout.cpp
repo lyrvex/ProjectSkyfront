@@ -14,7 +14,11 @@ int main(){
             const float X=(R.X+R.W/2)*S,Y=(R.Y+R.H/2)*S;
             return HoverAt(W,H,X/S,Y/S,Options,Help,Pause);
         };
+        const Rect Mode=ModeButton(H);
+        assert(Mode.Has(Margin+190,H-133) && Mode.Has(Margin+190,H-63));
+        assert(Mode.Y>H-184 && Mode.X+Mode.W<W/2-12);
         for(bool Pause:{false,true}){
+            assert(Hit(Mode,false,false,Pause)==-1);
             const int Count=Pause?5:4;
             assert(Hit(Button,false,false,Pause)==0);
             assert(Hit(Button,true,false,Pause)==5);
