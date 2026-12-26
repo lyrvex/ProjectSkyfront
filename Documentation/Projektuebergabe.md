@@ -15,7 +15,7 @@ Eine Aufgabe im Team abstimmen und von einem aktuellen `main` abzweigen. Vor Än
 
 ## Simulation ohne Unreal testen
 
-Unter Linux oder macOS im Projektordner mit Bash und einem C++17-Compiler `bash Tools/TestSim.sh` ausführen. Die Tests laufen in einem temporären Verzeichnis. Nur `Smoke.cpp` benötigt Windows und wird übersprungen. `Takeoff.cpp` prüft die manuelle Rotation beim Start. `Approach.cpp` vergleicht den Gleitpfad mit dem Geländeraster und prüft die Richtung der Hinweise. Für die Anzeige und die echte Mauseingabe bleibt ein Test im Spiel erforderlich.
+Unter Linux oder macOS im Projektordner mit Bash und einem C++17-Compiler `bash Tools/TestSim.sh` ausführen. Die Tests laufen in einem temporären Verzeichnis. Nur `Smoke.cpp` benötigt Windows und wird übersprungen. `Takeoff.cpp` prüft die manuelle Rotation beim Start. `Approach.cpp` vergleicht den Gleitpfad mit dem Geländeraster und prüft die Richtung der Hinweise. `Overrun.cpp` prüft das Überrollen beider Bahnenden, Bremsen und spätes Abheben. `FieldLanding.cpp` prüft die Schadensgrenzen auf Gras und Asphalt sowie den Wechsel des Untergrunds. Für die Anzeige und die echte Mauseingabe bleibt ein Test im Spiel erforderlich.
 
 ## Unter Windows testen
 

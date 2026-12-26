@@ -975,8 +975,8 @@ void ASkyJet::Tick(float Dt)
         if(Flight.Grounded){Bank=BankVelocity=0.;}
         else SkyfrontSim::RollStep(Step,RollInput,Bank,BankVelocity,V);
         const double Rad=FMath::DegreesToRadians(Bank);
-        const bool OnRunway=SkyfrontSim::Runway::Contains(East,North);
-        Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
+        const SkyfrontSim::Runway::Surface Before(East,North);
+        Ground=Before.Height;
         const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         const FVector Previous(East,North,Flight.Height+1.6);
         bool WasAirborne=!Flight.Grounded;
@@ -990,18 +990,13 @@ void ASkyJet::Tick(float Dt)
         }
         const double Pedal=(Key(EKeys::E)-Key(EKeys::Q))*(1.-.46*(LostFin[0]+LostFin[1]));
         CrashVelocity=FVector(std::cos(Heading)*Flight.Speed,std::sin(Heading)*Flight.Speed,Flight.Climb)*100.;
-        if(Flight.Grounded && Flight.TouchdownRate>6.){
-            // A collapsed undercarriage cannot take off again.
-            Power=Flight.Boost=0.;
-            Flight.Speed=FMath::Max(0.,Flight.Speed-Step*(8.+.00045*Flight.Speed*Flight.Speed));
-            Flight.Pitch*=exp(-8.*Step);
-            Wheels.Down=false;
-            Wheels.Extension=FMath::Max(0.,Wheels.Extension-Step*3.5);
+        if(Wheels.Collapsed){
+            Power=0.;
+            Wheels.Slide(Flight,Step);
         }else{
             SkyfrontSim::PilotStep(Flight,Step,Power,Mouse.Pitch()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
             Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         }
-        Wheels.Rotate(Step,Flight,Mouse.Pitch()>0.);
         const auto& Axes=Flight.Axes;
         if(std::hypot(Axes.North(),Axes.East())>.0001)
             Heading=std::atan2(Axes.North(),Axes.East());
@@ -1021,11 +1016,13 @@ void ASkyJet::Tick(float Dt)
                 else Failed=Strike({-2.,K?Reach:-Reach,.2},EHitKind::Ground,Tilt);
             }
         }
-        const bool OnStrip=SkyfrontSim::Runway::Contains(East,North);
+        const SkyfrontSim::Runway::Surface After(East,North);
+        Ground=After.Height;
+        if(After.Impact(Flight,Wheels,WasAirborne,Before,Step)) Failed=true;
+        Wheels.Rotate(Step,Flight,Mouse.Pitch()>0.);
         if(!Flight.Grounded){ HasFlown=true; Landed=false; }
-        if(Flight.Grounded && (!OnStrip || (WasAirborne && (Flight.TouchdownRate>13 || WingUp<.951)))) Failed=true;
+        if(Flight.Grounded && WasAirborne && WingUp<.951) Failed=true;
         if(Flight.Grounded && HasFlown && Flight.Speed<1 && !Failed) Landed=true;
-        if(!OnStrip && Flight.Height<=SkyfrontSim::GroundAt(East,North)) Failed=true;
         if(std::abs(East-1200)>SkyfrontSim::Half || std::abs(North)>SkyfrontSim::Half){
             HitKind=EHitKind::Boundary;
             Failed=true;
@@ -1046,7 +1043,7 @@ void ASkyJet::Tick(float Dt)
         FPlatformMisc::RequestExit(false);
     }
     const double Yaw=FMath::RadiansToDegrees(Heading);
-    const double Collapse=Flight.Grounded && Flight.TouchdownRate>6.?1.-Wheels.Extension:0.;
+    const double Collapse=Wheels.Collapsed?1.-Wheels.Extension:0.;
     const FVector P(East*100,North*100,160+(Flight.Height+Wheels.PivotLift())*100-36.*Collapse);
     const auto& Basis=Flight.Axes;
     const double VisibleBank=Bank;
@@ -1328,7 +1325,7 @@ void ASkyHUD::DrawHUD()
         Label(TEXT("ENGINE      /      STATUS"),0,13.21,.7,Lime);
         Label(FString::Printf(TEXT("THR   %.0f %%"),100*Jet->Power),0,15.46,.9,Lime);
         Label(FString::Printf(TEXT("V/S   %+.1f M/S"),F.Climb),0,17.74,.81,Lime);
-        Label(Jet->Wheels.Extension>.99?TEXT("GEAR   DOWN"):Jet->Wheels.Extension<.01?TEXT("GEAR    UP"):TEXT("GEAR   TRANSIT"),0,20.11,.88,Amber);
+        Label(Jet->Wheels.Collapsed?TEXT("GEAR   FAILED"):Jet->Wheels.Extension>.99?TEXT("GEAR   DOWN"):Jet->Wheels.Extension<.01?TEXT("GEAR    UP"):TEXT("GEAR   TRANSIT"),0,20.11,.88,Amber);
         Label(F.Boost>.3?TEXT("AUGMENT"):TEXT("NORM"),0,22.94,.83,Lime);
         if(!Jet->FreeLook){
             const float SightY=H*.412f;
@@ -1498,7 +1495,9 @@ void ASkyHUD::DrawHUD()
     }
     if(!F.Grounded || Warning) return;
     const float Y=Jet->Cockpit?51:Bottom-44;
-    const FString Hint=F.TouchdownRate>6.?TEXT("FAHRWERK GEBROCHEN    /    R   NEUSTART"):Jet->Landed?TEXT("GELANDET    /    R   NEUSTART"):
+    const FString Hint=Gear.Collapsed?TEXT("FAHRWERK GEBROCHEN    /    R   NEUSTART"):
+        !SkyfrontSim::Runway::Contains(Jet->East,Jet->North)?(F.Speed<1.?TEXT("IM GELÄNDE    /    R   NEUSTART"):TEXT("IM GELÄNDE    /    B   BREMSEN")):
+        Jet->Landed?TEXT("GELANDET    /    R   NEUSTART"):
         Jet->HasFlown?TEXT("B   /   BREMSEN"):
         F.Speed>74?TEXT("ABHEBEN    /    MAUS NACH OBEN"):TEXT("W   /   SCHUB HALTEN     ·     AB 270 KM/H ZIEHEN");
     UI.Fill(Mid-190,Y-18,380,36,Alpha(Night,.75),8);

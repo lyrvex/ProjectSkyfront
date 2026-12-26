@@ -40,7 +40,7 @@ blender -b Blender/Aircraft/Naval_E.blend --python-exit-code 1 -P Blender/Script
 
 ## Gelände und Materialien
 
-`Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.
+`Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. `Runway::Surface` unterscheidet beim Bodenkontakt zwischen Rollen und Aufsetzen. Beim Rollen folgt der Jet der Oberfläche. Auf festem Boden neben der Bahn wirkt zusätzlicher Rollwiderstand. Beim Aufsetzen zählt die Sinkgeschwindigkeit relativ zum Gelände. Der Höhenversatz am Asphaltrand geht nicht in diese Berechnung ein. Das Fahrwerk knickt über 4 m/s im Gelände und über 6 m/s auf der Bahn ein. Der Zustand bleibt beim Wechsel des Untergrunds bis zum Neustart erhalten. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.
 
 Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen. Nach Änderungen die erzeugten Unreal-Assets mitprüfen.
 

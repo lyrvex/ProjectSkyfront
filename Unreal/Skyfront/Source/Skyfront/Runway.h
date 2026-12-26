@@ -1,5 +1,6 @@
 #pragma once
-#include <cmath>
+#include "Archipelago.h"
+#include "LandingGear.h"
 
 namespace SkyfrontSim::Runway
 {
@@ -7,6 +8,38 @@ constexpr double Start=-50., End=2450., HalfWidth=30.;
 inline bool Contains(double East,double North){
     return East>=Start && East<=End && std::abs(North)<HalfWidth;
 }
+
+struct Surface {
+    bool Paved;
+    double Height;
+    Surface(double East,double North):Paved(Contains(East,North)),Height(Paved?0.:GroundAt(East,North)){}
+
+    // Resolve the new wheel position after the pilot step. Only a transition
+    // from air to ground is a landing. Crossing the asphalt edge is not.
+    bool Impact(FlightState& F,LandingGear& Gear,bool WasAirborne,const Surface& Previous,double Dt) const {
+        if(!F.Grounded && F.Height>Height) return false;
+        if(Height<=Sea) return true;
+
+        // Ignore the small height step between the runway and grass.
+        const double Rise=Paved || Previous.Paved ? 0. : (Height-Previous.Height)/Dt;
+        if(WasAirborne){
+            // PilotStep may already have resolved contact at the old ground height.
+            const double Sink=F.Grounded?F.TouchdownRate:-F.Climb;
+            F.TouchdownRate=std::max(0.,Sink+Rise);
+            if(F.TouchdownRate>13.) return true;
+            Gear.Collapsed=F.TouchdownRate>(Paved?6.:4.);
+        }else if(Rise>13.) return true;
+
+        F.Grounded=true;
+        F.Height=Height;
+        F.Climb=0.;
+        if(!Paved){
+            const double Resistance=1.4+.00025*F.Speed*F.Speed;
+            F.Speed=std::max(0.,F.Speed-Dt*Resistance);
+        }
+        return false;
+    }
+};
 
 struct Guidance {
     bool Visible=false;

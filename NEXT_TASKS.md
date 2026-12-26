@@ -2,6 +2,8 @@
 
 ## Als Nächstes testen
 
+**Bahnende und Graslandung** – Mit neutraler Maus und Nachbrenner über beide Bahnenden rollen. Bremsen und spätes Abheben getrennt prüfen. Auf einer freien Grasfläche bei 3 und 5 m/s Sinkgeschwindigkeit aufsetzen. Prüfen, ob beim zweiten Versuch das Fahrwerk einknickt, der Jet ausrutscht und nach R wieder bereit ist. Auf der Bahn müssen 5 m/s ohne Schaden bleiben.
+
 **Manueller Start und Anflug** – Im Unreal-Editor mit echter Maus ab 270 km/h ziehen, einen zweiten Start später einleiten und einen Start mit Leertaste und B abbrechen. Im Cockpit und von außen prüfen, ob das Bugrad zuerst abhebt und die Nase beim Übergang ruhig bleibt. Beide Bahnenden mit Kurs 000° und 180° anfliegen. Raute und Meterwerte oberhalb, unterhalb und seitlich des Gleitpfads in 720p und Full HD prüfen. Freier Blick und Bodenwarnung sollen die Anzeige ausblenden.
 
 1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch die Balken per Klick verstellen und die freie Kamera nach einem Absturz aus dem Cockpit prüfen.

@@ -5,11 +5,20 @@ namespace SkyfrontSim
 {
 struct LandingGear
 {
+    bool Collapsed=false;
+    void Slide(FlightState& Flight,double Dt){
+        Flight.Boost=0.;
+        Flight.Speed=std::max(0.,Flight.Speed-Dt*(8.+.00045*Flight.Speed*Flight.Speed));
+        Flight.Pitch*=std::exp(-8.*Dt);
+        Down=false;
+        Extension=std::max(0.,Extension-Dt*3.5);
+    }
+
     // On the runway the body rotates about the main wheels. After liftoff
     // the rising flight path gradually takes over that pitch.
     double Rotation=0.,PitchOffset=0.;
     void Rotate(double Dt,const FlightState& Flight,bool Pulling){
-        const bool OnRunway=Flight.Grounded && Flight.TouchdownRate<=6.;
+        const bool OnRunway=Flight.Grounded && !Collapsed;
         if(!OnRunway && Rotation==0.) return;
         const double Path=std::atan2(Flight.Climb,Flight.Speed);
         const double Target=Pulling?std::clamp(Flight.Pitch,0.,.105):0.;

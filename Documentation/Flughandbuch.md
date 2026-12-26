@@ -57,7 +57,7 @@ Halte beim Tiefflug auch mit den Flügelspitzen Abstand zu Bäumen, Hangars und 
 
 ![Zweiter Treffer am rechten Flügel und Höhenruder](SecondHit.png)
 
-Bei geradem Aufsetzen auf der Bahn mit mehr als 6 bis einschließlich 13 m/s Sinkgeschwindigkeit kann das Fahrwerk einknicken. Der Jet rutscht aus und kann erst nach **R** wieder starten. Bei Rumpftreffern und schweren Abstürzen zerbricht die Maschine. Die Kamera bleibt beim Aufprall an ihrer letzten Position. Das HUD nennt die Ursache. Lass gedrückte Bewegungstasten kurz los und steuere dann die freie Kamera.
+Du kannst auf freiem, ebenem Gras landen. Halte die Flügel waagerecht und achte auf Bäume und Gebäude. Auf ebenem Gras knickt das Fahrwerk bei mehr als **4 m/s** Sinkgeschwindigkeit ein, auf der Bahn bei mehr als **6 m/s**. Ein ansteigender Hang verstärkt den Aufprall. Bei mehr als **13 m/s** kommt es zum Absturz. Mit gebrochenem Fahrwerk rutscht der Jet aus und kann erst nach **R** wieder starten. Bei Rumpftreffern und schweren Abstürzen zerbricht die Maschine. Die Kamera bleibt beim Aufprall an ihrer letzten Position. Das HUD nennt die Ursache. Lass gedrückte Bewegungstasten kurz los und steuere dann die freie Kamera.
 
 | Eingabe nach dem Absturz | Wirkung |
 | --- | --- |
@@ -75,6 +75,8 @@ Mit **R** startest du wieder auf der Bahn. Am Kartenrand endet der Versuch ohne 
 ## Selbst abheben
 
 Halte **W**, um Schub aufzubauen. Ab etwa **270 km/h** ziehst du mit der Maus nach oben. Das Bugrad hebt sich zuerst. Wie früh du ziehst, bestimmt zusammen mit dem Tempo, wann die Haupträder den Boden verlassen. Zentriere mit der **Leertaste**, sobald du steigst. Zum Abbrechen auf der Bahn zentrierst du und hältst **B**, solange noch genug Bremsweg bleibt.
+
+Rollst du über das Bahnende oder seitlich auf Gras, bleibt das Fahrwerk beim Übergang intakt. Der Jet rollt mit höherem Widerstand weiter. Mit **B** bremst du, mit **Q/E** lenkst du. Bei ausreichender Geschwindigkeit kannst du mit der Maus noch abheben. Achte auf den Bremsweg, Hindernisse und das Gelände.
 
 ## Anflug und Warnungen
 
