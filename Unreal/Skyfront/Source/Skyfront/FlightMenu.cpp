@@ -27,15 +27,22 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         case 490: Shot=TEXT("Flight"); break;
         case 550: Shot=TEXT("Pause"); break;
         case 620: Shot=TEXT("Resume"); break;
-        case 650: FPlatformMisc::RequestExit(false); break;
+        case 650: Shot=TEXT("Practice"); break;
+        case 680: Shot=TEXT("Approach000"); break;
+        case 730: Shot=TEXT("Approach180"); break;
+        case 780: Shot=TEXT("RunwayReset"); break;
+        case 800: FPlatformMisc::RequestExit(false); break;
         }
         if(Shot) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
             FPaths::ProjectDir()/TEXT("../../Builds/Menu")/(FString(Shot)+TEXT(".png"))),false,false);
         Dt=1.f/60;
     }
-    const bool Escape=Press(EKeys::Escape) || MenuFrame==420 || MenuFrame==470 || MenuFrame==520 || MenuFrame==580;
+    const bool Escape=Press(EKeys::Escape) || MenuFrame==420 || MenuFrame==470 || MenuFrame==520 || MenuFrame==580 ||
+        MenuFrame==635 || MenuFrame==690 || MenuFrame==740;
     const bool Click=Press(EKeys::LeftMouseButton);
-    const bool Accept=Press(EKeys::Enter) || Press(EKeys::SpaceBar) || MenuFrame==370 || MenuFrame==440 || MenuFrame==480;
+    const bool Accept=Press(EKeys::Enter) || Press(EKeys::SpaceBar) || MenuFrame==370 || MenuFrame==440 || MenuFrame==480 ||
+        MenuFrame==660 || MenuFrame==710 || MenuFrame==760;
+    const bool Cycle=Press(EKeys::M) || MenuFrame==640 || MenuFrame==700 || MenuFrame==750;
     auto Cursor=[PC](bool Show){
         PC->bShowMouseCursor=Show;
         if(Show) PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
@@ -44,6 +51,7 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
     if(Screen==Flying){
         if(!Escape) return false;
         Screen=Paused;
+        SelectedMode=ActiveMode;
         Selection=0;
         Cursor(true);
         return true;
@@ -81,6 +89,12 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         if(DragSetting>=0) Hover=DragSetting;
         if(Hover>=0 && (Click || (LastX>=0 && (X!=LastX || Y!=LastY)))) Selection=Hover;
         LastX=X; LastY=Y;
+    }
+    if(Home && Screen!=Intro && !MenuOrbit && !Escape &&
+       (Cycle || (Click && LastX>=0 && ModeButton(H/S).Has(X,Y)))){
+        SelectedMode=SkyfrontSim::NextMode(SelectedMode);
+        Selection=Pause?3:0;
+        return true;
     }
     if(!Pause){
         MenuTime+=FMath::Min(Dt,.1f);
@@ -149,7 +163,9 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
         return true;
     }
-    RestartFromMenu=Pause && Choice==3;
+    RestartFromMenu=Pause?Choice==3:SelectedMode!=SkyfrontSim::FlightMode::Free;
+    if(RestartFromMenu) ActiveMode=SelectedMode;
+    else SelectedMode=ActiveMode;
     if(!Pause){
         View->PostProcessSettings.ColorSaturation.W=.992;
         View->PostProcessSettings.VignetteIntensity=.34f;
@@ -214,16 +230,34 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             UI.Label(TEXT("FLUGPAUSE"),Mid,H*.47f,62,White,true,TEXT("Black"),true);
             UI.Label(J.Wrecked?TEXT("Freie Kamera"):FString::Printf(TEXT("%.0f km/h     /     %.0f m über Grund"),
                 std::hypot(J.Flight.Speed,J.Flight.Climb)*3.6,J.Flight.Height-J.Ground),Mid,H*.47f+56,18,White,true);
+            if(J.LastLanding.Recorded && !J.Failed){
+                const auto& Result=J.LastLanding;
+                const FString Point=Result.OnStrip?
+                    FString::Printf(TEXT("%.0f m ab Schwelle    /    %.1f m Abstand zur Mittellinie"),Result.FromThreshold,Result.Offset):TEXT("Gelände");
+                UI.Label(FString::Printf(TEXT("Letztes Aufsetzen    /    %.2f m/s    /    %s    /    %s"),Result.Sink,
+                    *Point,J.Wheels.Collapsed?TEXT("Fahrwerk gebrochen"):TEXT("Fahrwerk intakt")),
+                    Mid,H*.47f+96,16,White,true,TEXT("Bold"),true);
+            }
         }else{
             UI.Label(TEXT("NAVAL E"),Mid,135,34,White,true,TEXT("Black"),true);
             UI.Label(TEXT("N E   1 0 1"),Mid,169,14,White,true,TEXT("Bold"),true);
         }
 
         Map(UI,Margin,H-160);
-        const float X=Margin+190;
-        UI.Label(Pause?TEXT("NAVAL E"):TEXT("FREIER FLUG"),X,H-128,34,White,false,TEXT("Black"));
-        UI.Label(TEXT("Inselgruppe     /     30 × 30 km"),X,H-90,17,White,false,TEXT("Medium"));
-        UI.Label(TEXT("Startbahn     2 500 × 60 m"),X,H-63,15,Mist,false,TEXT("Medium"));
+        const auto Mode=J.SelectedMode;
+        const bool Practice=Mode!=SkyfrontSim::FlightMode::Free;
+        const bool Reverse=Mode==SkyfrontSim::FlightMode::Approach180;
+        const float X=ModeButton(H).X+10;
+        UI.Label(!Practice?TEXT("FREIER FLUG"):Reverse?TEXT("ANFLUG 180°"):TEXT("ANFLUG 000°"),
+            X,H-133,31,White,false,TEXT("Black"));
+        UI.Label(Practice?TEXT("1 600 m vor der Bahn    /    360 km/h"):TEXT("Inselgruppe    /    30 × 30 km"),
+            X,H-95,16,White,false,TEXT("Medium"));
+        UI.Label(Pause?TEXT("M    Modus für Neustart wechseln"):TEXT("M    Flugmodus wechseln"),X,H-63,14,Lime);
+        if(Practice){
+            const float D=Reverse?-1.f:1.f;
+            const float MX=Margin+80,MY=H-104+D*23;
+            UI.Tri({MX,MY-D*5},{MX-5,MY+D*5},{MX+5,MY+D*5},Lime,Lime,Lime);
+        }
         if(!Pause){
             const float X0=Mid-12;
             const TCHAR* Actions[]={TEXT("Ziehen zum Drehen"),TEXT("Scrollen zum Zoomen"),TEXT("Ansicht zurücksetzen")};
@@ -232,6 +266,9 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
                 MouseIcon(UI,X0+21,Y,I);
                 UI.Label(Actions[I],X0+55,Y,15,Mist,false,TEXT("Medium"));
             }
+        }else if(J.SelectedMode!=J.ActiveMode){
+            UI.Label(TEXT("Neu starten übernimmt die Auswahl"),Mid+90,H-119,15,White,true);
+            UI.Label(TEXT("ESC    Auswahl verwerfen"),Mid+90,H-89,15,Mist,true);
         }else UI.Label(TEXT("ESC   /   Fortsetzen"),Mid+65,H-104,15,White,true);
         UI.Label(TEXT("ENTER    Auswahl bestätigen"),CTA.X+CTA.W*.5f,H-47,13,Mist,true);
         return;

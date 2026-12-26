@@ -704,7 +704,8 @@ void ASkyJet::Tick(float Dt)
             FPlatformMisc::RequestExit(false);
         }
     }
-    if(RestartFromMenu || (!ImpactTest && PC->WasInputKeyJustPressed(EKeys::R))){
+    const bool ResetFlight=RestartFromMenu || (!ImpactTest && PC->WasInputKeyJustPressed(EKeys::R));
+    if(ResetFlight){
         ResetImpact();
         RepairJet();
         HitKind=EHitKind::None;
@@ -720,6 +721,15 @@ void ASkyJet::Tick(float Dt)
         LookBlend=Mist=TrimAngle=Differential=AileronAngle=DroopAngle=0;
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
+        LastLanding={};
+        if(ActiveMode!=SkyfrontSim::FlightMode::Free){
+            SkyfrontSim::StartApproach(ActiveMode,Flight,East,Heading,Power);
+            Ground=SkyfrontSim::GroundAt(East,North);
+            HasFlown=true;
+            const auto& A=Flight.Axes;
+            FollowAttitude=FQuat(A.x,A.y,A.z,A.w);
+            CameraHeading=FMath::RadiansToDegrees(Heading);
+        }
     }
     if(RunwayCheck>=0 && TestTicks==0){
         if(Wheels.Collapsed || Wheels.Extension<.99 || Failed || Damaged){
@@ -941,7 +951,7 @@ void ASkyJet::Tick(float Dt)
     const int Wheel=int(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp))-int(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown));
     if(FreeLook && !Cockpit) OrbitZoom=std::clamp(OrbitZoom-Wheel*.08,.64,2.);
     if(!FreeLook) Sensitivity=std::clamp(Sensitivity+Wheel*.1,.3,2.);
-    const bool Center=PC->IsInputKeyDown(EKeys::SpaceBar) ||
+    const bool Center=ResetFlight || PC->IsInputKeyDown(EKeys::SpaceBar) ||
         PC->WasInputKeyJustPressed(EKeys::SpaceBar) ||
         PC->WasInputKeyJustPressed(EKeys::MiddleMouseButton) ||
         PC->WasInputKeyJustPressed(EKeys::R);
@@ -1050,6 +1060,8 @@ void ASkyJet::Tick(float Dt)
             }
             else if(Failed) HitKind=Ground<=SkyfrontSim::Sea?EHitKind::Water:EHitKind::Ground;
         }
+        if(WasAirborne && Flight.Grounded && !Failed && ActiveMode!=SkyfrontSim::FlightMode::Free)
+            LastLanding.Capture(ActiveMode,Flight,East,North);
     }
     if(RunwayCheck>=0){
         const auto& Trial=SkyfrontSim::Runway::Trials[RunwayCheck];

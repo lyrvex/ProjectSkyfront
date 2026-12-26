@@ -13,6 +13,7 @@ struct Rect {
     float X,Y,W,H;
     bool Has(float PX,float PY) const {return PX>=X && PY>=Y && PX<X+W && PY<Y+H;}
 };
+inline Rect ModeButton(float H){return {Margin+180,H-165,340,122};}
 inline Rect Action(float W,float H){return {W-Margin-ActionW,H-137,ActionW,ActionH};}
 inline Rect Tab(float W,int I,int Count){return {W-Margin-124-(Count-1-I)*TabStep,17,144,54};}
 inline Rect OptionRow(float W,float H,int I){
