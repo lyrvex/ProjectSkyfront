@@ -57,6 +57,8 @@ struct FlightState
         Load=Grounded?1.:(Lift+Thrust*std::sin(Alpha))/(Mass*Gravity);
         Speed=std::max(0.,Speed+Dt*((Thrust*std::cos(Pitch)-Drag*std::cos(Path)-VerticalLift*std::sin(Path))/Mass-Roll));
         Climb+=Dt*((VerticalLift*std::cos(Path)+Thrust*std::sin(Pitch)-Drag*std::sin(Path))/Mass-Gravity);
+        // Even at full afterburner, rotation requires a pilot pull.
+        if(Grounded && Stick<=0.) Climb=std::min(0.,Climb);
         Height+=Dt*Climb;
         Distance+=Dt*Speed;
         if(Height<=Floor){

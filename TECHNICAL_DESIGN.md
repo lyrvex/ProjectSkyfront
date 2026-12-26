@@ -7,7 +7,7 @@ Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start l�
 1. **Eingabe** – `MouseStick.h` sammelt die Mausbewegung. `DampedStick` nähert sich dem Ziel mit maximal 7,5 Radien pro Sekunde und einer Zeitkonstante von 55 ms. HUD und Flugsteuerung lesen dieselbe Position. Zentrieren löscht Ziel und Ausschlag sofort.
 2. **Simulation** – `SkyJet.cpp` integriert mit 120 Hz. `Pilot.h` verwendet am Boden und bei langsamen, flachen Anflügen unter 26 m das Auftriebsmodell aus `FlightState.h` mit `Assist.h`. Im freien Flug bestimmen Nick- und Gierrate die Flugbahn. Last, Rollen und Seitenruder erhöhen den Widerstand.
 3. **Fluglage** – `FlightAxes` führt das Bezugssystem der Flugbahn als Quaternion mit. Der Jet kombiniert Flugbahn, freie Rollbewegung und lokalen Anstellwinkel. `RollStep` begrenzt die Drehgeschwindigkeit abhängig vom Tempo. Die Verfolgerkamera folgt gedämpft, die Cockpitkamera folgt der Rumpflage.
-4. **Bodenkontakt** – `SkyJet.cpp` prüft Bahn, Gelände, Flügelhöhe und Sinkrate. `LandingGear.h` steuert das animierte Fahrwerk. Die Ausfahrzeit beträgt zwei Sekunden.
+4. **Bodenkontakt** – `SkyJet.cpp` prüft Bahn, Gelände, Flügelhöhe und Sinkrate. `LandingGear.h` steuert das animierte Fahrwerk. Die Ausfahrzeit beträgt zwei Sekunden. Beim Ziehen am Boden dreht sich das sichtbare Modell um die Hauptfahrwerksachse. Nach dem Abheben ersetzt der steigende Flugbahnwinkel den zusätzlichen Nickwinkel. Die Kollisionsformen folgen weiterhin der simulierten Flugbahn. `Runway.h` definiert die Bahngrenzen und berechnet die Anflugabweichungen relativ zur jeweiligen Schwelle in Metern.
 
 ## Hindernisse und Absturz
 
@@ -40,7 +40,7 @@ blender -b Blender/Aircraft/Naval_E.blend --python-exit-code 1 -P Blender/Script
 
 ## Gelände und Materialien
 
-`Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.
+`Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. `Runway::Surface` unterscheidet beim Bodenkontakt zwischen Rollen und Aufsetzen. Beim Rollen folgt der Jet der Oberfläche. Auf festem Boden neben der Bahn wirkt zusätzlicher Rollwiderstand. Beim Aufsetzen zählt die Sinkgeschwindigkeit relativ zum Gelände. Der Höhenversatz am Asphaltrand geht nicht in diese Berechnung ein. Das Fahrwerk knickt über 4 m/s im Gelände und über 6 m/s auf der Bahn ein. Der Zustand bleibt beim Wechsel des Untergrunds bis zum Neustart erhalten. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.
 
 Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen. Nach Änderungen die erzeugten Unreal-Assets mitprüfen.
 

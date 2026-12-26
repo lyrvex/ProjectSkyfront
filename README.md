@@ -32,7 +32,7 @@ Fehlt das Ausführungsrecht, hilft `chmod +x Skyfront.command`. Bei einem eigene
 ## Erster Flug
 
 1. Überspringe das Intro mit **Enter** und wähle **Flug starten**.
-2. Halte **W** bis zum vollen Schub. Bewege ab **270 km/h** die Maus nach oben. Sobald der Jet steigt, zentriere mit der **Leertaste**.
+2. Halte **W** bis zum vollen Schub. Zum Abheben ziehst du ab **270 km/h** die Maus nach oben. Mit neutralem Steuerknüppel bleibt der Jet auf der Bahn. Sobald der Jet steigt, zentriere mit der **Leertaste**.
 3. Rolle mit **A/D** in eine leichte Schräglage, lass die Taste los und ziehe die Maus für die Kurve nach oben.
 4. Richte dich zur Landung entlang der Bahn aus. Nimm mit **S** Schub zurück und halte nach dem Aufsetzen **B** zum Bremsen.
 

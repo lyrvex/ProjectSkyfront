@@ -4,6 +4,12 @@
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
+## Manueller Start und Anflug im Quellcode
+
+Alle elf plattformunabhängigen C++-Tests liefen unter Linux mit GCC erfolgreich durch. Der Jet überrollte beide Bahnenden mit rund 229 m/s ohne Schaden. Beim Ziehen 250 m hinter der Bahn hob er nach weiteren 3,3 m ab. Beim Bremsen direkt nach dem Bahnende kam er nach rund 2.029 m zum Stehen. Bei 2,57 m/s Sinkgeschwindigkeit blieb das Fahrwerk auf beiden Oberflächen intakt, bei 5,06 m/s nur auf der Bahn und bei 8,06 m/s knickte es auf beiden ein.
+
+Die Starttests nutzen simulierte Mausbewegungen. Mit simuliertem Ziehen ab 270 bzw. 324 km/h hob der Jet nach 379,8 bzw. 532,3 m ab. Ohne Ziehen blieb er auch mit Nachbrenner bis zum Bahnende am Boden. Der Startabbruch wurde ebenfalls geprüft. Für beide Anflugrichtungen lag der 3°-Gleitpfad an insgesamt 28.782 Geländestichproben mindestens 15,15 m über dem Boden. Unreal-Build, Bildprüfung und manuelle Eingaben für diese Änderungen stehen noch aus.
+
 ## Zuletzt geprüfte Spielstände
 
 | Stand | Ergebnis |
