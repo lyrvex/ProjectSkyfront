@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Engine/Texture2D.h"
 #include "Components/StaticMeshComponent.h"
 #include "Misc/ConfigCacheIni.h"
 #include "FlightUI.h"
@@ -96,6 +97,12 @@ ASkyJet::ASkyJet()
 void ASkyJet::BeginPlay()
 {
     Super::BeginPlay();
+    TArray64<uint8> ChartPixels;
+    if(FFileHelper::LoadFileToArray(ChartPixels,*(FPaths::ProjectContentDir()/TEXT("FlightData/Theater.bgra"))) &&
+       ChartPixels.Num()==2048*2048*4){
+        Theater=UTexture2D::CreateTransient(2048,2048,PF_B8G8R8A8,NAME_None,MakeArrayView(ChartPixels));
+        if(Theater) Theater->UpdateResource();
+    }
     ImpactTest=FParse::Param(FCommandLine::Get(),TEXT("SkyCrashTest"));
     if(ImpactTest) Screen=Flying;
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyTest")) &&
@@ -356,14 +363,14 @@ void ASkyJet::BeginPlay()
     Land->SetCastShadow(false);
     Land->RegisterComponent();
     // Shared vertices and area-weighted normals preserve the collision heights.
-    constexpr int Extent=SkyfrontSim::Half;
-    constexpr int Spacing=SkyfrontSim::Cell;
-    constexpr int Width=Extent*2/Spacing+1;
+    constexpr int Width=SkyfrontSim::GridRadius*2+1;
     V.Reset(Width*Width);
     I.Reset(6*(Width-1)*(Width-1));
     N.Init(FVector::ZeroVector,Width*Width);
-    for(int X=1200-Extent;X<=1200+Extent;X+=Spacing){
-        for(int Y=-Extent;Y<=Extent;Y+=Spacing){
+    for(int U=-SkyfrontSim::GridRadius;U<=SkyfrontSim::GridRadius;U++){
+        const double X=1200.+SkyfrontSim::Grid(U);
+        for(int J=-SkyfrontSim::GridRadius;J<=SkyfrontSim::GridRadius;J++){
+            const double Y=SkyfrontSim::Grid(J);
             V.Emplace(100.*X,100.*Y,100.*SkyfrontSim::Elevation(X,Y));
         }
     }
@@ -398,7 +405,7 @@ void ASkyJet::BeginPlay()
     auto OceanAxis=[](int K)->double{
         if(K<0) return -65000.;
         if(K>=Width) return 65000.;
-        return K*Spacing-Extent;
+        return SkyfrontSim::Grid(K-SkyfrontSim::GridRadius);
     };
     for(int X=-1;X<=Width;++X){
         for(int Y=-1;Y<=Width;++Y){
@@ -591,7 +598,15 @@ void ASkyJet::Tick(float Dt)
     const bool InMenu=WeatherFrame?Screen!=Flying:HandleMenu(PC,Dt);
     if(WeatherCloud) UpdateWeather(Screen==Paused?0.:WeatherFrame?1./60.:FMath::Min(double(Dt),.1));
     UpdateAudio();
-    if(InMenu){Arms.TriggerReady=false;PlaceWeather();return;}
+    if(InMenu){
+        Arms.TriggerReady=false;
+        if(Screen==Start && !MenuFrame && !WeatherFrame && !ImpactTest){
+            // Preview the real traffic simulation. Sortie launch resets its inventory.
+            Battle.enabled=true;
+            UpdateTraffic(FMath::Min(.08f,Dt),PC);
+        }
+        PlaceWeather();return;
+    }
     if(ImpactTest){
         ++ImpactFrame;
         Dt=1.f/60;
@@ -686,6 +701,7 @@ void ASkyJet::Tick(float Dt)
     const bool ResetFlight=RestartFromMenu || (!ImpactTest && PC->WasInputKeyJustPressed(EKeys::R));
     if(ResetFlight){
         ResetImpact();
+        if(ActiveMode!=SkyfrontSim::FlightMode::Free) Sortie={};
         ResetWeapons();
         RepairJet();
         if(!ImpactTest) SetCockpit(true);
@@ -705,7 +721,16 @@ void ASkyJet::Tick(float Dt)
         LookBlend=Mist=TrimAngle=Differential=AileronAngle=DroopAngle=0;
         Power=Bank=Heading=East=North=Accumulator=0;
         HasFlown=Failed=Landed=false;
-        LastLanding={};
+        LastLanding={}; Flares=Sortie.Decoys; FlareTime=0.;
+        if(ActiveMode==SkyfrontSim::FlightMode::Free && Sortie.Valid() && !ImpactTest){
+            auto& Store=Battle.bases[Sortie.Base];
+            if(Sortie.Base==1) East=-3420.;
+            for(auto& Unit:Systems.Unit) Unit.Fuel=Sortie.Fuel*.01;
+            Battle.pilot={East,0,1.6};Battle.ground=true;
+            Store.ammo-=Sortie.Job==4?0:Sortie.Count();
+            Store.fuel-=Sortie.Fuel; --Store.planes;
+            if(Sortie.Job>=0) Battle.accept(Sortie.Job);
+        }
         if(ActiveMode!=SkyfrontSim::FlightMode::Free){
             SkyfrontSim::StartApproach(ActiveMode,Flight,East,Heading,Power);
             Ground=SkyfrontSim::GroundAt(East,North);
@@ -978,7 +1003,7 @@ void ASkyJet::Tick(float Dt)
             LookYaw=FMath::UnwindDegrees(LookYaw+.22*DX);
             if(Cockpit) LookYaw=std::clamp(LookYaw,-58.,58.);
             LookPitch=std::clamp(LookPitch+.22*DY,Cockpit?-58.:-78.,Cockpit?45.:78.);
-        }else if(!Center) Mouse.Move(Sensitivity*DX,Sensitivity*DY);
+        }else if(!Center) Mouse.Move(Sensitivity*(std::abs(DX)>Extra[8]?DX:0.),Sensitivity*(std::abs(DY)>Extra[8]?DY:0.)*(Extra[6]?-1.:1.));
     }
     if(!FreeLook){
         const double Return=std::exp(-13.*FMath::Min(Dt,.15f));
@@ -1042,7 +1067,7 @@ void ASkyJet::Tick(float Dt)
             Power=0.;
             Wheels.Slide(Flight,Step);
         }else{
-            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power)*(Battle.transport?.74:1.),Mouse.Pitch()*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
+            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power)*(Battle.transport?.74:1.)*(1.-.13*Weather.Ice)*Sortie.Agility(),Mouse.Pitch()*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
             Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         }
         const auto& Axes=Flight.Axes;
@@ -1050,6 +1075,7 @@ void ASkyJet::Tick(float Dt)
             Heading=std::atan2(Axes.North(),Axes.East());
         East+=std::cos(Heading)*Flight.Speed*Step;
         North+=std::sin(Heading)*Flight.Speed*Step;
+        if(!Flight.Grounded && Weather.Mode==6 && Weather.Local>.95 && Flight.Speed>90.){Systems.Unit[0].Hydraulic=true;Damaged=true;}
         if(!Flight.Grounded) Weather.Drift(Step,Weather.Seconds,North,Flight.Climb);
         const double WingUp=Axes.UpZ()*std::cos(Rad)+Axes.RightZ()*std::sin(Rad);
         // Detect a nose strike before the landing model levels the airframe.
@@ -1120,6 +1146,11 @@ void ASkyJet::Tick(float Dt)
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
     if(Failed){ResetWeapons();if(Traffic.Num()>31){Traffic[30]->SetVisibility(false);Traffic[31]->SetVisibility(false);}}
     else if(WasFlying && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame){
+        if(PC->WasInputKeyJustPressed(EKeys::X)) WX=!WX;
+        FlareTime=FMath::Max(0.,FlareTime-Dt);
+        if(!Flight.Grounded && Flares>0 && FlareTime<=0. && PC->WasInputKeyJustPressed(EKeys::Z)){
+            --Flares; FlareTime=.9;
+        }
         const bool Held=PC->IsInputKeyDown(EKeys::LeftMouseButton);
         if(!Held) Arms.TriggerReady=true;
         UpdateWeapons(FMath::Min(.1f,Dt),Arms.TriggerReady && (Held || PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)),
@@ -1446,8 +1477,8 @@ void ASkyHUD::DrawHUD()
             for(int Row=0;Row<Cells;++Row){
                 int Previous=0,Start=0;
                 for(int Col=0;Col<=Cells;++Col){
-                    const double Z=SkyfrontSim::Elevation(16200.-(Row+.5)*30000./Cells,
-                                                         -15000.+(Col+.5)*30000./Cells);
+                    const double Z=SkyfrontSim::Elevation(41200.-(Row+.5)*80000./Cells,
+                                                         -40000.+(Col+.5)*80000./Cells);
                     const int Band=Col==Cells || Z<=SkyfrontSim::Sea?0:Z<120?1:Z<450?2:3;
                     if(Band==Previous) continue;
                     if(Previous) Lines.Add(FMapStrip{(Start-32)*.166,(Row-31.5)*.166,(Col-32)*.166,Previous});
@@ -1459,17 +1490,29 @@ void ASkyHUD::DrawHUD()
         }();
         const FLinearColor Relief[]={{0,0,0},{.017f,.125f,.115f},{.025f,.24f,.16f},{.16f,.38f,.19f}};
         const float Pen=FMath::Clamp(float(Screen(Right+1,0).X-Screen(Right,0).X)*.18f/S,.7f,3.f);
-        for(const auto& Line:Chart) Stroke(Right+Line.X,Line.Y,Right+Line.End,Line.Y,Relief[Line.Band],Pen);
+        const auto Upper=Screen(Right-5.31,-5.31),Lower=Screen(Right+5.31,5.31);
+        if(Jet->Theater && !Jet->FreeLook && Upper.Z>0 && Lower.Z>0)
+            Canvas->K2_DrawTexture(Jet->Theater,FVector2D(Upper.X,Upper.Y),FVector2D(Lower.X-Upper.X,Lower.Y-Upper.Y),
+                FVector2D(0,0),FVector2D(1,1),FLinearColor::White);
+        else for(const auto& Line:Chart) Stroke(Right+Line.X,Line.Y,Right+Line.End,Line.Y,Relief[Line.Band],Pen);
         for(int J=-1;J<=1;++J){
             Stroke(Right+J*5.31,-5.31,Right+J*5.31,5.31,Dim,.6f);
             Stroke(Right-5.31,J*5.31,Right+5.31,J*5.31,Dim,.6f);
         }
-        const double MX=Right+Jet->North*5.31/15000.,MY=(1200.-Jet->East)*5.31/15000.;
-        if(Distance>2500.) Stroke(MX,MY,Right,(1200.-TargetX)*5.31/15000.,Amber,.8f);
+        if(Jet->WX && Jet->Extra[11]){
+            for(int Row=-12;Row<=12;Row++) for(int Col=-12;Col<=12;Col++){
+                const double Intensity=Jet->Weather.CellAt(1200.-Row*3200.,Col*3200.);
+                if(Intensity<.13) continue;
+                const auto Radar=Intensity>.87?FLinearColor(.85,.02,.57):Intensity>.68?Signal:Intensity>.44?Gold:Lime;
+                Stroke(Right+Col*.425-.20,Row*.425,Right+Col*.425+.20,Row*.425,Radar,Pen*1.6f);
+            }
+        }
+        const double MX=Right+Jet->North*5.31/40000.,MY=(1200.-Jet->East)*5.31/40000.;
+        if(Distance>2500.) Stroke(MX,MY,Right,(1200.-TargetX)*5.31/40000.,Amber,.8f);
         // Keep the runway distinct from the white aircraft at approach distances.
         for(auto Field:SkyfrontSim::Fields){
-            const double CentreY=(1200.-Field.Centre)*5.31/15000.;
-            const double Len=Field.HalfLength*5.31/15000.;
+            const double CentreY=(1200.-Field.Centre)*5.31/40000.;
+            const double Len=Field.HalfLength*5.31/40000.;
             for(double Offset:{-.29,.29})
                 Stroke(Right+Offset,CentreY-Len,Right+Offset,CentreY+Len,TargetX==Field.Centre?Amber:Paper,1.55f);
         }
@@ -1479,8 +1522,12 @@ void ASkyHUD::DrawHUD()
             Stroke(MX+DX*.66,MY+DY*.66,MX-DX*.42+DY*K,MY-DY*.42-DX*K,Paper,2.f);
         Label(FString::Printf(TEXT("SPD  %03d     %+.1f G"),FMath::RoundToInt(std::hypot(F.Speed,F.Climb)*3.6),F.Load),Left,-7.42,.85f,Lime);
         Label(FString::Printf(TEXT("THR %.0f     %.0f M"),100*Jet->Systems.Available(Jet->Power),Altitude),Left,5.43,.83f,Lime);
-        Label(FString::Printf(TEXT("30 KM    %03d°"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
+        Label(FString::Printf(TEXT("%s    %03d°"),Jet->WX && Jet->Extra[11]?TEXT("WX"):TEXT("80 KM"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
         Label(FString::Printf(TEXT("RWY   %.1f KM"),Distance/1000),Right,5.64,.82f,Lime);
+        int Tips=0,Inner=0;
+        for(int K=0;K<6;++K) if(Jet->Arms.Mounted[K] && !Jet->Battle.transport) (K<2?Tips:Inner)++;
+        Label(FString::Printf(TEXT("AIM-9X %d     AIM-120 %d"),Tips,Inner),Left,6.52,.68f,Lime);
+        Label(FString::Printf(TEXT("GUN %03d     FLARE %02d"),Jet->Arms.Ammo,Jet->Flares),Right,6.52,.68f,Lime);
         const TCHAR* Keys[]={TEXT("1"),TEXT("2"),TEXT("3"),TEXT("NAV"),TEXT("4"),TEXT("5"),TEXT("6"),TEXT("T/R"),TEXT("7"),TEXT("8"),TEXT("9"),TEXT("COM"),TEXT("CLR"),TEXT("0"),TEXT("ENT"),TEXT("ADF")};
         for(int J=0;J<16;++J){
             const double X=(J%4-1.5)*3.32,Y=-9.2+(J/4)*2.65;
@@ -1513,6 +1560,10 @@ void ASkyHUD::DrawHUD()
     // Projected instruments stay visible even when the visor is stowed.
     if(Jet->Cockpit && DrawOperations(*Jet))return;
     if(!Jet->Cockpit || Jet->VisorMode==2 || Jet->LookPitch < -9.) return;
+    if(Jet->GlassDeck){
+#include "GlassHUD.inl"
+        return;
+    }
     const bool Full=Jet->VisorMode==0 && !Jet->FreeLook;
     const float Gain=.10f*Jet->VisorGain;
     const FLinearColor Phos(.18f*Gain,Gain,.52f*Gain,.97f);

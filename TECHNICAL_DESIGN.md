@@ -1,5 +1,22 @@
 # Technischer Aufbau
 
+## 26.12.2026 · Flight Deck lokal erzeugen
+
+Vom Projektordner aus mit Blender 5.2.3 im Hintergrund ausführen. Die Konvertierung legt die F-16-Teile und Lizenztexte lokal ab. Sie ersetzt die lokalen Ausgaben Falcon.blend, FlightDeck.glb und Saved/Falcon/Station.bin. Manuelle Bearbeitungen vorher separat speichern.
+
+~~~powershell
+C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/falcon.py
+.\Tools\BakeChart.cmd
+node Tools/CheckFlightDeck.cjs
+~~~
+
+Das Skript verwendet Augenkoordinaten in Metern. CanopyFrame und MainPanel sind die Wurzeln. MainPanel hat die Kinder LeftMFD_Screen, CenterMFD_Screen, RightMFD_Screen und HUD_CombinerGlass. Für Unreal wird die Y-Achse gespiegelt. Das stationäre Innenmodell und zwei bewegliche Gruppen werden wie bisher in Zentimetern gelesen. Die Glasfläche im Blender-Modell ist im Spiel eine freie Projektionsöffnung. GlassHUD.inl begrenzt Linien im projizierten Rechteck und lässt Text mit zu wenig Rand weg. Bei freiem Blick erlischt das HUD. Der Unreal-Parameter -NavalDeck lädt die bisherigen Instrumente mit Helmvisier.
+
+Die Höhenfunktion in Archipelago.h nutzt double und dieselben Dreiecke für Darstellung und Kontakt. Achsenabstände von 75, 150 und 300 m verbinden das Zentrum mit dem äußeren Gelände. Die spielbare Grenze liegt 40 km vom Zentrum, die Geländegrenze bei 60 km. Das Raster ist statisch. BakeChart.cpp erzeugt 2048 × 2048 BGRA-Pixel für Hangar, Einsatzkarte und MFD sowie vorzeichenbehaftete Höhen in Dezimetern unter Builds/Theater.r16. Nach Höhenänderungen neu erzeugen.
+
+Die Zeitsteuerung von Kanone und Raketen steht in ReleaseTiming.h. WeatherModel.h berechnet gemeinsame Wetterwerte für Drift, Vereisung, Sicht, Zielsuchweite und Bahnsperren. Der Wetterstatus einer Bahn ist vom dauerhaften Schaden getrennt. Das Menü simuliert den Verkehr als Vorschau. Beim Übergang in den Flug beginnt eine neue Simulation.
+
+
 Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start lädt Unreal die Karte `/Engine/Maps/Entry`. Der Spielmodus `SkyMode` und der Jet erzeugen die Szene zur Laufzeit. Der [C++-Quellcode](Unreal/Skyfront/Source/Skyfront) enthält Simulation, Darstellung und Eingabe.
 
 ## Vom Mauszeiger zum Flugzeug

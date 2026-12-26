@@ -9,7 +9,7 @@ namespace SkyMenu
 using FlightUI::FDisplay;
 using FlightUI::Alpha;
 inline const FLinearColor Ink(.004f,.008f,.014f), White(.95f,.97f,1.f),
-    Mist(.55f,.65f,.73f), Lime(.52f,.81f,.19f);
+    Mist(.55f,.65f,.73f), Lime(.074f,1.f,.283f);
 inline void Shade(const FDisplay& UI,float Y,float H,float From,float To){
     const auto A=Alpha(Ink,From), B=Alpha(Ink,To);
     const FVector2D P(0,Y),Q(UI.W,Y),R(UI.W,Y+H),U(0,Y+H);
@@ -38,7 +38,7 @@ inline void MouseIcon(const FDisplay& UI,float X,float Y,int Index){
     }
 }
 
-// One logical pixel represents 146 m.
+// One logical pixel represents 714 m.
 // Cache the coast and elevation runs once, with world +X up the chart.
 struct Strip {int X,Y,Length,Band;};
 inline const std::vector<Strip>& Chart(){
@@ -51,7 +51,7 @@ inline const std::vector<Strip>& Chart(){
             for(int I=0;I<=160;I++){
                 int Band=0;
                 if(I<160){
-                    const double Z=SkyfrontSim::GroundAt(1200.+(56-J)*146.,(I-80)*146.);
+                    const double Z=SkyfrontSim::GroundAt(1200.+(56-J)*714.285714,(I-80)*714.285714);
                     const bool Land=Z>SkyfrontSim::Sea;
                     if((I && Land!=Prev) || (J && Land!=Above[I])) Band=4;
                     else if(Land) Band=Z<70.?1:Z<330.?2:3;

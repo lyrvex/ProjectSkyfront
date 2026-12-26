@@ -44,7 +44,10 @@ struct Base {
     int planes=5,ammo=36,owner=-1;
     double fuel=480,parts=70,health=100,alert=0;
     bool crew=true,sam=true,convoy=true;
-    bool open()const{return health>=72 && alert<=0;}
+    double crosswind=0.;
+    bool weatherHold=false;
+    bool intact()const{return health>=72 && alert<=0;}
+    bool open()const{return !weatherHold && intact();}
     bool ready()const{return open() && ammo>=6 && fuel>=80;}
     void damage(){health=std::max(0.,health-55);alert=24;}
     void supply(double n){fuel+=n*3;parts+=n;ammo+=int(n*.4);crew=true;}
@@ -171,7 +174,7 @@ struct World {
     Point pos(int id)const{return id<Count?jets[id].p:site((id-Count)/4,(id-Count)%4);}
     void complete(){mission=-1;score++;progress=0;say("Auftrag abgeschlossen");}
     bool accept(int t){
-        if((t==Support && !bases[2].convoy) || (t==Suppress && !bases[2].sam) || (t==Strike && !bases[2].open())){
+        if((t==Support && !bases[2].convoy) || (t==Suppress && !bases[2].sam) || (t==Strike && !bases[2].intact())){
             say("Ziel bereits ausgeschaltet");return false;}
         if(t>=Supply && t!=Tanker){
             if(!ground || dist(pilot,{1200,0,0})>1260 || velocity.len()>6 || bases[0].fuel<60 || bases[0].ammo<12 || bases[0].parts<20){
@@ -217,7 +220,7 @@ struct World {
         if(enemy(pilot,0,2400)>=0)return Patrol;
         if(bases[2].sam)return Suppress;
         if(bases[2].convoy)return Support;
-        return bases[2].open()?Strike:Patrol;
+        return bases[2].intact()?Strike:Patrol;
     }
     void traffic(){
         for(int b=0;b<3;b++){
@@ -255,7 +258,7 @@ struct World {
             }
         }else service=.01;
         if(mission<0)return;
-        if((mission==Support && !bases[2].convoy) || (mission==Suppress && !bases[2].sam) || (mission==Strike && !bases[2].open())){
+        if((mission==Support && !bases[2].convoy) || (mission==Suppress && !bases[2].sam) || (mission==Strike && !bases[2].intact())){
             mission=-1;say("Ziel durch Verbuendete erledigt");return;}
 
         if(mission==Patrol && !ground && dist(pilot,objective(Patrol,0))<1550){progress+=dt;if(progress>=18)complete();}
@@ -285,7 +288,7 @@ struct World {
         }
         if(j.order==Attack){
             goal=pos(j.mark);shoot(i,j.mark);
-            if(j.mark==Count+8 && !bases[2].open())j.order=Auto;
+            if(j.mark==Count+8 && !bases[2].intact())j.order=Auto;
         }
         else if(j.order==Join){goal=pilot;}
         else if(j.job==Patrol || j.order==Cover){
@@ -359,6 +362,8 @@ struct World {
                 hit(i,14);if(j.phase==Idle)return;
             }
         }
+        const bool occupied=ground && std::abs(pilot.x-Sites[j.base].x)<Sites[j.base].half && std::abs(pilot.y)<35;
+        if(j.phase==Final && occupied){back(i);j.v.z=32;return;}
         if((j.phase==Return || j.phase==Final) && !bases[j.base].open()){
             int other=alternate(j);
             if(j.phase==Final){back(i);j.v.z=32;}
@@ -383,7 +388,7 @@ struct World {
             if(move(taxi[j.slot],j.slot==3?26:12) && ++j.slot==4){j.v={};j.yaw=a.dir>0?0:3.14159;j.enter(Roll);}
             break;}
         case Roll:
-            if(!b.open()){j.v={};break;}
+            if(!b.open() || occupied){j.v={};break;}
             j.v.x+=dt*a.dir*8.6;j.p=j.p+j.v*dt;
             if(std::abs(j.v.x)>=spec.rotate)j.enter(Climb);
             break;
@@ -411,7 +416,7 @@ struct World {
             auto touchdown=a.touch();
             const double remain=dist(j.p,touchdown);
             if(move(touchdown,spec.rotate*.94+std::min(25.,remain*.012))){j.enter(Brake);j.v={a.dir*spec.rotate*.94,0,0};}
-            else j.p.z=1.6+146.4*std::pow(std::abs(j.p.x-touchdown.x)/2150.,1.24);
+            else j.p.z=1.6+146.4*std::pow(std::abs(j.p.x-touchdown.x)/2150.,1.24+std::min(.15,std::abs(b.crosswind)*.006));
             break;}
         case Brake:{
             Point exit={a.exitX,0,1.6};
@@ -435,7 +440,10 @@ struct World {
             auto next=j.p+j.v*1.7;
             j.p.z=std::max(j.p.z, (j.job==Drop?52.:111.)+std::max(SkyfrontSim::GroundAt(j.p.x,j.p.y),SkyfrontSim::GroundAt(next.x,next.y)));
         }
-        if(j.v.len()>1)j.yaw=std::atan2(j.v.y,j.v.x);
+        if(j.v.len()>1){
+            const double crab=j.phase==Final?b.crosswind*std::clamp((j.p.z-1.6)/12.,0.,1.):0.;
+            j.yaw=std::atan2(j.v.y-crab,j.v.x);
+        }
     }
     void step(double dt){
         if(!enabled)return;

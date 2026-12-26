@@ -11,6 +11,7 @@
 #include "JetSystems.h"
 #include "WeatherModel.h"
 #include "Operations.h"
+#include "Sortie.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -19,6 +20,7 @@ class ASkyJet : public APawn
     GENERATED_BODY()
 public:
     ASkyJet();
+    UPROPERTY() TObjectPtr<class UTexture2D> Theater;
     Ops::World Battle;
     int OpsFrame=0;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Traffic;
@@ -93,6 +95,8 @@ public:
     void WeatherTrial();
     void WeatherSettings(bool Save);
     TArray<FIntPoint> DisplayModes;
+    int SettingsTab=0;
+    int Extra[12]={0,0,2,100,100,100,0,0,0,0,1,1};
     int Options[6]={65,55,85,100,100,1};
     SkyfrontSim::FlightMode ActiveMode=SkyfrontSim::FlightMode::Free;
     SkyfrontSim::FlightMode SelectedMode=SkyfrontSim::FlightMode::Free;
@@ -105,13 +109,20 @@ public:
     void Settings(bool Save);
     TSharedPtr<struct FSkyAudioState,ESPMode::ThreadSafe> AudioState;
     UPROPERTY() TObjectPtr<class UAudioComponent> AudioPlayer;
+    SkyfrontSim::Loadout Sortie;
+    bool Hangar=false;
+    bool GlassDeck=false, WX=false;
+    int Flares=30;
+    double FlareTime=0;
     struct FShot {
         FVector Position=FVector::ZeroVector, Direction=FVector::ForwardVector;
         double Life=0., Speed=0.;
         int Target=0;
+        bool Tracer=false;
+        double FirstStep=-1.;
     };
     struct FArmament {
-        static constexpr int Stations=6, Slots=Stations+24;
+        static constexpr int Stations=6, Slots=Stations+160;
         FShot Shots[Slots];
         bool Mounted[Stations]={true,true,true,true,true,true};
         static constexpr int Trails=24;
@@ -126,6 +137,8 @@ public:
     } Arms;
     UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> WeaponParts;
     UPROPERTY() TObjectPtr<class UPointLightComponent> GunLight;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> IgnitionLight;
+    double IgnitionTime=0.;
     int WeaponFrame=0, WeaponCues=0;
     void PrepareWeapons();
     void ResetWeapons();

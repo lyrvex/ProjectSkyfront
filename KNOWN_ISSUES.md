@@ -1,5 +1,12 @@
 # Bekannte Probleme
 
+## 26.12.2026 · Ungeprüfte Darstellung und Grenzen
+
+Keine Spiel- oder Unreal-Bildtests nach dem Umbau. Sicht durch die HUD-Öffnung, Ablesbarkeit der kleinen Ziffern, Abdeckung durch die Blenden und Anzeigen im freien Blick kontrollieren. Die Arbeitsansicht in Blender zeigt keine Live-Instrumente. Keine Messung der 4K-Leistung oder der Ladezeit. 80 km bezeichnet den nutzbaren Raum. Flugplätze, Straßen und Bebauung liegen weiterhin überwiegend im bisherigen Zentralbereich.
+
+Die Wettermodelle nutzen parametrisierte Zellen, bestehende Unreal-Wolken, Nebel und Partikel. Tornadoschaden, Flugabwehr, Flares, Munitionsarten und akustische Annäherungen sind vereinfachte Spielregeln. Das Youtube-Material war für die Analyse nicht erreichbar. Kein Abgleich mit realen Tonspuren. Die erste Konvertierung und der Betrieb der Fremdmodelle bleiben lokal.
+
+
 ## Einsatzmodus am 23. Dezember
 
 - Die KI verwendet vereinfachte Flugbahnen und Schadenswerte. Je Flugplatz erhält eine KI exklusiven Zugang zur Bahn. Es gibt keine allgemeine Kollisionsphysik zwischen Flugzeugen. Die Warteschlange berücksichtigt den Spieler am Boden bei der Vergabe, kann einen laufenden Anflug beim Einrollen aber nicht absichern.

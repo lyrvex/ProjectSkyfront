@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Engine/Texture2D.h"
 #include "FlightUI.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -80,7 +81,7 @@ void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
     O.pilot=Coords(GetActorLocation()*.01);
     O.velocity=Coords(GetActorForwardVector()*Flight.Speed);O.velocity.z=Flight.Climb;
     O.ground=Flight.Grounded;
-    auto Key=[&](FKey K){return PC->WasInputKeyJustPressed(K);};
+    auto Key=[&](FKey K){return Screen==Flying && PC->WasInputKeyJustPressed(K);};
     if(!Cockpit)O.map=O.radio=false;
     if(Cockpit && Key(EKeys::M)){O.map=!O.map;O.radio=false;if(O.map)O.choice=O.mission>=0?O.mission:O.recommend();}
     if(Cockpit && Key(EKeys::V)){O.radio=!O.radio;O.map=false;}
@@ -119,10 +120,17 @@ void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
     if(!O.enabled)return;
     if(Traffic.IsEmpty())PrepareTraffic();
     if(Traffic.Num()!=32)return;
+    for(int K=0;K<3;++K){
+        auto AtBase=Weather;
+        AtBase.Sample(Ops::Sites[K].x,0.,0.,0.);
+        O.bases[K].weatherHold=AtBase.Closed(Ops::Sites[K].x,0.);
+        O.bases[K].crosswind=AtBase.Wind();
+    }
+    if(FlareTime>.4) for(auto& R:O.rounds) if(R.id==-2 && (R.p-O.pilot).len()<440.) R.life=0.;
     while(Dt>0){double StepTime=FMath::Min(.04,Dt);O.step(StepTime);Dt-=StepTime;}
     if(O.hull<=0){Failed=true;HitKind=EHitKind::None;}
     if(O.restock){
-        if(O.ground){ResetWeapons();RepairJet();}
+        if(O.ground){ResetWeapons();RepairJet();Flares=Sortie.Decoys;}
         for(auto& Tank:Systems.Unit)Tank.Fuel=1.;
         O.restock=false;
     }
@@ -177,6 +185,12 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
             Txt(FString::Printf(TEXT("RWY %3.0f%%     JET %d"),A.health,A.planes),U,108,14,Paper);
             Txt(FString::Printf(TEXT("F %.0f   A %d   REP %.0f"),A.fuel,A.ammo,A.parts),U,130,13,Mist);
         }
+        // Rotate the central chart crop to match east-right plotting.
+        if(J.Theater){
+            const double U=90./(.061*80000.),V=296./(.043*80000.);
+            Canvas->K2_DrawTexture(J.Theater,FVector2D((X+229)*D.S,(Y-51)*D.S),FVector2D(180*D.S,592*D.S),
+                FVector2D(.5-U,.5-V),FVector2D(U*2,V*2),FLinearColor::White,BLEND_Translucent,90.f,FVector2D(.5,.5));
+        }
         auto Plot=[&](Ops::Point P){return FVector2D(X+319+FMath::Clamp((P.x-1200)*.043,-287.,287.),Y+245+FMath::Clamp(P.y*.061,-80.,80.));};
         for(int K=-4;K<=4;K++)D.Stroke(X+319+K*68,Y+157,X+319+K*68,Y+337,Alpha(Dim,.16));
         for(auto& A:Ops::Sites){
@@ -223,21 +237,21 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
         Txt(TEXT("2   Deckung          3   Angriff"),668,180,16,Paper);
         Txt(TEXT("4   Rückkehr         5   Freigabe"),668,214,16,Paper);
         Txt(TEXT("TAB   Pilot     Y   Formation     V   Ende"),668,254,14,Dim);
-        Txt(O.enabled?UTF8_TO_TCHAR(O.reply):TEXT("Zuerst mit M Einsatz starten"),668,284,15,Gold);
+        if(J.Extra[10])Txt(O.enabled?UTF8_TO_TCHAR(O.reply):TEXT("Zuerst mit M Einsatz starten"),668,284,15,Gold);
     }
     if(O.enabled){
         FString Task=FString::Printf(TEXT("OPS    %d    /    %.0f%%"),O.score,O.hull);
         if(O.mission>=0){
             auto Goal=O.mission==Ops::Tanker?O.jets[5].p:O.objective(Ops::Task(O.mission),0);
             auto P=Project(Metres(Goal)*100.);
-            if(P.Z>0 && P.Y/D.S<D.H*.46 && !O.radio && J.VisorMode!=2)
+            if(!J.GlassDeck && P.Z>0 && P.Y/D.S<D.H*.46 && !O.radio && J.VisorMode!=2)
                 D.Ring(P.X/D.S,P.Y/D.S,13,Gold,1.4);
             auto Delta=Goal-O.pilot;
             int Brg=(360+FMath::RoundToInt(FMath::RadiansToDegrees(std::atan2(-Delta.y,Delta.x))))%360;
             Task=FString::Printf(TEXT("%hs    %03d°    %.1f KM    /    %.0f%%"),Ops::Names[O.mission],Brg,Delta.len()*.001,O.hull);
         }
-        if(J.VisorMode!=2 && J.LookPitch>=-9.)D.Label(Task,D.W*.5,D.H*.117,15,Aqua,true,TEXT("Bold"),true);
-        if(O.notice>0 && !O.radio)D.Label(UTF8_TO_TCHAR(O.reply),D.W*.5,D.H*.157,15,Gold,true,TEXT("Bold"),true);
+        if(!J.GlassDeck && J.VisorMode!=2 && J.LookPitch>=-9.)D.Label(Task,D.W*.5,D.H*.117,15,Aqua,true,TEXT("Bold"),true);
+        if(J.Extra[10] && !J.GlassDeck && O.notice>0 && !O.radio)D.Label(UTF8_TO_TCHAR(O.reply),D.W*.5,D.H*.157,15,Gold,true,TEXT("Bold"),true);
     }
     return false;
 }

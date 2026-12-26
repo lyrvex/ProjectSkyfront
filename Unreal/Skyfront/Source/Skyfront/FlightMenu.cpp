@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Engine/Texture2D.h"
 #include "MenuArt.h"
 #include "MenuLayout.h"
 #include "Camera/CameraComponent.h"
@@ -60,6 +61,33 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
     }
     if(!MenuInitialized){Cursor(true);MenuInitialized=true;}
     const bool Pause=Screen==Paused;
+    if(OptionsOpen && !Test){
+        int VW,VH;PC->GetViewportSize(VW,VH);
+        const float Zoom=FlightUI::Scale(VW,VH);
+        float PX=0,PY=0;
+        const bool Pick=Click && PC->GetMousePosition(PX,PY);
+        PX=PX/Zoom-Left;PY=(PY-VH*.5f)/Zoom+360;
+        if(Press(EKeys::Tab) || (Pick && PX>=0 && PX<450 && PY>=166 && PY<198)){
+            SettingsTab=Pick?int(PX/90):(SettingsTab+1)%5;Selection=0;return true;
+        }
+        if(SettingsTab){
+            if(Escape || (Pick && PY>478 && PY<536 && PX>=0 && PX<446)){
+                Settings(true);OptionsOpen=false;SettingsTab=Selection=0;return true;
+            }
+            if(Press(EKeys::W) || Press(EKeys::Up))Selection=(Selection+2)%3;
+            if(Press(EKeys::S) || Press(EKeys::Down))Selection=(Selection+1)%3;
+            const bool Hit=Pick && PX>=0 && PX<446 && PY>=214 && PY<400;
+            if(Hit)Selection=int((PY-214)/62);
+            const int I=(SettingsTab-1)*3+Selection;
+            const int Change=Hit?(PX<306?-1:1):int(Accept || Press(EKeys::D) || Press(EKeys::Right))-int(Press(EKeys::A) || Press(EKeys::Left));
+            if(Change){
+                if(SettingsTab==2) Extra[I]=FMath::Clamp(Extra[I]+10*Change,0,100);
+                else {const int N=I==1?4:I==2 || I==8?3:2;Extra[I]=(Extra[I]+N+Change)%N;}
+                Settings(true);
+            }
+            return true;
+        }
+    }
     if(Help || WeatherOpen || OptionsOpen){
     const int Count=OptionsOpen?7:WeatherOpen?4:Help?1:(Pause?6:5);
     int W=0,H=0;
@@ -87,7 +115,7 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         }else if(Selection<3){
             const int Change=Pick?(Pointer<300?-1:1):
                 int(Accept || Press(EKeys::Right) || Press(EKeys::D))-int(Press(EKeys::Left) || Press(EKeys::A));
-            if(Change && Selection==0) Weather.Mode=(Weather.Mode+5+Change)%5;
+            if(Change && Selection==0) Weather.Mode=(Weather.Mode+10+Change)%10;
             if(Change && Selection==1){
                 Weather.Hour=(int(Weather.Clock)+24+Change)%24;
                 Weather.Clock=Weather.Hour;
@@ -127,6 +155,41 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         return true;
     }
     using namespace SkyMenu;
+    if(!Pause && Screen==Start){
+        int VW,VH;PC->GetViewportSize(VW,VH);
+        const float Zoom=FlightUI::Scale(VW,VH);
+        float PX=0,PY=0;
+        const bool Pick=Click && PC->GetMousePosition(PX,PY);
+        PX/=Zoom;PY/=Zoom;
+        if(!Hangar && (Press(EKeys::F3) || (Pick && Rect{504,17,173,54}.Has(PX,PY)))){
+            Hangar=true;MenuOrbit=false;return true;
+        }
+        if(Hangar){
+            const float X0=VW/Zoom*.5f-470,Y0=VH/Zoom*.5f-252;
+            PX-=X0;PY-=Y0;
+            auto Chosen=[&](float X,float Y,float Span){return Pick && Rect{X,Y,Span,42}.Has(PX,PY);};
+            if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Hangar=false;return true;}
+            for(int K=0;K<2;K++) if(Chosen(28,114+54*K,304) || (Pick && FMath::Abs(PX-122)<8 && FMath::Abs(PY-318-(1200.-Ops::Sites[K].x)*188./80000.)<4.5)){
+                Sortie.Base=K;if(K && Sortie.Job==4)Sortie.Job=-1;
+            }
+            for(int K=0;K<6;K++){
+                if(Chosen(362+K*91,114,84)) Sortie.Mask^=1<<K;
+                if(Chosen(362+K*91,311,84)){
+                    Sortie.Job=K-1;if(K==5)Sortie.Base=0;
+                }
+            }
+            if(Chosen(362,176,154))Sortie.Mask=63;
+            if(Chosen(526,176,154))Sortie.Mask=3;
+            if(Chosen(690,176,154))Sortie.Mask=0;
+            if(Chosen(362,236,205))Sortie.Fuel=Sortie.Fuel==100?25:Sortie.Fuel+25;
+            if(Chosen(578,236,205))Sortie.Decoys=(Sortie.Decoys+10)%40;
+            if(!(Accept || Chosen(667,436,242)) || Weather.Closed(Ops::Sites[Sortie.Base].x,0.))return true;
+            Hangar=false;SelectedMode=ActiveMode=SkyfrontSim::FlightMode::Free;
+            RestartFromMenu=true;SetCockpit(true);Screen=Flying;Cursor(false);
+            View->PostProcessSettings.ColorSaturation.W=.992;View->PostProcessSettings.VignetteIntensity=.34f;
+            return false;
+        }
+    }
     const bool Home=!Help && !OptionsOpen;
     const int Count=OptionsOpen?6:Help?1:(Pause?5:4);
     int W=0,H=0;
@@ -208,7 +271,8 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
         return true;
     }
-    RestartFromMenu=Pause?Choice==3:SelectedMode!=SkyfrontSim::FlightMode::Free;
+    RestartFromMenu=!Pause || Choice==3;
+    if(!Pause) Sortie={};
     if(RestartFromMenu) ActiveMode=SelectedMode;
     else SelectedMode=ActiveMode;
     if(!Pause){
@@ -296,7 +360,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
     };
     if(J.WeatherOpen){
         const auto& Sky=J.Weather;
-        const TCHAR* Names[]={TEXT("Sonnig"),TEXT("Bewölkt"),TEXT("Regen"),TEXT("Nebel"),TEXT("Gewitter")};
+        const TCHAR* Names[]={TEXT("Sonnig"),TEXT("Bewölkt"),TEXT("Regen"),TEXT("Nebel"),TEXT("Gewitter"),TEXT("Hurrikan"),TEXT("Tornado"),TEXT("Sandsturm"),TEXT("Blizzard"),TEXT("Dynamisch")};
         const TCHAR* Rates[]={TEXT("Anhalten"),TEXT("Echtzeit"),TEXT("120×")};
         const TCHAR* Titles[]={TEXT("Wetter"),TEXT("Uhrzeit"),TEXT("Zeitverlauf")};
         const FString Values[]={Names[Sky.Mode],FString::Printf(TEXT("%02d:%02d"),int(Sky.Clock),int(Sky.Clock*60)%60),Rates[Sky.Rate]};
@@ -313,6 +377,30 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         UI.Label(Sky.Mode==4?TEXT("Gewitter mit Blitzlicht und starken Böen"):Sky.Mode==3?
             TEXT("Geringe Sicht in Bodennähe"):TEXT("Die Vorschau zeigt die gewählten Bedingungen."),Left+14,Y0+541,15,Mist);
     }else if(J.OptionsOpen){
+        const TCHAR* Pages[]={TEXT("Basis"),TEXT("Grafik"),TEXT("Audio"),TEXT("Flug"),TEXT("Visier")};
+        const auto Mint=FLinearColor(.074f,1.f,.283f);
+        for(int I=0;I<5;I++){
+            UI.Label(Pages[I],Left+45+90*I,Y0+182,15,J.SettingsTab==I?Mint:Mist,true);
+            if(J.SettingsTab==I)UI.Fill(Left+10+90*I,Y0+197,70,1,Mint);
+        }
+        if(J.SettingsTab){
+            const TCHAR* Names[]={TEXT("V-Sync"),TEXT("FPS-Limit"),TEXT("Niederschlag"),TEXT("Triebwerk"),TEXT("Waffen"),TEXT("Funk und Warnungen"),
+                TEXT("Nicken umkehren"),TEXT("HUD in Knoten und Fuß"),TEXT("Maus-Totzone"),TEXT("HUD in Bernstein"),TEXT("Funktext"),TEXT("Wetterradar verfügbar")};
+            for(int K=0;K<3;K++){
+                const int I=(J.SettingsTab-1)*3+K,V=J.Extra[I];
+                FString Value=V?TEXT("Ein"):TEXT("Aus");
+                if(I==1 && V)Value=FString::FromInt(V*30);
+                if(I==2)Value=FString::Printf(TEXT("%d %%"),25<<V);
+                if(I==8)Value=FString::FromInt(V);
+                if(J.SettingsTab==2)Value=FString::Printf(TEXT("%d %%"),V);
+                const float Y=Y0+245+62*K;
+                UI.Label(Names[I],Left+12,Y,17,Paper);
+                UI.Label(FString::Printf(TEXT("‹     %s     ›"),*Value),Left+315,Y,17,J.Selection==K?Mint:Paper,true);
+            }
+            UI.Label(TEXT("TAB   Wechseln      A / D   Ändern"),Left+12,Y0+438,14,Mist);
+            UI.Label(TEXT("ESC   Speichern und zurück"),Left+12,Y0+506,17,Mint);
+            return;
+        }
         const TCHAR* Labels[]={TEXT("Gesamtlautstärke"),TEXT("Menümusik"),TEXT("Fluggeräusche"),TEXT("Mausempfindlichkeit"),TEXT("Renderauflösung")};
         for(int I=0;I<5;I++){
             float Y=Y0+OptionsTop+I*Row+26;
@@ -371,6 +459,44 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         return;
     }
 
+    if(J.Hangar){
+        const float X0=Mid-470,Y0=H*.5f-252;
+        const auto& Kit=J.Sortie;
+        UI.Fill(X0,Y0,940,504,Alpha(Ink,.96f));
+        auto T=[&](FString Label,float X,float Y,int Size=15){UI.Label(Label,X0+X,Y0+Y,Size,White);};
+        auto Button=[&](FString Label,float X,float Y,float Span,bool Active){
+            UI.Fill(X0+X,Y0+Y,Span,42,Active?Lime:Alpha(Mist,.15));
+            UI.Label(Label,X0+X+Span*.5,Y0+Y+21,14,Active?Ink:White,true);
+        };
+        T(TEXT("HANGAR     /     NAVAL E"),28,40,26);
+        T(TEXT("01     STARTPLATZ"),28,88);T(TEXT("02     STATIONEN     /     PAARE L + R"),362,88);
+        const Ops::World Fresh;
+        for(int K=0;K<2;K++){
+            const auto& B=Fresh.bases[K];
+            Button(FString::Printf(TEXT("%hs   %s    F %.0f   A %d   J %d"),Ops::Sites[K].name,
+                J.Weather.Closed(Ops::Sites[K].x,0.)?TEXT("HOLD"):TEXT("OPEN"),B.fuel,B.ammo,B.planes),28,114+54*K,304,Kit.Base==K);
+        }
+        if(J.Theater) Canvas->K2_DrawTexture(J.Theater,FVector2D((X0+28)*UI.S,(Y0+224)*UI.S),
+            FVector2D(188*UI.S,188*UI.S),FVector2D(0,0),FVector2D(1,1),White);
+        else Map(UI,X0+30,Y0+239);
+        T(TEXT("80 × 80 km"),227,270);T(TEXT("3 Flugplätze"),227,297);
+        for(int K=0;K<3;K++) UI.Ring(X0+122,Y0+318+(1200.-Ops::Sites[K].x)*188./80000.,3.2,
+            K==2?FLinearColor(1.f,.26f,.13f):K==Kit.Base?Lime:White,1.4);
+        const TCHAR* Jobs[]={TEXT("FREI"),TEXT("CAP"),TEXT("CAS"),TEXT("STRIKE"),TEXT("SEAD"),TEXT("CARGO")};
+        for(int K=0;K<6;K++){
+            Button(FString::Printf(TEXT("%d  %s"),K+1,K<2?TEXT("9X"):TEXT("120")),362+K*91,114,84,Kit.Loaded(K));
+            Button(Jobs[K],362+K*91,311,84,Kit.Job==K-1);
+        }
+        Button(TEXT("LUFTKAMPF"),362,176,154,Kit.Mask==63);Button(TEXT("LEICHT"),526,176,154,Kit.Mask==3);
+        Button(TEXT("LEER"),690,176,154,Kit.Mask==0);
+        Button(FString::Printf(TEXT("KRAFTSTOFF   %d %%   +"),Kit.Fuel),362,236,205,false);
+        Button(FString::Printf(TEXT("FLARE   %02d   +"),Kit.Decoys),578,236,205,false);
+        T(Kit.Job==4?TEXT("Transport ab CENTRAL   /   Waffen gesperrt"):FString::Printf(TEXT("%d kg     /     %d Raketen     /     Schub zu Gewicht %.2f"),Kit.Weight(),Kit.Count(),196000./(9.81*Kit.Weight())),362,392,17);
+        Button(TEXT("ESC   ZURÜCK"),27,436,165,false);
+        const bool Ready=!J.Weather.Closed(Ops::Sites[Kit.Base].x,0.);
+        Button(Ready?TEXT("EINSATZ STARTEN"):TEXT("WETTERSPERRE"),667,436,242,Ready);
+        return;
+    }
     if(Sub || Pause) UI.Fill(0,0,W,H,Alpha(Ink,Sub?.91f:.54f));
     Shade(UI,0,Sub?110:260,.94f,0);
     Shade(UI,H-252,252,0,.98f);
@@ -400,6 +526,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             UI.Label(Tabs[I],T.X+T.W*.5f,T.Y+27,17,Selected?Lime:White,true,TEXT("Bold"),true);
             if(Selected) UI.Fill(T.X+12,84,T.W-24,3,Lime);
         }
+        if(!Pause) UI.Label(TEXT("Hangar  F3"),584,44,16,White,true);
         UI.Label(TEXT("Wetter & Zeit  F2"),395,44,16,White,true);
         if(Pause){
             UI.Label(TEXT("FLUGPAUSE"),Mid,H*.47f,62,White,true,TEXT("Black"),true);
@@ -425,7 +552,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         const float X=ModeButton(H).X+10;
         UI.Label(!Practice?TEXT("FREIER FLUG"):Reverse?TEXT("ANFLUG 180°"):TEXT("ANFLUG 000°"),
             X,H-133,31,White,false,TEXT("Black"));
-        UI.Label(Practice?TEXT("1 600 m vor der Bahn    /    360 km/h"):TEXT("Inselgruppe    /    30 × 30 km"),
+        UI.Label(Practice?TEXT("1 600 m vor der Bahn    /    360 km/h"):TEXT("Inselgruppe    /    80 × 80 km"),
             X,H-95,16,White,false,TEXT("Medium"));
         UI.Label(Pause?TEXT("M    Modus für Neustart wechseln"):TEXT("M    Flugmodus wechseln"),X,H-63,14,Lime);
         if(Practice){

@@ -3,7 +3,17 @@
 #include <algorithm>
 namespace SkyfrontSim
 {
-constexpr int Cell=75, Half=15000;
+constexpr int Cell=75, Half=40000, GridRadius=400;
+// Shared nested coordinate bands. Non-uniform rectangles have no T junctions.
+inline double Grid(int I){
+    const int K=std::abs(I);
+    return (I<0?-1.:1.)*(K<=200?75*K:K<=300?15000+150*(K-200):30000+300*(K-300));
+}
+inline double PitchAt(double X){
+    return X < -30000 || X>=30000?300.:X < -15000 || X>=15000?150.:75.;
+}
+inline double River(double X){return 17600.+1450.*std::sin(X*.00031)+540.*std::sin(X*.00069);}
+
 constexpr double Sea=-22;
 struct Airfield { double Centre,HalfLength; };
 constexpr Airfield Fields[]={{1200.,1250.},{-2700.,900.},{5100.,900.}};
@@ -60,6 +70,24 @@ inline double Elevation(double X,double Y)
     const double Infield=std::clamp((480.-std::abs(Y))/180.,0.,1.)
         *std::clamp((1740.-std::abs(X-1200.))/300.,0.,1.);
     const double Natural=-.15+.138*Infield+Peaks*Crags*Buffer+Hills*Detail*Clear-std::min(95.,Coast*95.*(1.+.27*Shore));
+    const double Range=std::max(std::abs(X-1200.),std::abs(Y));
+    if(Range>11500.){
+        const double Blend=std::clamp((Range-11500.)/3400.,0.,1.);
+        const double R=std::abs(Y-River(X));
+        const double Valley=std::clamp((R-240.)/900.,0.,1.);
+        const double Mountain=2240.*Ridge(X,Warp,28300,23300,13700,4900)
+            +1850.*Ridge(X,Y,28200,33800,7200,5200)
+            +1640.*Ridge(X,Warp,9600,33900,13000,3100)
+            +1550.*Ridge(X,Y,33900,-5200,5400,14300);
+        const double Coastline=std::min({(X+27700.+1300.*Shore)/2600.,(Y+9400.+4200.*std::sin(.0002*X))/3100.,
+            (std::max(X,Y)-9200.)/3200.,(53600.-Range)/5100.});
+        // A tidal inlet separates the legacy islands from the eastern plateau.
+        const double Inlet=(std::hypot(X-12800.,Y-12600.)-1850.)/2800.;
+        const double Shelf=std::clamp(std::min(Inlet,Coastline),-1.,1.);
+        const double Plateau=93.+36.*Shore+25.*std::cos(.00064*X+.00032*Y);
+        const double Outer=-76.+(76.+Plateau+Mountain*std::clamp(Crags,.55,1.14))*Valley*std::max(0.,Shelf);
+        return Natural+(Outer-Natural)*Blend*Blend*(3.-2.*Blend);
+    }
     // Keep an extra grid cell under each paved edge and ease into the foothills.
     double D=std::max(std::abs(std::abs(X-1200.)-3900.)-1000.,std::abs(Y)-240.);
     for(auto T:Towns)
@@ -70,11 +98,12 @@ inline double Elevation(double X,double Y)
 // Match the two triangles used for each rendered cell.
 inline double GroundAt(double X,double Y)
 {
-    const double A=std::floor(X/Cell)*Cell,B=std::floor(Y/Cell)*Cell;
-    const double U=(X-A)/Cell,V=(Y-B)/Cell;
-    const double C=Elevation(A+Cell,B),D=Elevation(A,B+Cell);
+    const double DX=PitchAt(X-1200.),DY=PitchAt(Y);
+    const double A=std::floor((X-1200.)/DX)*DX+1200.,B=std::floor(Y/DY)*DY;
+    const double U=(X-A)/DX,V=(Y-B)/DY;
+    const double C=Elevation(A+DX,B),D=Elevation(A,B+DY);
     const double Z=U+V<=1?Elevation(A,B)*(1-U-V)+C*U+D*V:
-        Elevation(A+Cell,B+Cell)*(U+V-1)+C*(1-V)+D*(1-U);
+        Elevation(A+DX,B+DY)*(U+V-1)+C*(1-V)+D*(1-U);
     return std::max(Sea,Z);
 }
 }

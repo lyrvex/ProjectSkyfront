@@ -6,14 +6,15 @@
 namespace SkySound {
 constexpr int Rate=32000;
 constexpr double Tau=6.283185307179586;
-enum Cue { Cannon=1, Launch=2, Hit=4, Acquire=8 };
+enum Cue { Cannon=1, Launch=2, Hit=4, Acquire=8, Release=32 };
 struct Mix {
     int cues=0;
     double master=.65, music=.55, effects=.85;
     double power=0, boost=0, speed=0;
     bool menu=false, paused=false, inside=false, gear=false, rolling=false;
     int warning=0; // 1 terrain, 2 stall
-    double landing=0, rain=0, thunder=0;
+    double jetLevel=1.,weaponLevel=1.,radioLevel=1.;
+    double shift=1.,landing=0, rain=0, thunder=0;
     bool latch=false, blast=false, wreck=false;
 };
 
@@ -56,7 +57,8 @@ class Synth {
 public:
     void render(const Mix& m,int16_t* out,int count){
         if(m.cues&Cannon) {if(gun<.25) rotor=.999; gun=1.;}
-        if(m.cues&Launch) {plume=launchKick=1.;whizz=0.;}
+        if(m.cues&Release) {launchKick=1.;whizz=0.;}
+        if(m.cues&Launch) plume=1.;
         if(m.cues&Hit) {hit=1.;hitPitch=0.;}
         if(m.cues&Acquire) ping=1.;
         if(m.menu || m.wreck) gun=plume=hit=ping=drive=crack=launchKick=cabinFilter=0.;
@@ -93,7 +95,7 @@ public:
                 .59*std::max(0.,mid-.34)*(noise-high)*(1.-.86*cab))+
                 std::max(0.,burner-surge)*1.32*low;
             const double wind=air*air*(.48*mid+.16*(high-mid));
-            double fx=(jet+wind)*(1.-.56*cab)+wheels*(.38*low+.07*mid);
+            double fx=m.jetLevel*(jet+wind)*(1.-.56*cab)+wheels*(.38*low+.07*mid);
             if(m.wreck){
                 fx=boom*(3.7*low+1.1*mid+boom*.38*noise);
                 boom*=.999928;
@@ -106,7 +108,7 @@ public:
             if(gun>.0001 || drive>.001){
                 gun*=.99973;
                 glide(drive,gun>.46?1.:0.,gun>.46?.0014:.00048);
-                const double rpmHz=62.+34.*drive+mod*52.;
+                const double rpmHz=94.+6.*drive+mod*8.;
                 if(advance(rotor,rpmHz)<rpmHz/Rate && gun>.46){
                     crack=1.; knock=0.;
                 }
@@ -116,19 +118,19 @@ public:
                         +drive*(.13*sine(rotor)+.44*low+.14*(high-mid));
                 crack*=.992;
             }
-            if(plume>.0001){
+            if(plume>.0001 || launchKick>.0001){
                 // A short rail transient, followed by turbulent exhaust sweeping away.
                 const double age=1.-plume;
                 glide(jetBass,noise,.014);
-                glide(jetBand,noise,.08+.47*plume*plume);
+                glide(jetBand,noise,m.shift*(.08+.47*plume*plume));
                 glide(flutter,noise,.0035);
                 const double snap=launchKick*(.29*(noise-high)+.24*mid+
-                    .27*sine(advance(whizz,122.+launchKick*720.)));
+                    .27*sine(advance(whizz,m.shift*(122.+launchKick*720.))));
                 const double swell=std::min(1.,age*14.)*plume*plume;
                 const double rush=(jetBand-low)*(.83+.51*plume)+
                     (low-jetBass)*1.57+jetBass*2.9;
                 weapons+=snap+swell*rush*std::clamp(.97+flutter*3.,.70,1.27);
-                launchKick*=.996;
+                launchKick*=.9982;
                 plume*=.999955;
             }
             if(hit>.0001){
@@ -138,12 +140,12 @@ public:
             }
             if(ping>.0001){weapons+=.128*ping*sine(advance(tone,1040));ping*=.99965;}
             glide(cabinFilter,weapons,.19);
-            fx+=weapons*(1.-.83*cab)+.57*cab*cabinFilter;
+            fx+=m.weaponLevel*(weapons*(1.-.83*cab)+.57*cab*cabinFilter);
             impact*=.99972;lock*=.9981;
             const int pos=alarmTick%(Rate/4);
             const bool pulse=warning && pos<Rate/8 && (warning==2 || alarmTick<Rate/2);
             glide(alarm,pulse?.10:0.,.009);
-            fx+=alarm*sine(double(alarmTick)*(warning==2?880:640)/Rate);
+            fx+=m.radioLevel*alarm*sine(double(alarmTick)*(warning==2?880:640)/Rate);
             alarmTick=(alarmTick+1)%Rate;
             const double mix=master*(effects*fx+(music>.00001?music*score():0.));
             out[i]=static_cast<int16_t>(31000*std::tanh(mix));

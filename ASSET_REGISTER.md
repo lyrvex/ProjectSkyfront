@@ -1,5 +1,12 @@
 # Asset-Register
 
+## 26. Dezember 2026 · Lokale F-16-Variante und Karte
+
+Die lokale Cockpitvariante kombiniert das eigene Naval-E-Cockpit mit Teilen des [FlightGear F-16](https://github.com/NikolaiVChr/f16/tree/01fbeda944e8630af447296100650b1bec729a9d). © 2023 Erik Hofman und [Mitwirkende](https://github.com/NikolaiVChr/f16/blob/01fbeda944e8630af447296100650b1bec729a9d/authors.txt), [GPL 2 oder später](https://github.com/NikolaiVChr/f16/blob/01fbeda944e8630af447296100650b1bec729a9d/copyright.txt). Bezogen wurden die AC3D-Modelle cockpit, f16_war_hud, mfd und beide MLU-Seitenkonsolen. Blender importiert ausgewählte Teile, ordnet Achsen und Materialien zu und richtet die drei MFDs und das HUD auf den bestehenden Sitz aus. Rahmen, Bug, Schubhebel und Steuerknüppel des Naval E bleiben erhalten. Die drei MFDs sind eine eigene Anordnung.
+
+Blender/Aircraft/FalconLocal enthält die Originale, LICENSE, copyright.txt, authors.txt, Falcon.blend und FlightDeck.glb. Der GLB enthält die importierten Teile. Die lokale Station.bin liegt in Unreal/Skyfront/Saved/Falcon. Diese Dateien sind von Git ausgenommen. Keine Weitergabe der Kombination mit Unreal vor Lizenzprüfung. Das eigene Cockpit in Content bleibt unverändert. Theater.bgra und Documentation/Theater.png stammen aus der Skyfront-Höhenfunktion. Die Audiodaten werden synthetisiert. Aus den YouTube-Referenzen wurden keine Aufnahmen übernommen.
+
+
 Die eigenen Inhalte entstanden im Skyfront-Projekt. Ihre Lizenz ist noch offen. Bei neuen Inhalten Quelle, Urheber, Nutzungsrechte und Exportpfad ergänzen.
 
 ## Waffentraining

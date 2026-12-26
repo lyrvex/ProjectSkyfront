@@ -102,7 +102,7 @@ int main(){
     synth.render(m,pcm.data(),Rate);
     assert(energy(Rate*7/8)==0);
     std::puts("Impact decay passed");
-    for(int cue:{Cannon,Launch,Hit,Acquire}){
+    for(int cue:{Cannon,Launch,Hit,Acquire,Release}){
         Synth voice, baseline;
         Mix mix;
         std::vector<int16_t> ref(Rate);

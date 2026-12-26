@@ -1,4 +1,13 @@
-# Projektstand · 23. Dezember 2026
+# Projektstand · 26. Dezember 2026
+
+## 26.12.2026 · Flight Deck, erster Ausbau
+
+Lokale F-16-Instrumente auf dem Naval E, projiziertes HUD, WX-Anzeige, Hangar und weitere Einstellungen, zwei Startsequenzen, neue Wettervorgaben und [80-km-Karte](Documentation/Theater.png). Die drei bestehenden Flugplätze und die bisherigen Modelle bleiben erhalten. Siehe [Bedienung](Documentation/Flughandbuch.md), [Quellen](ASSET_REGISTER.md) und [offene Aufgaben](NEXT_TASKS.md).
+
+Win64 Development mit Unreal 5.7 erfolgreich kompiliert und abschließend als aktuell bestätigt. Das Spiel blieb geschlossen. 16 eigenständige C++-Tests und die Einsatzsimulation bestanden. Dazu gehörten 160.800 Höhenproben (höchster Messpunkt 2.688,1 m), 256 Beladungen, fünf Tonsignale, acht Bildraten für die Startsequenzen und die Trennung von Wettersperre und Bahnschaden. Die Wasserprobe bei 13/13 km schlug zunächst fehl und bestand nach dem Einbau der Bucht. Der Auslöseton war zunächst zu kurz und bestand nach längerer Abklingzeit.
+
+Blender 5.2.3 hat das Cockpit geladen und als Arbeitsansicht gerendert. Sechs Anker, GLB-Datei, 19 Laufzeitabschnitte mit 218.989 Dreiecken sowie die Karte sind geprüft. Bild, Ton, tatsächliche FPS und Bedienung im Spiel bleiben offen. Die drei Videoverweise waren nicht zugänglich.
+
 
 ## 26.12.2026 · Gemeinsame Windows-Version
 
@@ -9,7 +18,7 @@ Der lokale Stand b6d0be3 mit Cockpitausbau, sechs Dart, Bordkanone, Wetter und E
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
-Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Die 30 × 30 km große Karte enthält jetzt drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Helmvisier führen zur nächstgelegenen Bahnmitte.
+Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Das ursprüngliche 30 × 30 km große Kerngebiet enthält drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Helmvisier führen zur nächstgelegenen Bahnmitte.
 
 Die Landschaft enthält jetzt Mischwald an den Waldrändern, 113 Weizen- und Weideparzellen in 36 Gruppen auf beiden Seiten der Bahnen, Hecken, bewegte Gräser und Felsgruppen.
 

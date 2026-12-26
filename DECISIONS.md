@@ -1,5 +1,10 @@
 # Projektentscheidungen
 
+## 26.12.2026 · Lokale Modellvariante
+
+Die F-16-Instrumente werden durch einen versionierten Blender-Import lokal erzeugt. Die bisherigen Naval-E-Quellen und die bisherige Station.bin bleiben erhalten. Autorennachweise und GPL-Text liegen neben den heruntergeladenen Quellen. Keine externe Veröffentlichung der kombinierten Variante. Die drei Flugplätze bleiben an ihren bisherigen Orten, damit Start-, Missions- und Landetests vergleichbar bleiben.
+
+
 - **Cockpitbedienung** – Die Tasten und Schalter im Modell bleiben ohne Funktion. Der Pilot steuert weiter mit Maus und Tastatur. Instrumente, Licht und Hebel reagieren automatisch.
 
 - **Fluggefühl** – Maus und Tastatur sollen für alle Grundmanöver ausreichen. Zentrieren lässt die Drehung auslaufen. So bleibt auch Rückenflug möglich. Der Jet kann durch anhaltendes Ziehen einen Looping fliegen.

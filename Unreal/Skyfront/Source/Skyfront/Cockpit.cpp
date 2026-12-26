@@ -18,7 +18,11 @@ void ASkyJet::SetCockpit(bool Enabled)
 void ASkyJet::BuildCockpit(UMaterialInterface* Base)
 {
     TArray<uint8> Bytes;
-    if(!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("FlightData/Station.bin")))){
+    // Optional, locally converted cockpit. Keep the original data as a fallback.
+    const FString Variant=FPaths::ProjectSavedDir()/TEXT("Falcon/Station.bin");
+    GlassDeck=!FParse::Param(FCommandLine::Get(),TEXT("NavalDeck")) &&
+        FFileHelper::LoadFileToArray(Bytes,*Variant) && Bytes.Num()>8 && Bytes[0]==0x33 && Bytes[1]==0x33 && Bytes[2]==0x46 && Bytes[3]==0x53;
+    if(!GlassDeck && !FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("FlightData/Station.bin")))){
         UE_LOG(LogTemp,Error,TEXT("Missing pilot station")); return;
     }
     FMemoryReader File(Bytes);

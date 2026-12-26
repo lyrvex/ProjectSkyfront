@@ -7,7 +7,31 @@ struct Conditions {
     int Mode=0, Hour=15, Rate=0;
     double Clock=15., Seconds=0.;
     double Night=0., Rain=0., Flash=0.;
-    double Wind() const { return Mode==4?9.:Mode==2?5.:Mode==1?2.:0.; }
+    double Local=0., Ice=0., Rotation=0., Down=0.;
+    double CellAt(double X,double Y) const {
+        const double T=Seconds;
+        const double U=X-3400.*std::sin(T*.004), V=Y-2600.*std::cos(T*.006);
+        const double R=std::hypot(U,V);
+        if(Mode==5){
+            const double Band=std::cos(.0018*R-3.*std::atan2(V,U)+.035*T);
+            return std::clamp((R-1400.)/1000.,0.,1.)*std::clamp(1.16-(R-2400.)/13000.,0.,1.)*(.86+.14*Band);
+        }
+        if(Mode==6) return std::exp(-R*R/1800000.);
+        if(Mode==7 || Mode==8) return .5+.5*std::tanh((X+3000.*std::cos(.01*T)+1100.*std::sin(Y*.0007))/1800.);
+        const double Cover=.45+.21*std::cos(.00053*U)+.25*std::sin(.00072*V+.00019*X)+.09*std::sin(.002*U);
+        return (Mode==4 || Mode==9)?Cover:Mode==2?.48*Cover:0.;
+    }
+    void Sample(double X,double Y,double Z,double Dt){
+        Local=CellAt(X,Y);
+        const double U=X-3400.*std::sin(Seconds*.004);
+        Rotation=Mode==5 || Mode==6?Local*U/std::max(400.,std::abs(U)):0.;
+        Down=(Mode==4 || Mode==9)?std::max(0.,Local-.74)*48.*std::clamp(1.-Z/1300.,0.,1.):0.;
+        Ice=std::clamp(Ice+Dt*(Mode==8 && Z>600.?.024*Local:-.013),0.,1.);
+    }
+    bool Closed(double X,double Y) const {
+        return Mode>=5 && CellAt(X,Y)>(Mode==6?.63:.84);
+    }
+    double Wind() const { return Mode>=5?(Mode<=6?34.*Rotation:16.*Local):Mode==4?9.:Mode==2?5.:Mode==1?2.:0.; }
     double Sun() const { return std::cos((Clock-12.)*.261799387799); }
     double BoltAge() const { return std::fmod(Seconds,16.); }
     void Advance(double Dt,double Height,bool Flying=true){
@@ -15,11 +39,12 @@ struct Conditions {
         if(Flying) Clock=std::fmod(Clock+Dt*(Rate==2?120.:Rate==1?1.:0.)/3600.,24.);
         Night=std::clamp((.08-Sun())/.24,0.,1.);
         const double Below=std::clamp((1900.-Height)/800.,0.,1.);
-        Rain=(Mode==4?1.:Mode==2?.61:0.)*Below;
-        Flash=Mode==4?std::max(0.,1.-BoltAge()/.34):0.;
+        Rain=Mode>=5?(Mode==7?0.:Local)*Below:(Mode==4?1.:Mode==2?.61:0.)*Below;
+        Flash=(Mode==4 || ((Mode==6 || Mode==9) && Local>.5))?std::max(0.,1.-BoltAge()/.34):0.;
     }
     void Drift(double Dt,double T,double& Y,double& ClimbSpeed) const {
         const double V=Wind();
+        ClimbSpeed+=Dt*((Mode==6?20.*Local:0.)-Down);
         if(V==0.) return;
         Y+=Dt*V*(.73+.22*std::sin(T*.74)+.12*std::sin(T*2.9));
         ClimbSpeed+=Dt*V*(.22*std::sin(T*2.4)+.12*std::sin(T*5.7));

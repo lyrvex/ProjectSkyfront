@@ -1,5 +1,19 @@
 # Flughandbuch für den Naval E
 
+## 26.12.2026 · Vom Hangar in den Flug
+
+**F3** oder **Hangar** öffnet die Einsatzvorbereitung. Wähle Central oder West in der Liste oder auf der Karte. Rot ist die gegnerische Basis. Bei Wettersperre ist der Start im Hangar blockiert. Ein Klick auf eine Station schaltet die dort verfügbare Rakete ein oder aus. Luftkampf, Leicht und Leer ändern alle Stationen. Die Tankfüllung wechselt in Viertelschritten, der Flare-Vorrat in Zehnerschritten. Die Werte für Masse und Schub sind Spielparameter. Cargo startet in Central und sperrt die Bewaffnung.
+
+Wähle Frei, CAP, CAS, Strike, SEAD oder Cargo und bestätige mit Enter. Der direkte Flugstart im Hauptmenü nutzt die Standardbeladung. R wiederholt den Start mit den gewählten Vorgaben und setzt den laufenden Einsatz zurück. Die Flugplatzbestände gelten für einen Durchgang.
+
+- **X** schaltet die Wetteranzeige auf der rechten Karte um. **Z** löst im Flug einen Täuschkörper aus.
+- **F** startet erst an den Spitzen, dann unter dem Flügel. Die beiden Raketenarten verwenden das Dart-Außenmodell. Ein L im neuen Visier zeigt die Zielerfassung, die Zahl daneben die Entfernung in Kilometern.
+- **Tab** oder Klick in den Einstellungen wechselt zwischen Basis, Grafik, Audio, Flug und Visier. Die Einheitenauswahl gilt für Geschwindigkeit, Höhe und Steigrate im neuen HUD. In der imperialen Einstellung sind dies Knoten, Fuß und Fuß pro Minute.
+- **F2** öffnet die Wetterwahl. Hurrikan, Tornado, Sandsturm, Blizzard und Dynamisch ergänzen die fünf bisherigen Vorgaben. Die Wetterdarstellung ist experimentell.
+
+![Höhen und Küsten des 80-km-Fluggebiets](Theater.png)
+
+
 Im Hauptmenü den Jet mit gedrückter linker Maustaste drehen, mit dem Mausrad zoomen und per Mittelklick zurücksetzen. F2 öffnet Wetter und Zeit.
 
 ## Selbst abheben
@@ -59,7 +73,7 @@ Im freien Training ohne aktiven Einsatz gilt die folgende Bedienung. Starte und 
 
 - **Linke Maustaste** feuert die Bordkanone. Halten für Dauerfeuer. Die feste Marke im Helmvisier zeigt die Nasenrichtung. Der geflügelte Kreis zeigt die Flugbahn. Bei seitlicher Bewegung vorhalten.
 - **F** startet eine von sechs Dart. Zuerst feuern die Flügelspitzen, dann die äußeren und zuletzt die mittleren Unterflügelträger. Jedes Paar startet links vor rechts. Abgerissene Stationen werden übersprungen. Halte die Drohne kurz im vorderen Sichtfeld. Sobald LOCK erscheint und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
-- **R** startet den Flug neu und füllt 240 Schuss und sechs Raketen auf. Am Boden sind beide Waffen gesperrt.
+- **R** startet den Flug neu und lädt 240 Schuss und die gewählten Raketen nach. Am Boden sind beide Waffen gesperrt.
 
 Nach einem Treffer verschwindet die Drohne. Drücke erneut **T** für das nächste Ziel. Bäume, Gebäude, Boden und Wasser stoppen Geschosse. Die Umgebung bleibt intakt. Unter **Einstellungen → Fluggeräusche** regelst du auch die Waffenlautstärke.
 

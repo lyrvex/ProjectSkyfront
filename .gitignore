@@ -20,3 +20,6 @@ Thumbs.db
 !/Builds/.gitkeep
 /Exports/*
 !/Exports/.gitkeep
+
+# Local-only FlightGear conversion with its own license and credits
+/Blender/Aircraft/FalconLocal/

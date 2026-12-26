@@ -1,5 +1,10 @@
 # Änderungen
 
+## 26.12.2026 · Flight Deck
+
+F3 öffnet die Einsatzvorbereitung mit Central und West. Zusätzliche Einstellungsseiten, Wetterradar, Flares, F-16-Instrumente als lokale Option, 80-km-Gelände und Kartenexport ergänzt. Die Flugplatz-KI prüft das Wetter und bricht einen Endanflug bei belegter Bahn ab. Die Kanone simuliert 100 Schuss pro Sekunde, jede fünfte Patrone hat eine Leuchtspur. Unterflügelstationen zünden 120 ms nach dem Auslösen. Win64 und Simulationen bestanden. Kein Spielstart.
+
+
 ## 26.12.2026 · Gemeinsame Windows-Version
 
 Der lokale Stand b6d0be3 mit Cockpitausbau, sechs Dart, Bordkanone, Wetter und Einsatzbetrieb enthält jetzt auch die Änderungen aus GitHub 8899e99 für das Hauptmenü, den manuellen Start und das Landetraining.

@@ -1,9 +1,9 @@
 # Project Skyfront · 0.3
 
-**26.12.2026** · Skyfront.cmd startet die kombinierte lokale Version. M wechselt im Menü den Flugmodus und öffnet im Cockpit die Einsatzkarte. Wetter und Zeit sind im Menü über F2 erreichbar.
+**26.12.2026** · Skyfront.cmd startet die kombinierte lokale Version. M wechselt im Menü den Flugmodus und öffnet im Cockpit die Einsatzkarte. F2 öffnet das Wetter, F3 den [Hangar](Documentation/Flughandbuch.md). Die optionale Cockpitvariante und die lokale Installation sind im [technischen Aufbau](TECHNICAL_DESIGN.md) beschrieben.
 
 
-Fliege den **Naval E** über eine 30 × 30 km große Inselgruppe. Starte auf der 2,5 km langen Basisbahn, überfliege die beiden Orte und lande auf einem der [drei Flugplätze](Documentation/Flughandbuch.md#drei-flugplätze-auf-der-insel).
+Fliege den **Naval E** über ein 80 × 80 km großes Fluggebiet. Starte auf der 2,5 km langen Basisbahn, überfliege die beiden Orte und lande auf einem der [drei Flugplätze](Documentation/Flughandbuch.md#drei-flugplätze-auf-der-insel).
 
 [Mac-Entwicklerpaket und Hörprobe](https://github.com/lyrvex/ProjectSkyfront/releases/tag/v0.3-dev) · [Flughandbuch](Documentation/Flughandbuch.md) · [Projektstand](PROJECT_STATUS.md)
 

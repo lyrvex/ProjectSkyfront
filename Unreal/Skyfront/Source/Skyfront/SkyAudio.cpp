@@ -49,6 +49,19 @@ void ASkyJet::Settings(bool Save)
         if(Save) GConfig->Flush(false,GGameUserSettingsIni);
     }
     for(int I=0;I<UE_ARRAY_COUNT(Keys);I++) Options[I]=FMath::Clamp(Options[I],MinSetting(I),MaxSetting(I));
+    const TCHAR* ExtraKeys[]={TEXT("VSync"),TEXT("FrameLimit"),TEXT("Precipitation"),TEXT("Jet"),TEXT("Weapons"),TEXT("Comms"),
+        TEXT("InvertPitch"),TEXT("Imperial"),TEXT("StickDeadzone"),TEXT("Amber"),TEXT("RadioCaptions"),TEXT("StormOverlay")};
+    const int Limits[]={1,3,2,100,100,100,1,1,2,1,1,1};
+    if(!Test && !Benchmark){
+        for(int I=0;I<12;I++){
+            if(!Save) GConfig->GetInt(Section,ExtraKeys[I],Extra[I],GGameUserSettingsIni);
+            Extra[I]=FMath::Clamp(Extra[I],0,Limits[I]);
+            if(Save) GConfig->SetInt(Section,ExtraKeys[I],Extra[I],GGameUserSettingsIni);
+        }
+        if(Save) GConfig->Flush(false,GGameUserSettingsIni);
+        if(auto* Sync=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync")))Sync->Set(Extra[0],ECVF_SetByGameSetting);
+        if(auto* Cap=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))Cap->Set(Extra[1]*30.f,ECVF_SetByGameSetting);
+    }
     Sensitivity=Options[3]*.01;
     if(Benchmark) return;
     if(!Test || Save){
@@ -91,7 +104,7 @@ void ASkyJet::StartAudio()
             const int Offset=44+4*(State->Cursor*3/2);
             if(Offset+4>State->Radio.Num()){State->Cursor=-1;break;}
             int16 Pair[2];FMemory::Memcpy(Pair,State->Radio.GetData()+Offset,4);
-            Samples[I]=int16(FMath::Clamp(Samples[I]+(Pair[0]+Pair[1])*.42*Snapshot.master*Snapshot.effects,-32767.,32767.));
+            Samples[I]=int16(FMath::Clamp(Samples[I]+(Pair[0]+Pair[1])*.42*Snapshot.master*Snapshot.effects*Snapshot.radioLevel,-32767.,32767.));
             ++State->Cursor;
         }
         Stream->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Count*sizeof(int16));
@@ -108,6 +121,7 @@ void ASkyJet::UpdateAudio()
     if(!AudioState) return;
     FScopeLock Scope(&AudioState->Guard);
     auto& M=AudioState->Mix;
+    M.jetLevel=.01*Extra[3];M.weaponLevel=.01*Extra[4];M.radioLevel=.01*Extra[5];
     M.cues|=WeaponCues;
     WeaponCues=0;
     M.master=.01*Options[0]; M.music=.01*Options[1]; M.effects=.01*Options[2];
@@ -115,8 +129,19 @@ void ASkyJet::UpdateAudio()
     M.paused=Screen==Paused;
     M.inside=Cockpit;
     M.rain=Weather.Rain;
+    M.shift=1.;
+    double Nearest=1500.;
+    for(int I=0;I<FArmament::Stations;I++){
+        const auto& R=Arms.Shots[I];
+        if(R.Life<3.25)continue;
+        const FVector Delta=R.Position-GetActorLocation()*.01;
+        if(Delta.Size()>=Nearest)continue;
+        Nearest=Delta.Size();
+        const double Recede=FVector::DotProduct(R.Direction*R.Speed-GetActorForwardVector()*Flight.Speed,Delta.GetSafeNormal());
+        M.shift=343./(343.+std::clamp(Recede,-90.,420.));
+    }
     const double Delay=Weather.BoltAge()-1.6;
-    M.thunder=Weather.Mode==4 && Delay>0.?std::min(1.,Delay*18.)*std::exp(-Delay):0.;
+    M.thunder=(Weather.Mode==4 || ((Weather.Mode==6 || Weather.Mode==9) && Weather.Local>.5)) && Delay>0.?std::min(1.,Delay*18.)*std::exp(-Delay):0.;
     M.speed=Failed?0.:std::hypot(Flight.Speed,Flight.Climb);
     M.power=Failed?0.:Systems.Available(Power);
     M.boost=Failed?0.:Flight.Boost;

@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "ReleaseTiming.h"
 #include "Archipelago.h"
 #include "SkySound.h"
 #include "FlightUI.h"
@@ -15,9 +16,9 @@
 
 namespace {
 // Paired tip, outboard and middle rails in naval_fit.py. Alternate left/right.
-constexpr int Rails=6, Scout=Rails+24, Throats=Scout+1, Muzzle=Throats+Rails;
+constexpr int Rails=6, Scout=Rails+160, Throats=Scout+1, Muzzle=Throats+Rails;
 constexpr int Sparks=Muzzle+1, Clouds=Sparks+14, Gas=Clouds+9, Trails=Gas+3;
-constexpr int Jets=Trails+Rails*24, PartCount=Jets+14*Rails+8;
+constexpr int Jets=Trails+Rails*24, PartCount=Jets+14*Rails+9;
 constexpr double LockTime=.55;
 FVector Station(int I){
     const FVector Mounts[]={{-2.448,6.918,.149},{-1.927,5.263,-.413043},{-1.111,3.86,-.46346}};
@@ -28,7 +29,7 @@ FVector Station(int I){
 
 void ASkyJet::PrepareWeapons()
 {
-    static_assert(Rails==FArmament::Stations && FArmament::Trails==24);
+    static_assert(Scout==FArmament::Slots && Rails==FArmament::Stations && FArmament::Trails==24);
     auto* Skin=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Weapons/M_Weapons.M_Weapons"));
     auto* Dart=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Dart.Dart"));
     auto* LightMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skyfront/Weapons/Flare.Flare"));
@@ -43,6 +44,13 @@ void ASkyJet::PrepareWeapons()
     GunLight->SetCastShadows(false);
     GunLight->SetVisibility(false);
     GunLight->RegisterComponent();
+    IgnitionLight=NewObject<UPointLightComponent>(this);
+    IgnitionLight->SetupAttachment(GetRootComponent());
+    IgnitionLight->SetLightColor(FLinearColor(1.f,.56f,.21f));
+    IgnitionLight->SetAttenuationRadius(530.f);
+    IgnitionLight->SetCastShadows(false);
+    IgnitionLight->SetVisibility(false);
+    IgnitionLight->RegisterComponent();
     for(int I=0;I<PartCount;I++){
         auto* Part=NewObject<UStaticMeshComponent>(this);
         Part->SetupAttachment(GetRootComponent());
@@ -63,8 +71,12 @@ void ASkyJet::PrepareWeapons()
 void ASkyJet::ResetWeapons()
 {
     Arms=FArmament{};
+    for(int I=0;I<Rails;++I) if(!Sortie.Loaded(I)){
+        Arms.Mounted[I]=false; --Arms.Rockets;
+    }
     WeaponCues=0;
     GunLight->SetVisibility(false);
+    IgnitionLight->SetVisibility(false);IgnitionTime=0.;
     for(auto& Part:WeaponParts) Part->SetVisibility(false);
 }
 
@@ -145,8 +157,8 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
                 Bank<Rails ? .54*(1.-T) : .97-.73*T*T);
         }
     };
-    A.GunDelay=A.GunDelay>0. && Gun?A.GunDelay-Dt:FMath::Max(0.,A.GunDelay-Dt);
     A.LaunchDelay-=Dt;
+    IgnitionTime=FMath::Max(0.,IgnitionTime-Dt);
     A.Burst-=Dt;
     A.Flash-=Dt;
     A.Feedback-=Dt;
@@ -192,17 +204,19 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         A.Target=Next;
     }
     const FVector Delta=A.Target-Origin;
-    const bool Track=Ready && A.Active && Delta.Size()<2500. && Delta.Size()>40.
+    const bool Track=Ready && A.Active && Delta.Size()<2500.*(1.-.55*Weather.Local*(A.Mounted[0] || A.Mounted[1])) && Delta.Size()>40.
         && FVector::DotProduct(Delta.GetSafeNormal(),Forward)>.94 && !ShotBlocked(Origin,A.Target,Block);
     const bool Locked=A.Lock>=LockTime;
     A.Lock=Track?FMath::Min(LockTime,A.Lock+Dt):0.;
     if(!Locked && A.Lock>=LockTime) WeaponCues|=SkySound::Acquire;
     const FVector Tip=Origin+Pose.RotateVector({8.343,0.,.84});
-    if(Ready && Gun && A.Ammo && A.GunDelay<=0.){
+    const double FirstAge=Dt-A.GunDelay;
+    const int Rounds=SkyfrontSim::GunCycle(A.GunDelay,Dt,Ready && Gun,A.Ammo);
+    for(int Round=0;Round<Rounds;Round++){
         auto& Shot=A.Shots[A.Next];
-        Shot={Tip,Forward,1.45,920.+Flight.Speed,0};
+        Shot={Tip,Forward,1.45,920.+Flight.Speed,0,A.Ammo%5==0};
+        Shot.FirstStep=FMath::Clamp(FirstAge-.01*Round,0.,Dt);
         if(++A.Next==FArmament::Slots) A.Next=Rails;
-        A.GunDelay+=.08;
         A.Flash=.067;
         --A.Ammo;
         WeaponCues|=SkySound::Cannon;
@@ -212,11 +226,11 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         while(Side<Rails && !A.Mounted[Side]) ++Side;
         check(Side<Rails);
         A.Mounted[Side]=false;
-        A.Shots[Side]={Origin+Pose.RotateVector(Station(Side)),Forward,5.,Flight.Speed+18.,
+        A.Shots[Side]={Origin+Pose.RotateVector(Station(Side)),Forward,5.,Flight.Speed+(Side<2?18.:0.),
             A.Lock>=LockTime?A.Serial:0};
         A.LaunchDelay=.55;
         --A.Rockets;
-        WeaponCues|=SkySound::Launch;
+        WeaponCues|=SkySound::Release;
     }
     for(int I=0;I<FArmament::Slots;I++){
         auto& Shot=A.Shots[I];
@@ -228,16 +242,26 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             else WeaponParts[I]->SetVisibility(false);
             continue;
         }
-        if(Rocket){
-            Shot.Speed=FMath::Min(660.,Shot.Speed+440.*Dt);
-            if(Shot.Life<4.90 && A.Active && Shot.Target && Shot.Target==A.Serial){
+        const double AgeNow=5.-Shot.Life;
+        const SkyfrontSim::ReleaseFrame Timing(I,AgeNow,Dt);
+        const bool Burning=Rocket && Timing.burning;
+        if(Rocket && Timing.ignition){
+            WeaponCues|=SkySound::Launch;
+            IgnitionTime=.074;
+            IgnitionLight->SetWorldLocation((Shot.Position-1.52*Shot.Direction)*100.);
+        }
+        if(Burning){
+            Shot.Speed=FMath::Min(660.,Shot.Speed+440.*(Dt-Timing.freeTime));
+            if(AgeNow>Timing.delay+.10 && A.Active && Shot.Target && Shot.Target==A.Serial){
                 const FVector Seek=(A.Target-Shot.Position).GetSafeNormal();
                 Shot.Direction=(Shot.Direction+(Seek-Shot.Direction)*FMath::Min(1.,Dt*9.)).GetSafeNormal();
             }
         }
         // The rail has already advanced with the jet during the release frame.
-        const double Travel=(Shot.Speed-(Rocket && Shot.Life==5.?Flight.Speed:0.))*Dt;
-        const FVector Next=Shot.Position+Shot.Direction*Travel;
+        const double Travel=(Shot.Speed-(Rocket && Shot.Life==5.?Flight.Speed:0.))*(Shot.FirstStep>=0.?Shot.FirstStep:Dt);
+        Shot.FirstStep=-1.;
+        const double Drop=Rocket?Timing.drop:0.;
+        const FVector Next=Shot.Position+Shot.Direction*Travel-FVector(0,0,Drop);
         const bool Hit=ShotBlocked(Shot.Position,Next,Block);
         const FVector End=Hit?Block:Next;
         const bool Kill=A.Active && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);
@@ -249,7 +273,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
                 int Part=Id-Ops::Count-8;
                 if((Battle.mission==Ops::Patrol && Id<Ops::Count && Done) ||
                    (Battle.mission==Ops::Support && Part==2 && Done) ||
-                   (Battle.mission==Ops::Strike && Part==0 && !Battle.bases[2].open()) ||
+                   (Battle.mission==Ops::Strike && Part==0 && !Battle.bases[2].intact()) ||
                    (Battle.mission==Ops::Suppress && Part==1 && Done))Battle.complete();
                 if(Done)Battle.target=-1;
             }
@@ -270,8 +294,9 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             continue;
         }
         const FQuat Facing=Rocket && Shot.Life>4.9?Pose:Shot.Direction.Rotation().Quaternion();
-        Show(I,End,Facing,Rocket?FVector(1.):FVector(8.,.084,.084));
-        if(Rocket && Shot.Life>3.25){
+        if(Rocket || Shot.Tracer) Show(I,End,Facing,Rocket?FVector(1.):FVector(3.2,.045,.045));
+        else WeaponParts[I]->SetVisibility(false);
+        if(Burning && Shot.Life>3.25){
             const double Age=5.-Shot.Life;
             const double Length=(1.46+.11*FMath::Sin(117.*Age))*FMath::Min(1.,Shot.Life*8.-26.);
             const FVector Nozzle=End-Shot.Direction*1.52;
@@ -307,13 +332,20 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
                 5.,.30*(1.-U)*(1.-A.Fade[I]/.32));
         }
     }
+    if(FlareTime>0.){
+        const double Elapsed=.9-FlareTime;
+        Puff(Jets+Rails*14+8,Origin-Forward*(4.+Elapsed*65.)-FVector(0,0,1.+Elapsed*10.),
+            .45+Elapsed*.5,Elapsed,6.,FlareTime);
+    }
     if(A.Active && !Battle.enabled) Show(Scout,A.Target,A.Course.Rotation().Quaternion(),FVector(1.));
     else WeaponParts[Scout]->SetVisibility(false);
+    IgnitionLight->SetVisibility(IgnitionTime>0.);
+    if(IgnitionTime>0.) IgnitionLight->SetIntensity(float(8900.*FMath::Square(IgnitionTime/.074)));
     const double Pulse=FMath::Clamp(A.Flash/.067,0.,1.);
     GunLight->SetVisibility(Pulse>0.);
     if(Pulse>0.){
         GunLight->SetIntensity(float(4200.*Pulse*Pulse));
-        const double Length=(1.34+.28*FMath::Sin(A.Ammo*8.))*Pulse;
+        const double Length=(0.59+.14*FMath::Sin(A.Ammo*8.))*Pulse;
         Flame(Rails,Tip,Forward,Length,A.Ammo+A.Flash);
         Show(Muzzle,Tip+Forward*(Length*.22),Pose,FVector(Length*.44,.054*Pulse,.054*Pulse));
     }
