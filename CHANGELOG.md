@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- Unter Windows sucht `Skyfront.cmd` vor dem Spielstart im sauberen offiziellen Git-Klon nach neuen Ständen von `main` und startet den Unreal-Build. Mit `--local` entfällt der Abruf.
 - Der Jet kann über das Bahnende und die Seitenränder rollen, bremsen und wieder abheben. Auf ebenem Gras sind Landungen bis 4 m/s Sinkgeschwindigkeit mit intaktem Fahrwerk möglich. Auf der Bahn bleibt die Grenze bei 6 m/s.
 - Zum Abheben muss der Pilot ziehen, auch mit vollem Nachbrenner. Die Nase dreht sich um die Hauptfahrwerksachse und geht beim Abheben fließend in die Fluglage über.
 - Eine Raute im HUD zeigt beim Anflug auf beide Bahnenden die Abweichung von der Mittellinie und vom 3°-Gleitpfad. Der Pilot steuert weiterhin selbst.

@@ -19,9 +19,11 @@ cd ProjectSkyfront
 
 ### Windows
 
-1. Installiere Unreal Engine 5.7.4, Visual Studio 2022 mit C++-Buildtools und das Windows SDK. Die Skripte erwarten Unreal unter `D:\GameDev\UnrealEngine\UE_5.7`.
-2. Führe im Projektordner in PowerShell `.\Tools\BuildEditor.ps1` aus. Wiederhole den Build nach Änderungen am C++-Code.
-3. Doppelklicke auf **Skyfront.cmd**. Beim ersten Start kann der Aufbau der Shader einige Minuten dauern.
+1. Installiere Git for Windows, Unreal Engine 5.7.4, Visual Studio 2022 mit C++-Buildtools und das Windows SDK. Der Starter sucht Unreal unter `D:\GameDev\UnrealEngine\UE_5.7` und danach unter `%ProgramFiles%\Epic Games\UE_5.7`. Für andere Installationen setze `UE_ROOT` auf den Engine-Ordner.
+2. Doppelklicke auf **Skyfront.cmd** oder eine Verknüpfung zu dieser Datei. Der Starter übernimmt im sauberen offiziellen Git-Klon neue Änderungen von GitHub `main`, lässt Unreal die benötigten Module kompilieren und öffnet das Spiel. Der erste Build und die Shader können länger dauern.
+3. Für einen Start ohne Abruf nutze `Skyfront.cmd --local`. Bei lokalen Änderungen oder fehlender Verbindung bleibt der lokale Quellstand erhalten.
+
+**Schon installiert?** Ein älterer Starter muss einmal aktualisiert werden. Codex kann das am PC anhand der [PC-Übergabe](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc) erledigen. Eine Verknüpfung direkt zur Unreal-EXE umgeht den Starter.
 
 ### macOS · noch in Erprobung
 
