@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Components/StaticMeshComponent.h"
 #include "Misc/ConfigCacheIni.h"
 #include "FlightUI.h"
 #include "Misc/FileHelper.h"
@@ -513,6 +514,9 @@ void ASkyJet::BeginPlay()
     WeatherFX->RegisterComponent();
     #include "District.inl"
     PrepareWeapons();
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyOpsTest"))){
+        Screen=Flying;SetCockpit(true);OpsFrame=1;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyQuickStart"))) SetCockpit(true);
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyWeaponsTest"))){
         Screen=Flying;
@@ -683,6 +687,9 @@ void ASkyJet::Tick(float Dt)
         if(!ImpactTest) SetCockpit(true);
         HitKind=EHitKind::None;
         RestartFromMenu=false;
+        Battle=Ops::World{};
+        for(auto& Mesh:Traffic)Mesh->SetVisibility(false);
+        for(auto& Missile:Interceptors)Missile->SetVisibility(false);
         Mouse={};
         Flight={};
         Wheels={};
@@ -984,7 +991,7 @@ void ASkyJet::Tick(float Dt)
         const double Rad=FMath::DegreesToRadians(Bank);
         const bool OnRunway=SkyfrontSim::OnRunway(East,North);
         Ground=OnRunway?0.:SkyfrontSim::GroundAt(East,North);
-        const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
+        const bool Burner=Flyby || (HUDTest && !Flight.Grounded) || (!Battle.transport && !Testing && (Key(EKeys::LeftShift)||Key(EKeys::RightShift)));
         const FVector Previous(East,North,Flight.Height+1.6);
         bool WasAirborne=!Flight.Grounded;
         if (Testing) {
@@ -994,6 +1001,14 @@ void ASkyJet::Tick(float Dt)
             if(T==1540) Mouse.Center();
             if(T==1640) Mouse.Move(0,-180);
             Brake=HasFlown && Flight.Grounded;
+        }
+        if(Battle.enabled && Flight.Grounded && Flight.Speed<10){
+            const int FieldId=East < -750.?1:East>3150.?2:0;
+            const auto& FieldState=Battle.bases[FieldId];
+            if(FieldId==2 || !FieldState.open()){
+                Power=0.;Brake=true;
+                Battle.say("Bahn gesperrt");
+            }
         }
         Systems.Step(Step,Power,Burner);
         const double Pedal=(Key(EKeys::E)-Key(EKeys::Q))*(1.-.46*(LostFin[0]+LostFin[1]))*Systems.Control()
@@ -1007,7 +1022,7 @@ void ASkyJet::Tick(float Dt)
             Wheels.Down=false;
             Wheels.Extension=FMath::Max(0.,Wheels.Extension-Step*3.5);
         }else{
-            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power),Mouse.Pitch()*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
+            SkyfrontSim::PilotStep(Flight,Step,Systems.Available(Power)*(Battle.transport?.74:1.),Mouse.Pitch()*Systems.Control()*(1.-.43*(LostTail[0]+LostTail[1])),Brake,Rad,Burner,Ground,Pedal,BankVelocity);
             Wheels.Step(Step,Flight.Grounded,Flight.Height-Ground,Flight.Climb,std::hypot(Flight.Speed,Flight.Climb));
         }
         const auto& Axes=Flight.Axes;
@@ -1066,7 +1081,7 @@ void ASkyJet::Tick(float Dt)
         FRotator(std::clamp(FMath::RadiansToDegrees(Flight.Pitch),-5.,5.),Yaw,0.).Quaternion():
         FQuat(Basis.x,Basis.y,Basis.z,Basis.w)*FRotator(0.,0.,Bank).Quaternion();
     SetActorLocationAndRotation(P,Track*FRotator(LocalPitch,0.,0.).Quaternion());
-    if(Failed) ResetWeapons();
+    if(Failed){ResetWeapons();if(Traffic.Num()>31){Traffic[30]->SetVisibility(false);Traffic[31]->SetVisibility(false);}}
     else if(WasFlying && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame){
         const bool Held=PC->IsInputKeyDown(EKeys::LeftMouseButton);
         if(!Held) Arms.TriggerReady=true;
@@ -1112,6 +1127,8 @@ void ASkyJet::Tick(float Dt)
         View->SetWorldLocationAndRotation(Eye,ViewAngle*FRotator(Framing,0.,0.).Quaternion());
     }
     PlaceWeather();
+    if(WasFlying && !Failed && !Visual && !Testing && !HUDTest && !ImpactTest && !WeatherFrame)
+        UpdateTraffic(FMath::Min(.1f,Dt),PC);
     const double Condense=Flight.Grounded?0.:std::clamp((std::abs(Flight.Load)-3.)/4.5,0.,1.);
     Mist+=(Condense-Mist)*Ease;
     Vapour->SetScalarParameterValue(TEXT("Boost"),Cockpit?0.f:float(Mist));
@@ -1256,7 +1273,7 @@ void ASkyJet::Tick(float Dt)
         }
         if(Frame>=3650) FPlatformMisc::RequestExit(false);
     }
-    PoseGear(Extension);
+    PoseGear(Battle.transport?0.:Extension);
     const double Servo=std::min(1.,(HUDTest?Step:double(Dt))*7.);
     // Rotations use the oblique hinge lines defined in naval_wing.py.
     const double RollDemand=KeyboardRoll!=0.?KeyboardRoll:Mouse.Roll();
@@ -1457,6 +1474,7 @@ void ASkyHUD::DrawHUD()
         Label(Jet->Wheels.Extension>.99?TEXT("GEAR DOWN"):Jet->Wheels.Extension<.01?TEXT("GEAR UP"):TEXT("GEAR TRANSIT"),0,21.78,.78,Amber);
     }
     // Projected instruments stay visible even when the visor is stowed.
+    if(Jet->Cockpit && DrawOperations(*Jet))return;
     if(!Jet->Cockpit || Jet->VisorMode==2 || Jet->LookPitch < -9.) return;
     const bool Full=Jet->VisorMode==0 && !Jet->FreeLook;
     const float Gain=.10f*Jet->VisorGain;

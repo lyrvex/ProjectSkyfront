@@ -4,9 +4,32 @@
 
 Im Menü wählst du mit der Maus, den Pfeiltasten oder **W/S**. Bestätige mit Enter, Leertaste oder Linksklick. Mit Esc gehst du zurück.
 
+## Einsatzkarte und Funk
+
+Im Cockpit öffnet **M** die Karte. Der freie Flug bleibt Training, bis du mit den **Ziffern 1 bis 8** einen Auftrag wählst und mit **Enter** annimmst. Während die Karte offen ist, läuft der Flug weiter. Mit **M** schließt du die Karte. **R** setzt den gesamten Einsatz zurück. Die Auswahl wechselt den Auftrag innerhalb des laufenden Einsatzes.
+
+**Central** und **West** sind verbündet, **East** ist gegnerisch. Auf der Karte stehen RWY für Bahnzustand, JET für Reserveflugzeuge, F für Treibstoff, A für Waffen und REP für Reparaturvorrat. HOLD sperrt den regulären KI-Betrieb. Weiße Markierung für dich, Gold für den Auftrag, Grün für Verbündete und Orange für Gegner. Die Karte zeigt die Positionen schematisch und begrenzt weit entfernte Ziele am Rand.
+
+| Taste | Auftrag | Abschluss |
+| --- | --- | --- |
+| 1 | CAP | Den markierten Sektor 18 Sekunden sichern oder ein feindliches Flugzeug abschießen. |
+| 2 | CAS | Den gegnerischen Versorgungskonvoi stoppen. |
+| 3 | Strike | Die Bahn von East beschädigen. |
+| 4 | SEAD | Die Radarstellung von East ausschalten. Bei HOT zuerst diesen Auftrag wählen. |
+| 5 | Cargo | Auf Central im Stand annehmen, auf der regulären Westbahn landen und anhalten. |
+| 6 | Drop | Auf Central laden. West im Tiefflug unter 155 m im Umkreis von 350 m um die Abwurfmarke überfliegen. Der kleinere Vorrat landet am Fallschirm. |
+| 7 | Tanker | Texaco 1 während seiner Einsatzphase drei Sekunden lang in höchstens 220 m Entfernung begleiten. |
+| 8 | STOL | Auf Central laden und in West auch bei eingeschränkter Bahn ab 25 Prozent Zustand anhalten. |
+
+Bei den Aufträgen 5, 6 und 8 fliegst du den Transporter mit weniger Schub. Das Cockpit ist gleich, Waffen und Nachbrenner sind gesperrt. Wähle im Stand einen Kampfauftrag, um wieder zum Jet zu wechseln. Beim Wechsel zu einem Kampfauftrag am Boden wird die noch nicht ausgelieferte Fracht zurückgebucht.
+
+Im Einsatz wählt **T** ein gegnerisches Ziel in Blickrichtung. Das Visier meldet LOCK, wenn die Erfassung abgeschlossen ist. **F** und die linke Maustaste bleiben für Dart und Kanone reserviert. Auf einem versorgten eigenen Platz nach einem Flug acht Sekunden stillstehen, um die Maschine warten zu lassen.
+
+**V** öffnet im Cockpit den Funk. **Tab** schaltet die vier verbündeten Kampfpiloten durch. Reichweite, Treibstoff, Munition und geschätzte Anflugzeit erscheinen vor dem Befehl. **Y** wechselt zwischen Staffel links und rechts, Finger Four, Linie und Kolonne. Mit **1** aufschließen lassen, **2** Deckung rufen, **3** Angriff auf das erfasste Ziel oder das gewählte Einsatzziel, **4** Rückkehr, **5** selbstständigen Auftrag wieder aufnehmen. Im HOT-Bereich greift die Unterstützung zuerst die Luftabwehr an. Nach dem Quittungston die Textantwort lesen. Bei wiederholten Anfragen während der Sperrzeit verlängert sich die Pause. **V** schließt den Funk.
+
 ## Waffentraining
 
-Starte und fliege mit freier Sicht geradeaus. **T** setzt eine Übungsdrohne etwa 560 m vor den Jet. Sie fliegt geradeaus. Mit **T** kannst du sie wieder entfernen. Bei blockierter Flugbahn erst steigen oder abdrehen.
+Im freien Training ohne aktiven Einsatz gilt die folgende Bedienung. Starte und fliege mit freier Sicht geradeaus. **T** setzt eine Übungsdrohne etwa 560 m vor den Jet. Sie fliegt geradeaus. Mit **T** kannst du sie wieder entfernen. Bei blockierter Flugbahn erst steigen oder abdrehen.
 
 - **Linke Maustaste** feuert die Bordkanone. Halten für Dauerfeuer. Die feste Marke im Helmvisier zeigt die Nasenrichtung. Der geflügelte Kreis zeigt die Flugbahn. Bei seitlicher Bewegung vorhalten.
 - **F** startet eine von sechs Dart. Zuerst feuern die Flügelspitzen, dann die äußeren und zuletzt die mittleren Unterflügelträger. Jedes Paar startet links vor rechts. Abgerissene Stationen werden übersprungen. Halte die Drohne kurz im vorderen Sichtfeld. Sobald LOCK erscheint und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.

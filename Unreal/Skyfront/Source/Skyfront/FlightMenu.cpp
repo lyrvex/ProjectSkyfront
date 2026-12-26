@@ -259,11 +259,11 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         UI.Label(FString::Printf(TEXT("‹   %d × %d   ›"),Size.X,Size.Y),Left+330,Y,17,On?Gold:Paper,true);
         RowButton(6,OptionsTop+6*Row,OptionsWidth,TEXT("Speichern und zurück"),5);
     }else if(J.Help){
-        const TCHAR* Keys[]={TEXT("W / S"),TEXT("MAUS"),TEXT("LEERTASTE"),TEXT("A / D"),TEXT("Q / E"),TEXT("SHIFT"),TEXT("C / RMB"),TEXT("G / B"),TEXT("R / ESC"),TEXT("NACH CRASH"),TEXT("LMB / F"),TEXT("T"),TEXT("H"),TEXT("BILD ↑ / ↓")};
-        const TCHAR* Actions[]={TEXT("Schub erhöhen oder senken"),TEXT("Nicken und rollen"),TEXT("Steuerung zentrieren"),TEXT("Rollen"),TEXT("Seitenruder"),TEXT("Nachbrenner bei Vollgas"),TEXT("Cockpit / freier Blick"),TEXT("Fahrwerk / Bremse"),TEXT("Neustart / Pause"),TEXT("WASD bewegen, Q / E Höhe"),TEXT("Bordkanone / Rakete"),TEXT("Übungsdrohne ein / aus"),TEXT("Visier voll / reduziert / aus"),TEXT("Visier heller / dunkler")};
+        const TCHAR* Keys[]={TEXT("W / S"),TEXT("MAUS"),TEXT("LEERTASTE"),TEXT("A / D"),TEXT("Q / E"),TEXT("SHIFT"),TEXT("C / RMB"),TEXT("G / B"),TEXT("R / ESC"),TEXT("NACH CRASH"),TEXT("LMB / F"),TEXT("T"),TEXT("H"),TEXT("BILD ↑ / ↓"),TEXT("M / V")};
+        const TCHAR* Actions[]={TEXT("Schub erhöhen oder senken"),TEXT("Nicken und rollen"),TEXT("Steuerung zentrieren"),TEXT("Rollen"),TEXT("Seitenruder"),TEXT("Nachbrenner bei Vollgas"),TEXT("Cockpit / freier Blick"),TEXT("Fahrwerk / Bremse"),TEXT("Neustart / Pause"),TEXT("WASD bewegen, Q / E Höhe"),TEXT("Bordkanone / Rakete"),TEXT("Übungsdrohne ein / aus"),TEXT("Visier voll / reduziert / aus"),TEXT("Visier heller / dunkler"),TEXT("Einsatzkarte / Funk")};
         for(int I=0;I<UE_ARRAY_COUNT(Keys);++I){
-            UI.Key(Keys[I],Left,Y0+185+24*I,111);
-            UI.Label(Actions[I],Left+134,Y0+185+24*I,16,Paper,false,TEXT("Medium"));
+            UI.Key(Keys[I],Left,Y0+179+23*I,111);
+            UI.Label(Actions[I],Left+134,Y0+179+23*I,16,Paper,false,TEXT("Medium"));
         }
         RowButton(0,HelpTop,Width,TEXT("Zurück"),5);
     }else{

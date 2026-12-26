@@ -47,3 +47,9 @@ Als visuelle Orientierung dienten die [Bugkanone der F/A-18E/F bei General Dynam
 22.12.2026 · Eigener Nachbrenner-Shader in Assets/Materials/Exhaust.ush auf der bestehenden Geometrie. Tools/CreateExhaust.ps1 erzeugt M_SF_Exhaust. Eigene Synthese und Hörprobe ohne fremde Samples.
 
 22.12.2026 · Eigene Blender-Geometrie für Helmschale, Visier, Maske, sitzenden Piloten, Schienen, Träger und Bedienelemente. M_SF_Cockpit verwendet die vorhandene Projektmaske T_SF_Works4K. Das Foto der US Navy zur VFA-83 diente als visuelle Referenz für Haltung und Ausrüstung. Keine fremden Modelle, Audio- oder Bilddaten eingebettet.
+
+## Einsatzmodus am 23. Dezember 2026
+
+- `naval_trim.py` erzeugt die geformten Cockpitbauteile über `naval_station.py`. Eigenmodell.
+- `Blender/Scripts/operations.py` erzeugt Transporter, Fahrwerk, Fahrzeug, Radar und Fallschirm als Eigenmodelle in `Blender/Aircraft/Operations.blend` sowie `FlightData/Operations.bin`. Für die KI werden das eigene Naval-E-Modell und die Dart wiederverwendet.
+- `FlightData/Radio.wav` ist ein mit OpenAI Sound für Skyfront erzeugter Funkquittungston, 0,7 s, 48 kHz, Stereo, PCM16. Eine Arbeitskopie und die Fortsetzungsdatei bleiben lokal unter Builds. Vor kommerzieller Veröffentlichung Nutzungsbedingungen erneut prüfen.

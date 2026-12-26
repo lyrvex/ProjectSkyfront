@@ -5,6 +5,7 @@ exec(src.split('# Instrument binnacle')[0].replace('segments=2','segments=4'))
 colors.update(graphite=(.049,.057,.062),rubber=(.015,.018,.021),slate=(.085,.102,.107),
               alloy=(.174,.187,.178),ceramic=(.65,.69,.65))
 for key,tint in colors.items():bpy.data.materials[key].diffuse_color=(*tint,1)
+exec(Path(__file__).with_name('naval_trim.py').read_text())
 # Broader banks, side consoles, closed floor. All rebuilt around a lower central instrument stack.
 for sign in [-1,1]:
     box('Sidewall',32,sign*51,-35,19,49,144,'slate',1)
@@ -39,10 +40,6 @@ sil=[(-45,-55),(-43,-24),(-39,-17),(-33,-9),(-30,-6.8),(-22,-5.35),(-11,-4.9),(1
 block('Pressure bulkhead',sil,75,97,'slate',.56)
 block('Instrument subframe',[(y*.99,z-.33) for y,z in sil],74.31,76,'graphite',.34)
 for s in (-1,1):
-    lip=[(s*y,z) for y,z in [(0,-4.55),(12,-4.55),(22,-4.83),(27,-5.36),(30,-6.27),(32.4,-7.96),(35.5,-11.3),(38,-15.9),(39.7,-20.4)]]
-    for a,b in zip(lip,lip[1:]):
-        stripe('Sun hood',80,a,b,1.05,'rubber',18)
-        stripe('Lip trim',70.97,a,b,.246,'slate',.36)
     for k in range(6):
         box('Caution bezel',72, s*(12.42+2.88*k),-7.9,2.6,1.62,3.5,'rubber',.12)
         box('Light bar',70.13,s*(12.42+2.88*k),-7.9,2.14,.79,.24,'caution' if k==1 else 'slate',.05)

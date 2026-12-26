@@ -36,7 +36,9 @@ Fehlt das Ausführungsrecht, hilft `chmod +x Skyfront.command`. Bei einem eigene
 3. Rolle mit **A/D** in eine leichte Schräglage, lass die Taste los und ziehe die Maus für die Kurve nach oben.
 4. Richte dich zur Landung entlang der Bahn aus. Nimm mit **S** Schub zurück und halte nach dem Aufsetzen **B** zum Bremsen.
 
-Im Flug erzeugt **T** eine Übungsdrohne. **Linke Maustaste** feuert die Bordkanone, **F** startet eine der sechs Raketen an den Flügelspitzen und unter den Tragflächen. [Waffentraining](Documentation/Flughandbuch.md#waffentraining)
+**M** öffnet im Cockpit die [Einsatzkarte](Documentation/Flughandbuch.md#einsatzkarte-und-funk). Mit **1–8** auswählen und mit **Enter** annehmen. **V** öffnet den Funk. **R** setzt den Einsatz zurück.
+
+Im freien Training erzeugt **T** eine Übungsdrohne. **Linke Maustaste** feuert die Bordkanone, **F** startet eine der sechs Raketen an den Flügelspitzen und unter den Tragflächen. [Waffentraining](Documentation/Flughandbuch.md#waffentraining)
 
 Der Flug beginnt im Cockpit. **H** wechselt zwischen vollem, reduziertem und ausgeschaltetem Visier. **Bild auf / Bild ab** regeln die Helligkeit. **C** wechselt zur Außenansicht ohne Fluganzeigen, **Esc** pausiert den Flug und **R** setzt den Jet zurück. Die **Einstellungen** findest du im Hauptmenü und in der Pause. Nach einem Absturz kannst du die [freie Kamera](Documentation/Flughandbuch.md#hindernisse) mit Maus, WASD und Q/E steuern. Die Leertaste richtet den Blick auf das Wrack.
 

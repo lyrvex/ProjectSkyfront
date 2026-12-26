@@ -1,4 +1,4 @@
-# Projektstand · 22. Dezember 2026
+# Projektstand · 23. Dezember 2026
 
 **Skyfront 0.3** ist unter Windows als Unreal-Editor-Build spielbar. Auf der Inselkarte kann der Naval E starten, frei rollen, Loopings fliegen und landen. Über das Start- und Pausenmenü lassen sich Wetter, Uhrzeit, Ton, Maus, Ausgabemodus und 3D-Auflösung einstellen.
 
@@ -7,6 +7,8 @@
 Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Die 30 × 30 km große Karte enthält jetzt drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Helmvisier führen zur nächstgelegenen Bahnmitte.
 
 Die Landschaft enthält jetzt Mischwald an den Waldrändern, 113 Weizen- und Weideparzellen in 36 Gruppen auf beiden Seiten der Bahnen, Hecken, bewegte Gräser und Felsgruppen.
+
+Mit **M** öffnet sich die [Einsatzkarte](Documentation/Flughandbuch.md#einsatzkarte-und-funk). Nach Annahme eines Auftrags beginnen die Flüge von Central, West und East. **V** ruft den Funk auf. **R** kehrt zum freien Training zurück. Das neue Blender-Cockpit hat eine durchgehend geschwungene Haube und geformte Konsolen.
 
 ## Zuletzt geprüfte Spielstände
 

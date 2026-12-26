@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Misc/FileHelper.h"
 #include "Engine/Engine.h"
 #include "GameFramework/GameUserSettings.h"
 #include "SkySound.h"
@@ -13,6 +14,8 @@ struct FSkyAudioState {
     FCriticalSection Guard;
     SkySound::Mix Mix;
     SkySound::Synth Synth;
+    TArray<uint8> Radio;
+    int32 Cursor=-1;
     bool Started=false;
     int TornParts=0;
 };
@@ -62,6 +65,7 @@ void ASkyJet::StartAudio()
     if(FParse::Param(FCommandLine::Get(),TEXT("NoSound"))) return;
     AudioState=MakeShared<FSkyAudioState,ESPMode::ThreadSafe>();
     UpdateAudio();
+    FFileHelper::LoadFileToArray(AudioState->Radio,*(FPaths::ProjectContentDir()/TEXT("FlightData/Radio.wav")));
     auto* Wave=NewObject<USoundWaveProcedural>(this);
     Wave->SetSampleRate(SkySound::Rate);
     Wave->NumChannels=1;
@@ -81,6 +85,15 @@ void ASkyJet::StartAudio()
         TArray<int16,TInlineAllocator<4096>> Samples;
         Samples.SetNumUninitialized(Count);
         State->Synth.render(Snapshot,Samples.GetData(),Count);
+        if(Snapshot.cues&16)State->Cursor=0;
+        // Fixed 48 kHz stereo PCM asset, mixed into the 32 kHz mono engine stream.
+        for(int I=0;State->Cursor>=0 && I<Count;I++){
+            const int Offset=44+4*(State->Cursor*3/2);
+            if(Offset+4>State->Radio.Num()){State->Cursor=-1;break;}
+            int16 Pair[2];FMemory::Memcpy(Pair,State->Radio.GetData()+Offset,4);
+            Samples[I]=int16(FMath::Clamp(Samples[I]+(Pair[0]+Pair[1])*.42*Snapshot.master*Snapshot.effects,-32767.,32767.));
+            ++State->Cursor;
+        }
         Stream->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Count*sizeof(int16));
         if(!State->Started){
             State->Started=true;

@@ -151,7 +151,28 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     A.Flash-=Dt;
     A.Feedback-=Dt;
     FVector Block;
-    if(Ready && Target){
+    if(Battle.enabled){
+        if(Target && Ready){
+            int Best=-1;double Score=-2;
+            for(int K=0;K<Ops::Count+12;K++){
+                if(!Battle.valid(K) || (K<Ops::Count?Battle.jets[K].side==0:K<Ops::Count+8))continue;
+                auto P=Battle.pos(K);
+                FVector D=FVector(P.x,P.y,P.z)-Origin;
+                double Value=FVector::DotProduct(D.GetSafeNormal(),Forward)-D.Size()*.000021;
+                if(D.Size()<6300 && Value>Score){Best=K;Score=Value;}
+            }
+            Battle.target=Best;A.Lock=0.;++A.Serial;
+        }
+        A.Active=Battle.valid(Battle.target);
+        if(A.Active && Battle.target<Ops::Count && A.Lock>=LockTime)
+            Battle.jets[Battle.target].threat=3.;
+        if(A.Active){
+            auto P=Battle.pos(Battle.target);
+            A.Target=FVector(P.x,P.y,P.z);A.Course=FVector::ZeroVector;
+        }
+    }
+    if(Battle.transport){Gun=false;Launch=false;}
+    if(!Battle.enabled && Ready && Target){
         A.Kill=false;
         A.Burst=0.;
         A.Feedback=0.;
@@ -165,7 +186,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             A.Feedback=1.5;
         }
     }
-    if(A.Active){
+    if(A.Active && !Battle.enabled){
         const FVector Next=A.Target+A.Course*(74.*Dt);
         if(ShotBlocked(A.Target,Next,Block) || FVector::Dist(Next,Origin)>4200.) A.Active=false;
         A.Target=Next;
@@ -202,7 +223,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         const bool Rocket=I<Rails;
         if(Rocket && (Shot.Life<=3.25+Dt)) WeaponParts[Throats+I]->SetVisibility(false);
         if(Shot.Life<=0.){
-            if(Rocket && A.Mounted[I])
+            if(Rocket && A.Mounted[I] && !Battle.transport)
                 Show(I,Origin+Pose.RotateVector(Station(I)),Pose,FVector(1.));
             else WeaponParts[I]->SetVisibility(false);
             continue;
@@ -221,6 +242,17 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         const FVector End=Hit?Block:Next;
         const bool Kill=A.Active && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);
         if(Kill || Hit){
+            if(Kill && Battle.enabled){
+                int Id=Battle.target;
+                Battle.hit(Id,Rocket?100.:22.);
+                bool Done=!Battle.valid(Id);
+                int Part=Id-Ops::Count-8;
+                if((Battle.mission==Ops::Patrol && Id<Ops::Count && Done) ||
+                   (Battle.mission==Ops::Support && Part==2 && Done) ||
+                   (Battle.mission==Ops::Strike && Part==0 && !Battle.bases[2].open()) ||
+                   (Battle.mission==Ops::Suppress && Part==1 && Done))Battle.complete();
+                if(Done)Battle.target=-1;
+            }
             if(Kill){A.Hits++; A.Active=false; A.Lock=0.;}
             if(A.Burst<=0. || !A.Kill || Kill){
                 A.Contact=Kill?A.Target:End;
@@ -275,7 +307,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
                 5.,.30*(1.-U)*(1.-A.Fade[I]/.32));
         }
     }
-    if(A.Active) Show(Scout,A.Target,A.Course.Rotation().Quaternion(),FVector(1.));
+    if(A.Active && !Battle.enabled) Show(Scout,A.Target,A.Course.Rotation().Quaternion(),FVector(1.));
     else WeaponParts[Scout]->SetVisibility(false);
     const double Pulse=FMath::Clamp(A.Flash/.067,0.,1.);
     GunLight->SetVisibility(Pulse>0.);
@@ -322,7 +354,7 @@ void ASkyHUD::DrawWeapons(const ASkyJet& J)
     const float Y=UI.H*.5f-UI.W*.5f*FMath::Tan(FMath::DegreesToRadians(5.f));
     const FLinearColor Tint(.18f*Gain,Gain,.52f*Gain);
     const bool Locked=A.Lock>=LockTime;
-    if(!J.VisorMode && !J.FreeLook){
+    if(!J.Battle.transport && !J.VisorMode && !J.FreeLook){
         UI.Label(FString::Printf(TEXT("GUN  %03d"),A.Ammo),Mid-197,Y-61,14,Tint,true,TEXT("Medium"),true);
         UI.Label(FString::Printf(TEXT("DART  %d"),A.Rockets),Mid+197,Y-61,14,Tint,true,TEXT("Medium"),true);
         for(int I=0;I<Rails;I++){

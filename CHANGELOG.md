@@ -1,5 +1,10 @@
 # Änderungen
 
+## 23. Dezember 2026
+
+- Die Instrumentenhaube hat ein durchgehendes Profil. Seitenkonsolen, Bedieneinheiten und Displayrahmen wurden in Blender neu geformt.
+- Optionale Einsätze mit drei Flugplätzen, KI-Verkehr, Funk, Luftkampf und Nachschub ergänzt. Der freie Trainingsflug bleibt separat.
+
 ## 22. Dezember 2026
 
 - Cockpit als Startansicht mit einstellbarem Helmvisier, Außenansicht ohne Flug-HUD. Blender-Instrumente, Steuerknüppel, Schubhebel, Pilot und Träger überarbeitet. Vier zusätzliche Dart unter den Flügeln ergänzt.

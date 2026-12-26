@@ -9,6 +9,7 @@
 #include "ProceduralMeshComponent.h"
 #include "JetSystems.h"
 #include "WeatherModel.h"
+#include "Operations.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -17,6 +18,12 @@ class ASkyJet : public APawn
     GENERATED_BODY()
 public:
     ASkyJet();
+    Ops::World Battle;
+    int OpsFrame=0;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Traffic;
+    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> Interceptors;
+    void PrepareTraffic();
+    void UpdateTraffic(double Dt,APlayerController* PC);
     enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary, Building };
     struct FObstacle { FBox Bounds; EHitKind Kind; };
     TMap<FIntPoint,TArray<FObstacle>> Obstacles;
@@ -175,6 +182,7 @@ class ASkyHUD : public AHUD
     GENERATED_BODY()
 public:
 
+    bool DrawOperations(const ASkyJet& J);
     void DrawWeapons(const ASkyJet& J);
     void DrawMenu(const ASkyJet& J);
     void DrawHUD() override;

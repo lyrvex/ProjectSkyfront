@@ -41,3 +41,9 @@ Der eigenständige Test `Tests/JetSystems.cpp` prüft beide Seiten, Gegensteuern
 Mit `git log --oneline` den gewünschten Commit suchen. In einem freien Ordner mit `git worktree add --detach ..\SkyfrontRestore <Commit-ID>` auschecken und dort neu kompilieren. Die laufende Arbeitskopie bleibt erhalten. Externe Sicherungen getrennt aufbewahren.
 
 Cockpit nach Änderungen mit Blender/Scripts/naval_station.py und Tools/CreateCockpit.ps1 erzeugen. Das Außenmodell einschließlich Pilot und Träger mit Blender/Scripts/naval_e.py neu exportieren. Station.bin und den passenden C++-Leser gemeinsam aktualisieren.
+
+## Einsatzbetrieb wiederherstellen
+
+1. In Blender 5.2 `Blender/Scripts/naval_station.py` und `Blender/Scripts/operations.py` ausführen. Die Skripte speichern die bearbeitbaren Szenen und erzeugen Station.bin sowie Operations.bin. Radio.wav im Ordner FlightData erhalten.
+2. Unter Windows `.\Tools\TestOperations.cmd` ausführen. Der Test nutzt den VS-2022-Compiler und prüft unabhängig von Unreal einen 20-Minuten-Lauf sowie einzelne Sonderfälle.
+3. Bei geschlossenem Editor `.\Tools\BuildEditor.ps1` und danach `.\Tools\TestTraffic.ps1` starten. Die Bilder OpsMap, OpsRadio und OpsTransport sowie Operations.log stehen in Builds. Erst nach Ende des Prozesses `.\Tools\TestWeapons.ps1` aufrufen. Beide Grafiktests lesen das gleiche Unreal-Log.

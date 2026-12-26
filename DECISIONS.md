@@ -15,3 +15,7 @@ Die Dart ist ein eigenes Übungsmodell. Ihre Position folgt den vorhandenen Ends
 ## 22. Dezember 2026 · Pilotensicht
 
 Das Cockpit ist die Hauptansicht. Die Verfolgerkamera bleibt für freie Aufnahmen ohne Flug-HUD. In den Instrumenten bleiben Karten- und Systemdaten unabhängig vom Visier sichtbar. Das Visier verwendet die bisherigen metrischen Einheiten. Sechs Dart sind eine Spielkonfiguration. Der Pilot sitzt im Außenmodell mit geschlossenem Visier und angelegter Maske.
+
+## 23. Dezember 2026 · Getrennter Einsatzmodus
+
+Die Flugschule und die Übungsdrohne bleiben ohne KI-Verkehr verfügbar. Erst die Annahme eines Auftrags aktiviert die Simulation. Die Karte läuft in Echtzeit weiter. Die Flugbetriebslogik ist in C++ ohne Unreal-Abhängigkeiten testbar. Der neue Blendschutz folgt einem durchgehend geschwungenen Profil. Die Displayflächen bleiben an den bisherigen Projektionsebenen.

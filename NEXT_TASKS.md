@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## Einsätze und Verkehr
+
+Mit echter Eingabe auf Central abheben und West anfliegen. Tab und Y im Funk prüfen. Den Transporter mit voller und abgeworfener Ladung vergleichen. Bei Platzsperre Warteschlange, Ausweichflug und Spieler auf der Bahn gemeinsam prüfen. Zeit bis zur ersten KI-Begegnung und Ladepause beim Aktivieren messen. Verkehrskonflikte auch abseits der Bahn lösen. Spielertransporter mit eigenem Cockpit, Flugmodell und Kollisionshülle ausstatten. Die beschädigte Westbahn durch eine eigene kurze Piste ergänzen. Funktexte einsprechen, Missionsfortschritt speichern und Bodenverbände ausbauen.
+
 ## Cockpit und Helmvisier
 
 H und Bild auf/ab im Flug prüfen. Gespeicherte Werte nach einem Neustart kontrollieren. Bei schrägem Blick, Dämmerung und hellem Himmel den Kontrast der Beschriftungen beurteilen. An einer echten Platzrunde die Sicht über die Instrumentenhaube prüfen.
@@ -29,7 +33,7 @@ Im Cockpit beide Tankanzeigen und die Warnungen beim einmotorigen Rückflug able
 
 - Bei einer manuellen Platzrunde Klappenbewegung und Seitenruder mit freiem Blick prüfen. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
 - Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Mit einem Triebwerk den gesamten Rückflug, Gegensteuern, Abfangen und Ausrollen von Hand testen. Beide Flügelseiten vergleichen. Brand, Bruchflächen und Lesbarkeit der Schadenzeilen im Cockpit und von außen prüfen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
-- Bei stabilem Flug eine erste KI-Platzrunde und eine Trainingsmission erproben.
+- Eine KI-Maschine vom Rollen bis zum Abstellen im Spiel verfolgen. Ausweichflug und Tankertreffen bei schlechter Sicht prüfen.
 - Vor einer Veröffentlichung beide Flugdatendateien und dynamisch geladene Materialien im Paket testen. Die offenen Rechte im [Asset-Register](ASSET_REGISTER.md) klären.
 
 [Prüfbefehle](Documentation/Projektuebergabe.md) · [Roadmap](ROADMAP.md)

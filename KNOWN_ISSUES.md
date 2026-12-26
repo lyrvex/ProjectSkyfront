@@ -1,8 +1,14 @@
 # Bekannte Probleme
 
+## Einsatzmodus am 23. Dezember
+
+- Die KI verwendet vereinfachte Flugbahnen und Schadenswerte. Je Flugplatz erhält eine KI exklusiven Zugang zur Bahn. Es gibt keine allgemeine Kollisionsphysik zwischen Flugzeugen. Die Warteschlange berücksichtigt den Spieler am Boden bei der Vergabe, kann einen laufenden Anflug beim Einrollen aber nicht absichern.
+- Die Funkantworten sind Text mit Quittungston. Die Karte zeigt die nächste Flugstrecke und begrenzt die Position am Rand. Die Missionsziele sind vorgegeben. Verbrauch und Reparaturen gelten für den laufenden Einsatz.
+- Atlas und Texaco verwenden das neue Transportmodell. Der Spieler verwendet bei Lieferungen dasselbe Transporter-Außenmodell, aber weiter das Cockpit, Flugmodell und Kollisionsmodell des Naval E mit reduziertem Schub und ohne Nachbrenner oder Waffen. Die Frachtmissionen verwenden keine eigene Frachtflugphysik. STOL verwendet die beschädigte Westbahn. Es gibt keine gesonderte Schotterpiste, keine Beladungsanimation und keine Schlauchsimulation. Bodenfahrzeuge und Radar stehen stellvertretend für größere Verbände. Gebäudeschäden und dauerhafte Krater fehlen.
+
 ## Im Flug
 
-- Waffentraining mit einer geradeaus fliegenden Drohne. Keine Gegner-KI oder zerstörbare Kulisse. Die Waffengeräusche sind synthetisch und bleiben trotz Cockpitfilter mono. Die Salve fasst schnelle Einzelimpulse akustisch zusammen. Der Zähler folgt den simulierten Schüssen. Rauch und Funken sind kurze grafische Effekte. Seitenwind verfrachtet den Rauch noch nicht. Nach dem Materialwechsel fehlten beim ersten Grafiklauf vorübergehend Start- und Trefferwolke. Mit warmem Cache waren beide sichtbar. Der zusätzliche Zündkern ist in der letzten Aufnahme schon an der Schiene sichtbar. Der durchscheinende Dunst kann verzögert einsetzen. Kaltstart an einem anderen PC prüfen.
+- Waffentraining mit einer geradeaus fliegenden Drohne. Gegner-KI ist nur im Einsatzmodus aktiv. Die Kulisse bleibt intakt. Die Waffengeräusche sind synthetisch und bleiben trotz Cockpitfilter mono. Die Salve fasst schnelle Einzelimpulse akustisch zusammen. Der Zähler folgt den simulierten Schüssen. Rauch und Funken sind kurze grafische Effekte. Seitenwind verfrachtet den Rauch noch nicht. Nach dem Materialwechsel fehlten beim ersten Grafiklauf vorübergehend Start- und Trefferwolke. Mit warmem Cache waren beide sichtbar. Der zusätzliche Zündkern ist in der letzten Aufnahme schon an der Schiene sichtbar. Der durchscheinende Dunst kann verzögert einsetzen. Kaltstart an einem anderen PC prüfen.
 
 - Die freie Kamera nach dem Absturz prüft die Geländehöhe. Sie kann durch Gebäude und Trümmer fliegen. Aus dem Cockpit kann der erste Blick durch Rauch verdeckt sein. Mit S zurückfliegen und die Leertaste drücken, um das Wrack wieder anzuvisieren.
 

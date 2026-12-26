@@ -19,6 +19,18 @@ for s in (-1,1):
             lever('Switch well',x,y,-35.7,1.05,.39,'graphite')
             lever('Retaining nut',x,y,-35.33,.79,.38,'alloy')
             lever('Rubber gasket',x,y,-34.96,.56,.27,'rubber')
+            if (k+j*2+s)%5==0:
+                turned('Rotary skirt',[(-35.25,x,y,1.36,1.36),(-34.8,x,y,1.42,1.42),
+                    (-34.53,x,y,1.11,1.11),(-33.24,x,y,.98,.98),(-33.12,x,y,.78,.78)],'rubber')
+                pipe('Rotary tick',[(x,y,-33.1),(x+.68,y+.26*s,-33.1)],.108,'ceramic')
+                for i in range(-3,4):
+                    a=i*.54
+                    lever('Engraved scale',x+1.6*sin(a),y+1.6*cos(a),-35.64,.089,.12,'ceramic')
+                continue
+            if j==1 and k==3:
+                for side in (-1,1):
+                    pipe('Safety hoop',[(x+dx,y+side*1.25,z) for dx,z in [(-1.5,-35.6),(-1.45,-33.9),
+                        (-1.1,-33),(-.66,-32.8),(.66,-32.8),(1.1,-33),(1.45,-33.9),(1.5,-35.6)]],.17,'alloy')
             turned('Toggle stem',[(-34.8,x,y,.26,.26),(-33.4,x-.29,y,.19,.19),(-32.8,x-.42,y,.28,.28)],'alloy',12)
             turned('Toggle cap',[(-33.15,x-.39,y,.32,.32),(-32.5,x-.5,y,.41,.41),(-32.36,x-.53,y,.29,.29)],
                    'guard' if j==1 and k==3 else 'ceramic',14)
@@ -59,7 +71,13 @@ for s in (-1,1):
     # Raised ribbed rotary behind the knee.
     encoder(66.55,s*27.3,-45,1.04)
 lever('Stick socket',33,0,-71,7.5,4,'rubber')
-box('Quadrant',36,-23,-37,6.9,5.7,24,'graphite',.82)
+# Arched throttle pedestal with bevelled slotted rails.
+mould('Quadrant',[[(36+u,-23+v,z) for u,v in rounded(length,width,rad)]
+    for z,length,width,rad in [(-43,18,4,1.8),(-40.2,22,6.2,2.1),(-37,24.5,7.2,2.4),
+    (-35.4,24.3,7.4,2.65),(-34.5,23.5,7.1,2.8),(-34.16,22.5,6.8,2.45)]],'graphite')
+for side in (-1,1):
+    pipe('Quadrant rim',[(x,-23+side*2.99,z) for x,z in [(24.4,-36),(25,-35.1),(26,-34.32),
+         (28,-34.22),(44,-34.22),(46,-34.32),(47,-35.1),(47.6,-36)]],.16,'alloy')
 for j in range(11):box('Detent',26+j*2,-20.4,-34.08,.98,.14,.18,'ceramic',0)
 for s in (-1,1):box('Throttle track',36,-23+s*1.42,-34.04,1.74,.24,16,'rubber',.1)
 def assign(group,previous):
