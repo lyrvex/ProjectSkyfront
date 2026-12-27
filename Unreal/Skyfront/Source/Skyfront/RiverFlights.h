@@ -159,7 +159,7 @@ struct RiverFlights {
             if(dest.parts>=repair){dest.parts-=repair;++dest.planes;}
             if(completed)++cycles;
         }else ++losses;
-        retire(i,j.cargo?60.:36.);
+        retire(i,(j.cargo?60.:36.)+dest.serviceTime()-6.);
     }
     void goAround(int i){
         auto& j=flights[i];release(i);

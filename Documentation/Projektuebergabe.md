@@ -1,5 +1,13 @@
 # Entwicklung und Tests
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+Blender/Scripts/theater.py baut die bearbeitbare Quelle und Theater.bin gemeinsam. Tools/BakeChart.cmd aktualisiert die Reliefkarte. Nach Tools/VerifySortie.cmd aktualisiert Tools/PreviewRadar.ps1 die zwei zugehörigen Abbildungen. Der vollständige Prüflauf endet mit SKYFRONT VERIFY COMPLETE. Tools/BuildEditor.ps1 kompiliert das Projekt. Tools/TestDistrict.ps1 startet für die Sichtprobe einen eigenen stummen Spielprozess und legt die Ergebnisse nur lokal unter Builds ab. Bei einer offenen Unreal-Sitzung wird diese Probe übersprungen und das Skript meldet den Grund.
+
+Wenn Windows den Austausch des Moduls blockiert, im Spielprotokoll nachsehen, ob die Sitzung tatsächlich beendet wurde. Eine laufende Bearbeitung im Editor erhalten. Für die optische Prüfung nur einen Testprozess gleichzeitig verwenden. Der getrennte Probelauf schreibt pro Durchgang ein eigenes Archiv mit Startzeit und Protokoll.
+
+Der Windows-Build und zwei stumme Spielprüfungen mit DirectX 11 waren erfolgreich. Beim ersten Durchgang ragten Kreise über F8 in die Platzliste. Nach Begrenzung auf die Karte und der Korrektur kleiner MFD-Zeilen entstanden acht Aufnahmen mit 1.280 × 720 Pixeln. Die letzte zeigt nach simuliertem Abheben bei 532,3 m eine Höhe von 55,3 m. F8 zeigt den Hurrikan und die vier Höhenstationen. Im separaten Waffenlauf mit 1.920 × 1.080 Pixeln bestanden alle neun Prüfungen, darunter Zielerfassung, Rakete, Kanone, Außenlast, leerer Vorrat, Rücksetzen und Schienenstart. Der Lauf erzeugte 21 lokale Aufnahmen.
+
 ## 27.12.2026 · Windows
 
 SkyfrontEditor erfolgreich gebaut. Alle 20 Einzeltests, der Einsatztest und die Geometrieprüfungen liefen durch. Spiel und Editor blieben auf Nutzerwunsch geschlossen. Die Bedienung der Resolute und der gemischten Außenlasten steht im [Flughandbuch](Flughandbuch.md).

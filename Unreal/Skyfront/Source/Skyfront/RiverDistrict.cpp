@@ -26,17 +26,18 @@ void ASkyJet::PrepareNetwork()
     auto* Basic=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     FMemoryReader File(Bytes);
     uint32 Groups=0;File<<Groups;
-    if(!Basic || Groups>128)return;
+    if(!Basic || Groups>256)return;
     struct FModuleSection {
         TArray<FVector> P,N;
         TArray<int32> I;
         UMaterialInstanceDynamic* Mat=nullptr;
     };
-    TArray<FModuleSection> Library[18];
+    constexpr int ModuleCount=31;
+    TArray<FModuleSection> Library[ModuleCount];
     for(uint32 G=0;G<Groups;G++){
         uint32 Tag=0,Size=0;FLinearColor Shade=FLinearColor::White;
         File<<Tag<<Size<<Shade.R<<Shade.G<<Shade.B;
-        if(File.IsError() || Tag>=18 || !Size || Size>200000 || Size%3 || File.TotalSize()-File.Tell()<Size*24)return;
+        if(File.IsError() || Tag>=ModuleCount || !Size || Size>200000 || Size%3 || File.TotalSize()-File.Tell()<Size*24)return;
         auto& Section=Library[Tag].AddDefaulted_GetRef();
         for(uint32 K=0;K<Size;K++){
             float X,Y,Z,A,B,C;File<<X<<Y<<Z<<A<<B<<C;
@@ -64,6 +65,20 @@ void ASkyJet::PrepareNetwork()
         Mesh->RegisterComponent();
         if(Type>=10 && Type<=13){Stores.Add(Mesh);Mesh->SetVisibility(false);}
         else if(Id>=0)RiverModels[Id]=Mesh;
+        return Mesh;
+    };
+    auto Support=[&](int Type,int Id,double Yaw,bool Turn=false){
+        const auto Part=RiverOps::facility(Id);
+        const double Z=Id>=163?RiverOps::Summits[(Id-163)/3].z:0.;
+        auto* Item=PlaceModule(Type,{Part.x,Part.y,Z},Yaw);
+        Installations.Add(Item);
+        InstallationId.Add(Id);
+        Rotating.Add(Turn);
+        if(Turn){Remnants.Add(nullptr);return;}
+        RegisterObstacle({Part.x,Part.y,Part.z},{Part.rx,Part.ry,Part.rz},EHitKind::Building,Id);
+        auto* Ruins=PlaceModule(30,{Part.x,Part.y,Z},Yaw);
+        Ruins->SetVisibility(false);
+        Remnants.Add(Ruins);
     };
     for(int Type=10;Type<14;Type++)for(int Slot=0;Slot<4;Slot++)PlaceModule(Type,{0.,0.,0.},0.);
     auto Road=[&](double X,double Y,double Length,bool Vertical){
@@ -77,19 +92,50 @@ void ASkyJet::PrepareNetwork()
         auto& BaseSite=RiverOps::Ports[I];
         const double X=BaseSite.x,Y=BaseSite.y;
         PlaceModule(BaseSite.shortField?1:0,{X,Y,0},0.);
-        PlaceModule(4,{X-340,Y+355,0},0.,I);
-        PlaceModule(5,{X+340,Y+355,0},0.,6+I);
-        PlaceModule(6,{X+105,Y+360,0},0.,12+I);
-        PlaceModule(16,{X+180,Y+453,0},45.);
-        PlaceModule(16,{X-180,Y+453,0},135.);
-        PlaceModule(17,{X-142,Y+349,0},0.);
-        RegisterObstacle({X-142,Y+349,3.2},{28.,5.,3.2},EHitKind::Building);
-        RegisterObstacle({X-142,Y+380,3.},{33.,5.,3.},EHitKind::Building);
+        const bool ForwardBase=BaseSite.shortField;
+        PlaceModule(ForwardBase?23:4,{X-340,Y+355,0},0.,I);
+        PlaceModule(ForwardBase?29:5,{X+340,Y+355,0},0.,6+I);
+        PlaceModule(ForwardBase?28:6,{X+105,Y+360,0},0.,12+I);
+        if(ForwardBase)Support(27,100+5*I,0.);
+        for(int J=ForwardBase?1:0;J<3;J++){
+            const int Id=100+I*5+J;
+            const auto Part=RiverOps::facility(Id);
+            RegisterObstacle({Part.x,Part.y,Part.z},{Part.rx,Part.ry,Part.rz},EHitKind::Building,Id);
+        }
+        const int Auxiliary=133+5*I;
+        Support(ForwardBase?22:17,Auxiliary,0.);
+        Support(18,Auxiliary+1,0.);
+        Support(19,Auxiliary+2,0.);
+        Support(16,Auxiliary+3,45.);
+        Support(24,Auxiliary+4,135.);
+        if(!ForwardBase)for(int Bay=0;Bay<4;Bay++)for(double Side:{-1.,1.}){
+            const bool Open=Bay==0 || Bay==3;
+            const double U=X+Side*(Bay+.5)*84.,V=Y+208.,Width=Open?28.:17.5,Depth=Open?22.:20.;
+            PlaceModule(Open?21:20,{U,V,0},0.);
+            // Leave a clear entrance instead of filling the interior with a collision box.
+            RegisterObstacle({U,V+Depth,5.},{Width,.65,5.},EHitKind::Hangar);
+            for(double Edge:{-1.,1.}){
+                RegisterObstacle({U+Edge*(Open?25.:19.),V,Open?6.:4.},
+                    {Open?3.5:6.,Depth,Open?6.:4.},EHitKind::Hangar);
+            }
+            RegisterObstacle({U,V,Open?14.:11.},{Width,Depth,Open?2.45:2.7},EHitKind::Hangar);
+        }
         for(int Slot=0;Slot<3;Slot++){
             auto Unit=Network.vehicle(I,Slot);
             PlaceModule(Slot==0?14:Slot==1?15:7,{Unit.x,Unit.y,.03},Unit.yaw,Slot==0?18+I:28+(Slot-1)*6+I);
         }
     }
+    for(int K=0;K<RiverOps::SummitCount;K++){
+        const int Id=163+K*3;
+        const auto& Summit=RiverOps::Summits[K];
+        Support(25,Id,0.);
+        Support(26,Id,0.,true);
+        Support(16,Id+1,4.);
+        Support(24,Id+2,-32.);
+        for(double Sign:{-1.,1.})
+            RegisterObstacle({Summit.x+Sign*20.,Summit.y,Summit.z+3.8},{6.,8.,3.8},EHitKind::Building,Id);
+    }
+    UE_LOG(LogTemp,Display,TEXT("SKYBASE modules=%d groups=%u installations=%d"),ModuleCount,Groups,Installations.Num());
     for(double Y:{RiverOps::South,RiverOps::North})Road(-17400,Y,39300,false);
     for(int I=0;I<3;I++){
         const double X=RiverOps::Crossing(I),Y=RiverOps::SpanCentre(I);
@@ -122,7 +168,7 @@ void ASkyJet::UpdateNetwork(double Dt)
         auto& Stock=Network.stock[Pad];
         if(Stock.owner==Sortie.Team && Stock.runway>=72 && Stock.parts>=2 && Stock.ammo>=Sortie.Count() && Stock.fuel>=Sortie.Fuel){
             GroundService+=Dt;
-            if(GroundService>=(Stock.refinery && Stock.factory?6.:18.)){
+            if(GroundService>=Stock.serviceTime()){
                 Served=true;Stock.parts-=2;Stock.fuel-=Sortie.Fuel;Stock.ammo-=Sortie.Count();
                 for(auto& Tank:Systems.Unit)Tank.Fuel=Sortie.Fuel*.01;
                 ResetWeapons();RepairJet();Flares=Sortie.Decoys;Battle.hull=100;Battle.say("Service abgeschlossen");
@@ -133,17 +179,42 @@ void ASkyJet::UpdateNetwork(double Dt)
     auto Route=[&](FVector A,FVector B,FColor Tint){
         DrawDebugLine(GetWorld(),A*100.,B*100.,Tint,false,-1.f,0,45.f);
     };
+    Battle.team=Sortie.Team;
+    Battle.mountainDefense=Sortie.Scenario==2;
+    for(int K=0;K<RiverOps::SummitCount;K++){
+        Battle.highRadar[K]=Network.summitRadar[K];
+        Battle.highSam[K]=Network.summitSam[K];
+        Battle.highGun[K]=Network.summitGun[K];
+        if(ShowRoutes && Battle.highSam[K]){
+            const auto& Hill=RiverOps::Summits[K];
+            DrawDebugSphere(GetWorld(),FVector(Hill.x,Hill.y,Hill.z+37.)*100.,Battle.highRadar[K]?1050000.f:180000.f,
+                28,Hill.side==Sortie.Team?FColor::Green:FColor::Red);
+        }
+    }
+    for(int K=0;K<Installations.Num();K++){
+        const bool Active=Network.online(InstallationId[K]);
+        auto* Item=Installations[K].Get();
+        if(Item->IsVisible()!=Active){
+            Item->SetVisibility(Active);
+            if(Remnants[K])Remnants[K]->SetVisibility(!Active);
+        }
+        if(Active && Rotating[K])Item->SetWorldRotation(FRotator(0.,FMath::Fmod(Network.time*15.+K*61.,360.),0.));
+    }
     for(int I=0;I<6;I++){
         const auto& Site=RiverOps::Ports[I];
         const auto& Store=Network.stock[I];
         auto& Hauler=Network.trucks[I];
         Battle.territory[I]=Store.owner^Sortie.Team;
-        Battle.earlyWarning[I]=Store.radar;
+        Battle.earlyWarning[I]=Store.scans();
+        Battle.samOperational[I]=Store.sam;
+        Battle.gunOperational[I]=Store.gun;
+        if(Site.shortField && Weather.Mode==6 && Weather.CellAt(Site.x-142.,Site.y+349.)>.91)
+            Network.disable(133+I*5);
         if(Weather.Mode==6 && Weather.CellAt(Network.lane(I),Hauler.y)>.85)Hauler.alive=false;
         RiverModels[I]->SetVisibility(Store.refinery);
         RiverModels[I+6]->SetVisibility(Store.factory);
         RiverModels[I+12]->SetVisibility(Store.radar);
-        if(Store.radar)RiverModels[I+12]->SetWorldRotation(FRotator(0,FMath::Fmod(Network.time*24.,360.),0));
+        if(Store.scans())RiverModels[I+12]->SetWorldRotation(FRotator(0,FMath::Fmod(Network.time*24.,360.),0));
         for(int Slot=0;Slot<3;Slot++){
             auto* TruckBody=RiverModels[Slot==0?18+I:28+(Slot-1)*6+I].Get();
             TruckBody->SetVisibility(Hauler.alive);
@@ -160,7 +231,7 @@ void ASkyJet::UpdateNetwork(double Dt)
                 Route({X+D*R,Y,15},{X+D*(R+3000),Y,172},Tint);
                 Route({X+D*(R-70),Y,6},{X+D*(R-70),Y+88,6},FColor::Yellow);
             }
-            DrawDebugSphere(GetWorld(),FVector(X+105,Y+360,30)*100.,Store.radar?510000.f:95000.f,24,Tint);
+            if(Store.sam)DrawDebugSphere(GetWorld(),FVector(X+105,Y+360,30)*100.,Store.scans()?510000.f:95000.f,24,Tint);
             if(I<3){
                 const double U=RiverOps::Crossing(I);
                 Route({U,RiverOps::South,15},{U,RiverOps::North,15},Network.intact[I]?FColor::Cyan:FColor::Red);

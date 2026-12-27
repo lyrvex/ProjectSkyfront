@@ -261,6 +261,7 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
                 const auto& Slot=J.Regional.flights[FlightId];
                 Txt(FString::Printf(TEXT("%s  %hs"),Slot.cargo?TEXT("ATLAS"):TEXT("JET"),RiverOps::legName(Slot.leg)),572,Row+16,11,Dim);
             }else if(O.enabled && !Closed && J.Regional.approach[I].unsafe)Txt(TEXT("ANFLUG GESPERRT"),572,Row+16,11,Gold);
+            if(S.serviceTime()>6.)Txt(FString::Printf(TEXT("Service %.0f s"),S.serviceTime()),776,Row+16,11,Gold);
             const auto& Truck=J.Network.trucks[I];
             if(Truck.alive)Marker(J.Network.lane(I),Truck.y,2.4,Truck.halt?Gold:Tint);
         }
@@ -273,6 +274,27 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
             }
             Txt(FString::Printf(TEXT("Luftverkehr  %d     Fracht  %d     Umleitungen  %d"),
                 J.Regional.active(),J.Regional.deliveries,J.Regional.diversions),572,427,14,Mist);
+        }
+        if(J.Sortie.Scenario==2 || J.ShowRoutes)for(int K=0;K<RiverOps::SummitCount;K++){
+            const auto& Summit=RiverOps::Summits[K];
+            const auto P=PlotArea(Summit.x,Summit.y);
+            const auto Shade=Summit.side==J.Sortie.Team?Aqua:Signal;
+            const bool Full=J.Network.summitRadar[K];
+            if(J.Network.summitSam[K]){
+                const double Reach=Full?68.775:11.79;
+                const auto Tint=FLinearColor(Shade.R,Shade.G,Shade.B,.38);
+                // Only draw arcs inside the map, never over the adjacent status panel.
+                auto Last=P+FVector2D(Reach,0.);
+                for(int Step=1;Step<=120;Step++){
+                    const double Angle=Step*PI/60.;
+                    const auto Next=P+FVector2D(std::cos(Angle),std::sin(Angle))*Reach;
+                    auto Within=[&](FVector2D V){return V.X>X+22 && V.X<X+546 && V.Y>Y+22 && V.Y<Y+546;};
+                    if(Within(Last) && Within(Next))D.Stroke(Last.X,Last.Y,Next.X,Next.Y,Tint,1.);
+                    Last=Next;
+                }
+            }
+            D.Ring(P.X,P.Y,4.,Full?Shade:Dim,1.3);
+            D.Label(Full?TEXT("EWR"):TEXT("OFF"),P.X+6,P.Y,11,Full?Shade:Dim);
         }
         for(const auto& Field:Ops::Sites)Marker(Field.x,0.,5.,Field.side?Signal:Aqua);
         for(int I=0;I<3;I++){

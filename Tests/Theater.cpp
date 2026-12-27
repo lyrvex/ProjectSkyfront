@@ -56,6 +56,9 @@ int main(){
     n.stock[3].parts=0;
     for(int t=0;t<14000;t++)n.step(.1);
     assert(n.stock[3].owner==0 && n.shipments);
-    assert(n.strike(Ports[1].x-340,Ports[1].y+355,8) && !n.stock[1].refinery);
+    // Reed uses a low bladder. A shot eight metres up must pass over it.
+    assert(!n.strike(Ports[1].x-340,Ports[1].y+355,8) && n.stock[1].refinery);
+    assert(n.strike(Ports[1].x-340,Ports[1].y+355,1.5) && !n.stock[1].refinery);
+    assert(n.strike(Ports[0].x-340,Ports[0].y+355,8) && !n.stock[0].refinery);
     puts("6 fields / 12 approaches / 3 crossings / interdiction / repair / capture OK");
 }

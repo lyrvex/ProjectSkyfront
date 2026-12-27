@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+31 regionale Blender-Module mit geöffneten Hallen, Feldlagern und Bergen als Radarstandorten eingebunden. Bodenservice, Munition, Produktion, Einsatzbereitschaft und Warnungen reagieren auf Gebäudeschäden. Geländekarte und WX-Diagramm neu erzeugt. Die Tests melden jetzt ausdrücklich das Ende des gesamten Prüflaufs. Die neue Sichtprobe umfasst beide Menüs, Stand und Abheben, WX, Vorfeld, Kurzplatz und Gipfel. Die Reichweitenkreise bleiben innerhalb der Karte und die MFD-Zeilen haben mehr Abstand.
+
 ## 27.12.2026 · Wetterradar und Sichtlinien
 
 Wetterradar auf 320 × 320 Punkte erweitert. Anzeige auf F8 und im rechten MFD verbunden. Sichtlinien zwischen den Beteiligten, rotierenden Seitenwind, Blitze zwischen Wolken und Entfernung beim Donner berücksichtigt. Den Prüflauf um Wetter, Wetterradar, Felder, Flugzeugsysteme und Win64 ergänzt.

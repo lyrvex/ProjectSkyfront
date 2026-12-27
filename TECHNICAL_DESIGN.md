@@ -1,5 +1,11 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+Die Module 18 bis 30 in Blender/Scripts/theater.py ergänzen die regionale Bibliothek. Der Lader prüft jeden Abschnitt und hält Antennen und Unterbauten getrennt. Bei den Gipfeln und beim Radarwagen drehen sich nur die Antennen. Das Netz verknüpft Darstellung, Kontakt, Zielauswahl und Betriebszustand über gemeinsame Nummern. Zerstörte Anlagen sperren den Raum nicht weiter. Bei den offenen Hangars bleiben Einfahrt und Innenraum frei.
+
+Der Boden unter Larch, Aurora, Pinnacle und Thorn folgt vermessenen Gitterpunkten. Die Flächen werden über 520 m in das umliegende Gelände eingeblendet. Das Höhenradar ist nur in der Eroberung für den größeren Überwachungsbereich zuständig. Die Inselübungen behalten ihren ursprünglichen Aufbau. In der Simulation senkt der Verlust des Radars den nominellen Bereich von 10,5 auf 1,8 km. Das Ausschalten der zugehörigen Flugabwehr beendet diesen Anteil der Überwachung. Die Nahverteidigung hat einen eigenen Zustand.
+
 ## 27.12.2026 · Wetterradar und Sichtlinien
 
 WeatherModel.h liefert zusammenhängende, mit dem Wind veränderliche Zellen. Die horizontale Strömung um Auge und Trichter hat zwei Komponenten. Die Höhe des Ascheaustritts wird einmal am Bodengitter ermittelt. Ein Blitz erhält eine Weltposition, die bis zum Ende des Blitzes feststeht. Der Abstand zum nächstgelegenen Höhenabschnitt bestimmt die Tonverzögerung bei 343 m/s.

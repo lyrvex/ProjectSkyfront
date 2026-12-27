@@ -90,10 +90,11 @@ void ASkyJet::ResetWeapons()
 }
 
 // Segment sweep against the same metre grid used for flight collisions.
-bool ASkyJet::ShotBlocked(FVector A,FVector B,FVector& At) const
+bool ASkyJet::ShotBlocked(FVector A,FVector B,FVector& At,int Ignore,int* SiteHit) const
 {
     const FVector D=B-A;
     double First=2.;
+    if(SiteHit)*SiteHit=-1;
     const int Steps=FMath::Max(1,FMath::CeilToInt(D.Size()/5.));
     for(int I=1;I<=Steps;I++){
         const double T=double(I)/Steps;
@@ -116,11 +117,15 @@ bool ASkyJet::ShotBlocked(FVector A,FVector B,FVector& At) const
             if(!Bucket) continue;
             for(const auto& Ob:*Bucket){
                 if(!Path.Intersect(Ob.Bounds)) continue;
+                if(Ob.Facility>=0 && (Ob.Facility==Ignore || !Network.online(Ob.Facility)))continue;
                 FVector Point,Normal;
                 float T=0.f;
-                if(Ob.Bounds.IsInsideOrOn(A)) First=0.;
-                else if(FMath::LineExtentBoxIntersection(Ob.Bounds,A,B,FVector::ZeroVector,Point,Normal,T))
-                    First=FMath::Min(First,double(T));
+                if(Ob.Bounds.IsInsideOrOn(A) || FMath::LineExtentBoxIntersection(Ob.Bounds,A,B,FVector::ZeroVector,Point,Normal,T)){
+                    if(T<First){
+                        First=T;
+                        if(SiteHit)*SiteHit=Ob.Facility;
+                    }
+                }
             }
         }
     if(First>1.) return false;
@@ -212,7 +217,13 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             At={P.x,P.y,P.z};
             return true;
         }
-        if(Id<100 || Id>=133)return false;
+        if(Id<100 || Id>=RiverOps::SupportEnd)return false;
+        if(Id>=133 || (Id<130 && (Id-100)%5<=2)){
+            if(!Network.online(Id) || Network.owner(Id)==Sortie.Team)return false;
+            const auto Facility=RiverOps::facility(Id);
+            At={Facility.x,Facility.y,Facility.z};
+            return true;
+        }
         if(Id>=130){
             const int SpanId=Id-130;
             At={RiverOps::Crossing(SpanId),RiverOps::SpanCentre(SpanId),5.};
@@ -223,9 +234,6 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         if(S.owner==Sortie.Team)return false;
         const auto& Site=RiverOps::Ports[Depot];
         switch((Id-100)%5){
-            case 0:At={Site.x+105.,Site.y+360.,29.};return S.radar;
-            case 1:At={Site.x-340.,Site.y+355.,9.};return S.refinery;
-            case 2:At={Site.x+340.,Site.y+355.,9.};return S.factory;
             case 3:At={Network.lane(Depot),Network.trucks[Depot].y,2.};return Network.trucks[Depot].alive;
             default:At={Site.x,Site.y,.4};return S.runway>=72;
         }
@@ -240,7 +248,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
                 double Value=FVector::DotProduct(D.GetSafeNormal(),Forward)-D.Size()*.000021;
                 if(D.Size()<6300 && Value>Score){Best=K;Score=Value;}
             }
-            if(Sortie.type(SelectedRail)!=KitType::Air)for(int Id=100;Id<133;Id++){
+            if(Sortie.type(SelectedRail)!=KitType::Air)for(int Id=100;Id<RiverOps::SupportEnd;Id++){
                 FVector At;
                 if(!ResolveContact(Id,At))continue;
                 const auto D=At-Origin;
@@ -295,7 +303,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     const bool Radar=SelectedRail>=2 && Sortie.type(SelectedRail)==KitType::Air;
     const double Reach=Air.range(Radar?3100.:2500.,Radar);
     const bool Track=Ready && A.Active && Delta.Size()<Reach && Delta.Size()>40.
-        && FVector::DotProduct(Delta.GetSafeNormal(),Forward)>.94 && !ShotBlocked(Origin,A.Target,Block);
+        && FVector::DotProduct(Delta.GetSafeNormal(),Forward)>.94 && !ShotBlocked(Origin,A.Target,Block,Battle.enabled?Battle.target:-1);
     const bool Locked=A.Lock>=LockTime;
     A.Lock=Track?FMath::Min(LockTime,A.Lock+Dt*Air.trackRate(Radar)):0.;
     if(!Locked && A.Lock>=LockTime) WeaponCues|=SkySound::Acquire;
@@ -363,15 +371,18 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         Shot.FirstStep=-1.;
         const double Drop=Bomb?Dt*(2.5+9.81*(AgeNow+Dt*.5)):Rocket?Timing.drop:0.;
         const FVector Next=Shot.Position+Shot.Direction*Travel-FVector(0,0,Drop);
-        bool Hit=ShotBlocked(Shot.Position,Next,Block);
+        int FacilityHit=-1;
+        bool Hit=ShotBlocked(Shot.Position,Next,Block,-1,&FacilityHit);
         if(FMath::Max(Next.Y,Shot.Position.Y)>11500. && FMath::Min(Next.Z,Shot.Position.Z)<65.){
             const FVector Span=(Hit?Block:Next)-Shot.Position;
             const int Samples=FMath::Max(1,FMath::CeilToInt(Span.Size()/3.));
             for(int Q=1;Q<=Samples;Q++){
                 const FVector TestAt=Shot.Position+Span*(double(Q)/Samples);
-                if(Network.strike(TestAt.X,TestAt.Y,TestAt.Z)){Block=TestAt;Hit=true;break;}
+                if(Network.strike(TestAt.X,TestAt.Y,TestAt.Z)){Block=TestAt;Hit=true;FacilityHit=-1;break;}
             }
         }
+        if(Hit && FacilityHit>=0 && FVector::DistSquared(Block,Shot.Position)<=FVector::DistSquared(Next,Shot.Position))
+            Network.disable(FacilityHit);
         const FVector End=Hit?Block:Next;
         const bool RiverContact=Battle.enabled && Battle.target>=RiverOps::FirstTrack;
         const bool Kill=A.Active && (Battle.target<100 || RiverContact) && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);

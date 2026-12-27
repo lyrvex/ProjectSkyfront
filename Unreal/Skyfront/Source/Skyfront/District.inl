@@ -146,8 +146,7 @@ for(auto Town:SkyfrontSim::Towns){
 for(auto& Air:RiverOps::Ports){
     Tower(Air.x-135,Air.y+261,Air.shortField?.48:.89);
     for(double Side:{-1.,1.}){
-        for(int K=0;K<(Air.shortField?1:4);K++)
-            Shed(K%2,Air.x+Side*(K+.5)*84.,Air.y+208.,FVector(Air.shortField?.67:1.));
+        // The regional apron uses open Blender structures built by PrepareNetwork.
         for(int K=0;K<=(Air.shortField?21:52);K++){
             const double Off=K*50.-Air.half();
             if(Side>0 && (std::abs(std::abs(Off)-Air.half()+70)<40 || std::abs(std::abs(Off)-Air.half()*.38)<88))continue;

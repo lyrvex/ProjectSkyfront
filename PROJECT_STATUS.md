@@ -1,5 +1,26 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+Die vier großen Talbasen haben jetzt je acht offene Hallen und Schutzbauten. Auf Reed und Slate stehen kleinere Feldwerkstätten, Funkcontainer, Zelte, ein Radarwagen und niedrige Treibstoffbehälter. Umspannwerk, Führung, Munitionslager, Flugabwehr und Radar sind einzeln ansprechbar. Ausfälle wirken sich auf die Einsatzbereitschaft und die Dauer des Bodenservice aus. In der Eroberung zeigt F8 zusätzlich vier Höhenstationen mit Reichweitenringen.
+
+Der Blender-Export enthält 31 Module, 169 Materialabschnitte und 59.532 Dreiecke. 6.068 Geländepunkte unter den Höhenstationen und 60 einzeln abschaltbare Anlagen wurden geprüft. Der vollständige Lauf bestand 29 C++-Programme, die Einsatzsimulation und die Datenprüfungen. Beim Abhebetest mit Ziehen ab 75 m/s hob der Jet nach 379,8 m ab, bei 90 m/s nach 532,3 m. Die Startwerte sind Simulationsergebnisse.
+
+Der Ordner Spiel verweist direkt auf das Projekt. Die Tastaturbelegung und die Bedienung von F2, F3, F8 und der WX-Anzeige stehen im [Flughandbuch](Documentation/Flughandbuch.md). Die neue Cockpitvariante bleibt lokal. Beim Wiederherstellen aus dem Repository steht das Naval-E-Cockpit zur Verfügung.
+
+Der Windows-Build und zwei stumme Spielprüfungen mit DirectX 11 waren erfolgreich. Beim ersten Durchgang ragten Kreise über F8 in die Platzliste. Nach Begrenzung auf die Karte und der Korrektur kleiner MFD-Zeilen entstanden acht Aufnahmen mit 1.280 × 720 Pixeln. Die letzte zeigt nach simuliertem Abheben bei 532,3 m eine Höhe von 55,3 m. F8 zeigt den Hurrikan und die vier Höhenstationen. Im separaten Waffenlauf mit 1.920 × 1.080 Pixeln bestanden alle neun Prüfungen, darunter Zielerfassung, Rakete, Kanone, Außenlast, leerer Vorrat, Rücksetzen und Schienenstart. Der Lauf erzeugte 21 lokale Aufnahmen.
+
+### Stand der sechs Bereiche
+
+| Bereich | Umgesetzt | Offene Abnahme und Grenzen |
+| --- | --- | --- |
+| Cockpit | Lokaler Blender-Import, sechs Anker, zwei Cockpitvarianten, Glasbegrenzung und MFD-Karte | Lesbarkeit über alle Blickwinkel und Auflösungen prüfen. Die lokale Variante bleibt separat. |
+| Effekte und Ton | Zwei Startfolgen, Rauch, Licht, Kondensation und eigene Stereo-Synthese | Bildbrechung der Abgase, ausführlicher Hörvergleich und Abnahme bei Nacht fehlen. |
+| Einsatz | Insel- und Regionalflüge, Funk am Inselverband, Formationen, Ausweichplätze und Nachschub | Regionalpatrouillen haben einen eigenen vereinfachten Flugplan. Kollisionsfreiheit für alle Fälle ist offen. |
+| Gelände | 80 × 80 km, Randbereich, neun Plätze, drei Brücken, Höhenstationen und Träger | Durchgängige Schienenverbindungen, Straßenkurven und zusätzliche Küstendetails fehlen. |
+| Menü | F2, F3, vier Szenarien, Flugzeugwahl und sechs Stationen | Der Hangar fasst die Schritte auf einer Seite zusammen. Weitere Hardwareprofile und ein großer separater Kartenbildschirm bleiben offen. |
+| Wetter | Elf Einstellungen, WX, Gefahren, Turbulenz und Sensorwirkung | Vollständige mehrschichtige Unwetter, Seegang und 4K-Leistung sind weiter zu prüfen und auszubauen. |
+
 ## 27.12.2026 · Wetterradar und Sichtlinien
 
 Das rechte Instrument und F8 zeigen dieselbe farbige Wetterlage mit 250 m pro Bildpunkt. Die Zellen bewegen sich über das Tal. Im Hurrikan ist das Auge sichtbar, beim Tornado lässt sich der Haken verfolgen. Vulkanwolke und Triebwerkssimulation beginnen jetzt auf derselben Geländehöhe. Sensoren prüfen den Weg durch die Luft zwischen zwei Flugzeugen. Das wirkt auch auf KI und bodengebundene Flugabwehr. Blitz und Donner verwenden eine feste Position im Gelände.

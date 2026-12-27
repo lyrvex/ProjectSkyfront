@@ -29,6 +29,8 @@ $type = [Drawing.Font]::new('Consolas',16,[Drawing.FontStyle]::Regular,[Drawing.
 $small = [Drawing.Font]::new('Segoe UI',17,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
 $map = New-SkyfrontRadarBitmap $heightMap 2048 0
 try {
+    # Keep the full-size navigation plate in sync with the current heightfield.
+    $map.Save((Join-Path $root 'Documentation/Theater.png'),[Drawing.Imaging.ImageFormat]::Png)
     $canvas.DrawString('WX   /   SKYFRONT',$headline,$mint,43,29)
     $canvas.DrawString('WETTERRADAR     80 x 80 KM     T + 441 s     250 M / PIXEL',$type,$dim,305,36)
     $canvas.DrawString('SCHWACH',$type,$dim,1105,36)

@@ -1,5 +1,15 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+Die frühere Auswertung akzeptierte nur 18 Modelle. Mit dem größeren Paket musste auch der Lader auf 31 Module erweitert werden. Ein älterer Test für Reed nahm einen hohen Tank an. Er prüft nun sowohl das Passieren in acht Metern Höhe als auch den Treffer auf den flachen Behälter. Die höheren Hauptplatztanks bleiben in acht Metern Höhe erreichbar.
+
+Die Kollisionskörper der geöffneten Hallen bilden Seitenwände, Rückwand und Dach vereinfacht ab. Kleine Geräte, Türen und Streben haben keine einzelnen Kontaktflächen. Die Reichweitenkreise auf F8 sind Maximalwerte. Wetter und Berge können den tatsächlichen Bereich verkleinern. Die Schäden haben keine dauerhafte Speicherung über eine neue Partie hinweg.
+
+Vor diesem Build hielten drei ältere Spielprozesse nach dem Schließen ihrer Fenster die Moduldatei noch über eine Stunde offen. Die drei Protokolle zeigten jeweils die Beendigung des Spiels und das Herunterfahren der Wiedergabe. Die verbliebenen Prozesse wurden nach Prüfung der Prozessdaten beendet. Die genaue Ursache ist noch ungeklärt.
+
+Beide eigenen Sichtläufe und der separate Waffentest wurden nacheinander ausgeführt und regulär beendet. Die Tests liefen ohne Ton und erlauben keine Aussage zur Klangqualität.
+
 ## 27.12.2026 · Wetterradar und Sichtlinien
 
 Die bisherige 25 × 25-Abtastung konnte den kompletten Tornadokern zwischen zwei Punkten verlieren. Das neue Raster erfasste in 64 Durchläufen jedes Zentrum. Die Ascheberechnung nahm 1.800 m an. Die Höhe am tatsächlichen Austritt beträgt 2.364,2 m. Das erste Kompilieren stieß auf einen verdeckten Variablennamen und sechs Testaufrufe ohne Wetterdaten. Beides korrigiert und erneut geprüft.
