@@ -1,5 +1,11 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+Das rechte Instrument und F8 zeigen dieselbe farbige Wetterlage mit 250 m pro Bildpunkt. Die Zellen bewegen sich über das Tal. Im Hurrikan ist das Auge sichtbar, beim Tornado lässt sich der Haken verfolgen. Vulkanwolke und Triebwerkssimulation beginnen jetzt auf derselben Geländehöhe. Sensoren prüfen den Weg durch die Luft zwischen zwei Flugzeugen. Das wirkt auch auf KI und bodengebundene Flugabwehr. Blitz und Donner verwenden eine feste Position im Gelände.
+
+Windows-Build, 28 separate Programme, Einsatzsimulation und Exportprüfungen erfolgreich. 64 wandernde Tornadokerne und Haken erkannt. 4.180 Sichtlinien, 72 Windrichtungen sowie elf Boden- und fünf Wolkenblitze geprüft. 5.940 Anflugproben ergaben 5.104 freie Anflüge und 242 reine Anflugsperren bei offener Startbahn. Die Karte im [Flughandbuch](Documentation/Flughandbuch.md) ist eine Testgrafik. Spiel und Editor blieben geschlossen.
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 Beim Start folgen der kurze Lichtimpuls und der helle Kern der Düse. Nach der Trennung bleibt die Spur in der Luft, driftet mit dem Wind und reagiert auf Tageslicht und Regen. Die Kanone hat ein kurzes flackerndes Mündungsfeuer, abziehendes Gas und ein durchgehendes mechanisches Geräusch. Auslöser und Motor sind im Stereobild auf der Seite der Station zu hören. Die Tonhöhe folgt der relativen Bewegung. Die Flügelspitze schwingt nach dem Start kurz nach.

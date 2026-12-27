@@ -1159,7 +1159,7 @@ void ASkyJet::Tick(float Dt)
         North+=std::sin(Heading)*Flight.Speed*Step;
         if(!Flight.Grounded && Weather.Mode==6 && Weather.Local>.95 && Flight.Speed>90.){Systems.Unit[0].Hydraulic=true;Damaged=true;}
         if(!Flight.Grounded && Weather.Ice>0.)Flight.Speed*=std::exp(-.007*Weather.Ice*Step);
-        if(!Flight.Grounded) Weather.Drift(Step,Weather.Seconds,North,Flight.Climb);
+        if(!Flight.Grounded) Weather.Drift(Step,Weather.Seconds,East,North,Flight.Climb);
         const double WingUp=Axes.UpZ()*std::cos(Rad)+Axes.RightZ()*std::sin(Rad);
         // Detect a nose strike before the landing model levels the airframe.
         if(WasAirborne && Axes.Rise()<-.18 && Flight.Height-Ground+1.6+9.7*Axes.Rise()<.15)
@@ -1635,18 +1635,26 @@ void ASkyHUD::DrawHUD()
                 Triangle(UV+EastUV,UV+EastUV+SouthUV,UV+SouthUV);
             }
             Canvas->DrawItem(MapTiles);
+            if(Jet->WX && Jet->Extra[11] && Jet->RadarMode==Jet->Weather.Mode &&
+               Jet->RadarOverlay && Jet->RadarOverlay->GetResource()){
+                FCanvasTriangleItem Echo(FVector2D::ZeroVector,FVector2D::ZeroVector,FVector2D::ZeroVector,Jet->RadarOverlay->GetResource());
+                Echo.TriangleList=MapTiles.TriangleList;
+                Echo.BlendMode=SE_BLEND_Translucent;
+                Canvas->DrawItem(Echo);
+            }
         }
         else for(const auto& Line:Chart) Stroke(Right+Line.X,Line.Y,Right+Line.End,Line.Y,Relief[Line.Band],Pen);
         for(int J=-1;J<=1;++J){
             Stroke(Right+J*5.31,-5.31,Right+J*5.31,5.31,Dim,.6f);
             Stroke(Right-5.31,J*5.31,Right+5.31,J*5.31,Dim,.6f);
         }
-        if(Jet->WX && Jet->Extra[11]){
-            for(int Row=-12;Row<=12;Row++) for(int Col=-12;Col<=12;Col++){
-                const double Intensity=Jet->Weather.CellAt(1200.-Row*3200.,Col*3200.);
-                if(Intensity<.13) continue;
-                const auto Radar=Intensity>.87?FLinearColor(.85,.02,.57):Intensity>.68?Signal:Intensity>.44?Gold:Lime;
-                Stroke(Right+Col*.425-.20,Row*.425,Right+Col*.425+.20,Row*.425,Radar,Pen*1.6f);
+        if(Jet->WX && Jet->Extra[11] && (Jet->Weather.Mode==5 || Jet->Weather.Mode==6)){
+            const double U=Right+Jet->Weather.CentreY()*5.31/40000.;
+            const double V0=(1200.-Jet->Weather.CentreX())*5.31/40000.;
+            const double Radius=Jet->Weather.Mode==6?.29:.21;
+            for(int K=0;K<12;K++){
+                const double StartAngle=K*PI/6.,EndAngle=(K+1)*PI/6.;
+                Stroke(U+Radius*cos(StartAngle),V0+Radius*sin(StartAngle),U+Radius*cos(EndAngle),V0+Radius*sin(EndAngle),Paper,.94f);
             }
         }
         const double ShipU=Right+Vessel.y*5.31/40000.,ShipV=(1200.-Vessel.x)*5.31/40000.;
@@ -1678,7 +1686,10 @@ void ASkyHUD::DrawHUD()
         Label(FString::Printf(TEXT("%03d %s   %+.1fG"),FMath::RoundToInt(std::hypot(F.Speed,F.Climb)*(Jet->Extra[7]?1.943844:3.6)),Jet->Extra[7]?TEXT("KTS"):TEXT("KM/H"),F.Load),Left,-7.42,.85f,Lime);
         Label(FString::Printf(TEXT("T%.0f%%  %.0f %s"),100*Jet->Systems.Available(Jet->Power),Altitude*(Jet->Extra[7]?3.28084:1.),Jet->Extra[7]?TEXT("FT"):TEXT("M")),Left,5.43,.83f,Lime);
         Label(FString::Printf(TEXT("%s  HDG %03d"),Jet->WX && Jet->Extra[11]?TEXT("WX"):TEXT("80 KM"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
-        Label(FString::Printf(TEXT("RWY %.1f %s"),Distance/(Jet->Extra[7]?1852.:1000.),Jet->Extra[7]?TEXT("NM"):TEXT("KM")),Right,5.64,.82f,Lime);
+        if(Jet->WX && Jet->Extra[11] && Jet->Arms.Active){
+            Label(FString::Printf(TEXT("IR -%02d  CLT %02d"),FMath::RoundToInt(100.*Jet->Arms.CloudLoss),
+                FMath::RoundToInt(100.*Jet->Arms.Clutter)),Right,5.64,.77f,Jet->Arms.Clutter>.58?Amber:Lime);
+        }else Label(FString::Printf(TEXT("RWY %.1f %s"),Distance/(Jet->Extra[7]?1852.:1000.),Jet->Extra[7]?TEXT("NM"):TEXT("KM")),Right,5.64,.82f,Lime);
         int Tips=0,Inner=0;
         for(int K=0;K<6;++K) if(Jet->Arms.Mounted[K] && Jet->Sortie.type(K)==0 && !Jet->Battle.transport) (K<2?Tips:Inner)++;
         Label(FString::Printf(TEXT("AIM-9X %d  AIM-120 %d"),Tips,Inner),Left,6.52,.68f,Lime);

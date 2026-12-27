@@ -24,6 +24,12 @@ class ASkyJet : public APawn
 public:
     ASkyJet();
     UPROPERTY() TObjectPtr<class UTexture2D> Theater;
+    UPROPERTY() TObjectPtr<class UTexture2D> RadarOverlay;
+    void UpdateRadar();
+    int RadarMode=-1,RadarRow=0,LastCloudSteps=-1;
+    double NextSweep=0.;
+    TArray<SkyfrontSim::WX::Pixel> RadarPixels;
+    SkyfrontSim::Conditions RadarScan;
     Ops::World Battle;
     RiverOps::Network Network;
     RiverOps::RiverFlights Regional;
@@ -161,6 +167,7 @@ public:
         int Samples[Stations]={};
         double SampleAge[Stations][Trails]={};
         bool Firing=false;
+        double CloudLoss=0.,Clutter=0.;
         double BurstLength=0., Fade[Stations]={};
         int Ammo=240, Rockets=Stations, Hits=0, Serial=0, Next=Stations;
         int Salvo[6]={};

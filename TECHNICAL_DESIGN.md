@@ -1,5 +1,11 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+WeatherModel.h liefert zusammenhängende, mit dem Wind veränderliche Zellen. Die horizontale Strömung um Auge und Trichter hat zwei Komponenten. Die Höhe des Ascheaustritts wird einmal am Bodengitter ermittelt. Ein Blitz erhält eine Weltposition, die bis zum Ende des Blitzes feststeht. Der Abstand zum nächstgelegenen Höhenabschnitt bestimmt die Tonverzögerung bei 343 m/s.
+
+WeatherRadar.h integriert Dämpfung und Störung an 3 bis 48 Stellen der Sichtlinie. Im Beispiel mit einer durchquerten Zelle lagen beide Enden unter 5 % lokaler Intensität. Trotzdem blieben optisch 6,6 % und per Radar 73,8 % des Reichweitenfaktors. Die KI verlor den entfernten Kontakt und erkannte einen näheren weiterhin. Die Instrumentenkarte berechnet zehn Streifen aus einem gemeinsamen Zeitpunkt und aktualisiert die BGRA-Textur erst nach dem letzten Streifen. Bei ausgeschaltetem WX ruht die Berechnung. Die Vorschau lässt sich nach Tools/VerifySortie.cmd mit Tools/PreviewRadar.ps1 neu erstellen.
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 FlightEffects.h bündelt die Hüllkurven. Die Spitze reagiert 360 ms, das Licht 74 ms. Von der Spur bleiben 24 mit Zeitstempel versehene Positionen im Abstand von 2,6 m erhalten. Die letzten Flocken lösen sich nach 820 ms auf. Mündungsfeuer und Gas laufen 23 bzw. 190 ms. Bei mehreren Schüssen im selben Bild steuert das Alter des jüngsten Schusses die Helligkeit.

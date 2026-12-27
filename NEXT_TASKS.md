@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+Beim erlaubten Sichttest die erste WX-Abtastung und die Farben im rechten MFD sowie auf F8 prüfen. Im Hurrikan in das Auge fliegen und Windrichtung sowie Wolkenwechsel beobachten. Auf der Einsatzkarte Reichweite, Geländedeckung und die Folgen eines Radarausfalls abgleichen. Als Nächstes sollen die Stützpunkte, die Versorgung und das Höhenradar genauer ausgearbeitet werden.
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 Die Zeitabläufe von Ausstoß, Feuer und Rauch sind separat geprüft. Beim nächsten erlaubten Flug Tag und Nacht, Regen und beide Kameras vergleichen. Stereorichtung bei Kopfdrehung, Nachleuchten, Leistung und Gas vor dem Visier kontrollieren. Für die Wetteranzeige insbesondere das Durchqueren schmaler Zellen untersuchen.

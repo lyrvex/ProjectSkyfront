@@ -286,13 +286,18 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         A.Target=Next;
     }
     const FVector Delta=A.Target-Origin;
-    const double Obscured=A.Active?FMath::Max(Weather.Local,Weather.CellAt(A.Target.X,A.Target.Y)):0.;
+    const auto PathTo=[&](const FVector& From){
+        return SkyfrontSim::AirPath(Weather,From.X,From.Y,From.Z,A.Target.X,A.Target.Y,A.Target.Z);
+    };
+    const auto Air=A.Active?PathTo(Origin):SkyfrontSim::AirPath();
+    A.CloudLoss=1.-Air.optical;
+    A.Clutter=Air.clutter;
     const bool Radar=SelectedRail>=2 && Sortie.type(SelectedRail)==KitType::Air;
-    const double Reach=Radar?3100.*(1.-((Weather.Mode==4 || Weather.Mode==5)?.22*Obscured:0.)):2500.*(1.-.55*Obscured);
+    const double Reach=Air.range(Radar?3100.:2500.,Radar);
     const bool Track=Ready && A.Active && Delta.Size()<Reach && Delta.Size()>40.
         && FVector::DotProduct(Delta.GetSafeNormal(),Forward)>.94 && !ShotBlocked(Origin,A.Target,Block);
     const bool Locked=A.Lock>=LockTime;
-    A.Lock=Track?FMath::Min(LockTime,A.Lock+Dt):0.;
+    A.Lock=Track?FMath::Min(LockTime,A.Lock+Dt*Air.trackRate(Radar)):0.;
     if(!Locked && A.Lock>=LockTime) WeaponCues|=SkySound::Acquire;
     const FVector Tip=Origin+Pose.RotateVector({8.343,0.,.84});
     const double FirstAge=Dt-A.GunDelay;
@@ -345,8 +350,12 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         if(Burning){
             Shot.Speed=FMath::Min(660.,Shot.Speed+440.*(Dt-Timing.freeTime));
             if(AgeNow>Timing.delay+.10 && A.Active && Shot.Target && Shot.Target==A.Serial){
+                const bool Radio=I>=2 && Sortie.type(I)==KitType::Air;
+                const auto SignalPath=PathTo(Shot.Position);
+                if(FVector::Dist(A.Target,Shot.Position)>SignalPath.range(Radio?3400.:2700.,Radio))
+                    Shot.Target=0;
                 const FVector Seek=(A.Target-Shot.Position).GetSafeNormal();
-                Shot.Direction=(Shot.Direction+(Seek-Shot.Direction)*FMath::Min(1.,Dt*9.)).GetSafeNormal();
+                if(Shot.Target)Shot.Direction=(Shot.Direction+(Seek-Shot.Direction)*FMath::Min(1.,Dt*9.*SignalPath.trackRate(Radio))).GetSafeNormal();
             }
         }
         // The rail has already advanced with the jet during the release frame.

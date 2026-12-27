@@ -181,8 +181,7 @@ void ASkyJet::UpdateAudio()
         M.shift=FlightEffects::doppler(Recede);
         M.bearing=FVector::DotProduct(Delta.GetSafeNormal(),View->GetRightVector());
     }
-    const double Delay=Weather.BoltAge()-1.6;
-    M.thunder=(Weather.Mode==4 || ((Weather.Mode==6 || Weather.Mode==9) && Weather.Local>.5)) && Delay>0.?std::min(1.,Delay*18.)*std::exp(-Delay):0.;
+    M.thunder=Weather.thunder();
     M.speed=Failed?0.:std::hypot(Flight.Speed,Flight.Climb);
     M.power=Failed?0.:Systems.Available(Power);
     M.boost=Failed?0.:Flight.Boost;

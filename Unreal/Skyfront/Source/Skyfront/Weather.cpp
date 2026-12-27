@@ -8,6 +8,8 @@
 #include "Components/SpotLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Engine/Canvas.h"
+#include "Engine/Texture2D.h"
+#include "RHITypes.h"
 #include "Misc/ConfigCacheIni.h"
 #include "UnrealClient.h"
 
@@ -26,12 +28,53 @@ void ASkyJet::WeatherSettings(bool Save)
     else Weather.Clock=Weather.Hour;
 }
 
+void ASkyJet::UpdateRadar()
+{
+    using namespace SkyfrontSim::WX;
+    if(!WX || !Extra[11] || !Cockpit || Screen!=Flying){
+        RadarRow=0;
+        NextSweep=0.;
+        return;
+    }
+    if(RadarScan.Mode!=Weather.Mode){RadarRow=0;NextSweep=0.;}
+    if(!RadarRow){
+        if(Weather.Seconds<NextSweep)return;
+        RadarScan=Weather;
+        RadarPixels.SetNumUninitialized(Size*Size);
+        NextSweep=Weather.Seconds+.64;
+    }
+    // A single frozen weather sample per scan. Publish all rows together.
+    const int EndRow=FMath::Min(Size,RadarRow+32);
+    paint(RadarScan,RadarPixels.GetData(),RadarRow,EndRow);
+    RadarRow=EndRow;
+    if(RadarRow<Size)return;
+    RadarRow=0;
+    if(!RadarOverlay){
+        const auto Pixels=MakeArrayView(reinterpret_cast<uint8*>(RadarPixels.GetData()),Size*RowBytes);
+        RadarOverlay=UTexture2D::CreateTransient(Size,Size,PF_B8G8R8A8,NAME_None,Pixels);
+        if(!RadarOverlay)return;
+        RadarOverlay->NeverStream=true;
+        RadarOverlay->AddressX=RadarOverlay->AddressY=TA_Clamp;
+        RadarOverlay->UpdateResource();
+    }else if(RadarOverlay->GetResource()){
+        // Both the region and the bytes must survive until the render thread consumes them.
+        static const FUpdateTextureRegion2D Entire(0,0,0,0,Size,Size);
+        auto Copy=MakeShared<TArray<Pixel>,ESPMode::ThreadSafe>(RadarPixels);
+        RadarOverlay->UpdateTextureRegions(0,1,&Entire,RowBytes,4,reinterpret_cast<uint8*>(Copy->GetData()),
+            [Copy](uint8*,const FUpdateTextureRegion2D*){});
+    }else return;
+    RadarMode=RadarScan.Mode;
+}
+
 void ASkyJet::UpdateWeather(double Dt)
 {
     auto& Sky=Weather;
     Sky.Sample(East,North,Flight.Height,Dt);
-    const int Mode=Sky.Mode<5?Sky.Mode:Sky.Local<.18?1:Sky.Mode==7 || Sky.Mode==8 || Sky.Mode==10?3:4;
+    const bool InEye=Sky.Mode==5 && std::hypot(East-Sky.CentreX(),North-Sky.CentreY())<1430.;
+    const int Mode=Sky.Mode<5?Sky.Mode:InEye?0:Sky.Local<.18?1:Sky.Mode==7 || Sky.Mode==8 || Sky.Mode==10?3:4;
     Sky.Advance(Dt,Flight.Height,Screen==Flying);
+    Sky.discharge(East,North,Flight.Height);
+    UpdateRadar();
     if(!LandingBeam){
         LandingBeam=NewObject<USpotLightComponent>(this);
         LandingBeam->SetupAttachment(Body);
@@ -58,7 +101,7 @@ void ASkyJet::UpdateWeather(double Dt)
     const bool Dim=Sky.Sun()<.22 || Mode>=2;
     LandingBeam->SetVisibility(Dim && !Wrecked && Wheels.Extension>.6);
     for(int K=0;K<2;++K) PositionLights[K]->SetVisibility(!Wrecked && SpanLeft[K]>6.6);
-    if(Sky.Mode<5 && LastSky==Mode && (LastLoad==Flight.Load || (std::abs(LastLoad)<2.7 && std::abs(Flight.Load)<2.7)) && LastGEffect==Detail[4] && FMath::Abs(LastClock-Sky.Clock)<.012 && LastFlash==Sky.Flash) return;
+    if(LastCloudSteps==Extra[2] && Sky.Mode<5 && LastSky==Mode && (LastLoad==Flight.Load || (std::abs(LastLoad)<2.7 && std::abs(Flight.Load)<2.7)) && LastGEffect==Detail[4] && FMath::Abs(LastClock-Sky.Clock)<.012 && LastFlash==Sky.Flash) return;
     const bool Changed=LastSky!=Mode;
     LastSky=Mode;
     LastClock=Sky.Clock;LastLoad=Flight.Load;LastGEffect=Detail[4];
@@ -77,13 +120,15 @@ void ASkyJet::UpdateWeather(double Dt)
     Daylight->SetIntensity((2.4f+5.5f*SunUp)*Energy[Mode]*(1.f-Dark)+.51f*Dark+Pulse*4.f);
     Daylight->SetLightColor(FMath::Lerp(FMath::Lerp(Day,Moon,Dark),FLinearColor(.72f,.81f,1.f),Pulse));
     SkylightFill->SetIntensity((1.05f-.56f*Dark)*(Mode==4?.52f:1.f)+Pulse*.8f);
-    if(Changed || Sky.Mode>=5){
+    if(Changed || Sky.Mode>=5 || LastCloudSteps!=Extra[2]){
+        LastCloudSteps=Extra[2];
         WeatherCloud->SetViewSampleCountScale(.5f+.5f*Extra[2]);
         WeatherCloud->SetLayerBottomAltitude(CloudBase[Mode]);
         WeatherCloud->SetLayerHeight(Mode==0?2.45f:6.25f);
         WeatherFog->SetFogDensity(Density[Mode]+float(Sky.Mode>=5?.14*Sky.Local:0.));
         WeatherFog->SetFogHeightFalloff(Mode==3?.42f:.085f);
-        WeatherFog->SetStartDistance(Mode==0?20000.f:2200.f);
+        const bool Whiteout=Sky.Mode==7 || Sky.Mode==8;
+        WeatherFog->SetStartDistance(Mode==0?20000.f:Whiteout?FMath::Lerp(1800.f,12.f,float(Sky.Local)):2200.f);
     }
     const auto MistTint=Sky.Mode==10?FLinearColor(.29,.26,.24):Sky.Mode==7?FLinearColor(.85,.33,.09):Sky.Mode==8?FLinearColor(.92,.95,1.):FMath::Lerp(FLinearColor(.32f,.42f,.54f),FLinearColor(.68f,.27f,.12f),Warm);
     WeatherFog->SetFogInscatteringColor(FMath::Lerp(MistTint*Energy[Mode],Moon*.044f,Dark));
@@ -144,8 +189,9 @@ void ASkyJet::PlaceWeather()
     const auto Airframe=Body->GetComponentTransform();
     const double Wet=Sky.Rain;
     if(WetSurface){
-        WetSurface->SetScalarParameterValue(TEXT("Wetness"),Sky.Mode==4?1.f:Sky.Mode==2?.82f:0.f);
-        if(Sky.Mode==2 || Sky.Mode==4) WetSurface->SetScalarParameterValue(TEXT("Seconds"),float(T));
+        const double Wetness=Sky.Mode==4?1.:Sky.Mode==2?.82:Sky.Mode==8?.36*Sky.Local:Wet;
+        WetSurface->SetScalarParameterValue(TEXT("Wetness"),float(Wetness));
+        if(Wetness>0.)WetSurface->SetScalarParameterValue(TEXT("Seconds"),float(T));
     }
     const bool Stars=Sky.Night>.05 && Sky.Mode==0;
     bool FirePlume=false;
@@ -212,7 +258,7 @@ void ASkyJet::PlaceWeather()
             Quad(At,Axis*Size,FVector::UpVector*Size*.85,0,.13*(1.-Age));
         }
     };
-    if(Sky.Mode==10)Plume(Sky.VentX,Sky.VentY,SkyfrontSim::GroundAt(Sky.VentX,Sky.VentY),1.);
+    if(Sky.Mode==10)Plume(Sky.VentX,Sky.VentY,Sky.ventAltitude(),1.);
     for(int K=0;K<6;K++)if(!Network.stock[K].refinery)
         Plume(RiverOps::Ports[K].x-340.,RiverOps::Ports[K].y+355.,1.,.17);
     if(Sky.Mode==5 && Eye.Z<150000. && Sky.Local>.2){
@@ -248,7 +294,7 @@ void ASkyJet::PlaceWeather()
     if(Wet>0){
         // Tile two independent rain volumes in world space. Their wrapping
         // boundaries follow the eye, but motion within the cells never does.
-        const FVector Relative(0.,Sky.Wind()*100.,Sky.Mode==8?-180.:-1050.);
+        const FVector Relative(Sky.AlongWind()*100.,Sky.Wind()*100.,Sky.Mode==8?-180.:-1050.);
         const auto AircraftVelocity=FVector(cos(Heading)*Flight.Speed,sin(Heading)*Flight.Speed,Flight.Climb)*100.;
         for(int Layer=0;Layer<2;++Layer){
             const double Span=Layer?5800.:1450.;
@@ -307,16 +353,27 @@ void ASkyJet::PlaceWeather()
     }
     if(Sky.Flash>0.){
         Random.Initialize(7421+int(T/16.));
-        FVector A(Eye.X+118000,Eye.Y+Random.FRandRange(-49000,49000),FMath::Max(Eye.Z+12000.,85000.));
-        const double Sink=(A.Z-100.*SkyfrontSim::GroundAt(A.X*.01,A.Y*.01))/32.;
+        const FVector Start(Sky.boltX*100.,Sky.boltY*100.,Sky.boltTop*100.);
+        const FVector EndPoint=Sky.sheet?FVector(Start.X-124000.,Start.Y+56000.,Sky.boltBase*100.):
+            FVector(Start.X,Start.Y,Sky.boltBase*100.);
+        FVector A=Start;
+        const FVector ToEye=(Eye-Start).GetSafeNormal();
+        const FVector Side=FVector::CrossProduct(ToEye,(EndPoint-Start).GetSafeNormal()).GetSafeNormal();
+        const FVector Across=FVector::CrossProduct(Side,ToEye).GetSafeNormal();
         for(int I=0;I<32;++I){
-            const FVector B=A+FVector(Random.FRandRange(-1800,1800),Random.FRandRange(-1700,1700),-Sink);
-            Quad((A+B)*.5,{0,940,0},(B-A)*.53,4,Sky.Flash);
+            const double U=(I+1)/32.;
+            const FVector Offset(Random.FRandRange(-2600,2600),Random.FRandRange(-1850,1850),Random.FRandRange(-900,900));
+            const FVector B=FMath::Lerp(Start,EndPoint,U)+Offset*std::sin(U*PI);
+            Quad((A+B)*.5,Side*184.,(B-A)*.56,4,Sky.Flash);
+            if(I<20 && I%5==1){
+                const double Width=47900.-I*1170.;
+                Quad(A,Side*Width,Across*Width,0,.26*Sky.Flash);
+            }
             if(I%5==1){
                 FVector Fork=A;
                 for(int J=0;J<6;++J){
                     const FVector End=Fork+FVector(250,Random.FRandRange(380,1650),-1400);
-                    Quad((Fork+End)*.5,{0,360,0},(End-Fork)*.54,4,Sky.Flash*.46);
+                    Quad((Fork+End)*.5,Side*74.,(End-Fork)*.54,4,Sky.Flash*.46);
                     Fork=End;
                 }
             }

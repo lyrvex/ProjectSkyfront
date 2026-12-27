@@ -1,5 +1,6 @@
 #pragma once
 #include "Archipelago.h"
+#include "WeatherRadar.h"
 #include <array>
 #include <cmath>
 #include <algorithm>
@@ -13,6 +14,23 @@ struct Point {
     Point unit()const{return *this*(1/std::max(.001,len()));}
 };
 inline double dist(Point a,Point b){return (b-a).len();}
+inline SkyfrontSim::AirPath path(const SkyfrontSim::Conditions& air,Point a,Point b){
+    return {air,a.x,a.y,a.z,b.x,b.y,b.z};
+}
+// Sight lines use the same heightfield as the aircraft and its projectiles.
+inline bool masked(Point a,Point b){
+    if(std::min(a.z,b.z)>3100.)return false;
+    const int steps=std::min(180,int(std::ceil(std::hypot(a.x-b.x,a.y-b.y)/90.)));
+    for(int k=1;k<steps;k++){
+        const auto p=a+(b-a)*(double(k)/steps);
+        if(p.z<=SkyfrontSim::GroundAt(p.x,p.y))return true;
+    }
+    return false;
+}
+inline bool trackable(const SkyfrontSim::Conditions& air,Point a,Point b,double limit,bool radar){
+    const double d=dist(a,b);
+    return d<limit && d<path(air,a,b).range(limit,radar) && !masked(a,b);
+}
 enum Task { Patrol,Support,Strike,Suppress,Supply,Drop,Tanker,Short,TaskCount };
 enum Phase { Idle,Preflight,Taxi,Roll,Climb,Transit,Active,Return,Final,Brake,Park,Refuel };
 enum Order { Auto,Join,Cover,Attack,Abort,Release };
@@ -86,6 +104,7 @@ struct Flight {
 };
 struct Package {Point p;int base=-1;double units=0;};
 struct World {
+    SkyfrontSim::Conditions weather;
     Base bases[3];
     int difficulty=1;
     int territory[6]={0,0,0,1,1,1};
@@ -126,16 +145,10 @@ struct World {
         if(p.y>6500.)for(int i=0;i<6;i++){
             const auto& base=RiverOps::Ports[i];
             const Point eye{base.x+105,base.y+360,30};
-            const double range=dist(eye,p);
-            if(territory[i]==side || range>=(earlyWarning[i]?5100.:950.))continue;
-            bool clear=true;
-            for(double d=90.;d<range;d+=90.){
-                const auto ray=eye+(p-eye)*(d/range);
-                if(ray.z<SkyfrontSim::GroundAt(ray.x,ray.y)){clear=false;break;}
-            }
-            if(clear)return true;
+            if(territory[i]!=side && trackable(weather,eye,p,earlyWarning[i]?5100.:950.,earlyWarning[i]))return true;
         }
-        for(int b=0;b<3;b++)if(Sites[b].side!=side && bases[b].sam && dist(site(b,1),p)<1850)return true;
+        for(int b=0;b<3;b++)
+            if(Sites[b].side!=side && bases[b].sam && trackable(weather,site(b,1),p,1850.,true))return true;
         return false;
     }
     int enemy(Point p,int side,double range)const{
@@ -144,7 +157,7 @@ struct World {
             const auto& j=jets[i];
             if(j.side==side || !j.flying())continue;
             double d=dist(j.p,p)*(j.carrying?.55:1.);
-            if(d<range){range=d;result=i;}
+            if(d<range && trackable(weather,p,j.p,range/(j.carrying?.55:1.),true)){range=d;result=i;}
         }
         return result;
     }
@@ -303,7 +316,8 @@ struct World {
     void shoot(int i,int id){
         auto& j=jets[i];
         if(!j.ammo || j.delay>0 || !valid(id))return;
-        if(j.side && dist(j.p,pos(id))>900.+300.*difficulty)return;
+        const double range=j.side?900.+300.*difficulty:1540.;
+        if(!trackable(weather,j.p,pos(id),range,id<Count || j.job==Suppress))return;
         if(id<Count && dist(j.p,pos(id))<1540)jets[id].threat=5;
         if(dist(j.p,pos(id))>1200)return;
         j.ammo--;j.delay=6;
@@ -327,7 +341,7 @@ struct World {
         else if(j.order==Join){goal=pilot;}
         else if(j.job==Patrol || j.order==Cover){
             if(foe>=0){goal=jets[foe].p;shoot(i,foe);}
-            else if(j.side && !ground && dist(j.p,pilot)<1150.+350.*difficulty && j.delay<=0){
+            else if(j.side && !ground && j.ammo>0 && j.delay<=0 && trackable(weather,j.p,pilot,1150.+350.*difficulty,true)){
                 rounds[i]={j.p,(pilot-j.p).unit()*480,-2,4};
                 warning=6;j.delay=9.-2.*difficulty;j.ammo--;say("RWR / Abfangjaeger");}
             else if(j.phase==Active)goal=goal+Point{850*std::cos(clock*.11+i),850*std::sin(clock*.11+i),0};
@@ -520,7 +534,9 @@ struct World {
                 if(r.id==-2)hull-=18;else hit(r.id,38);
                 r.life=0;
             }else{
-                r.v=(r.v+(delta.unit()*480-r.v)*std::min(1.,dt*6)).unit()*480;
+                const bool radar=r.id<Count;
+                if(delta.len()<path(weather,r.p,destination).range(2200.,radar))
+                    r.v=(r.v+(delta.unit()*480-r.v)*std::min(1.,dt*6)).unit()*480;
                 r.p=r.p+r.v*dt;
                 if(r.p.z<SkyfrontSim::GroundAt(r.p.x,r.p.y))r.life=0;
             }

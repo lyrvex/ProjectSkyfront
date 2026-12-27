@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+Wetterradar auf 320 × 320 Punkte erweitert. Anzeige auf F8 und im rechten MFD verbunden. Sichtlinien zwischen den Beteiligten, rotierenden Seitenwind, Blitze zwischen Wolken und Entfernung beim Donner berücksichtigt. Den Prüflauf um Wetter, Wetterradar, Felder, Flugzeugsysteme und Win64 ergänzt.
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 Startblitz, Nachschwingen am Außenflügel, zeitabhängige Rauchspur und Kondensation verfeinert. Kanonentakt, Stereoposition und Tonhöhenänderung separat geprüft. Bei acht Bildraten zwischen 15 und 240 Hz ergaben sich jeweils 100 Schüsse und 20 Leuchtspuren in einer Sekunde.
