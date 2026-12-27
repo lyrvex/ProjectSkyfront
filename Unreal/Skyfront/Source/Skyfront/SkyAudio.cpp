@@ -3,6 +3,8 @@
 #include "Engine/Engine.h"
 #include "GameFramework/GameUserSettings.h"
 #include "SkySound.h"
+#include "FlightEffects.h"
+#include "Camera/CameraComponent.h"
 #include "Misc/CommandLine.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "Components/AudioComponent.h"
@@ -109,7 +111,7 @@ void ASkyJet::StartAudio()
     FFileHelper::LoadFileToArray(AudioState->Radio,*(FPaths::ProjectContentDir()/TEXT("FlightData/Radio.wav")));
     auto* Wave=NewObject<USoundWaveProcedural>(this);
     Wave->SetSampleRate(SkySound::Rate);
-    Wave->NumChannels=1;
+    Wave->NumChannels=2;
     Wave->Duration=INDEFINITELY_LOOPING_DURATION;
     Wave->bLooping=false;
     // The audio thread owns the oscillators and never reads the pawn.
@@ -124,18 +126,22 @@ void ASkyJet::StartAudio()
             State->Mix.landing=0.;
         }
         TArray<int16,TInlineAllocator<4096>> Samples;
-        Samples.SetNumUninitialized(Count);
-        State->Synth.render(Snapshot,Samples.GetData(),Count);
+        const int Frames=(Count+1)/2;
+        Samples.SetNumUninitialized(Frames*2);
+        State->Synth.render(Snapshot,Samples.GetData(),Frames,true);
         if(Snapshot.cues&16)State->Cursor=0;
-        // Fixed 48 kHz stereo PCM asset, mixed into the 32 kHz mono engine stream.
-        for(int I=0;State->Cursor>=0 && I<Count;I++){
+        // Fixed 48 kHz stereo PCM asset, mixed into the 32 kHz stereo engine stream.
+        for(int I=0;State->Cursor>=0 && I<Frames;I++){
             const int Offset=44+4*(State->Cursor*3/2);
             if(Offset+4>State->Radio.Num()){State->Cursor=-1;break;}
             int16 Pair[2];FMemory::Memcpy(Pair,State->Radio.GetData()+Offset,4);
-            Samples[I]=int16(FMath::Clamp(Samples[I]+(Pair[0]+Pair[1])*.42*Snapshot.master*Snapshot.effects*Snapshot.radioLevel,-32767.,32767.));
+            for(int Channel=0;Channel<2;Channel++){
+                auto& Sample=Samples[2*I+Channel];
+                Sample=int16(FMath::Clamp(Sample+Pair[Channel]*.84*Snapshot.master*Snapshot.effects*Snapshot.radioLevel,-32767.,32767.));
+            }
             ++State->Cursor;
         }
-        Stream->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Count*sizeof(int16));
+        Stream->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Samples.Num()*sizeof(int16));
         if(!State->Started){
             State->Started=true;
             UE_LOG(LogTemp,Display,TEXT("SKYAUDIO first buffer %d samples"),Count);
@@ -160,16 +166,20 @@ void ASkyJet::UpdateAudio()
     M.paused=Screen==Paused;
     M.inside=Cockpit;
     M.rain=Weather.Rain;
-    M.shift=1.;
+    M.firing=Arms.Firing && !Failed;
+    M.shift=1.;M.bearing=0.;
+    const FVector Listener=View->GetComponentLocation()*.01;
+    const FVector AircraftVelocity(std::cos(Heading)*Flight.Speed,std::sin(Heading)*Flight.Speed,Flight.Climb);
     double Nearest=1500.;
     for(int I=0;I<FArmament::Stations;I++){
         const auto& R=Arms.Shots[I];
         if(R.Life<3.25 || Sortie.type(I)==SkyfrontSim::Loadout::Bomb)continue;
-        const FVector Delta=R.Position-GetActorLocation()*.01;
+        const FVector Delta=R.Position-Listener;
         if(Delta.Size()>=Nearest)continue;
         Nearest=Delta.Size();
-        const double Recede=FVector::DotProduct(R.Direction*R.Speed-GetActorForwardVector()*Flight.Speed,Delta.GetSafeNormal());
-        M.shift=343./(343.+std::clamp(Recede,-90.,420.));
+        const double Recede=FVector::DotProduct(R.Direction*R.Speed-AircraftVelocity,Delta.GetSafeNormal());
+        M.shift=FlightEffects::doppler(Recede);
+        M.bearing=FVector::DotProduct(Delta.GetSafeNormal(),View->GetRightVector());
     }
     const double Delay=Weather.BoltAge()-1.6;
     M.thunder=(Weather.Mode==4 || ((Weather.Mode==6 || Weather.Mode==9) && Weather.Local>.5)) && Delay>0.?std::min(1.,Delay*18.)*std::exp(-Delay):0.;

@@ -159,6 +159,8 @@ public:
         static constexpr int Trails=24;
         FVector Wake[Stations][Trails]{};
         int Samples[Stations]={};
+        double SampleAge[Stations][Trails]={};
+        bool Firing=false;
         double BurstLength=0., Fade[Stations]={};
         int Ammo=240, Rockets=Stations, Hits=0, Serial=0, Next=Stations;
         int Salvo[6]={};

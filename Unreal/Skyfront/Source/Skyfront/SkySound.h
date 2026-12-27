@@ -11,10 +11,10 @@ struct Mix {
     int cues=0;
     double master=.65, music=.55, effects=.85;
     double power=0, boost=0, speed=0;
-    bool menu=false, paused=false, inside=false, gear=false, rolling=false;
+    bool menu=false, paused=false, inside=false, gear=false, rolling=false, firing=false;
     int warning=0; // 1 terrain, 2 stall
     double jetLevel=1.,weaponLevel=1.,radioLevel=1.;
-    double shift=1.,landing=0, rain=0, thunder=0;
+    double shift=1.,bearing=0.,landing=0, rain=0, thunder=0;
     bool latch=false, blast=false, wreck=false;
 };
 
@@ -25,6 +25,7 @@ class Synth {
     double boom=0, impact=0, lock=0, alarm=0, tone=0, cab=0;
     double gun=0, plume=0, hit=0, ping=0, whizz=0, knock=0, jetBass=0, jetBand=0, flutter=0, hitPitch=0;
     double rumble=0, turbine=0, surge=0;
+    double cannonBias=0.,pan=0.,motorPhase=0.,motorPitch=1.;
     int frontTick=Rate,menuTick=Rate;
     bool subsonic=true;
     double rotor=0, crack=0, drive=0, ring=0, launchKick=0, cabinFilter=0;
@@ -57,7 +58,8 @@ class Synth {
         return pad*env+pluck*(sine(n*u)+.3*sine(n*2.002*u));
     }
 public:
-    void render(const Mix& m,int16_t* out,int count){
+    void render(const Mix& m,int16_t* out,int count,bool stereo=false){
+        const bool sustained=m.firing && !m.menu && !m.wreck && !m.paused;
         if(m.speed<323.)subsonic=true;
         if(m.speed>=343. && subsonic){
             subsonic=false;
@@ -65,12 +67,12 @@ public:
         }
         if(m.menu || m.wreck || m.inside)frontTick=Rate;
         if((m.menu || m.paused) && (m.cues&MenuTick))menuTick=0;
-        if(m.cues&Cannon) {if(gun<.25) rotor=.999; gun=1.;}
+        if((m.cues&Cannon) || sustained) {if(gun<.25) rotor=.999; gun=1.;}
         if(m.cues&Release) {launchKick=1.;whizz=0.;}
         if(m.cues&Launch) plume=1.;
         if(m.cues&Hit) {hit=1.;hitPitch=0.;}
         if(m.cues&Acquire) ping=1.;
-        if(m.menu || m.wreck) gun=plume=hit=ping=drive=crack=launchKick=cabinFilter=0.;
+        if(m.menu || m.wreck) gun=plume=hit=ping=drive=crack=launchKick=cabinFilter=cannonBias=0.;
         if(m.landing>0) impact=m.landing;
         if(m.blast) boom=1.;
         if(!m.wreck) boom=0.;
@@ -120,9 +122,11 @@ public:
             fx+=servo*(.035*sine(advance(tone,238+mod*130))+.16*mid);
             fx+=impact*(1.75*low+.35*high)+lock*(.76*mid+.27*noise);
             // Each gameplay cue sustains a rotating train of short reports.
-            double weapons=0.;
+            double weapons=0.,spatial=0.;
+            glide(pan,std::clamp(m.bearing,-1.,1.),.002);
+            glide(motorPitch,std::clamp(m.shift,.44,1.36),.0014);
             if(gun>.0001 || drive>.001){
-                gun*=.99973;
+                if(!sustained)gun*=.99973;
                 glide(drive,gun>.46?1.:0.,gun>.46?.0014:.00048);
                 const double rpmHz=94.+6.*drive+mod*8.;
                 if(advance(rotor,rpmHz)<rpmHz/Rate && gun>.46){
@@ -134,18 +138,24 @@ public:
                         +drive*(.13*sine(rotor)+.44*low+.14*(high-mid));
                 crack*=.992;
             }
+            // Remove the bias of the repeating impulse without thinning its 100 Hz fundamental.
+            glide(cannonBias,weapons,.0039);
+            weapons-=cannonBias;
             if(plume>.0001 || launchKick>.0001){
                 // A short rail transient, followed by turbulent exhaust sweeping away.
                 const double age=1.-plume;
                 glide(jetBass,noise,.014);
-                glide(jetBand,noise,m.shift*(.08+.47*plume*plume));
+                glide(jetBand,noise,motorPitch*(.08+.47*plume*plume));
                 glide(flutter,noise,.0035);
                 const double snap=launchKick*(.29*(noise-high)+.24*mid+
-                    .27*sine(advance(whizz,m.shift*(122.+launchKick*720.))));
+                    .27*sine(advance(whizz,motorPitch*(122.+launchKick*720.))));
                 const double swell=std::min(1.,age*14.)*plume*plume;
                 const double rush=(jetBand-low)*(.83+.51*plume)+
                     (low-jetBass)*1.57+jetBass*2.9;
-                weapons+=snap+swell*rush*std::clamp(.97+flutter*3.,.70,1.27);
+                const double ringTone=advance(motorPhase,motorPitch*(325.+46.*plume+mod*225.));
+                const double resonance=(.047*sine(ringTone)+.021*sine(2.*ringTone))*(1.-.55*cab);
+                spatial=snap+swell*(rush+resonance)*std::clamp(.97+flutter*3.,.70,1.27);
+                weapons+=spatial;
                 launchKick*=.9982;
                 plume*=.999955;
             }
@@ -169,7 +179,12 @@ public:
                 ui=.058*m.effects*sine(t*1175.)*std::sin(t*32.*Tau*.5)*std::exp(-t*82.);
             }
             const double mix=master*(ui+effects*fx+(music>.00001?music*score():0.));
-            out[i]=static_cast<int16_t>(31000*std::tanh(mix));
+            if(stereo){
+                // Only the moving exhaust and release sound follow the rail across the stereo field.
+                const double side=master*effects*m.weaponLevel*pan*spatial*(.62-.49*cab);
+                out[2*i]=static_cast<int16_t>(31000*std::tanh(mix-side));
+                out[2*i+1]=static_cast<int16_t>(31000*std::tanh(mix+side));
+            }else out[i]=static_cast<int16_t>(31000*std::tanh(mix));
         }
     }
 };
