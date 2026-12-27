@@ -1,13 +1,11 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0" || exit /b 1
 set "UE-LocalDataCachePath=D:\GameDev\Cache\DerivedData"
 set "UE-ZenDataPath=D:\GameDev\Cache\Zen"
-set "EDITOR=D:\GameDev\UnrealEngine\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe"
-if not exist "%EDITOR%" goto missing
-if not exist "Unreal\Skyfront\Binaries\Win64\UnrealEditor-Skyfront.dll" goto missing
-start "" "%EDITOR%" "%CD%\Unreal\Skyfront\Skyfront.uproject" -game -dx11 -NoSplash -NoLiveCoding
-exit /b
-:missing
-echo Unreal Engine oder das Skyfront-Modul fehlt. Siehe README.md.
+echo Skyfront wird geladen ...
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0Tools\StartGame.ps1" %*
+if not errorlevel 1 exit /b 0
+echo Fehler beim Start. Siehe README.md.
 pause
+exit /b 1

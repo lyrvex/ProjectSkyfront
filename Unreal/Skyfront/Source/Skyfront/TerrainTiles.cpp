@@ -8,6 +8,9 @@ void ASkyJet::StreamGround(bool Initial)
     using namespace SkyTiles;
     if(TerrainTiles.Num()!=Count*Count || TerrainSamples.Num()!=Width*Width)return;
     int Budget=Initial?Count*Count:3;
+    // Reuse temporary arrays across all changed tiles in this update.
+    TArray<int32> Faces,Lookup;
+    TArray<FVector> Points,Normals;
     for(int Id=0;Id<Count*Count && Budget;Id++){
         const int Row=Id/Count,Col=Id%Count;
         int& Old=TerrainLevels[Id];
@@ -26,8 +29,9 @@ void ASkyJet::StreamGround(bool Initial)
         const int Stride=Coast?1:desired(Row,Col,East,North,Flight.Height,Old);
         if(Stride==Old)continue;
         Old=Coast?-1:Stride;--Budget;
-        TArray<int32> Faces,Lookup;
-        TArray<FVector> Points,Normals;
+        Faces.Reset(6*Side*Side);
+        Points.Reset((Side+1)*(Side+1));
+        Normals.Reset((Side+1)*(Side+1));
         Lookup.Init(-1,(Side+1)*(Side+1));
         auto Vertex=[&](int K){
             int32& Index=Lookup[K];

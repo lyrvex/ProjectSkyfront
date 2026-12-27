@@ -1,5 +1,15 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+**F3** öffnet den Hangar. Drücke dort **F8** oder klicke auf **Startplatz / Karte**. Wähle einen verfügbaren Ort direkt auf der Karte oder über die nummerierte Zeile rechts. Die Liste zeigt Wetter- und Bahnsperren, gegnerische Plätze und Vorräte. Ein Strich steht für fehlende Mengenangaben. EAST ist zur Orientierung eingezeichnet. **Esc** führt ohne Wechsel zurück. Im Flug öffnet F8 weiterhin die Einsatzkarte.
+
+![Nummerierte Startplätze und Vorräte im Hangar](Startplatzwahl.png)
+
+Der normale Windows-Start springt direkt ins Hauptmenü. Die bisherige Kamerafahrt bleibt über `Skyfront.cmd -Intro` verfügbar.
+
+**Skyfront-Performance.cmd** startet das Spiel mit weniger aufwendigen Schatten, Wolken und 75 % 3D-Auflösung. Die Oberfläche bleibt in der gewählten Ausgabeauflösung. Für die eigenen Grafikwerte wieder Skyfront.cmd verwenden.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 **F8** zeigt in der Eroberung zusätzlich die vier Bergstationen. EWR bezeichnet eine aktive Antenne, OFF einen Ausfall. Der Kreis gibt die maximale Reichweite der zugehörigen Flugabwehr an. Gelände und Wetter schränken sie ein. Mit **F9** lassen sich die Bereiche auch räumlich prüfen.

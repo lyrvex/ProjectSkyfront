@@ -86,7 +86,7 @@ void ASkyJet::BuildCockpit(UMaterialInterface* Base)
     PanelLight->SetLightColor(FLinearColor(.68f,.84f,1.f));
     PanelLight->RegisterComponent();
     Mesh->SetVisibility(false,true);
-    UE_LOG(LogTemp,Display,TEXT("SKYSTATION %d sections"),Mesh->GetNumSections());
+    UE_LOG(LogTemp,Display,TEXT("SKYSTATION %d sections deck=%s"),Mesh->GetNumSections(),GlassDeck?TEXT("Falcon"):TEXT("Naval"));
 }
 void ASkyJet::AnimateControls(double RollCommand)
 {

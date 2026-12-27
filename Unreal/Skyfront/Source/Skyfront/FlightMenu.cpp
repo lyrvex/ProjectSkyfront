@@ -1,5 +1,5 @@
 #include "SkySound.h"
-#include "HangarSelection.h"
+#include "DeploymentMap.h"
 #include "SkyJet.h"
 #include "Engine/Texture2D.h"
 #include "MenuArt.h"
@@ -77,7 +77,13 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         Cursor(true);
         return true;
     }
-    if(!MenuInitialized){Cursor(true);MenuInitialized=true;}
+    if(!MenuInitialized){
+        if(Screen==Intro && !Test && FParse::Param(FCommandLine::Get(),TEXT("SkyDirectMenu"))){
+            MenuTime=IntroLength;
+            Screen=Start;
+        }
+        Cursor(true);MenuInitialized=true;
+    }
     const bool Pause=Screen==Paused;
     if(OptionsOpen && !Test){
         int VW,VH;PC->GetViewportSize(VW,VH);
@@ -206,10 +212,10 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         const bool Pick=Click && HasPointer;
         PX/=Zoom;PY/=Zoom;
         if(!Hangar && (Press(EKeys::F3) || (!Pause && Pick && Rect{504,17,173,54}.Has(PX,PY)))){
-            BeforeHangar=Sortie;LastX=-1;Hangar=true;MenuOrbit=false;return true;
+            BeforeHangar=Sortie;LastX=-1;Hangar=true;BaseChart=false;MenuOrbit=false;return true;
         }
         if(Hangar){
-            if(!Pause){
+            if(!Pause && !BaseChart){
                 const bool Orbit=PC->IsInputKeyDown(EKeys::RightMouseButton);
                 if(Orbit && !Escape){
                     MenuOrbit=true;
@@ -241,8 +247,24 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
                 if(Over && PrevX>=0 && !Box.Has(PrevX,PrevY))WeaponCues|=SkySound::MenuTick;
                 return Pick && Over;
             };
-            if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Sortie=BeforeHangar;Hangar=false;return true;}
             namespace SelectKit=SkyfrontSim::HangarSelection;
+            if(BaseChart){
+                namespace Chart=SkyfrontSim::DeploymentMap;
+                const auto Ship=Carrier.ship();
+                const int Id=Chart::hit(PX,PY,Ship.x,Ship.y);
+                if(Escape || Press(EKeys::F8) || Press(EKeys::F3) || Chosen(492,435,160))BaseChart=false;
+                else if(Pick && Id>=0 && !BaseBlock(Id)){
+                    SelectKit::field(Sortie,Id);
+                    BaseChart=false;
+                }
+                return true;
+            }
+            if(Press(EKeys::F8) || Chosen(28,66,304)){
+                LastX=LastY=-1;
+                BaseChart=true;
+                return true;
+            }
+            if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Sortie=BeforeHangar;Hangar=false;return true;}
             if(Chosen(28,17,148))SelectKit::aircraft(Sortie,false);
             if(SelectKit::atlasAvailable(Sortie) && Chosen(184,17,148))SelectKit::aircraft(Sortie,true);
             if(Chosen(360,17,175))SelectKit::mode(Sortie,(Sortie.Scenario+1)%4);
@@ -381,6 +403,17 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
 void ASkyHUD::DrawMenu(const ASkyJet& J)
 {
 
+    if(J.Screen==ASkyJet::Start){
+        static bool FirstMenu=true;
+        if(FirstMenu){
+            FirstMenu=false;
+            UE_LOG(LogTemp,Display,TEXT("SKYSTART menu ready"));
+        }
+        if(FParse::Param(FCommandLine::Get(),TEXT("SkyStartupTest"))){
+            static int Frames=0;
+            if(++Frames==90)FPlatformMisc::RequestExit(false);
+        }
+    }
     if(J.Help || J.OptionsOpen || J.WeatherOpen){
     using namespace FlightUI;
     FDisplay UI(Canvas);
@@ -602,6 +635,39 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             UI.Fill(X0+X,Y0+Y,Span,42,Active?Lime:Alpha(Mist,Over?.33:.15));
             UI.Label(Label,X0+X+Span*.5,Y0+Y+21,14,Active?Ink:White,true);
         };
+        if(J.BaseChart){
+            namespace Chart=SkyfrontSim::DeploymentMap;
+            const auto Ship=J.Carrier.ship();
+            const int Hover=Chart::hit(J.LastX,J.LastY,Ship.x,Ship.y);
+            UI.Fill(X0+24,Y0+32,440,440,Alpha(Mist,.12f));
+            if(J.Theater)Canvas->K2_DrawTexture(J.Theater,FVector2D((X0+24)*UI.S,(Y0+32)*UI.S),
+                FVector2D(440*UI.S,440*UI.S),FVector2D(0,0),FVector2D(1,1),White);
+            UI.Label(TEXT("STARTPLATZ"),X0+492,Y0+30,22,White);
+            UI.Label(Kit.Team?TEXT("OST"):TEXT("WEST"),X0+850,Y0+30,15,Lime);
+            T(TEXT("ORT"),508,54,12);T(TEXT("STATUS"),652,54,12);
+            T(TEXT("FUEL"),790,54,12);T(TEXT("AMMO"),853,54,12);
+            for(int K=0;K<Chart::Count;++K){
+                const auto M=Chart::marker(K,Ship.x,Ship.y);
+                const auto* Block=J.BaseBlock(K);
+                const bool Selected=Kit.Base==K;
+                const auto Color=Block?FLinearColor(1.f,.43f,.24f):Lime;
+                const float MX=X0+M.x,MY=Y0+M.y,Y=Chart::RowY+K*Chart::Step;
+                UI.Ring(MX,MY,5,Color,2.);
+                if(Selected || Hover==K)UI.Ring(MX,MY,9,White,1.5);
+                UI.Label(FString::Printf(TEXT("%02d"),K+1),MX+18,MY,12,White,true);
+                UI.Fill(X0+492,Y0+Y,424,32,Alpha(Selected?Lime:Mist,Hover==K?.32f:Selected?.2f:.08f));
+                T(FString::Printf(TEXT("%02d    %hs"),K+1,M.name),506,Y+16,14);
+                UI.Label(Block?Block:TEXT("BEREIT"),X0+652,Y0+Y+16,13,Color);
+                if(K>=2 && K<=8){
+                    const auto& Stock=K==8?J.Carrier.supply:J.Network.stock[K-2];
+                    T(FString::FromInt(Stock.fuel),790,Y+16,14);
+                    T(FString::FromInt(Stock.ammo),853,Y+16,14);
+                }else{T(TEXT("–"),790,Y+16);T(TEXT("–"),853,Y+16);}
+            }
+            Button(TEXT("ZURÜCK    ESC"),492,435,160,false);
+            T(TEXT("Platz oder Zeile anklicken"),673,456,14);
+            return;
+        }
         const TCHAR* Modes[]={TEXT("FREIFLUG"),TEXT("GEFECHT"),TEXT("EROBERUNG"),TEXT("LOGISTIK")};
         const TCHAR* Levels[]={TEXT("KI   LEICHT"),TEXT("KI   NORMAL"),TEXT("KI   SCHWER")};
         Button(TEXT("NAVAL E"),28,17,148,Kit.Job!=4);
@@ -611,7 +677,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         Button(Kit.Scenario==2?(Kit.Team?TEXT("TAL   OST"):TEXT("TAL   WEST")):TEXT("INSELVERBAND"),542,17,175,Kit.Scenario==2);
         Button(Levels[Kit.Difficulty],724,17,185,false);
         if(!Pause)T(TEXT("3D    /    RMB halten"),747,88,13);
-        T(TEXT("01     STARTPLATZ"),28,88);T(TEXT("02     STATIONEN     /     PAARE L + R"),362,88);
+        Button(TEXT("01    STARTPLATZ    /    KARTE    F8"),28,66,304,false);T(TEXT("02     STATIONEN     /     PAARE L + R"),362,88);
         const Ops::World Fresh;
         for(int K=0;K<2;K++){
             const auto& B=Fresh.bases[K];

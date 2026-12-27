@@ -1,4 +1,5 @@
 #include "SkyJet.h"
+#include "Async/ParallelFor.h"
 #include "Combiner.h"
 #include "FlightEffects.h"
 #include "TerrainTiles.h"
@@ -101,6 +102,7 @@ ASkyJet::ASkyJet()
 void ASkyJet::BeginPlay()
 {
     Super::BeginPlay();
+    const double BuildStarted=FPlatformTime::Seconds();
     TArray64<uint8> ChartPixels;
     if(FFileHelper::LoadFileToArray(ChartPixels,*(FPaths::ProjectContentDir()/TEXT("FlightData/Theater.bgra"))) &&
        ChartPixels.Num()==2048*2048*4){
@@ -365,20 +367,21 @@ void ASkyJet::BeginPlay()
 
     // Shared vertices and area-weighted normals preserve the collision heights.
     constexpr int Width=SkyfrontSim::GridRadius*2+1;
-    V.Reset(Width*Width);
-    I.Reset(6*(Width-1)*(Width-1));
+    V.SetNumUninitialized(Width*Width);
+    I.Reset();
     N.Init(FVector::ZeroVector,Width*Width);
-    for(int U=-SkyfrontSim::GridRadius;U<=SkyfrontSim::GridRadius;U++){
-        const double X=1200.+SkyfrontSim::Grid(U);
-        for(int J=-SkyfrontSim::GridRadius;J<=SkyfrontSim::GridRadius;J++){
-            const double Y=SkyfrontSim::Grid(J);
-            V.Emplace(100.*X,100.*Y,100.*SkyfrontSim::Elevation(X,Y));
+    // Each worker owns a complete row. Accumulate shared normals in order afterwards.
+    ParallelFor(Width,[&](int Row){
+        const double X=1200.+SkyfrontSim::Grid(Row-SkyfrontSim::GridRadius);
+        for(int J=0;J<Width;J++){
+            const double Y=SkyfrontSim::Grid(J-SkyfrontSim::GridRadius);
+            V[Row*Width+J]=FVector(100.*X,100.*Y,100.*SkyfrontSim::Elevation(X,Y));
         }
-    }
+    });
     auto Triangle=[&](int32 A,int32 B,int32 C){
         if(FMath::Max3(V[A].Z,V[B].Z,V[C].Z)<SkyfrontSim::Sea*100) return;
         const FVector Face=FVector::CrossProduct(V[C]-V[A],V[B]-V[A]);
-        for(int P:{A,B,C}){I.Add(P); N[P]+=Face;}
+        for(int P:{A,B,C}) N[P]+=Face;
     };
     for(int X=0;X<Width-1;++X){
         for(int Y=0;Y<Width-1;++Y){
@@ -389,7 +392,7 @@ void ASkyJet::BeginPlay()
     }
     for(auto& Normal:N) if(!Normal.Normalize()) Normal=FVector::UpVector;
     GroundMaterial=Surface(TEXT("Hills"),Paint({.10f,.16f,.06f}));
-    TerrainSamples=V;TerrainNormals=MoveTemp(N);
+    TerrainSamples=MoveTemp(V);TerrainNormals=MoveTemp(N);
     TerrainTiles.SetNum(SkyTiles::Count*SkyTiles::Count);
     TerrainLevels.Init(0,TerrainTiles.Num());
     StreamGround(true);
@@ -400,35 +403,41 @@ void ASkyJet::BeginPlay()
     Water->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Water->SetCastShadow(false);
     Water->RegisterComponent();
-    constexpr int OceanWidth=Width+2;
-    TArray<FVector2D> Depth;
-    TArray<FVector> WaterVertices;
-    Depth.Reserve(OceanWidth*OceanWidth);
-    WaterVertices.Reserve(OceanWidth*OceanWidth);
-    I.Reset();
-    auto OceanAxis=[](int K)->double{
-        if(K<0) return -65000.;
-        if(K>=Width) return 65000.;
-        return SkyfrontSim::Grid(K-SkyfrontSim::GridRadius);
+    {
+        constexpr int OceanWidth=Width+2;
+        TArray<FVector2D> Depth;
+        TArray<FVector> WaterVertices;
+        Depth.Reserve(OceanWidth*OceanWidth);
+        WaterVertices.Reserve(OceanWidth*OceanWidth);
+        I.Reset();
+        auto OceanAxis=[](int K)->double{
+            if(K<0) return -65000.;
+            if(K>=Width) return 65000.;
+            return SkyfrontSim::Grid(K-SkyfrontSim::GridRadius);
+        };
+        for(int X=-1;X<=Width;++X){
+            for(int Y=-1;Y<=Width;++Y){
+                const bool Outer=X<0 || Y<0 || X>=Width || Y>=Width;
+                const double D=Outer?100.:SkyfrontSim::Sea-TerrainSamples[X*Width+Y].Z*.01;
+                Depth.Emplace(D,0);
+                WaterVertices.Emplace((1200+OceanAxis(X))*100,OceanAxis(Y)*100,SkyfrontSim::Sea*100);
+            }
+        }
+        for(int X=0;X<OceanWidth-1;++X){
+            for(int Y=0;Y<OceanWidth-1;++Y){
+                const int A=X*OceanWidth+Y,B=A+OceanWidth;
+                if(Depth[A].X<0 && Depth[A+1].X<0 && Depth[B].X<0 && Depth[B+1].X<0) continue;
+                I.Append({A,A+1,B,B+1,B,A+1});
+            }
+        }
+        N.Init(FVector::UpVector,WaterVertices.Num());
+        Water->CreateMeshSection(0,WaterVertices,I,N,Depth,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+        Water->SetMaterial(0,Surface(TEXT("Sea"),Paint({.012f,.106f,.18f})));
+    }
+    I.Empty();N.Empty();
+    const auto GroundForPlacement=[this](double X,double Y){
+        return SkyfrontSim::GroundFromGrid(X,Y,[this](int K){return TerrainSamples[K].Z*.01;});
     };
-    for(int X=-1;X<=Width;++X){
-        for(int Y=-1;Y<=Width;++Y){
-            const bool Outer=X<0 || Y<0 || X>=Width || Y>=Width;
-            const double D=Outer?100.:SkyfrontSim::Sea-V[X*Width+Y].Z*.01;
-            Depth.Emplace(D,0);
-            WaterVertices.Emplace((1200+OceanAxis(X))*100,OceanAxis(Y)*100,SkyfrontSim::Sea*100);
-        }
-    }
-    for(int X=0;X<OceanWidth-1;++X){
-        for(int Y=0;Y<OceanWidth-1;++Y){
-            const int A=X*OceanWidth+Y,B=A+OceanWidth;
-            if(Depth[A].X<0 && Depth[A+1].X<0 && Depth[B].X<0 && Depth[B+1].X<0) continue;
-            I.Append({A,A+1,B,B+1,B,A+1});
-        }
-    }
-    N.Init(FVector::UpVector,WaterVertices.Num());
-    Water->CreateMeshSection(0,WaterVertices,I,N,Depth,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
-    Water->SetMaterial(0,Surface(TEXT("Sea"),Paint({.012f,.106f,.18f})));
     auto* Haze=NewObject<UExponentialHeightFogComponent>(Field);
     WeatherFog=Haze;
     Haze->SetupAttachment(Root);
@@ -451,6 +460,7 @@ void ASkyJet::BeginPlay()
         return false;
     };
     TSet<FIntPoint> Occupied;
+    Occupied.Reserve(75000);
     for(int Species=0;Species<2;++Species){
         auto* TreeMesh=LoadObject<UStaticMesh>(nullptr,Species?
             TEXT("/Game/Skyfront/Forest/Fir.Fir"):TEXT("/Game/Skyfront/Forest/Spruce.Spruce"));
@@ -458,7 +468,7 @@ void ASkyJet::BeginPlay()
             UE_LOG(LogTemp,Error,TEXT("Missing forest mesh %d"),Species);
             continue;
         }
-        auto* Forest=NewObject<UInstancedStaticMeshComponent>(Field);
+        auto* Forest=NewObject<UHierarchicalInstancedStaticMeshComponent>(Field);
         Forest->SetupAttachment(Root);
         Forest->SetStaticMesh(TreeMesh);
         Forest->SetMaterial(0,Needles);
@@ -467,6 +477,7 @@ void ASkyJet::BeginPlay()
         Forest->SetCullDistances(290000,410000);
         Forest->InstancingRandomSeed=1581+Species;
         TArray<FTransform> Instances;
+        Instances.Reserve(40000);
         FRandomStream Groves(914),Rand(773+Species);
         for(int Grove=0;Grove<444;Grove++){
             const bool Outer=Grove>=340;
@@ -485,7 +496,7 @@ void ASkyJet::BeginPlay()
                 const double X=GX+U*std::cos(Axis)-W*std::sin(Axis);
                 const double Y=GY+U*std::sin(Axis)+W*std::cos(Axis);
                 if(InFarm(X,Y) || SkyfrontSim::Developed(X,Y) || std::abs(Y)<240 || (std::abs(X-1200.)<4900 && std::abs(std::abs(Y)-470.-98.*std::sin(.00125*X)-43.*std::sin(.0031*X))<10.)) continue;
-                const double Z=SkyfrontSim::GroundAt(X,Y);
+                const double Z=GroundForPlacement(X,Y);
                 if(Z<-6 || Z>350 || (Outer && (Z<12. || RiverOps::Highway(X,Y)))) continue;
                 const FIntPoint CellKey(FMath::FloorToInt(X/5.),FMath::FloorToInt(Y/5.));
                 if(Occupied.Contains(CellKey)) continue;
@@ -551,7 +562,7 @@ void ASkyJet::BeginPlay()
         WeatherFrame=1;
         Screen=Flying;
     }else if(Screen==Intro && !FParse::Param(FCommandLine::Get(),TEXT("SkyMenuTest"))) WeatherSettings(false);
-    UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections"),Index);
+    UE_LOG(LogTemp,Display,TEXT("SKYFRONT READY: %d mesh sections in %.3f s"),Index,FPlatformTime::Seconds()-BuildStarted);
 }
 
 static void Hinge(UProceduralMeshComponent* Panel,FVector Pivot,FVector Axis,double Degrees)
@@ -601,11 +612,12 @@ void ASkyJet::Tick(float Dt)
         if(VisualFrame==6 && GShaderCompilingManager)GShaderCompilingManager->FinishAllCompilation();
 #endif
         const int Pass=(VisualFrame-1)/30;
-        if(Pass>=8){FPlatformMisc::RequestExit(false);return;}
+        if(Pass>=9){FPlatformMisc::RequestExit(false);return;}
         const bool InStation=Pass==3 || Pass==4 || Pass==7;
         if(VisualFrame%30==1){
-            Screen=Pass==5 || Pass==6?Start:Flying;
-            Hangar=Pass==6;
+            Screen=Pass==5 || Pass==6 || Pass==8?Start:Flying;
+            Hangar=Pass==6 || Pass==8;
+            BaseChart=Pass==8;
             SetCockpit(InStation);
             WX=InStation;
             Extra[11]=1;
@@ -647,7 +659,7 @@ void ASkyJet::Tick(float Dt)
         UpdateNetwork(1./30.);
         PlaceWeather();
         if(VisualFrame%30==26){
-            const TCHAR* Names[]={TEXT("Apron"),TEXT("Forward"),TEXT("Summit"),TEXT("Cockpit"),TEXT("Map"),TEXT("Start"),TEXT("Hangar"),TEXT("Airborne")};
+            const TCHAR* Names[]={TEXT("Apron"),TEXT("Forward"),TEXT("Summit"),TEXT("Cockpit"),TEXT("Map"),TEXT("Start"),TEXT("Hangar"),TEXT("Airborne"),TEXT("Deployment")};
             const FString Label=FString(TEXT("District-"))+Names[Pass]+TEXT(".png");
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/Label),false,false);
             UE_LOG(LogTemp,Display,TEXT("SKYBASE frame=%s installations=%d traffic=%d radar=%d"),*Label,Installations.Num(),RiverTraffic.Num(),RadarMode);

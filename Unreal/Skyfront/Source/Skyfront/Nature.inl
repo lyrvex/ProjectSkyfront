@@ -7,13 +7,13 @@
     FRandomStream Flora(84561);
     auto Range=[&](float Low,float High){ return double(Flora.FRandRange(Low,High)); };
     auto Place=[&](int Type,double X,double Y,double Size,double Yaw){
-        const double Z=SkyfrontSim::GroundAt(X,Y);
+        const double Z=GroundForPlacement(X,Y);
         if(Z<-12 || Z>770) return;
         const double BaseZ=Z-(Type<11?.085:0.);
         FQuat Turn(FVector::UpVector,Yaw);
         if(Type>=5){
-            const double DX=SkyfrontSim::GroundAt(X+1,Y)-SkyfrontSim::GroundAt(X-1,Y);
-            const double DY=SkyfrontSim::GroundAt(X,Y+1)-SkyfrontSim::GroundAt(X,Y-1);
+            const double DX=GroundForPlacement(X+1,Y)-GroundForPlacement(X-1,Y);
+            const double DY=GroundForPlacement(X,Y+1)-GroundForPlacement(X,Y-1);
             Turn=FQuat::FindBetweenNormals(FVector::UpVector,FVector(-DX,-DY,2.).GetSafeNormal())*Turn;
         }
         Plants[Type].Emplace(Turn,FVector(X,Y,BaseZ)*100,FVector(Size));
@@ -87,7 +87,7 @@
         if(Flora.FRand()>.058) continue;
         const double X=5.*Key.X+Range(-17,17),Y=5.*Key.Y+Range(-17,17);
         if(!Wild(X,Y)) continue;
-        if(SkyfrontSim::GroundAt(X,Y)>100. || Flora.FRand()<.42)
+        if(GroundForPlacement(X,Y)>100. || Flora.FRand()<.42)
             Place(Flora.RandRange(3,4),X,Y,Range(.74,1.36),Range(0,6.28));
         else Place(Flora.RandRange(0,2),X,Y,Range(.71,1.32),Range(0,6.28));
         for(int J=0;J<3;J++){
@@ -97,7 +97,7 @@
     }
     for(int Spur=0;Spur<480;++Spur){
         const double X=Range(-5100,7300),Y=Range(-3900,3900);
-        const double Height=SkyfrontSim::GroundAt(X,Y);
+        const double Height=GroundForPlacement(X,Y);
         if(Height>0 && Height<62) continue;
         for(int J=0;J<9;J++){
             const double RX=X+J*5.+Range(-4,4),RY=Y+J*2.+Range(-7,7);

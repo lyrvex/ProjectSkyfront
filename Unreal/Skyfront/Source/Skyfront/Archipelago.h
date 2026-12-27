@@ -99,14 +99,30 @@ inline double NaturalElevation(double X,double Y)
 }
 inline double Elevation(double X,double Y){return RiverOps::gradeSummit(X,Y,RiverOps::Grade(X,Y,NaturalElevation(X,Y)));}
 // Match the two triangles used for each rendered cell.
-inline double GroundAt(double X,double Y)
+template<class Sample> inline double InterpolateGround(double X,double Y,Sample Height)
 {
     const double DX=PitchAt(X-1200.),DY=PitchAt(Y);
     const double A=std::floor((X-1200.)/DX)*DX+1200.,B=std::floor(Y/DY)*DY;
     const double U=(X-A)/DX,V=(Y-B)/DY;
-    const double C=Elevation(A+DX,B),D=Elevation(A,B+DY);
-    const double Z=U+V<=1?Elevation(A,B)*(1-U-V)+C*U+D*V:
-        Elevation(A+DX,B+DY)*(U+V-1)+C*(1-V)+D*(1-U);
+    const double C=Height(A+DX,B),D=Height(A,B+DY);
+    const double Z=U+V<=1?Height(A,B)*(1-U-V)+C*U+D*V:
+        Height(A+DX,B+DY)*(U+V-1)+C*(1-V)+D*(1-U);
     return std::max(Sea,Z);
+}
+inline double GroundAt(double X,double Y){return InterpolateGround(X,Y,Elevation);}
+
+// Inverse of Grid for exact lattice coordinates supplied by InterpolateGround.
+inline int GridIndex(double Axis)
+{
+    const double A=std::abs(Axis);
+    const int K=A<=15000?int(A/75):A<=30000?200+int((A-15000)/150):300+int((A-30000)/300);
+    return GridRadius+(Axis<0?-K:K);
+}
+template<class Read> inline double GroundFromGrid(double X,double Y,Read Sample)
+{
+    if(std::abs(X-1200.)>=Grid(GridRadius) || std::abs(Y)>=Grid(GridRadius))return GroundAt(X,Y);
+    return InterpolateGround(X,Y,[&](double A,double B){
+        return Sample(GridIndex(A-1200.)*(2*GridRadius+1)+GridIndex(B));
+    });
 }
 }

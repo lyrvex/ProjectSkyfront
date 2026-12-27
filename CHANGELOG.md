@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+Windows startet über das vorbereitete Spielpaket. Mehrfachstarts werden abgefangen. Der Geländeaufbau nutzt parallele Berechnung und vorhandene Höhen. Im Hangar öffnet F8 die größere Karte mit nummerierter Platzwahl und Startstatus. Skyfront-Performance.cmd bietet ein optionales Leistungsprofil.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 31 regionale Blender-Module mit geöffneten Hallen, Feldlagern und Bergen als Radarstandorten eingebunden. Bodenservice, Munition, Produktion, Einsatzbereitschaft und Warnungen reagieren auf Gebäudeschäden. Geländekarte und WX-Diagramm neu erzeugt. Die Tests melden jetzt ausdrücklich das Ende des gesamten Prüflaufs. Die neue Sichtprobe umfasst beide Menüs, Stand und Abheben, WX, Vorfeld, Kurzplatz und Gipfel. Die Reichweitenkreise bleiben innerhalb der Karte und die MFD-Zeilen haben mehr Abstand.

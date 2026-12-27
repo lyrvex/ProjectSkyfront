@@ -23,7 +23,7 @@ if(!$process.WaitForExit($TimeoutSeconds*1000)){
 }
 if($process.ExitCode -ne 0){throw "SkyDistrictTest $($process.ExitCode)"}
 Add-Type -AssemblyName System.Drawing
-foreach($name in 'Apron','Forward','Summit','Cockpit','Map','Start','Hangar','Airborne'){
+foreach($name in 'Apron','Forward','Summit','Cockpit','Map','Start','Hangar','Airborne','Deployment'){
     $photo=Get-Item -LiteralPath (Join-Path $root "Builds/District-$name.png")
     if($photo.LastWriteTime -lt $start){throw "Alte Aufnahme $name"}
     $pic=[Drawing.Bitmap]::new($photo.FullName)

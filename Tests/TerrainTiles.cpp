@@ -28,5 +28,12 @@ int main(){
     }
     assert(desired(10,10,1200,0,0,1)==1);
     assert(desired(10,10,1200,0,10000,1)==2);
+    for(int last:{1,2,4}){
+        const double a=last==1?6800.:5500.,b=last<=2?19800.:18000.;
+        assert(desired(10,10,1200,0,2000+a-.01,last)==1);
+        assert(desired(10,10,1200,0,2000+a,last)==2);
+        assert(desired(10,10,1200,0,2000+b-.01,last)==2);
+        assert(desired(10,10,1200,0,2000+b,last)==4);
+    }
     assert(desired(0,0,1200,0,0,1)==4);
 }
