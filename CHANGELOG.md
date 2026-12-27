@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Funk im Tal
+
+Zweiter Funkkanal für regionale Patrouillen mit Rufzeichen, fünf Formationen, Deckung, Übergabe eines Luftkontakts, Rückkehr und Freigabe. Zusätzliche Flugprobe über Tools/TestStartup.ps1 -Radio.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 Windows startet über das vorbereitete Spielpaket. Mehrfachstarts werden abgefangen. Der Geländeaufbau nutzt parallele Berechnung und vorhandene Höhen. Im Hangar öffnet F8 die größere Karte mit nummerierter Platzwahl und Startstatus. Skyfront-Performance.cmd bietet ein optionales Leistungsprofil.

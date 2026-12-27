@@ -1,5 +1,13 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Funk im Tal
+
+Der Talverband hat einen eigenen Funkkanal. Im Cockpit eines laufenden Einsatzes öffnet V den Funk und 6 wechselt den Kanal. Die Patrouillen nehmen Aufträge an, prüfen Treibstoff, Zustand und Munition, weichen vorübergehend aus und schließen wieder auf. Die bisherigen Inselbefehle bleiben auf COM 1 verfügbar. Die Bedienung steht im [Flughandbuch](Documentation/Flughandbuch.md).
+
+Die Windows-Builds für Spiel und Editor, die 29 Einzelprogramme, Einsatzsimulation und Exportprüfungen bestanden. Das erweiterte Programm RiverFlights prüfte danach zusätzlich fünf Kurvenflüge mit drei Begleitern über je 120 Sekunden einschließlich Ausweichen und Wiederaufschließen. In den geprüften stabilen Abschnitten lag der Abstand zum Sollpunkt unter 30 m und zu den anderen Begleitern über 60 m. Das ist keine Zusicherung für beliebige Manöver.
+
+Im Test mit dem Spielpaket bestätigte Falke 2 die Formation. Zehn Bilder einschließlich Funkfenster wurden erstellt und der Test meldete Abheben nach 532,3 m. Die separate Startprobe meldete 5,2 s bis zur Menüanzeige ab Prozessaufruf. Der Waffenlauf bestand alle neun Prüfungen. Die Tests waren stumm und die Funkanforderung wurde automatisch ausgelöst.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 Der Desktop-Starter Skyfront.cmd öffnet jetzt die geprüfte Windows-Version ohne Editor und ohne vorgeschaltete Kamerafahrt. Im Vergleich auf demselben PC mit HDD brauchte der bisherige Weg über den Editor mit Intro 181,321 s. Die drei direkten Läufe brauchten 5,297 s, 4,849 s und 4,822 s. Gemessen wurde vom Aufruf des Starters bis zum ersten Zeichnen des Hauptmenüs, mit sichtbarem Fenster und ohne Ton. Die Messreihe hatte keinen Neustart des PCs zwischen den Läufen. Caches und Plattenlast beeinflussen die Ergebnisse. Beide Wege verwendeten die neue Geländeberechnung.

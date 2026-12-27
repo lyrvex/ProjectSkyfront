@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Funk im Tal
+
+Lange gemeinsame Einsätze mit mehreren Begleitern, starken Kursänderungen und Platzwechseln im Spiel prüfen. Den Funk um individuelle Sprachausgabe und regionale Bodenaufträge ergänzen. Die offenen Aufgaben für Wetterdarstellung, Verkehrsnetz und den Kaltstart mit Audio bleiben bestehen.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 Nach weiteren Code- oder Inhaltsänderungen beide Windows-Builds erneuern. Einen Kaltstart nach dem nächsten regulären Neustart messen. Längere Flüge mit wechselndem Wetter und aktivem Funk prüfen. Offen bleiben unter anderem Schienenverbindungen, weitere Wolkenschichten, Abgasbrechung und der Klangvergleich.

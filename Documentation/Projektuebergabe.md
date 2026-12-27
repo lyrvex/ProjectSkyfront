@@ -1,5 +1,9 @@
 # Entwicklung und Tests
 
+## 27.12.2026 · Funk im Tal
+
+Nach Tools/BuildEditor.ps1 und Tools/BuildGame.ps1 die Funkprüfung mit `.\Tools\TestStartup.ps1 -Radio` starten. Diese Variante der Sichtprobe ergänzt die neun Standardbilder um District-Radio.png im lokalen Ordner Builds/FastGame/Builds. Sie simuliert Verkehr vor dem ersten Ruf und prüft auf einen angenommenen Auftrag. Der normale Lauf ohne -Radio bleibt unverändert. Für die manuelle Prüfung beide Funkkanäle im Cockpit wechseln, Aufträge vergeben und die beteiligten Maschinen im Flug beobachten.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 Auf Windows zuerst Tools/BuildEditor.ps1 ausführen. Nach Änderungen an Spielcode, Inhalten oder Konfiguration mit Tools/BuildGame.ps1 das lokale Paket unter Builds/FastGame aktualisieren. Unreal bereitet beim Bauen die Shader vor. Der erste Paketbau dauerte rund elf Minuten. Das Paket bleibt privat. Es enthält auf diesem PC auch die separat bezogene lokale Cockpitvariante.

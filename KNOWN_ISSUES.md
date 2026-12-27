@@ -1,5 +1,9 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Funk im Tal
+
+Die Talpatrouillen haben keine eigenen Sprachaufnahmen. Text und vorhandenes Funksignal begleiten ihre Aufträge. Die Zeit zum Spieler berücksichtigt keine Kurven, Hindernisse oder Geschwindigkeitsunterschiede. Schnelle Jets können einen Begleiter abhängen. Die Begleiter weichen Gefahren aus, eine lückenlose Kollisionsvermeidung ist nicht nachgewiesen. COM 2 übernimmt ausschließlich regionale Luftkontakte.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 Ein veraltetes oder fehlendes Spielpaket führt weiterhin zum langsameren Start über den Editor. Bei einem Wechsel des Spielcodes auch das Editor-Modul neu bauen. Eine laufende Instanz wird nicht gewaltsam beendet. Die Ursache des früher beobachteten Hängers nach dem Schließen ist offen. Die Messungen ohne Ton decken keine Probleme bei der Initialisierung von Audiogeräten ab.

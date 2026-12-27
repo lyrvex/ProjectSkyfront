@@ -1,5 +1,20 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Funk im Tal
+
+Im Cockpit während eines aktiven Einsatzes **V** für Funk drücken und mit **6** zwischen Inseln (COM 1) und Tal (COM 2) wechseln. **Tab** schaltet die eigenen Patrouillen im Anflug auf ihr Gebiet oder im Patrouillenflug durch. Sind noch alle am Boden, nach dem Start der KI erneut Tab drücken. Die Transporter bleiben im Versorgungsdienst.
+
+| Taste | Auftrag im Tal |
+| --- | --- |
+| 1 | Aufschließen. Mit Y zwischen linker und rechter Staffel, Finger Four, Linie und Kolonne wechseln. |
+| 2 | Deckung. Die Maschine folgt weiter hinten und höher. |
+| 3 | Das zuletzt erfasste regionale Luftziel verfolgen. Vor dem Öffnen des Funkmenüs vollständig erfassen. Der Kontakt verfällt nach acht Sekunden. |
+| 4 | Rückkehr zum Platz. Bei einer Sperre sucht die KI eine Alternative. |
+| 5 | Freigeben und die eigene Patrouille fortsetzen. |
+| 6 | Zurück zu COM 1. |
+
+Das Panel zeigt Rufzeichen, Entfernung, verbleibenden Treibstoff, Munition und Zustand. Die Zeitangabe schätzt den direkten Weg zum Spieler bei Reisegeschwindigkeit. Zwischen normalen Aufträgen liegen drei Sekunden Funkpause. Rückkehr und Freigabe bleiben sofort möglich. Nach dem Ausweichen schließt die Maschine wieder auf. Bei verlorenen Luftzielen geht sie in Deckung über.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 **F3** öffnet den Hangar. Drücke dort **F8** oder klicke auf **Startplatz / Karte**. Wähle einen verfügbaren Ort direkt auf der Karte oder über die nummerierte Zeile rechts. Die Liste zeigt Wetter- und Bahnsperren, gegnerische Plätze und Vorräte. Ein Strich steht für fehlende Mengenangaben. EAST ist zur Orientierung eingezeichnet. **Esc** führt ohne Wechsel zurück. Im Flug öffnet F8 weiterhin die Einsatzkarte.
