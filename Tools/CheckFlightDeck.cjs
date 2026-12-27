@@ -43,3 +43,53 @@ for(let i=0;i<map.length;i+=4){
 }
 assert(runways>100 && sea>100000)
 console.log({sections,triangles,meshes:scene.meshes.length,runways,sea})
+// Validate both the registered pivots and the actual optical mesh. The GLB is
+// Y-up. X points forward and positive Z is to the pilot's right.
+const add=(a,b)=>a.map((v,k)=>v+b[k])
+const origin=node=>{
+  assert(node && !node.rotation && !node.scale,'unexpected transform')
+  const parent=scene.nodes.find(p=>p.children?.includes(scene.nodes.indexOf(node)))
+  return add(parent?origin(parent):[0,0,0],node.translation||[0,0,0])
+}
+const references={
+  CanopyFrame:[.59,-.08,0],MainPanel:[.74,-.2,0],
+  LeftMFD_Screen:[.71,-.1957,-.2058],RightMFD_Screen:[.71,-.1957,.2058],
+  CenterMFD_Screen:[.71,-.3947,0],HUD_CombinerGlass:[.80,.066,0]
+}
+for(const [name,expected] of Object.entries(references)){
+  const actual=origin(named(name))
+  assert(actual.every((v,k)=>Math.abs(v-expected[k])<.0001),name+' shifted')
+}
+const glass=named('F16 HUDImage2.back')
+const primitive=scene.meshes[glass.mesh].primitives[0],offset=origin(glass)
+const bytes=28+glb.readUInt32LE(12)
+function unpack(id){
+  const a=scene.accessors[id],v=scene.bufferViews[a.bufferView]
+  const at=bytes+(a.byteOffset||0)+v.byteOffset
+  if(a.type==='SCALAR'){
+    assert([5121,5123,5125].includes(a.componentType))
+    const size=a.componentType===5121?1:a.componentType===5123?2:4
+    return Array.from({length:a.count},(_,i)=>glb.readUIntLE(at+i*(v.byteStride||size),size))
+  }
+  assert(a.componentType===5126 && a.type==='VEC3')
+  return Array.from({length:a.count},(_,i)=>add(offset,[0,1,2].map(j=>glb.readFloatLE(at+i*(v.byteStride||12)+j*4))))
+}
+const rays=unpack(primitive.attributes.POSITION).map(([x,y,z])=>[z/x,y/x])
+const faces=unpack(primitive.indices)
+const area=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
+function covered(p){
+  for(let i=0;i<faces.length;i+=3){
+    const a=rays[faces[i]],b=rays[faces[i+1]],c=rays[faces[i+2]]
+    const d=area(a,b,c)
+    if(Math.abs(d)<1e-12)continue
+    if(area(a,b,p)/d>=-1e-6&&area(b,c,p)/d>=-1e-6&&area(c,a,p)/d>=-1e-6)return true
+  }
+  return false
+}
+let opticalSamples=0
+for(let u=-16;u<=16;u++)for(let v=-16;v<=16;v++){
+  const rise=v*8.85/16,depth=80.1-.1035*rise
+  assert(covered([u*10.2/(16*depth),(6.6+rise)/depth]),'outside aperture '+u+' '+v)
+  opticalSamples++
+}
+console.log({anchors:Object.keys(references).length,opticalSamples})

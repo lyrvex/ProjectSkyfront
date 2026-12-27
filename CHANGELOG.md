@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+Neigungsleiter korrigiert, Flugwegmarker mit Drift versehen, Visier und MFD-Schrift als Vektoren gezeichnet. Begrenzung bei freiem Blick und in beiden Cockpits geprüft.
+
 ## 27.12.2026 · Luftverkehr im Flusstal
 
 Regionalen Luftverkehr, F8-Status, MFD-Flugkontakte und Nachschub ergänzt. Startblockade und falsche Kartenfarben für die Ostseite behoben.

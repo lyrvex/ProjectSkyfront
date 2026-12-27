@@ -1,5 +1,11 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+Die dünne Vektorschrift und alle HUD-Symbole laufen jetzt durch dieselbe Begrenzung auf dem Glas. Das gilt auch beim Blick zur Seite und für das mitgelieferte Naval-E-Cockpit. Die Neigungsleiter verwendet Grad, der Flugwegmarker berücksichtigt die seitliche Drift. Zielentfernung und Warnungen besitzen eigene Positionen. Auf den Instrumenten folgen Schrift und das gerasterte Kartenbild der Perspektive des Panels.
+
+Die Prüfung des lokalen Blender-Exports bestätigte sechs Ankerpositionen und 1.089 Strahlen innerhalb der optischen Fläche. Der C++-Test deckt 7.068 Projektionen beider Cockpits in sechs Auflösungen und unterschiedlichen Blickrichtungen ab. 3.324 Ansichten zeichneten insgesamt 984.394 Striche innerhalb des Glases. 3.744 Ansichten lagen außerhalb oder waren zu schmal. Für die Standprobe im [Handbuch](Documentation/Flughandbuch.md) kamen die Striche direkt aus dem Test. Windows-Build und alle 22 Testprogramme bestanden. Keine Aufnahme aus dem Spiel.
+
 ## 27.12.2026 · Luftverkehr im Flusstal
 
 Im Einsatz fliegen bis zu sechs Patrouillen und zwei Atlas-Transporter zwischen den sechs Regionalplätzen. Eine eigene Warteschlange koordiniert Start, Endanflug und Rollverkehr je Bahn. Die Transporte belasten den Abflugplatz und bringen Treibstoff, Munition und Teile zu den kurzen Bahnen. Die Ostseite kann auf eigenen Bahnen wieder Schub geben. Das MFD färbt Kontakte und Plätze aus Sicht des gewählten Teams ein.

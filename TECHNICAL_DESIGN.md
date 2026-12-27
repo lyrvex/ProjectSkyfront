@@ -1,5 +1,11 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+Combiner.h enthält die Projektion des einbeschriebenen Rechtecks, die Segmentbegrenzung und ein eigenes Alphabet aus Linien. GlassHUD.inl liefert die echten Zustandswerte des Jets und projiziert alle vier Glasecken. Die Blickrichtung beeinflusst die Projektion, die Fluglage bleibt vom Blickwinkel unabhängig. Die Karte besteht aus 32 texturierten Dreiecken auf dem rechten Display. Der lokale GLB-Test vergleicht Anker und prüft die Lage der Strahlen gegen die importierten Dreiecke.
+
+Nach Tools/VerifySortie.cmd zeichnet Tools/PreviewGlass.ps1 die Linien aus Builds/Combiner-lines.txt für die Handbuchabbildung. Die Werte der beiden Beispielszenen stehen in Tests/Combiner.cpp.
+
 ## 27.12.2026 · Luftverkehr im Flusstal
 
 RiverFlights.h verwaltet acht Flugzeuge in 50-ms-Schritten und verwendet die Platz- und Lieferbestände des Straßennetzes. Der Endanflug startet 2.750 m vor dem Aufsetzpunkt. Die Sperrprüfung umfasst fünf Proben auf der Piste sowie fünf entlang des Anflugs. Alleingültige Belegung je Bahn, Vorrang für Ankünfte und Abbruch bei Spielerbelegung werden in Tests/RiverFlights.cpp geprüft. Die Anzeige nutzt vorhandene Blender-Exporte aus dem Inselbetrieb.
