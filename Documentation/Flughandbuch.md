@@ -1,5 +1,11 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Luftverkehr im Flusstal
+
+Im laufenden Einsatz zeigt **F8** den Verkehr über dem Tal. Kleine Kreise mit Richtungstrich stehen für Patrouillen, größere für Transporter. Bei belegten Bahnen steht der Flugabschnitt unter dem Platznamen. „Anflug gesperrt“ lässt Starts zu. Ein naher Spieler im Landeanflug mit ausgefahrenem Fahrwerk bekommt Vorrang. Bei einem neuen Einsatz gibt die KI den gewählten Platz frei.
+
+Reed und Slate erhalten bei Bedarf Atlas-Lieferungen von den großen Regionalplätzen. Beobachte Treibstoff, Munition und Flugzeugzahl auf F8. Unterbrechungen durch Wetter, Schäden oder einen Platzwechsel können die Ankunft verzögern. Mit Luftkampfbelegung und T sind gegnerische Luftkontakte im Tal auswählbar.
+
 ## Flugzeug und Auftrag wählen
 
 Wähle in **F3** zuerst den Startplatz und dann oben links **Naval E** oder in Central auch **Atlas**. Atlas aktiviert Logistik, Cargo wechselt direkt nach Central. Die Jet-Belegung bleibt erhalten. In der Eroberung gibt es keinen vorausgewählten Inselauftrag. Ein Klick auf Frei oder einen konkreten Auftrag verlässt die Eroberung. Bei einem Wechsel von der Ostseite führt diese Auswahl zurück nach Central.

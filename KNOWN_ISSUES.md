@@ -1,5 +1,9 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Luftverkehr im Flusstal
+
+Die regionale KI hat einen eigenen Flugplan. Funkpartner im Inselverband verwenden weiterhin die drei Kernplätze. Patrouillen im Tal lösen kurze Begegnungen über simulierte Treffer auf. Transit, Kurven und Rückkehr folgen vereinfachten Wegpunkten. Die Stichproben zu Bodenabstand und Bahnvorrang garantieren keine Kollisionsfreiheit in allen Spielsituationen.
+
 ## 27.12.2026 · Geprüfte Übergänge
 
 Der Hangar konnte einen Inselauftrag in der Eroberung markieren, ohne ihn zu starten. Die Auswahl wechselt nun ausdrücklich den Modus. Ein fehlender regionaler Modellexport sperrt den entsprechenden Start. Der KI-Anflug benutzt ein vereinfachtes Höhenprofil. Nach dem geraden Steigflug bleibt die Rückkehr zum Einflugpunkt kinematisch.

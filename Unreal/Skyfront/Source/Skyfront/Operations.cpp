@@ -75,6 +75,45 @@ void ASkyJet::PrepareTraffic()
     for(const auto& A:Ops::Sites)UE_LOG(LogTemp,Display,TEXT("SKYOPS %hs threshold %.0f dir %.0f glide %.0f/148 touch %.0f taxi %.0f/73"),
         A.name,A.threshold().x,A.dir,A.gate().x,A.touch().x,A.exitX);
 }
+void ASkyJet::DrawRiverTraffic()
+{
+    if(Traffic.Num()!=32)return;
+    if(RiverTraffic.IsEmpty()){
+        // Reuse the exported aircraft and gear, leaving island traffic untouched.
+        auto DuplicateMesh=[&](int Source){
+            auto* Mesh=NewObject<UProceduralMeshComponent>(this);
+            Mesh->SetAbsolute(true,true,true);
+            Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Mesh->SetCullDistance(1900000.f);
+            Mesh->SetVisibility(false);
+            auto* Original=Traffic[Source].Get();
+            for(int N=0;N<Original->GetNumSections();N++){
+                Mesh->SetProcMeshSection(N,*Original->GetProcMeshSection(N));
+                Mesh->SetMaterial(N,Original->GetMaterial(N));
+            }
+            Mesh->RegisterComponent();
+            RiverTraffic.Add(Mesh);
+        };
+        for(const auto& Unit:Regional.flights){
+            DuplicateMesh(Unit.cargo?4:0);
+            DuplicateMesh(9);
+        }
+    }
+    for(int K=0;K<RiverOps::AirCount;K++){
+        const auto& Unit=Regional.flights[K];
+        auto* Hull=RiverTraffic[2*K].Get();
+        auto* GearMesh=RiverTraffic[2*K+1].Get();
+        Hull->SetVisibility(Unit.visible());
+        GearMesh->SetVisibility(Unit.visible() && Unit.gear>.01);
+        if(!Unit.visible())continue;
+        const double Nose=std::atan2(Unit.v.z,std::hypot(Unit.v.x,Unit.v.y));
+        const FRotator Orientation(FMath::Clamp(FMath::RadiansToDegrees(Nose),-10.,15.),FMath::RadiansToDegrees(Unit.yaw),Unit.bank);
+        const FVector Centre=Metres(Unit.p)*100.;
+        Hull->SetWorldLocationAndRotation(Centre,Orientation);
+        GearMesh->SetWorldLocationAndRotation(Centre+Orientation.RotateVector({0.,0.,(1.-Unit.gear)*150.}),Orientation);
+    }
+}
+
 void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
 {
     auto& O=Battle;
@@ -184,7 +223,7 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
             const auto& Site=RiverOps::Ports[I];
             const auto& S=J.Network.stock[I];
             const auto Tint=S.owner!=J.Sortie.Team?Signal:Aqua;
-            const bool Closed=J.Weather.Closed(Site.x,Site.y) || S.runway<72;
+            const bool Closed=RiverOps::stripClosed(I,J.Weather) || S.runway<72;
             Marker(Site.x,Site.y,6.,Tint);
             const auto P=PlotArea(Site.x,Site.y);
             D.Label(FString::Printf(TEXT("%hs"),Site.name),P.X+9,P.Y,12,Tint);
@@ -194,8 +233,23 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
             Txt(FString::FromInt(S.fuel),770,Row,15,Paper);
             Txt(FString::FromInt(S.ammo),846,Row,15,Paper);
             Txt(FString::FromInt(S.planes),926,Row,15,Paper);
+            const int FlightId=J.Regional.slot[I];
+            if(O.enabled && FlightId>=0){
+                const auto& Slot=J.Regional.flights[FlightId];
+                Txt(FString::Printf(TEXT("%s  %hs"),Slot.cargo?TEXT("ATLAS"):TEXT("JET"),RiverOps::legName(Slot.leg)),572,Row+16,11,Dim);
+            }else if(O.enabled && !Closed && J.Regional.approach[I].unsafe)Txt(TEXT("ANFLUG GESPERRT"),572,Row+16,11,Gold);
             const auto& Truck=J.Network.trucks[I];
             if(Truck.alive)Marker(J.Network.lane(I),Truck.y,2.4,Truck.halt?Gold:Tint);
+        }
+        if(O.enabled){
+            for(const auto& Unit:J.Regional.flights)if(Unit.airborne()){
+                const auto P=PlotArea(Unit.p.x,Unit.p.y);
+                const auto C=Unit.side==J.Sortie.Team?Aqua:Signal;
+                D.Ring(P.X,P.Y,Unit.cargo?4.:2.6,C,1.4);
+                D.Stroke(P.X,P.Y,P.X+sin(Unit.yaw)*10.,P.Y-cos(Unit.yaw)*10.,C,1.35);
+            }
+            Txt(FString::Printf(TEXT("Luftverkehr  %d     Fracht  %d     Umleitungen  %d"),
+                J.Regional.active(),J.Regional.deliveries,J.Regional.diversions),572,427,14,Mist);
         }
         for(const auto& Field:Ops::Sites)Marker(Field.x,0.,5.,Field.side?Signal:Aqua);
         for(int I=0;I<3;I++){

@@ -1,5 +1,9 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Luftverkehr im Flusstal
+
+RiverFlights.h verwaltet acht Flugzeuge in 50-ms-Schritten und verwendet die Platz- und Lieferbestände des Straßennetzes. Der Endanflug startet 2.750 m vor dem Aufsetzpunkt. Die Sperrprüfung umfasst fünf Proben auf der Piste sowie fünf entlang des Anflugs. Alleingültige Belegung je Bahn, Vorrang für Ankünfte und Abbruch bei Spielerbelegung werden in Tests/RiverFlights.cpp geprüft. Die Anzeige nutzt vorhandene Blender-Exporte aus dem Inselbetrieb.
+
 ## 27.12.2026 · Anflugfreigabe
 
 Base::sampleApproach liest fünf Proben gleichmäßig über 2.150 m. Ein Abwindwert über 6 oder ein Windunterschied über 18 zwischen Anfang und Ende sperrt den Anflug. Das sind Spielparameter. Der mittlere Abwind erhöht die Anflughöhe zwischen den festen Endpunkten. Die Seitenwindkorrektur geht über den letzten zwölf Höhenmetern auf null zurück. Die Tests trennen Wetterdaten, definierte Testfronten und vollständige KI-Umläufe. HangarSelection.h kapselt die Wechsel zwischen Basis, Jet, Transporter und Auftrag.

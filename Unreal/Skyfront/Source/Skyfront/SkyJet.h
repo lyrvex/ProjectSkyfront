@@ -11,6 +11,7 @@
 #include "JetSystems.h"
 #include "WeatherModel.h"
 #include "Operations.h"
+#include "RiverFlights.h"
 #include "Sortie.h"
 #include "DeckOps.h"
 #include "InputCoreTypes.h"
@@ -25,6 +26,9 @@ public:
     UPROPERTY() TObjectPtr<class UTexture2D> Theater;
     Ops::World Battle;
     RiverOps::Network Network;
+    RiverOps::RiverFlights Regional;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> RiverTraffic;
+    void DrawRiverTraffic();
     Naval::Deck Carrier;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> TerrainTiles;
     UPROPERTY() TObjectPtr<class UMaterialInterface> GroundMaterial;

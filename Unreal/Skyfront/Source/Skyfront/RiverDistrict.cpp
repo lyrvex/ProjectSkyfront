@@ -13,9 +13,8 @@ bool ASkyJet::DeploymentReady() const
         return RiverModels.Num()==40 && Carrier.supply.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Vessel.x,Vessel.y);
     }
     const int Id=Sortie.Base-2;
-    const auto& Field=RiverOps::Ports[Id];
     const auto& Depot=Network.stock[Id];
-    return RiverModels.Num()==40 && Depot.owner==Sortie.Team && Depot.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Field.x,Field.y);
+    return RiverModels.Num()==40 && Depot.launch(Sortie.Fuel,Sortie.Count()) && RiverOps::launchAllowed(Id,Sortie.Team,Network,Weather);
 }
 
 void ASkyJet::PrepareNetwork()
@@ -108,6 +107,17 @@ void ASkyJet::UpdateNetwork(double Dt)
     Network.step(Dt);
     if(!Flight.Grounded){Served=false;GroundService=0.;}
     const int Pad=RiverOps::Landing(East,North);
+    if(Battle.enabled && RiverModels.Num()==40){
+        int Occupied=Flight.Grounded?Pad:-1;
+        if(!Flight.Grounded && Flight.Height<150. && Flight.Climb<0. && Wheels.Extension>.65){
+            for(int K=0;K<RiverOps::PortCount;K++){
+                const auto& RunwaySite=RiverOps::Ports[K];
+                if(std::abs(East-RunwaySite.x)<RunwaySite.half()+2100. && std::abs(North-RunwaySite.y)<100.)Occupied=K;
+            }
+        }
+        Regional.step(Dt,Occupied,Network,Weather);
+        DrawRiverTraffic();
+    }
     if(!Served && Flight.Grounded && std::abs(Flight.Speed)<2. && Pad>=0 && !Battle.transport){
         auto& Stock=Network.stock[Pad];
         if(Stock.owner==Sortie.Team && Stock.runway>=72 && Stock.parts>=2 && Stock.ammo>=Sortie.Count() && Stock.fuel>=Sortie.Fuel){
