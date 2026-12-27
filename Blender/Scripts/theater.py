@@ -271,14 +271,257 @@ for x in (-19,0,19):
     box(x+6,5.1,1.6,2.,.2,3.2,wood)
 drum(-34,0,0,.15,.1,12,lead)
 for i in range(5):tube(-34+i*.96,-34+(i+1)*.96,0,11.4,.61-i*.07,.54-i*.07,white if i%2 else red)
-for x in (-23,0,23):
-    box(x,31,.1,20,19,.4,stone)
-    box(x,31,3,12,10,6,lead)
-    for j in range(7):box(x-5+j*1.6,31,3,.44,12,5,iron)
-    for j in (-3,0,3):
-        drum(x+j,31,6,.45,.3,2.8,cream)
-        beam((x+j,31,8.9),(x+j+19,31,8.9),.09,iron)
+# Reserve a separate module for the supply yard so damage can be shown independently.
 module(17,'FieldHQ')
+box(0,0,.1,69,21,.4,stone)
+for x in (-23,0,23):
+    box(x,0,3,12,10,6,lead)
+    for j in range(7):box(x-5+j*1.6,0,3,.44,12,5,iron)
+    for j in (-3,0,3):
+        drum(x+j,0,6,.45,.3,2.8,cream)
+        for h in range(4):drum(x+j,0,6.45+.53*h,.55,.55,.12,bronze,8)
+        if x<23:beam((x+j,0,8.9),(x+j+23,0,8.9),.09,iron)
+for s in (-1,1):
+    for y in (-10,10):
+        beam((0,y,2.4),(s*34,y,2.4),.12,lead)
+        for k in range(10):drum(s*(.6+k*3.71),y,.2,.08,.08,2.2,iron,6)
+module(18,'Substation')
+
+# Earth-covered reserve storage. Recessed portal, access apron and vents.
+moss=rgb('656b4d')
+lightstone=rgb('b1ad9d')
+def clipped(w,d,k):
+    return [(-w+k,-d),(w-k,-d),(w,-d+k),(w,d-k),(w-k,d),(-w+k,d),(-w,d-k),(-w,-d+k)]
+def mound(w,d,h,cut,material):
+    loft(*[[(x,y,z) for x,y in clipped(ww,dd,cut)] for ww,dd,z in
+        ((w,d,-.17),(w-7,d-6,h))],material)
+mound(36,21,9,7,moss)
+box(0,-18,3.8,22,10,7.6,stone)
+box(0,-23.16,3.2,10,.5,6.4,iron)
+for s in (-1,1):
+    box(s*2.35,-23.5,2.98,4.52,.46,5.84,lead)
+    for k in range(6):box(s*2.35,-23.76,.52+k*.95,4.51,.1,.074,iron)
+    box(11.9*s,-22,2.55,9.,1.4,5.2,lightstone,-s*28)
+    for k in range(2):
+        drum(s*(6.1+2.6*k),-26.,0,.18,.18,1.22,gold,8)
+        drum(s*(6.1+2.6*k),-26.,.88,.19,.19,.17,iron,8)
+    for y in (-4,9):
+        drum(s*16,y,8.3,.73,.68,2.6,lead)
+        drum(s*16,y,10.66,1.04,.92,.35,iron)
+box(0,-22.77,7.61,23,4,.37,lightstone)
+box(0,-31,.035,22,16,.12,road)
+module(19,'Magazine')
+
+# Vaults use explicit annular segments to leave the full rear wall and the open
+# entrance editable. Inner panels, outer shell and joints have separate colours.
+def arch(x,y,z,rx,rz,depth,skin,segments,outer,inner):
+    for i in range(segments):
+        a,b=i*pi/segments,(i+1)*pi/segments
+        def rim(ry):
+            return [(x+u*cos(t),ry,z+v*sin(t)) for t,u,v in
+                 ((a,rx,rz),(b,rx,rz),(b,rx-skin,rz-skin),(a,rx-skin,rz-skin))]
+        loft(rim(y+depth/2),rim(y-depth/2),outer)
+        shades[-2]=inner
+def ribbedhouse(rx,rz,length,wall,skin,roof,bays):
+    box(0,0,.02,rx*2+2,length+2,.16,stone)
+    for s in (-1,1):
+        box((rx-skin*.5)*s,0,wall*.5,skin,length,wall,stone)
+    arch(0,0,wall,rx,rz,length,skin,22,roof,lead)
+    for k in range(bays+1):
+        y=(k/bays-.5)*length
+        arch(0,y,wall,rx+.14,rz+.14,.26,skin+.4,22,iron,stone)
+        for s in (-1,1):box(s*(rx-skin-.16),y,wall*.5,.34,.46,wall,lead)
+    box(0,length*.5,wall*.5,2*rx,1.,wall,stone)
+    for k in range(28):
+        x=rx*((k+.5)/14-1)
+        h=rz*(1.-(x/rx)**2)**.5
+        box(x,length*.5,wall+h*.5,rx/14.+.022,.8,h,lead)
+    for y in (-length*.5-1.6,-length*.5-3.3):
+        for s in (-1,1):
+            box(s*8.,y,.12,15.,.11,.05,gold)
+
+ribbedhouse(17.5,9.3,40,4.2,1.15,moss,4)
+for s in (-1,1):
+    for k in range(3):
+        x=s*(18.+k*3.1)
+        box(x,0,2.95-k*.96,3.8,43,6.-k*1.9,moss)
+    box(16.2*s,-20.4,3.9,5.3,1.5,7.8,lead)
+    for k in range(4):box(s*(14.24+k*1.4),-21.18,3.9,.15,.18,7.75,stone)
+    box(13.45*s,-21.2,4.14,.28,.22,7.88,cream)
+    box(15.7*s,-21.32,7.05,.44,.12,.43,red)
+    drum(s*12.,13.,8.5,.65,.65,4.4,lead)
+    drum(s*12.,13.,12.9,.98,.84,.29,iron)
+box(0,0,.108,.28,38,.012,gold)
+module(20,'Vault')
+
+ribbedhouse(28,4.25,44,12.6,.64,lead,6)
+for s in (-1,1):
+    for k in range(15):
+        y=-21.+3*k
+        box(s*28.1,y,6.1,.22,.34,12.2,iron)
+        box(s*28.14,y+1.31,9.2,.15,2.46,2.94,glass)
+    for j in range(2):
+        box(s*(26.8-4.1*j),-22.6+j*.4,5.84,4.04,.38,11.67,teal)
+        box(s*(26.8-4.1*j),-22.81+j*.4,6.48,3.84,.18,1.33,glass)
+    for k in range(6):
+        x=s*(2.+4*k)
+        beam((x,-21.97,12.02),(x+s*3.96,-21.97,14.4),.15,cream)
+        beam((x,-21.99,14.4),(x+s*3.96,-21.99,12.02),.15,cream)
+    box(s*24.4,10,1.7,4.4,17.4,3.4,bronze)
+    for y in range(4,17,4):box(s*21.99,y,1.78,.44,2.8,2.6,teal)
+    for k in range(4):box(s*14.2,-1.+4*k,14.97,3.6,.45,.17,light)
+for h in (12.,14.44):box(0,-22.3,h,56,.56,.27,cream)
+box(0,0,.11,.26,43,.02,gold)
+for x in (-9,9):
+    for y in range(-19,18,4):box(x,y,.11,.21,2.8,.02,cream)
+module(21,'Maintenance')
+
+# Lightweight forward command post, separate from the deep-support buildings.
+khaki=rgb('837d59')
+for x in (-19.,0.):
+    box(x,0,.2,15.2,12.3,.4,lead)
+    box(x,0,1.53,13.,11.1,2.38,khaki)
+    arch(x,0,2.7,6.52,2.77,11.3,.22,14,khaki,iron)
+    for y in (-5.61,5.61):
+        for k in range(13):
+            xx=k-6.
+            h=2.76*(1-(xx/6.51)**2)**.5
+            box(x+xx,y,2.7+h/2,1.01,.12,h,moss)
+    for y in (-5.55,-2.8,0.,2.8,5.55):
+        arch(x,y,2.67,6.63,2.89,.16,.13,14,lead,iron)
+        for s in (-1,1):
+            box(x+s*6.53,y,1.58,.13,.16,2.32,iron)
+            beam((x+s*6.51,y,2.64),(x+s*8.15,y-.32,.06),.06,cream)
+    box(x,-5.61,1.62,2.84,.13,2.5,iron)
+    for s in (-1,1):box(x+4.*s,-5.58,1.97,2.47,.15,1.13,glass)
+for y in (-3.5,3.5):
+    box(19,y,1.55,13.,3.8,3.04,teal)
+    for k in range(17):box(13.+.74*k,y-1.94,1.55,.18,.16,2.84,lead)
+    box(25.56,y,1.46,.11,3.14,2.71,stone)
+drum(29,0,0,.17,.078,13,lead,8)
+for h in (9,10.6,12):beam((27,0,h),(31,0,h),.09,cream)
+drum(-33,0,0,.19,.09,9,lead,8)
+for i in range(5):tube(-33+i*.92,-33+(i+1)*.92,0,8.52,.62-i*.08,.54-i*.08,white if i%2 else red)
+module(22,'CommandTent')
+
+box(0,0,.06,47,38,.22,moss)
+for s in (-1,1):
+    for y in (-18,18):box(11.5*s,y,.46,23,1.1,.94,khaki)
+    box(22.5*s,0,.46,1.1,36,.94,khaki)
+    x=s*10.4
+    for z1,z2,w1,w2 in ((.17,1.22,7.7,8.1),(1.22,2.08,8.1,6.9),(2.08,2.56,6.9,3.55)):
+        loft(*[[(x+dx,dy,z) for dx,dy in clipped(w,4+w,2.8)] for z,w in ((z1,w1),(z2,w2))],grass)
+    for j in range(3):
+        y=(j-1)*7
+        beam((x-8.3,y,.78),(x-3.4,y,2.61),.18,khaki)
+        beam((x+8.3,y,.78),(x+3.4,y,2.61),.18,khaki)
+        beam((x-3.4,y,2.61),(x+3.4,y,2.61),.18,khaki)
+    drum(x,0,2.52,.78,.72,.26,lead)
+    beam((x,-11.2,.83),(x,-15.31,.77),.31,iron)
+    beam((x,-15.31,.77),(0,-15.31,.77),.31,iron)
+box(0,-14.8,1.3,3.,2.8,2.3,lead)
+box(0,-16.24,1.62,2.4,.15,.68,cream)
+module(23,'FuelBladder')
+
+drum(0,0,.01,9.3,9.3,.28,stone,24)
+for k in range(18):
+    if k%9==0:continue
+    for j in range(3):
+        a=(k+.21*(j%2))*pi/9
+        box(7.5*cos(a),7.5*sin(a),.45+.4*j,1.21,2.46,.41,khaki,k*20+4.2*(j%2))
+drum(0,0,.27,2.77,2.4,1.21,lead,12)
+drum(0,0,1.48,1.78,1.49,1.61,grass,12)
+for s in (-1,1):
+    box(-.2,1.34*s,2.79,3.1,.84,1.12,moss)
+    beam((.16,s*.68,2.52),(4.5,s*.68,5.37),.19,iron)
+    beam((3.93,s*.68,5.),(4.5,s*.68,5.37),.24,lead)
+    box(-1.6,s*3.2,.82,2.51,1.4,1.1,bronze)
+module(24,'GunPit')
+
+# Mast, equipment building and generator. Only the array turns.
+drum(0,0,-.16,19.,19.,.72,stone,24)
+drum(0,0,.56,6.8,4.7,7.3,lead,16)
+for k in range(4):
+    a=pi*.5*k
+    x,y=4.*cos(a),4.*sin(a)
+    for j in range(4):
+        z=7.6+j*4.52
+        beam((x,y,z),(x,y,z+4.52),.57,cream)
+        beam((x,y,z),(-y,x,z+4.52),.21,lead)
+        beam((x,y,z+4.52),(-y,x,z+4.52),.29,stone)
+drum(0,0,25.44,6.,6.,1.43,stone,20)
+for k in range(20):
+    a,b=k*pi/10,(k+1)*pi/10
+    beam((5.75*cos(a),5.75*sin(a),26.58),(5.75*cos(a),5.75*sin(a),28.),.09,cream)
+    beam((5.75*cos(a),5.75*sin(a),28.),(5.75*cos(b),5.75*sin(b),28.),.09,cream)
+for x in (-20.,20.):
+    box(x,0,.17,14.,19.,.41,stone)
+    box(x,0,2.94,12.,16.,5.4,moss)
+    gable(x,0,5.6,12.6,16.3,2.14,lead)
+    box(x,-8.13,2.12,4.11,.22,3.92,iron)
+    for k in range(8):box(x+6.01,k*1.72-6,3.3,.36,.33,2.5,lead)
+    drum(x-3.3,-4.41,5.4,.52,.45,4.5,iron)
+module(25,'SentinelBase')
+
+drum(0,0,26.86,3.44,3.39,1.71,iron)
+for s in (-1,1):
+    beam((1.,s*1.9,28.31),(-2.2,s*5.2,37.3),.95,lead)
+    beam((-1.4,s*1.9,28.31),(-2.3,s*5.2,37.3),.95,cream)
+# Doubly curved dish with braced feed and a segmented rim.
+def dish(r,a,off=0):
+    return (.023*r*r-.23*r*sin(a)-3.+off,r*cos(a),38.+r*sin(a))
+for k in range(32):
+    a,b=k*pi/16,(k+1)*pi/16
+    for j in range(4):
+        r,s=.58+3*j,3.58+3*j
+        loft(*[[dish(u,t,dx) for u,t in ((r,a),(s,a),(s,b),(r,b))] for dx in (-.25,0)],cream if k%8 else lightstone)
+    beam(dish(12.58,a),dish(12.58,b),.25,lead)
+    if k%2==0:beam(dish(.5,a,-.55),dish(12.58,a,-.35),.22,stone)
+    if k%8==0:beam(dish(11.8,a),(6.1,0.,40.2),.18,lead)
+box(6.1,0,40.2,1.22,1.76,1.76,iron)
+module(26,'SentinelArray')
+
+# Portable mast truck and azimuth panel for the short strips.
+box(0,0,1.08,9.3,2.52,.62,iron)
+box(3.1,0,2.12,2.55,2.5,2.43,moss)
+box(3.38,0,2.56,2.27,2.55,.66,glass)
+box(-1.5,0,2.32,6.22,2.51,2.11,khaki)
+for s in (-1,1):
+    for x in (-3.55,-2.02,2.89):
+        loft(*[[(x+.66*cos(k*pi/6),s*1.1+j*.2,.68+.66*sin(k*pi/6)) for k in range(12)] for j in (1,-1)],iron)
+        beam((x,s*1.1,1.01),(x,s*2.7,.12),.17,lead)
+drum(0,0,3.4,.51,.28,5.04,lead)
+module(27,'RadioTruck')
+drum(0,0,8.35,.61,.45,1.1,iron)
+for k in range(6):
+    y=(k-2.5)*.81
+    box(.11,y,10.36,.41,.8,2.56,cream)
+    beam((-.29,y,10.02),(-1.14,0,9.21),.09,iron)
+module(28,'TruckAntenna')
+
+# Light repair workshop and forward supplies.
+box(0,0,.03,67,48,.26,stone)
+for x in (-22.,0.,22.):
+    box(x,0,2.26,16.9,27.,4.46,lead)
+    arch(x,0,4.41,8.6,3.78,27.04,.46,14,moss,iron)
+    for k in range(17):
+        xx=k-8.
+        h=3.78*(1-(xx/8.61)**2)**.5
+        for s in (-1,1):box(x+xx,s*13.53,4.41+h/2,1.01,.22,h,moss)
+    box(x,-13.6,2.1,10.45,.31,4.22,iron)
+    for s in (-1,1):
+        for k in range(6):box(x+s*8.46,-11+k*4,2.8,.26,2.71,1.09,glass)
+    for y in (-10.,0.,10.):arch(x,y,4.41,8.79,3.89,.23,.22,14,stone,iron)
+module(29,'FieldWorkshop')
+
+# Crushed material left after a support target is lost.
+drum(0,0,-.08,8.2,7.9,.26,iron,19)
+for k in range(38):
+    a=k*2.39996
+    r=rng.uniform(.25,7.24)
+    box(r*cos(a),r*sin(a),rng.uniform(.24,.51),rng.uniform(1.,3.4),rng.uniform(.57,1.12),
+        rng.uniform(.25,.91),rng.choice((lead,iron,rust)),rng.uniform(-18,18),'Y')
+module(30,'Remains')
 target=root/'Unreal/Skyfront/Content/FlightData/Theater.bin'
 target.write_bytes(struct.pack('<I',len(groups))+b''.join(groups))
 print('THEATER',len(groups),'groups',target.stat().st_size)

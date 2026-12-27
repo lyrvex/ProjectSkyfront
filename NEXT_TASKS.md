@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+Die automatischen Prüfungen decken Gelände, Kontaktvolumen, Versorgung und beide Seiten ab. Noch offen sind lange Flüge bei wechselndem Wetter und Last, die Sicht in beiden Cockpitvarianten bei verschiedenen Auflösungen und ein Hörvergleich. Die 4K-Bildzeit, die tatsächlichen Wolkenschichten, optische Brechung am Abgasstrahl, feinere Straßenkurven und ein durchgehender Schienenbetrieb sind weiterzuentwickeln.
+
 ## 27.12.2026 · Wetterradar und Sichtlinien
 
 Beim erlaubten Sichttest die erste WX-Abtastung und die Farben im rechten MFD sowie auf F8 prüfen. Im Hurrikan in das Auge fliegen und Windrichtung sowie Wolkenwechsel beobachten. Auf der Einsatzkarte Reichweite, Geländedeckung und die Folgen eines Radarausfalls abgleichen. Als Nächstes sollen die Stützpunkte, die Versorgung und das Höhenradar genauer ausgearbeitet werden.

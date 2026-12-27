@@ -37,7 +37,7 @@ void ASkyJet::StartBreakup()
     for(int X=GX-2;X<=GX+2;X++) for(int Y=GY-2;Y<=GY+2;Y++){
         if(const auto* Bucket=Obstacles.Find(FIntPoint(X,Y)))
             for(const auto& Ob:*Bucket)
-                if(Ob.Kind==EHitKind::Building || Ob.Kind==EHitKind::Hangar || Ob.Kind==EHitKind::Tower)
+                if((Ob.Facility<0 || Network.online(Ob.Facility)) && (Ob.Kind==EHitKind::Building || Ob.Kind==EHitKind::Hangar || Ob.Kind==EHitKind::Tower))
                     Walls.AddUnique(FBox(Ob.Bounds.Min*100.,Ob.Bounds.Max*100.));
     }
 }

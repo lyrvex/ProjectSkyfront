@@ -97,7 +97,7 @@ inline double NaturalElevation(double X,double Y)
     const double U=std::clamp(D/630.,0.,1.);
     return -.012+(Natural+.012)*U*U*(3.-2.*U);
 }
-inline double Elevation(double X,double Y){return RiverOps::Grade(X,Y,NaturalElevation(X,Y));}
+inline double Elevation(double X,double Y){return RiverOps::gradeSummit(X,Y,RiverOps::Grade(X,Y,NaturalElevation(X,Y)));}
 // Match the two triangles used for each rendered cell.
 inline double GroundAt(double X,double Y)
 {

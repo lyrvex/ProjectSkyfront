@@ -109,6 +109,11 @@ struct World {
     int difficulty=1;
     int territory[6]={0,0,0,1,1,1};
     bool earlyWarning[6]={true,true,true,true,true,true};
+    bool samOperational[6]={true,true,true,true,true,true};
+    bool gunOperational[6]={true,true,true,true,true,true};
+    bool highRadar[4]={true,true,true,true},highSam[4]={true,true,true,true},highGun[4]={true,true,true,true};
+    int team=0;
+    bool mountainDefense=false;
     Flight jets[Count];
     struct Round {Point p,v;int id=-1;double life=0;} rounds[Count];
     Package loads[3];
@@ -142,10 +147,18 @@ struct World {
         return site(front(side),t==Support?2:t==Suppress?1:0);
     }
     bool hot(Point p,int side)const{
+        if(mountainDefense)for(int k=0;k<RiverOps::SummitCount;k++){
+            const auto& s=RiverOps::Summits[k];
+            if((s.side^team)==side)continue;
+            if(highSam[k] && trackable(weather,{s.x,s.y,s.z+37.},p,highRadar[k]?10500.:1800.,highRadar[k]))return true;
+            if(highGun[k] && trackable(weather,{s.x-42.,s.y+20.,s.z+4.},p,850.,false))return true;
+        }
         if(p.y>6500.)for(int i=0;i<6;i++){
             const auto& base=RiverOps::Ports[i];
             const Point eye{base.x+105,base.y+360,30};
-            if(territory[i]!=side && trackable(weather,eye,p,earlyWarning[i]?5100.:950.,earlyWarning[i]))return true;
+            if(territory[i]==side)continue;
+            if(samOperational[i] && trackable(weather,eye,p,earlyWarning[i]?5100.:950.,earlyWarning[i]))return true;
+            if(gunOperational[i] && trackable(weather,{base.x-180.,base.y+453.,4.},p,750.,false))return true;
         }
         for(int b=0;b<3;b++)
             if(Sites[b].side!=side && bases[b].sam && trackable(weather,site(b,1),p,1850.,true))return true;

@@ -1,5 +1,19 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
+
+**F8** zeigt in der Eroberung zusätzlich die vier Bergstationen. EWR bezeichnet eine aktive Antenne, OFF einen Ausfall. Der Kreis gibt die maximale Reichweite der zugehörigen Flugabwehr an. Gelände und Wetter schränken sie ein. Mit **F9** lassen sich die Bereiche auch räumlich prüfen.
+
+Ein einsatzbereiter Regionalplatz versorgt den stehenden Jet in sechs Sekunden. Bei Schäden zeigt F8 die verlängerte Zeit an. Sind Vorräte erschöpft oder ist die Bahn gesperrt, wechsle den Platz. Die großen Hallen haben offene Einfahrten. Halte den Rollweg bei Betrieb frei.
+
+![Vorfeld mit Naval E, Wartungshallen, Schutzbau und Tower in Blender](Apron.png)
+
+Die Kurzplätze Reed und Slate verwenden kleinere Werkstätten und einen mobilen Radarmast. Die folgenden Blender-Ansichten zeigen die Bauteile in kompakten Gruppen.
+
+![Feldlager mit flexiblen Behältern, Radarwagen und Werkstatt](Outpost.png)
+
+![Höhenradar mit drehbarer Antenne und Nahverteidigung](Summit.png)
+
 ## 27.12.2026 · Wetterradar und Sichtlinien
 
 **X** schaltet die Wetterlage auf dem rechten Bildschirm und auf **F8** ein. Die Taste ist unter Steuerung als Wetterradar änderbar. In den Einstellungen muss das Wetterradar verfügbar sein. Grün, Gelb, Rot und Magenta stehen für zunehmende Intensität. Das dunkle Auge im Hurrikan kann ruhig sein, die gegenüberliegende Wand bleibt gefährlich. ROT steht am Drehzentrum des Tornados. ASH markiert die Quelle der Aschefahne.

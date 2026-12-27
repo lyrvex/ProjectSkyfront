@@ -16,13 +16,13 @@ FIntPoint Grid(const FVector& P){
 }
 
 // All obstacle data is in metres. Only the crash rendering code uses centimetres.
-void ASkyJet::RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind)
+void ASkyJet::RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind,int Facility)
 {
     const FBox Bounds(Centre-HalfSize,Centre+HalfSize);
     const auto A=Grid(Bounds.Min), B=Grid(Bounds.Max);
     for(int X=A.X;X<=B.X;++X)
         for(int Y=A.Y;Y<=B.Y;++Y)
-            Obstacles.FindOrAdd(FIntPoint(X,Y)).Add({Bounds,Kind});
+            Obstacles.FindOrAdd(FIntPoint(X,Y)).Add({Bounds,Kind,Facility});
 }
 
 ASkyJet::EHitKind ASkyJet::SweepJet(FVector From,FVector To,FQuat Pose,FVector* Contact) const
@@ -38,7 +38,7 @@ ASkyJet::EHitKind ASkyJet::SweepJet(FVector From,FVector To,FQuat Pose,FVector* 
             const auto* Bucket=Obstacles.Find(FIntPoint(X,Y));
             if(!Bucket) continue;
             for(const auto& Ob:*Bucket){
-                if(!Nearby.Intersect(Ob.Bounds)) continue;
+                if(!Nearby.Intersect(Ob.Bounds) || (Ob.Facility>=0 && !Network.online(Ob.Facility))) continue;
                 auto Probe=[&](FVector Local,double Radius){
                     const FVector Offset=Pose.RotateVector(Local);
                     const FBox Box=Ob.Bounds.ExpandBy(Radius);

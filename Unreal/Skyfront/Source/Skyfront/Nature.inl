@@ -67,7 +67,7 @@
     }
     auto Wild=[&](double X,double Y){
         const double RoadY=470.+98.*sin(.00125*X)+43.*sin(.0031*X);
-        return (Y>245 || Y< -125) && !InFarm(X,Y) && !SkyfrontSim::Developed(X,Y)
+        return !RiverOps::summitPad(X,Y) && (Y>245 || Y< -125) && !InFarm(X,Y) && !SkyfrontSim::Developed(X,Y)
             && std::abs(std::abs(Y)-RoadY)>12.;
     };
     for(int RoadSide=0;RoadSide<2;++RoadSide){

@@ -595,6 +595,65 @@ void ASkyJet::Tick(float Dt)
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC) return;
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyDistrictTest"))){
+        ++VisualFrame;
+#if WITH_EDITOR
+        if(VisualFrame==6 && GShaderCompilingManager)GShaderCompilingManager->FinishAllCompilation();
+#endif
+        const int Pass=(VisualFrame-1)/30;
+        if(Pass>=8){FPlatformMisc::RequestExit(false);return;}
+        const bool InStation=Pass==3 || Pass==4 || Pass==7;
+        if(VisualFrame%30==1){
+            Screen=Pass==5 || Pass==6?Start:Flying;
+            Hangar=Pass==6;
+            SetCockpit(InStation);
+            WX=InStation;
+            Extra[11]=1;
+            RegionMap=Pass==4;
+            Weather.Mode=Pass==4?5:0;
+            Weather.Clock=14.;
+            Sortie.Scenario=2;
+            Battle.enabled=true;
+            const auto& Summit=RiverOps::Summits[3];
+            East=Pass==0?-17400.:Pass==1?1200.:Pass==2?Summit.x:0.;
+            North=Pass<2?12000.:Pass==2?Summit.y:0.;
+            if(Pass==7){
+                Flight={};
+                SkyfrontSim::DampedStick TestStick;
+                bool Pull=false;
+                double OffRunway=0.;
+                for(int K=1;K<=2400 && Flight.Height<55.;K++){
+                    if(!Pull && Flight.Speed>=90.){Pull=true;TestStick.Move(0.,180.);}
+                    TestStick.Advance(1./120.);
+                    Power=FMath::Min(1.,K/300.);
+                    SkyfrontSim::PilotStep(Flight,1./120.,Power,TestStick.Pitch(),false,0.,false,0.);
+                    if(!Flight.Grounded && OffRunway==0.)OffRunway=Flight.Distance;
+                }
+                East=Flight.Distance;Ground=0.;
+                UE_LOG(LogTemp,Display,TEXT("SKYBASE lift=%.1f speed=%.1f height=%.1f"),OffRunway,Flight.Speed,Flight.Height);
+            }
+            SetActorLocationAndRotation(FVector(East,North,1.6+Flight.Height)*100.,FRotator::ZeroRotator);
+            StreamGround(false);
+        }
+        const auto& Hill=RiverOps::Summits[3];
+        const FVector Aim=Pass==0?FVector(East-42.,North+202.,4.):Pass==1?FVector(East-85.,North+346.,5.):
+            Pass==2?FVector(Hill.x,Hill.y,Hill.z+19.):FVector(0,0,3.);
+        const FVector Offset=Pass==2?FVector(77.,-109.,52.):Pass==0?FVector(82.,-165.,65.):
+            Pass==1?FVector(118.,-183.,107.):FVector(-19.,-18.,7.);
+        if(InStation)View->SetWorldLocationAndRotation(GetActorTransform().TransformPosition({451,0,149}),FRotator(-5.,0.,0.));
+        else View->SetWorldLocationAndRotation((Aim+Offset)*100.,(-Offset).Rotation());
+        View->SetFieldOfView(InStation?78.f:58.f);
+        if(WeatherCloud)UpdateWeather(1./30.);
+        UpdateNetwork(1./30.);
+        PlaceWeather();
+        if(VisualFrame%30==26){
+            const TCHAR* Names[]={TEXT("Apron"),TEXT("Forward"),TEXT("Summit"),TEXT("Cockpit"),TEXT("Map"),TEXT("Start"),TEXT("Hangar"),TEXT("Airborne")};
+            const FString Label=FString(TEXT("District-"))+Names[Pass]+TEXT(".png");
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/Label),false,false);
+            UE_LOG(LogTemp,Display,TEXT("SKYBASE frame=%s installations=%d traffic=%d radar=%d"),*Label,Installations.Num(),RiverTraffic.Num(),RadarMode);
+        }
+        return;
+    }
     if(WeaponFrame){WeaponTrial();return;}
     if(WeatherFrame){
         if(WeatherFrame%130==24) VisualPass.store(29+(WeatherFrame-1)/130);
@@ -1491,6 +1550,7 @@ void ASkyHUD::DrawHUD()
     if(FParse::Param(FCommandLine::Get(),TEXT("SkyVisual"))) return;
     auto* Jet=Cast<ASkyJet>(GetOwningPawn());
     if(!Jet || !Canvas || Jet->VisualFrame>=5101) return;
+    if(FParse::Param(FCommandLine::Get(),TEXT("SkyDistrictTest")) && Jet->VisualFrame<=90)return;
     if(Jet->Screen!=ASkyJet::Flying){DrawMenu(*Jet);return;}
     auto& F=Jet->Flight;
     float W=Canvas->SizeX,H=Canvas->SizeY;
@@ -1554,7 +1614,7 @@ void ASkyHUD::DrawHUD()
 
         auto Stroke=[&](double A,double B,double D,double E,FLinearColor Tint,float Width=1.f){
             const auto Q=Screen(A,B),R=Screen(D,E);
-            if(Q.Z>0 && R.Z>0) DrawLine(Q.X,Q.Y,R.X,R.Y,Tint,S*Width);
+            if(Q.Z>0 && R.Z>0) DrawLine(Q.X,Q.Y,R.X,R.Y,Tint,FMath::Max(1.f,S*Width));
         };
         // Draw in bezel coordinates so text follows the panel even in a side view.
         auto Label=[&](const FString& TextValue,float CentreX,float Baseline,float Size,FLinearColor Tint){
@@ -1684,16 +1744,16 @@ void ASkyHUD::DrawHUD()
         for(double K:{-.45,.45})
             Stroke(MX+DX*.66,MY+DY*.66,MX-DX*.42+DY*K,MY-DY*.42-DX*K,Paper,2.f);
         Label(FString::Printf(TEXT("%03d %s   %+.1fG"),FMath::RoundToInt(std::hypot(F.Speed,F.Climb)*(Jet->Extra[7]?1.943844:3.6)),Jet->Extra[7]?TEXT("KTS"):TEXT("KM/H"),F.Load),Left,-7.42,.85f,Lime);
-        Label(FString::Printf(TEXT("T%.0f%%  %.0f %s"),100*Jet->Systems.Available(Jet->Power),Altitude*(Jet->Extra[7]?3.28084:1.),Jet->Extra[7]?TEXT("FT"):TEXT("M")),Left,5.43,.83f,Lime);
+        Label(FString::Printf(TEXT("T%.0f%%  %.0f %s"),100*Jet->Systems.Available(Jet->Power),Altitude*(Jet->Extra[7]?3.28084:1.),Jet->Extra[7]?TEXT("FT"):TEXT("M")),Left,5.29,.75f,Lime);
         Label(FString::Printf(TEXT("%s  HDG %03d"),Jet->WX && Jet->Extra[11]?TEXT("WX"):TEXT("80 KM"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
         if(Jet->WX && Jet->Extra[11] && Jet->Arms.Active){
             Label(FString::Printf(TEXT("IR -%02d  CLT %02d"),FMath::RoundToInt(100.*Jet->Arms.CloudLoss),
-                FMath::RoundToInt(100.*Jet->Arms.Clutter)),Right,5.64,.77f,Jet->Arms.Clutter>.58?Amber:Lime);
-        }else Label(FString::Printf(TEXT("RWY %.1f %s"),Distance/(Jet->Extra[7]?1852.:1000.),Jet->Extra[7]?TEXT("NM"):TEXT("KM")),Right,5.64,.82f,Lime);
+                FMath::RoundToInt(100.*Jet->Arms.Clutter)),Right,5.29,.72f,Jet->Arms.Clutter>.58?Amber:Lime);
+        }else Label(FString::Printf(TEXT("RWY %.1f %s"),Distance/(Jet->Extra[7]?1852.:1000.),Jet->Extra[7]?TEXT("NM"):TEXT("KM")),Right,5.29,.75f,Lime);
         int Tips=0,Inner=0;
         for(int K=0;K<6;++K) if(Jet->Arms.Mounted[K] && Jet->Sortie.type(K)==0 && !Jet->Battle.transport) (K<2?Tips:Inner)++;
-        Label(FString::Printf(TEXT("AIM-9X %d  AIM-120 %d"),Tips,Inner),Left,6.52,.68f,Lime);
-        Label(FString::Printf(TEXT("GUN %03d FLARE %02d C%02d"),Jet->Arms.Ammo,Jet->Flares,Jet->ChaffLeft),Right,6.52,.68f,Lime);
+        Label(FString::Printf(TEXT("AIM-9X %d  AIM-120 %d"),Tips,Inner),Left,6.56,.68f,Lime);
+        Label(FString::Printf(TEXT("GUN %03d FLARE %02d C%02d"),Jet->Arms.Ammo,Jet->Flares,Jet->ChaffLeft),Right,6.56,.68f,Lime);
         const TCHAR* Keys[]={TEXT("1"),TEXT("2"),TEXT("3"),TEXT("NAV"),TEXT("4"),TEXT("5"),TEXT("6"),TEXT("T/R"),TEXT("7"),TEXT("8"),TEXT("9"),TEXT("COM"),TEXT("CLR"),TEXT("0"),TEXT("ENT"),TEXT("ADF")};
         for(int J=0;J<16;++J){
             const double X=(J%4-1.5)*3.32,Y=-9.2+(J/4)*2.65;

@@ -46,6 +46,10 @@ public:
     void PrepareNetwork();
     void UpdateNetwork(double Dt);
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> RiverModels;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Installations;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Remnants;
+    TArray<int> InstallationId;
+    TArray<bool> Rotating;
     double GroundService=0.;
     bool Served=true,ShowRoutes=false,RegionMap=false;
     int OpsFrame=0;
@@ -54,9 +58,9 @@ public:
     void PrepareTraffic();
     void UpdateTraffic(double Dt,APlayerController* PC);
     enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary, Building };
-    struct FObstacle { FBox Bounds; EHitKind Kind; };
+    struct FObstacle { FBox Bounds; EHitKind Kind; int Facility=-1; };
     TMap<FIntPoint,TArray<FObstacle>> Obstacles;
-    void RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind);
+    void RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind,int Facility=-1);
     EHitKind SweepJet(FVector From,FVector To,FQuat Pose,FVector* Contact=nullptr) const;
     struct FSavedSkin { UProceduralMeshComponent* Mesh; int Index; FProcMeshSection Original; };
     TArray<FSavedSkin> SavedSkin;
@@ -184,7 +188,7 @@ public:
     void PrepareWeapons();
     void ResetWeapons();
     void WeaponTrial();
-    bool ShotBlocked(FVector A,FVector B,FVector& At) const;
+    bool ShotBlocked(FVector A,FVector B,FVector& At,int Ignore=-1,int* SiteHit=nullptr) const;
     void UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target);
     void StartAudio();
     void UpdateAudio();
