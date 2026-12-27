@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
+
+Startblitz, Nachschwingen am Außenflügel, zeitabhängige Rauchspur und Kondensation verfeinert. Kanonentakt, Stereoposition und Tonhöhenänderung separat geprüft. Bei acht Bildraten zwischen 15 und 240 Hz ergaben sich jeweils 100 Schüsse und 20 Leuchtspuren in einer Sekunde.
+
 ## 27.12.2026 · Visier und Cockpitinstrumente
 
 Neigungsleiter korrigiert, Flugwegmarker mit Drift versehen, Visier und MFD-Schrift als Vektoren gezeichnet. Begrenzung bei freiem Blick und in beiden Cockpits geprüft.

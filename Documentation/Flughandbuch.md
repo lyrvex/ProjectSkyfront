@@ -1,5 +1,9 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
+
+Außen ist der Abgang links oder rechts am besten zu hören. An der Spitze zündet der Motor sofort, unter dem Flügel folgt er dem Trennimpuls nach 0,12 Sekunden. Im Cockpit klingt die Folge gedämpfter. Der Regler für Waffen beeinflusst beide Ereignisse. Beim Dauerfeuer ist jeder fünfte Schuss als Leuchtspur sichtbar.
+
 ## 27.12.2026 · Visier und Cockpitinstrumente
 
 **Links** stehen F für den restlichen Treibstoff in Prozent, die Geschwindigkeit und die G-Belastung. **Rechts** stehen T für den Schubhebel, die Höhe über Grund und die Steig- oder Sinkrate. Die kleine Spitze unter dem Kursband weist zum nächsten Platz. Das Visier bleibt beim freien Blick am Glas.

@@ -1,5 +1,11 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
+
+FlightEffects.h bündelt die Hüllkurven. Die Spitze reagiert 360 ms, das Licht 74 ms. Von der Spur bleiben 24 mit Zeitstempel versehene Positionen im Abstand von 2,6 m erhalten. Die letzten Flocken lösen sich nach 820 ms auf. Mündungsfeuer und Gas laufen 23 bzw. 190 ms. Bei mehreren Schüssen im selben Bild steuert das Alter des jüngsten Schusses die Helligkeit.
+
+Der Audiothread verarbeitet Zweikanal-PCM mit 32 kHz. Die Anzahl übergebener Werte wird in Stereoframes umgerechnet. Das Funkband behält beide Kanäle. Der Oszillator für Dauerfeuer läuft über Puffergrenzen hinweg und ein Hochpass entfernt den Gleichanteil. Im isolierten Test lagen der stärkste Anteil zwischen 70 und 129 Hz bei 100 Hz und der Mittelwert bei −26,4 PCM-Einheiten. Volle Auslenkung des Motors ergab 12,2 dB Pegeldifferenz. Der Test vergleicht auch eine durchgehende Sekunde mit 397 Frames großen Teilpuffern.
+
 ## 27.12.2026 · Visier und Cockpitinstrumente
 
 Combiner.h enthält die Projektion des einbeschriebenen Rechtecks, die Segmentbegrenzung und ein eigenes Alphabet aus Linien. GlassHUD.inl liefert die echten Zustandswerte des Jets und projiziert alle vier Glasecken. Die Blickrichtung beeinflusst die Projektion, die Fluglage bleibt vom Blickwinkel unabhängig. Die Karte besteht aus 32 texturierten Dreiecken auf dem rechten Display. Der lokale GLB-Test vergleicht Anker und prüft die Lage der Strahlen gegen die importierten Dreiecke.

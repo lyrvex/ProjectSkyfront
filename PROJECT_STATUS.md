@@ -1,5 +1,11 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
+
+Beim Start folgen der kurze Lichtimpuls und der helle Kern der Düse. Nach der Trennung bleibt die Spur in der Luft, driftet mit dem Wind und reagiert auf Tageslicht und Regen. Die Kanone hat ein kurzes flackerndes Mündungsfeuer, abziehendes Gas und ein durchgehendes mechanisches Geräusch. Auslöser und Motor sind im Stereobild auf der Seite der Station zu hören. Die Tonhöhe folgt der relativen Bewegung. Die Flügelspitze schwingt nach dem Start kurz nach.
+
+Windows-Build, 23 Einzelprogramme, Einsatzsimulation und beide Datenprüfungen erfolgreich. Der Test erzeugt eine neunsekündige Stereo-Hörprobe in Builds/FlightEffects.wav. Spiel und Editor blieben geschlossen.
+
 ## 27.12.2026 · Visier und Cockpitinstrumente
 
 Die dünne Vektorschrift und alle HUD-Symbole laufen jetzt durch dieselbe Begrenzung auf dem Glas. Das gilt auch beim Blick zur Seite und für das mitgelieferte Naval-E-Cockpit. Die Neigungsleiter verwendet Grad, der Flugwegmarker berücksichtigt die seitliche Drift. Zielentfernung und Warnungen besitzen eigene Positionen. Auf den Instrumenten folgen Schrift und das gerasterte Kartenbild der Perspektive des Panels.

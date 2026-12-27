@@ -1,5 +1,9 @@
 # Asset-Register
 
+## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
+
+Die Stereo-Hörprobe entsteht aus der eigenen Synthese in SkySound.h mit Tests/FlightEffects.cpp. Es wurden keine Ausschnitte der Referenzvideos oder fremden Tonaufnahmen übernommen. Die WAV-Datei ist ein lokales Testergebnis.
+
 ## 27.12.2026 · Visier und Cockpitinstrumente
 
 Die Linienzeichen in Combiner.h sind im Projekt gezeichnet. Glass.png zeigt zwei Simulationen des C++-Zeichenstroms. Sie enthält weder Modellgeometrie noch Videomaterial.

@@ -1,5 +1,6 @@
 #include "SkyJet.h"
 #include "Combiner.h"
+#include "FlightEffects.h"
 #include "TerrainTiles.h"
 #include "Engine/Texture2D.h"
 #include "TextureResource.h"
@@ -1296,7 +1297,7 @@ void ASkyJet::Tick(float Dt)
         View->SetFieldOfView(90.f);
         const double Kick=Detail[3]?std::max(0.,IgnitionTime)*2.1:0.;
         View->SetWorldLocationAndRotation(GetActorTransform().TransformPosition({451,0,149}),
-             GetActorQuat()*FRotator(LookPitch-5.+Kick,LookYaw,0).Quaternion());
+             GetActorQuat()*FRotator(LookPitch-5.+Kick,LookYaw,Detail[3]?.12*(FlightEffects::wingMotion(Arms.Shots[0].Life)-FlightEffects::wingMotion(Arms.Shots[1].Life)):0.).Quaternion());
     }else{
         // Let the jet move in frame while the camera catches up. Keep free look independent.
         const double Framing=std::clamp(-LocalPitch*.46,-1.7,3.8)*(1.-Weight);
@@ -1309,9 +1310,7 @@ void ASkyJet::Tick(float Dt)
         UpdateNetwork(FMath::Min(.1f,Dt));
         UpdateTraffic(FMath::Min(.1f,Dt),PC);
     }
-    const double Transonic=std::clamp(1.-std::abs(std::hypot(Flight.Speed,Flight.Climb)-340.)/21.,0.,1.);
-    const double Humidity=std::clamp(.17+.71*Weather.Rain+(Ground<=SkyfrontSim::Sea?.22:0.),0.,1.);
-    const double Condense=Flight.Grounded?0.:std::max(Transonic*Humidity,std::clamp((std::abs(Flight.Load)-3.)/4.5,0.,1.));
+    const double Condense=FlightEffects::condensation(std::hypot(Flight.Speed,Flight.Climb),Flight.Load,Weather.Rain,Ground<=SkyfrontSim::Sea,Flight.Grounded);
     Mist+=(Condense-Mist)*Ease;
     Vapour->SetScalarParameterValue(TEXT("Boost"),Cockpit?0.f:float(Mist));
     Vapour->SetScalarParameterValue(TEXT("Power"),float(std::clamp((Pace-.29)*3.,0.,1.)));
@@ -1468,7 +1467,7 @@ void ASkyJet::Tick(float Dt)
     DroopAngle+=(TargetDroop-DroopAngle)*(1.-std::exp(-4.*CameraDt));
     for(int K=0;K<2;++K){
         const double Side=K?1.:-1.;
-        Hinge(Ailerons[K],{-289.,460.*Side,28.1},{-.05*Side,1.,-.065*Side},Side*AileronAngle);
+        Hinge(Ailerons[K],{-289.,460.*Side,28.1},{-.05*Side,1.,-.065*Side},Side*AileronAngle+FlightEffects::wingMotion(Arms.Shots[K].Life));
         Hinge(Slats[K],{31.5,210.*Side,42.9},{-.506*Side,1.,-.06176*Side},DroopAngle);
     }
     if(HUDTest && (VisualFrame==300 || VisualFrame==1260 || VisualFrame==3300 ||

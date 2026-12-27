@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
+
+Die Zeitabläufe von Ausstoß, Feuer und Rauch sind separat geprüft. Beim nächsten erlaubten Flug Tag und Nacht, Regen und beide Kameras vergleichen. Stereorichtung bei Kopfdrehung, Nachleuchten, Leistung und Gas vor dem Visier kontrollieren. Für die Wetteranzeige insbesondere das Durchqueren schmaler Zellen untersuchen.
+
 ## 27.12.2026 · Visier und Cockpitinstrumente
 
 Für beide Cockpits liegt eine automatische Prüfung der HUD-Projektion vor. Beim erlaubten Sichttest die unvergrößerte Darstellung in 960 × 540, Full HD und 4K gegen hellen Himmel prüfen. Die perspektivische MFD-Karte bei schrägem Blick und die Bildzeit der Vektorschrift messen. Als Nächstes Rauch, Zündblitz und Kondensation zeitlich untersuchen.

@@ -1,5 +1,6 @@
 #include "SkyJet.h"
 #include "ReleaseTiming.h"
+#include "FlightEffects.h"
 #include "Archipelago.h"
 #include "SkySound.h"
 #include "FlightUI.h"
@@ -46,6 +47,7 @@ void ASkyJet::PrepareWeapons()
     GunLight->RegisterComponent();
     IgnitionLight=NewObject<UPointLightComponent>(this);
     IgnitionLight->SetupAttachment(GetRootComponent());
+    IgnitionLight->SetAbsolute(true,true,true);
     IgnitionLight->SetLightColor(FLinearColor(1.f,.56f,.21f));
     IgnitionLight->SetAttenuationRadius(530.f);
     IgnitionLight->SetCastShadows(false);
@@ -186,11 +188,15 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         const int Layers=Bank<Rails?14:8;
         for(int J=0;J<Layers;J++){
             const double T=(J+.35)/Layers;
-            const double Ripple=FMath::Sin(Phase*82.+J*2.7);
-            const double Size=(Bank<Rails ? .27+.08*T+.022*Ripple : .21+.12*T+.047*Ripple)*Length;
-            Puff(Jets+Bank*14+J,P+Axis*(T*Length),Size,Phase*3.+T,
-                Bank<Rails ? 6. : 1.46-.61*T+.082*Ripple,
-                Bank<Rails ? .54*(1.-T) : .97-.73*T*T);
+            if(Bank<Rails){
+                const FlightEffects::FlameSlice Slice(T,Phase,J);
+                Puff(Jets+Bank*14+J,P+Axis*(T*Length)+GetActorRightVector()*(Slice.side*Length),
+                    Slice.radius*Length,Phase*3.+T,Slice.heat,Slice.opacity);
+            }else{
+                const double Ripple=FMath::Sin(Phase*82.+J*2.7);
+                Puff(Jets+Bank*14+J,P+Axis*(T*Length),(.21+.12*T+.047*Ripple)*Length,Phase*3.+T,
+                    1.46-.61*T+.082*Ripple,.97-.73*T*T);
+            }
         }
     };
     A.LaunchDelay-=Dt;
@@ -290,13 +296,14 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     if(!Locked && A.Lock>=LockTime) WeaponCues|=SkySound::Acquire;
     const FVector Tip=Origin+Pose.RotateVector({8.343,0.,.84});
     const double FirstAge=Dt-A.GunDelay;
+    A.Firing=Ready && Gun && A.Ammo>0;
     const int Rounds=SkyfrontSim::GunCycle(A.GunDelay,Dt,Ready && Gun,A.Ammo);
     for(int Round=0;Round<Rounds;Round++){
         auto& Shot=A.Shots[A.Next];
         Shot={Tip,Forward,1.45,920.+Flight.Speed,0,A.Ammo%5==0};
         Shot.FirstStep=FMath::Clamp(FirstAge-.01*Round,0.,Dt);
         if(++A.Next==FArmament::Slots) A.Next=Rails;
-        A.Flash=.067;
+        A.Flash=FlightEffects::GasDuration-Shot.FirstStep;
         --A.Ammo;
         WeaponCues|=SkySound::Cannon;
     }
@@ -333,8 +340,7 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         const bool Burning=Rocket && !Bomb && Timing.burning;
         if(Rocket && !Bomb && Timing.ignition){
             WeaponCues|=SkySound::Launch;
-            IgnitionTime=.074;
-            IgnitionLight->SetWorldLocation((Shot.Position-1.52*Shot.Direction)*100.);
+            IgnitionTime=FlightEffects::FlashDuration;
         }
         if(Burning){
             Shot.Speed=FMath::Min(660.,Shot.Speed+440.*(Dt-Timing.freeTime));
@@ -399,6 +405,8 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             const double Age=5.-Shot.Life;
             const double Length=(1.46+.11*FMath::Sin(117.*Age))*FMath::Min(1.,Shot.Life*8.-26.);
             const FVector Nozzle=End-Shot.Direction*1.52;
+            if(Age-Timing.delay<FlightEffects::FlashDuration+Dt)
+                IgnitionLight->SetWorldLocation(Nozzle*100.);
             // The incandescent nozzle stays visible while translucent passes warm up.
             const double CoreLength=Length*.22;
             Show(Throats+I,Nozzle-Shot.Direction*(CoreLength*.5),Facing,FVector(CoreLength,.077,.077));
@@ -407,28 +415,36 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             const FVector Tail=Nozzle-Shot.Direction*Length;
             if(!A.Samples[I]){
                 A.Wake[I][0]=Tail;
-                A.Samples[I]=1;
+                A.Samples[I]=1;A.SampleAge[I][0]=Age;
             }
             const FVector Prev=A.Wake[I][(A.Samples[I]-1)%FArmament::Trails];
             const FVector Path=Tail-Prev;
-            const int Steps=FMath::FloorToInt(Path.Size()/1.25);
-            const FVector StepDir=Path.GetSafeNormal()*1.25;
+            const double PreviousAge=A.SampleAge[I][(A.Samples[I]-1)%FArmament::Trails];
+            const int Steps=FMath::FloorToInt(Path.Size()/FlightEffects::TrailSpacing);
+            const FVector StepDir=Path.GetSafeNormal()*FlightEffects::TrailSpacing;
             for(int K=1;K<=Steps;K++){
                 const int N=A.Samples[I]++%FArmament::Trails;
                 A.Wake[I][N]=Prev+K*StepDir;
+                A.SampleAge[I][N]=PreviousAge+(Age-PreviousAge)*(K*FlightEffects::TrailSpacing/Path.Size());
             }
         }
     }
     for(int I=0;I<Rails;I++){
         const int Count=A.Samples[I];
         if(!Count) continue;
-        if(A.Shots[I].Life<=3.25) A.Fade[I]+=Dt;
-        if(A.Fade[I]>.32) continue;
+        const double SinceRelease=5.-A.Shots[I].Life;
+        // If a round hit early, age the surviving wake from the last recorded sample.
+        const double LastSample=A.SampleAge[I][(Count-1)%FArmament::Trails];
+        if(A.Shots[I].Life<=0.)A.Fade[I]+=Dt;
+        const double Now=A.Shots[I].Life<=0.?LastSample+A.Fade[I]:SinceRelease;
+        if(Now-LastSample>=FlightEffects::TrailDuration){A.Samples[I]=0;continue;}
+        const double Sun=FlightEffects::puffSun(Weather.Sun(),Weather.Rain);
         for(int J=0;J<FMath::Min(Count,FArmament::Trails);J++){
-            const double U=double(J)/FArmament::Trails;
-            const FVector P=A.Wake[I][(Count-1-J)%FArmament::Trails];
-            Puff(Trails+I*FArmament::Trails+J,P,2.47+U*1.38+A.Fade[I]*6.,U+A.Fade[I],
-                5.,.30*(1.-U)*(1.-A.Fade[I]/.32));
+            const double Age=Now-A.SampleAge[I][J];
+            if(Age>=FlightEffects::TrailDuration)continue;
+            const FlightEffects::Wake SmokePuff(Age,Weather.Wind(),Sun,J+I*6.);
+            const FVector P=A.Wake[I][J]+FVector(0,SmokePuff.lateral,SmokePuff.rise);
+            Puff(Trails+I*FArmament::Trails+J,P,SmokePuff.size,Age,5.,SmokePuff.opacity);
         }
     }
     if(FlareTime>0.){
@@ -439,8 +455,9 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     if(A.Active && !Battle.enabled) Show(Scout,A.Target,A.Course.Rotation().Quaternion(),FVector(1.));
     else WeaponParts[Scout]->SetVisibility(false);
     IgnitionLight->SetVisibility(IgnitionTime>0.);
-    if(IgnitionTime>0.) IgnitionLight->SetIntensity(float(8900.*FMath::Square(IgnitionTime/.074)));
-    const double Pulse=FMath::Clamp(A.Flash/.067,0.,1.);
+    if(IgnitionTime>0.) IgnitionLight->SetIntensity(float(8900.*FMath::Square(IgnitionTime/FlightEffects::FlashDuration)));
+    const double GunAge=FlightEffects::GasDuration-A.Flash;
+    const double Pulse=FlightEffects::muzzle(GunAge,A.Ammo);
     GunLight->SetVisibility(Pulse>0.);
     if(Pulse>0.){
         GunLight->SetIntensity(float(4200.*Pulse*Pulse));
@@ -449,11 +466,11 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
         Show(Muzzle,Tip+Forward*(Length*.22),Pose,FVector(Length*.44,.054*Pulse,.054*Pulse));
     }
     else WeaponParts[Muzzle]->SetVisibility(false);
-    if(A.Flash>-.12){
+    if(A.Flash>0.){
         for(int J=0;J<3;J++){
-            const double U=(.067-A.Flash)/.187;
-            Puff(Gas+J,Tip+Forward*(.22+.33*J-U*2.)+GetActorUpVector()*(.09+.44*U),
-                .29+U+.09*J,U,Pulse*(.69-.12*J),.58*(1.-U));
+            const double U=GunAge/FlightEffects::GasDuration;
+            Puff(Gas+J,Tip+Forward*(.22+.33*J-U*std::clamp(Flight.Speed*.028,1.8,7.))+GetActorUpVector()*(.09+.44*U),
+                .29+U+.09*J,U,5.,.26*(1.-U));
         }
     }
     const double Elapsed=A.BurstLength-A.Burst;
