@@ -8,10 +8,14 @@ bool ASkyJet::DeploymentReady() const
 {
     if(!Sortie.Valid())return false;
     if(Sortie.Base<2)return !Weather.Closed(Ops::Sites[Sortie.Base].x,0.);
+    if(Sortie.Base==8){
+        const auto Vessel=Carrier.ship();
+        return RiverModels.Num()==40 && Carrier.supply.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Vessel.x,Vessel.y);
+    }
     const int Id=Sortie.Base-2;
     const auto& Field=RiverOps::Ports[Id];
     const auto& Depot=Network.stock[Id];
-    return Depot.owner==0 && Depot.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Field.x,Field.y);
+    return Depot.owner==Sortie.Team && Depot.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Field.x,Field.y);
 }
 
 void ASkyJet::PrepareNetwork()
@@ -29,11 +33,11 @@ void ASkyJet::PrepareNetwork()
         TArray<int32> I;
         UMaterialInstanceDynamic* Mat=nullptr;
     };
-    TArray<FModuleSection> Library[10];
+    TArray<FModuleSection> Library[18];
     for(uint32 G=0;G<Groups;G++){
         uint32 Tag=0,Size=0;FLinearColor Shade=FLinearColor::White;
         File<<Tag<<Size<<Shade.R<<Shade.G<<Shade.B;
-        if(File.IsError() || Tag>=10 || !Size || Size>200000 || Size%3 || File.TotalSize()-File.Tell()<Size*24)return;
+        if(File.IsError() || Tag>=18 || !Size || Size>200000 || Size%3 || File.TotalSize()-File.Tell()<Size*24)return;
         auto& Section=Library[Tag].AddDefaulted_GetRef();
         for(uint32 K=0;K<Size;K++){
             float X,Y,Z,A,B,C;File<<X<<Y<<Z<<A<<B<<C;
@@ -59,8 +63,10 @@ void ASkyJet::PrepareNetwork()
             Mesh->SetMaterial(Index,Section.Mat);
         }
         Mesh->RegisterComponent();
-        if(Id>=0)RiverModels[Id]=Mesh;
+        if(Type>=10 && Type<=13){Stores.Add(Mesh);Mesh->SetVisibility(false);}
+        else if(Id>=0)RiverModels[Id]=Mesh;
     };
+    for(int Type=10;Type<14;Type++)for(int Slot=0;Slot<4;Slot++)PlaceModule(Type,{0.,0.,0.},0.);
     auto Road=[&](double X,double Y,double Length,bool Vertical){
         const int Segments=FMath::CeilToInt(Length/2000.);
         for(int I=0;I<Segments;I++){
@@ -75,9 +81,14 @@ void ASkyJet::PrepareNetwork()
         PlaceModule(4,{X-340,Y+355,0},0.,I);
         PlaceModule(5,{X+340,Y+355,0},0.,6+I);
         PlaceModule(6,{X+105,Y+360,0},0.,12+I);
+        PlaceModule(16,{X+180,Y+453,0},45.);
+        PlaceModule(16,{X-180,Y+453,0},135.);
+        PlaceModule(17,{X-142,Y+349,0},0.);
+        RegisterObstacle({X-142,Y+349,3.2},{28.,5.,3.2},EHitKind::Building);
+        RegisterObstacle({X-142,Y+380,3.},{33.,5.,3.},EHitKind::Building);
         for(int Slot=0;Slot<3;Slot++){
             auto Unit=Network.vehicle(I,Slot);
-            PlaceModule(7,{Unit.x,Unit.y,.03},Unit.yaw,Slot==0?18+I:28+(Slot-1)*6+I);
+            PlaceModule(Slot==0?14:Slot==1?15:7,{Unit.x,Unit.y,.03},Unit.yaw,Slot==0?18+I:28+(Slot-1)*6+I);
         }
     }
     for(double Y:{RiverOps::South,RiverOps::North})Road(-17400,Y,39300,false);
@@ -99,7 +110,7 @@ void ASkyJet::UpdateNetwork(double Dt)
     const int Pad=RiverOps::Landing(East,North);
     if(!Served && Flight.Grounded && std::abs(Flight.Speed)<2. && Pad>=0 && !Battle.transport){
         auto& Stock=Network.stock[Pad];
-        if(Stock.owner==0 && Stock.runway>=72 && Stock.parts>=2 && Stock.ammo>=Sortie.Count() && Stock.fuel>=Sortie.Fuel){
+        if(Stock.owner==Sortie.Team && Stock.runway>=72 && Stock.parts>=2 && Stock.ammo>=Sortie.Count() && Stock.fuel>=Sortie.Fuel){
             GroundService+=Dt;
             if(GroundService>=(Stock.refinery && Stock.factory?6.:18.)){
                 Served=true;Stock.parts-=2;Stock.fuel-=Sortie.Fuel;Stock.ammo-=Sortie.Count();
@@ -116,7 +127,7 @@ void ASkyJet::UpdateNetwork(double Dt)
         const auto& Site=RiverOps::Ports[I];
         const auto& Store=Network.stock[I];
         auto& Hauler=Network.trucks[I];
-        Battle.territory[I]=Store.owner;
+        Battle.territory[I]=Store.owner^Sortie.Team;
         Battle.earlyWarning[I]=Store.radar;
         if(Weather.Mode==6 && Weather.CellAt(Network.lane(I),Hauler.y)>.85)Hauler.alive=false;
         RiverModels[I]->SetVisibility(Store.refinery);
@@ -131,7 +142,7 @@ void ASkyJet::UpdateNetwork(double Dt)
         }
         if(I<3)RiverModels[24+I]->SetVisibility(Network.intact[I]);
         if(ShowRoutes){
-            const auto Tint=Store.owner?FColor::Red:FColor::Green;
+            const auto Tint=Store.owner!=Sortie.Team?FColor::Red:FColor::Green;
             const double X=Site.x,Y=Site.y,R=Site.half();
             Route({X-R,Y,4},{X+R,Y,4},Tint);
             Route({X-R+70,Y+88,6},{X+R-70,Y+88,6},FColor::Yellow);
@@ -146,7 +157,11 @@ void ASkyJet::UpdateNetwork(double Dt)
             }
         }
     }
-    const double Phase=Network.time*.0009;
-    RiverModels[27]->SetWorldLocationAndRotation(FVector(13700.*std::sin(Phase),-28000.+3600.*std::cos(Phase),SkyfrontSim::Sea)*100.,
-        FRotator(0,FMath::RadiansToDegrees(std::atan2(-3600.*std::sin(Phase),13700.*std::cos(Phase))),0));
+    const auto Vessel=Carrier.ship();
+    RiverModels[27]->SetWorldLocationAndRotation(FVector(Vessel.x,Vessel.y,SkyfrontSim::Sea)*100.,
+        FRotator(0,FMath::RadiansToDegrees(Vessel.yaw),0));
+    if(ShowRoutes){
+        auto A=Vessel.world({-105.,Naval::stripe(-105.)}),B=Vessel.world({-3105.,Naval::stripe(-3105.)});
+        Route({A.x,A.y,Naval::Level},{B.x,B.y,Naval::Level+186.},FColor::Yellow);
+    }
 }

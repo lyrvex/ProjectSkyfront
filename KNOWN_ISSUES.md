@@ -1,5 +1,11 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Grenzen des geprüften Stands
+
+Der Träger benutzt eine ebene Deckfläche mit automatischer Seilerkennung und ohne animierten Fanghaken. Schiffsgang bei hohem Seegang fehlt. Die regionale Eroberung und die drei Inselplätze haben getrennte Einsatzlogik. USB erfordert passende Achsen und wurde ohne angeschlossene Hardware gebaut. Wolkenbedeckung wird nach einem ungültigen Wurzelwert im Wettertest begrenzt. Alle elf Vorgaben bestehen den Wiederholungstest. Der Windows-Build belegt weder Bildqualität noch Eingabeverhalten.
+
+## Bisherige Befunde
+
 ## 26.12.2026 · Regionale Simulation
 
 Die sechs neuen Plätze haben eigene Bestände und vereinfachte Besitzwechsel. KI-Flugpläne, Funkziele und Frachtaufträge verwenden weiterhin die drei Inselplätze. Die Kolonnen folgen festen Straßen mit rechtwinkligen Abzweigungen. Schäden an einer Kolonne betreffen alle drei Fahrzeuge. Bei Neustart ohne ausreichenden Bestand am gewählten Außenplatz erfolgt der Rückfall auf Central. Die Karte M zeigt nur den Kernbereich, F8 zeigt die Region.

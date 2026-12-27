@@ -24,6 +24,8 @@ void ASkyJet::LoadoutSlot(bool Write)
         else GConfig->GetInt(Section,Name,Value,GGameUserSettingsIni);
     };
     Slot(TEXT("Stations"),Proposed.Mask);Slot(TEXT("Fuel"),Proposed.Fuel);Slot(TEXT("Decoys"),Proposed.Decoys);
+    Slot(TEXT("Chaff"),Proposed.Chaff);
+    for(int I=2;I<6;I++)Slot(*FString::Printf(TEXT("Store%d"),I),Proposed.Payload[I]);
     if(Write)GConfig->Flush(false,GGameUserSettingsIni);
     else if(Proposed.Valid())Sortie=Proposed;
 }
@@ -104,6 +106,7 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
                 return true;
             }
             if(SettingsTab==6){
+                if(Pick && PX>=0 && PX<445 && PY>=457 && PY<480){UseHotas=!UseHotas;Settings(true);return true;}
                 if(Pick && PX>=0 && PX<445 && PY>=205 && PY<457){
                     const int Id=int(PY-205)/36,Dir=PX<302?-1:1;
                     if(Id==6)StickGain=FMath::Clamp(StickGain+Dir*.25,.25,2.);
@@ -153,7 +156,7 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         }else if(Selection<3){
             const int Change=Pick?(Pointer<300?-1:1):
                 int(Accept || Press(EKeys::Right) || Press(EKeys::D))-int(Press(EKeys::Left) || Press(EKeys::A));
-            if(Change && Selection==0) Weather.Mode=(Weather.Mode+10+Change)%10;
+            if(Change && Selection==0) Weather.Mode=(Weather.Mode+11+Change)%11;
             if(Change && Selection==1){
                 Weather.Hour=(int(Weather.Clock)+24+Change)%24;
                 Weather.Clock=Weather.Hour;
@@ -203,32 +206,69 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
             BeforeHangar=Sortie;Hangar=true;MenuOrbit=false;return true;
         }
         if(Hangar){
+            if(!Pause){
+                const bool Orbit=PC->IsInputKeyDown(EKeys::RightMouseButton);
+                if(Orbit && !Escape){
+                    MenuOrbit=true;
+                    MenuYaw=FMath::UnwindDegrees(MenuYaw+Dt*15.f);
+                    const bool Cargo=Sortie.Job==4;
+                    const double Theta=FMath::DegreesToRadians(-135.+MenuYaw);
+                    const FVector PreviewFocus(0.,Cargo?-8000.:0.,190.);
+                    const double Radius=Cargo?4300.:2430.;
+                    const FVector CamPos=PreviewFocus+FVector(Radius*cos(Theta),Radius*sin(Theta),Radius*.225);
+                    View->SetWorldLocationAndRotation(CamPos,(PreviewFocus-CamPos).Rotation());
+                    View->SetFieldOfView(51.f);
+                    return true;
+                }
+                if(MenuOrbit){
+                    MenuOrbit=false;
+                    ResetWeapons();
+                    const double Theta=FMath::DegreesToRadians(-55.+MenuYaw);
+                    const FVector CamPos(2380.*cos(Theta),2380.*sin(Theta),MenuHeight);
+                    View->SetWorldLocationAndRotation(CamPos,(FVector(0,0,214)-CamPos).Rotation());
+                }
+            }
             const float X0=VW/Zoom*.5f-470,Y0=VH/Zoom*.5f-252;
             PX-=X0;PY-=Y0;
             auto Chosen=[&](float X,float Y,float Span){return Pick && Rect{X,Y,Span,42}.Has(PX,PY);};
             if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Sortie=BeforeHangar;Hangar=false;return true;}
+            if(Chosen(360,17,175)){
+                Sortie.Scenario=(Sortie.Scenario+1)%4;
+                Sortie.Job=Sortie.Scenario==0?-1:Sortie.Scenario==3?4:0;
+                Sortie.Team=0;Sortie.Base=Sortie.Scenario==2?2:0;
+            }
+            if(Chosen(542,17,175) && Sortie.Scenario==2){
+                Sortie.Team=1-Sortie.Team;
+                Sortie.Base=2+3*Sortie.Team;
+            }
+            if(Chosen(724,17,185))Sortie.Difficulty=(Sortie.Difficulty+1)%3;
             for(int K=0;K<2;K++) if(Chosen(28,114+54*K,304) || (Pick && FMath::Abs(PX-122)<8 && FMath::Abs(PY-318-(1200.-Ops::Sites[K].x)*188./80000.)<4.5)){
-                Sortie.Base=K;if(K && Sortie.Job==4)Sortie.Job=-1;
+                Sortie.Team=0;Sortie.Base=K;if(K && Sortie.Job==4){Sortie.Job=-1;Sortie.Scenario=0;}
+            }
+            const auto Vessel=Carrier.ship();
+            if(Pick && std::hypot(PX-122-Vessel.y*188./80000.,PY-318-(1200.-Vessel.x)*188./80000.)<11.){
+                Sortie.Team=0;Sortie.Base=8;if(Sortie.Job==4){Sortie.Job=-1;Sortie.Scenario=0;}
             }
             if(Pick)for(int K=0;K<6;K++){
                 const auto& Site=RiverOps::Ports[K];
                 if(std::hypot(PX-122-Site.y*188./80000.,PY-318-(1200.-Site.x)*188./80000.)<10.){
-                    Sortie.Base=K+2;if(Sortie.Job==4)Sortie.Job=-1;
+                    Sortie.Base=K+2;if(Sortie.Job==4){Sortie.Job=-1;Sortie.Scenario=0;}
                 }
             }
             for(int K=0;K<6;K++){
-                if(Chosen(362+K*91,114,84)) Sortie.Mask^=1<<K;
+                if(Sortie.Job!=4 && Chosen(362+K*91,114,84)) Sortie.cycle(K);
                 if(Chosen(362+K*91,311,84)){
-                    Sortie.Job=K-1;if(K==5)Sortie.Base=0;
+                    Sortie.Job=K-1;
+                    if(K==5){Sortie.Base=0;Sortie.Team=0;Sortie.Scenario=3;}
+                    else if(Sortie.Scenario!=2)Sortie.Scenario=K?1:0;
                 }
             }
             if(Chosen(230,436,172))LoadoutSlot(true);
             if(Chosen(412,436,172))LoadoutSlot(false);
-            if(Chosen(362,176,154))Sortie.Mask=63;
-            if(Chosen(526,176,154))Sortie.Mask=3;
-            if(Chosen(690,176,154))Sortie.Mask=0;
-            if(Chosen(362,236,205))Sortie.Fuel=Sortie.Fuel==100?25:Sortie.Fuel+25;
-            if(Chosen(578,236,205))Sortie.Decoys=(Sortie.Decoys+10)%40;
+            for(int K=0;K<5;K++)if(Chosen(362+K*110,176,103))Sortie.preset(K);
+            if(Chosen(362,236,178))Sortie.Fuel=Sortie.Fuel==100?25:Sortie.Fuel+25;
+            if(Chosen(548,236,170))Sortie.Decoys=(Sortie.Decoys+10)%40;
+            if(Chosen(726,236,176))Sortie.Chaff=(Sortie.Chaff+10)%40;
             if(!(Accept || Chosen(667,436,242)) || !DeploymentReady())return true;
             Hangar=false;SelectedMode=ActiveMode=SkyfrontSim::FlightMode::Free;
             RestartFromMenu=true;SetCockpit(true);Screen=Flying;Cursor(false);
@@ -406,7 +446,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
     };
     if(J.WeatherOpen){
         const auto& Sky=J.Weather;
-        const TCHAR* Names[]={TEXT("Sonnig"),TEXT("Bewölkt"),TEXT("Regen"),TEXT("Nebel"),TEXT("Gewitter"),TEXT("Hurrikan"),TEXT("Tornado"),TEXT("Sandsturm"),TEXT("Blizzard"),TEXT("Dynamisch")};
+        const TCHAR* Names[]={TEXT("Sonnig"),TEXT("Bewölkt"),TEXT("Regen"),TEXT("Nebel"),TEXT("Gewitter"),TEXT("Hurrikan"),TEXT("Tornado"),TEXT("Sandsturm"),TEXT("Blizzard"),TEXT("Dynamisch"),TEXT("Aschewolke")};
         const TCHAR* Rates[]={TEXT("Anhalten"),TEXT("Echtzeit"),TEXT("120×")};
         const TCHAR* Titles[]={TEXT("Wetter"),TEXT("Uhrzeit"),TEXT("Zeitverlauf")};
         const FString Values[]={Names[Sky.Mode],FString::Printf(TEXT("%02d:%02d"),int(Sky.Clock),int(Sky.Clock*60)%60),Rates[Sky.Rate]};
@@ -440,7 +480,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
                 }
                 UI.Label(J.Listening>=0?TEXT("A–Z außer R und Y     ESC   Abbrechen"):TEXT("Aktion anklicken   ·   Belegte Tasten tauschen"),Left+10,Y0+470,14,Mist);
             }else{
-                const TCHAR* Labels[]={TEXT("Sichtweite"),TEXT("Schatten"),TEXT("Kantenglättung"),TEXT("Kamerarückstoß"),TEXT("G-Kräfte im Blickfeld"),TEXT("Rollstabilisierung"),TEXT("Gamepad")};
+                const TCHAR* Labels[]={TEXT("Sichtweite"),TEXT("Schatten"),TEXT("Kantenglättung"),TEXT("Kamerarückstoß"),TEXT("G-Kräfte im Blickfeld"),TEXT("Rollstabilisierung"),TEXT("Gamepad / HOTAS")};
                 for(int I=0;I<7;I++){
                     const float Y=Y0+223+36*I;
                     const auto Value=I==6?FString::Printf(TEXT("%.0f %%"),100.*J.StickGain):I==0?FString::Printf(TEXT("%d %%"),50+25*J.Detail[I]):I<3?FString::FromInt(J.Detail[I]):FString(J.Detail[I]?TEXT("Ein"):TEXT("Aus"));
@@ -448,6 +488,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
                     UI.Label(FString::Printf(TEXT("‹     %s     ›"),*Value),Left+307,Y,16,Mint,true);
                 }
             }
+            if(J.SettingsTab==6)UI.Label(J.UseHotas?TEXT("USB HOTAS    Ein    ·    Achsen 1 / 2 / 3"):TEXT("USB HOTAS    Aus"),Left+10,Y0+468,14,Mint);
             UI.Label(TEXT("ESC   Speichern und zurück"),Left+12,Y0+506,17,Mint);
             return;
         }
@@ -540,13 +581,28 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
     if(J.Hangar){
         const float X0=Mid-470,Y0=H*.5f-252;
         const auto& Kit=J.Sortie;
+        if(J.MenuOrbit && !Pause){
+            UI.Fill(X0,Y0+410,940,84,Alpha(Ink,.88f));
+            UI.Label(Kit.Job==4?TEXT("ATLAS     /     TRANSPORT"):TEXT("NAVAL E     /     MEHRZWECKJET"),X0+24,Y0+438,20,Lime);
+            UI.Label(Kit.Job==4?TEXT("60 Einheiten Fracht   ·   Reisegeschwindigkeit 403 km/h"):FString::Printf(
+                TEXT("%d kg   ·   %.0f kg interner Kraftstoff   ·   Schub / Gewicht %.2f   ·   Agilität %.0f %%"),
+                Kit.Weight(),65.*Kit.Fuel,196000./(9.81*Kit.Weight()),100.*Kit.Agility()),X0+24,Y0+468,15,White);
+            UI.Label(TEXT("Rechts loslassen"),X0+810,Y0+438,15,White,true);
+            return;
+        }
         UI.Fill(X0,Y0,940,504,Alpha(Ink,.96f));
         auto T=[&](FString Label,float X,float Y,int Size=15){UI.Label(Label,X0+X,Y0+Y,Size,White);};
         auto Button=[&](FString Label,float X,float Y,float Span,bool Active){
             UI.Fill(X0+X,Y0+Y,Span,42,Active?Lime:Alpha(Mist,.15));
             UI.Label(Label,X0+X+Span*.5,Y0+Y+21,14,Active?Ink:White,true);
         };
-        T(TEXT("HANGAR     /     NAVAL E"),28,40,26);
+        const TCHAR* Modes[]={TEXT("FREIFLUG"),TEXT("GEFECHT"),TEXT("EROBERUNG"),TEXT("LOGISTIK")};
+        const TCHAR* Levels[]={TEXT("KI   LEICHT"),TEXT("KI   NORMAL"),TEXT("KI   SCHWER")};
+        T(Kit.Job==4?TEXT("HANGAR   /   ATLAS"):TEXT("HANGAR   /   NAVAL E"),28,40,24);
+        Button(Modes[Kit.Scenario],360,17,175,true);
+        Button(Kit.Scenario==2?(Kit.Team?TEXT("TAL   OST"):TEXT("TAL   WEST")):TEXT("INSELVERBAND"),542,17,175,Kit.Scenario==2);
+        Button(Levels[Kit.Difficulty],724,17,185,false);
+        if(!Pause)T(TEXT("3D    /    RMB halten"),747,88,13);
         T(TEXT("01     STARTPLATZ"),28,88);T(TEXT("02     STATIONEN     /     PAARE L + R"),362,88);
         const Ops::World Fresh;
         for(int K=0;K<2;K++){
@@ -562,29 +618,42 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             const auto& Site=RiverOps::Ports[K];
             const auto& S=J.Network.stock[K];
             const float MX=X0+122+Site.y*188./80000., MY=Y0+318+(1200.-Site.x)*188./80000.;
-            UI.Ring(MX,MY,4,S.owner?FLinearColor(1.f,.26f,.13f):Lime,1.8);
+            UI.Ring(MX,MY,4,S.owner!=Kit.Team?FLinearColor(1.f,.26f,.13f):Lime,1.8);
             if(Kit.Base==K+2){
                 UI.Ring(MX,MY,7,White,1.);
                 T(FString::Printf(TEXT("%hs"),Site.name),227,287,15);
-                T(S.owner?TEXT("GEGNER"):J.Weather.Closed(Site.x,Site.y)?TEXT("WETTER"):TEXT("VERBÜNDET"),227,309,12);
+                T(S.owner!=Kit.Team?TEXT("GEGNER"):J.Weather.Closed(Site.x,Site.y)?TEXT("WETTER"):TEXT("VERBÜNDET"),227,309,12);
                 T(FString::Printf(TEXT("RWY %d %%"),S.runway),227,333,14);
                 T(FString::Printf(TEXT("F %d   A %d"),S.fuel,S.ammo),227,355,14);
                 T(FString::Printf(TEXT("JET %d"),S.planes),227,377,14);
             }
+        }
+        const auto Vessel=J.Carrier.ship();
+        const float ShipX=X0+122+Vessel.y*188./80000.,ShipY=Y0+318+(1200.-Vessel.x)*188./80000.;
+        UI.Ring(ShipX,ShipY,Kit.Base==8?8:5,Lime,1.6);
+        UI.Label(TEXT("CV"),ShipX,ShipY+15,12,Lime,true);
+        if(Kit.Base==8){
+            const auto& Stores=J.Carrier.supply;
+            T(TEXT("RESOLUTE"),227,287,15);
+            T(J.Weather.Closed(Vessel.x,Vessel.y)?TEXT("HOLD"):TEXT("KATAPULT"),227,309,12);
+            T(FString::Printf(TEXT("F %d   A %d"),Stores.fuel,Stores.ammo),227,332,14);
+            T(FString::Printf(TEXT("JET %d"),Stores.planes),227,355,14);
         }
         if(Kit.Base<2){T(TEXT("Platz auf"),227,304,14);T(TEXT("der Karte"),227,325,14);T(TEXT("anklicken"),227,346,14);}
         for(int K=0;K<3;K++) UI.Ring(X0+122,Y0+318+(1200.-Ops::Sites[K].x)*188./80000.,3.2,
             K==2?FLinearColor(1.f,.26f,.13f):K==Kit.Base?Lime:White,1.4);
         const TCHAR* Jobs[]={TEXT("FREI"),TEXT("CAP"),TEXT("CAS"),TEXT("STRIKE"),TEXT("SEAD"),TEXT("CARGO")};
         for(int K=0;K<6;K++){
-            Button(FString::Printf(TEXT("%d  %s"),K+1,K<2?TEXT("9X"):TEXT("120")),362+K*91,114,84,Kit.Loaded(K));
+            const TCHAR* Types[]={TEXT("120"),TEXT("AGM"),TEXT("BOMBE"),TEXT("POD"),TEXT("TANK")};
+            Button(FString::Printf(TEXT("%d  %s"),K+1,Kit.Job==4?TEXT("–"):!Kit.Loaded(K)?TEXT("–"):K<2?TEXT("9X"):Types[Kit.type(K)]),362+K*91,114,84,Kit.Job!=4 && Kit.Loaded(K));
             Button(Jobs[K],362+K*91,311,84,Kit.Job==K-1);
         }
-        Button(TEXT("LUFTKAMPF"),362,176,154,Kit.Mask==63);Button(TEXT("LEICHT"),526,176,154,Kit.Mask==3);
-        Button(TEXT("LEER"),690,176,154,Kit.Mask==0);
-        Button(FString::Printf(TEXT("KRAFTSTOFF   %d %%   +"),Kit.Fuel),362,236,205,false);
-        Button(FString::Printf(TEXT("FLARE   %02d   +"),Kit.Decoys),578,236,205,false);
-        T(Kit.Job==4?TEXT("Transport ab CENTRAL   /   Waffen gesperrt"):FString::Printf(TEXT("%d kg     /     %d Raketen     /     Schub zu Gewicht %.2f"),Kit.Weight(),Kit.Count(),196000./(9.81*Kit.Weight())),362,392,17);
+        const TCHAR* Presets[]={TEXT("LUFT"),TEXT("BODEN"),TEXT("SEAD"),TEXT("FÄHRE"),TEXT("LEER")};
+        for(int K=0;K<5;K++)Button(Presets[K],362+K*110,176,103,false);
+        Button(FString::Printf(TEXT("TREIBSTOFF   %d %%"),Kit.Fuel),362,236,178,false);
+        Button(FString::Printf(TEXT("FLARE   %02d   +"),Kit.Decoys),548,236,170,false);
+        Button(FString::Printf(TEXT("CHAFF   %02d   +"),Kit.Chaff),726,236,176,false);
+        T(Kit.Job==4?TEXT("Transport ab CENTRAL   /   Waffen gesperrt"):FString::Printf(TEXT("%d kg     /     %d Lasten     /     Schub zu Gewicht %.2f"),Kit.Weight(),Kit.Count(),196000./(9.81*Kit.Weight())),362,392,17);
         Button(TEXT("ESC   ZURÜCK"),27,436,165,false);
         Button(TEXT("SET SPEICHERN"),230,436,172,false);Button(TEXT("SET LADEN"),412,436,172,false);
         const bool Ready=J.DeploymentReady();

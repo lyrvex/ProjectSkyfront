@@ -1,5 +1,15 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Einsatz vorbereiten
+
+**F3** öffnet den Hangar. Oben zwischen Freiflug, Gefecht, Eroberung und Logistik wechseln und die Schwierigkeit wählen. Für die Eroberung West oder Ost bestimmen. Die Frachtmission startet mit der unbewaffneten Atlas in Central. Im Startmenü die rechte Maustaste für die drehbare Vorschau halten. Wetter und Zeit vorher über **F2** wählen. Asche kann die Triebwerksleistung senken. Verlasse die Wolke, damit sich die Triebwerke erholen.
+
+**Auf die Resolute** – Auf der Karte CV wählen, Bremse lösen und mit W mindestens 97 Prozent Schub geben. Bei freiem Deck beginnt der Katapultlauf. Umschalt aktiviert bei hohem Schub den Nachbrenner. F8 zeigt den Anflug. Für die Rückkehr Fahrwerk ausfahren, auf die um 9 Grad gedrehte Landebahn einfliegen und der 3,5-Grad-Hilfe folgen. Das Spiel erkennt drei Fangseile automatisch. Nach dem Stillstand dauert es fünf Sekunden bis zum Umsetzen. Nachschub setzt ausreichende Vorräte voraus.
+
+**Außenlasten** – An den Spitzen zwischen Luftkampfrakete und leer wechseln. Unter den Flügeln schaltet ein Klick durch Luftkampf, Bodenrakete, Bombe, Raketenbehälter, Tank und leer. Luft, Boden, SEAD, Fähre und Leer sind Vorlagen. Rücktaste wechselt die ausgewählte belegte Station. T wählt mit Bodenbewaffnung im Einsatz ein regionales Ziel, F löst aus. Ein Behälter hat sieben Schuss. Z wirft Flares aus, Einfügen setzt Düppel frei. Unter Details lassen sich USB-Achsen zuschalten. Erwartet werden Roll-, Nick- und Schubachse in dieser Reihenfolge.
+
+![Vier Außenlasten in Blender von oben nach unten – Bodenrakete, Bombe, Raketenbehälter und Tank](Stations.png)
+
 ## Neun Flugplätze und die Flussregion
 
 Öffne **F3** im Hauptmenü oder in der Pause. Neben Central und West stehen auf der Karte Kestrel, Reed und Cape zur Auswahl. Ridge, Slate und Delta liegen anfangs in gegnerischer Hand. Klicke einen Kreis an, um Bahnzustand, Treibstoff, Munition und verfügbare Jets zu prüfen. Reed und Slate haben je 1.050 m Bahn. Wähle für den ersten Versuch einen der vier neuen Plätze mit 2.600 m Bahn.
@@ -13,19 +23,18 @@
 
 ![Blender-Modellstudie von Hafen und Träger, für die Ansicht nebeneinander angeordnet](Quay.png)
 
-Die Resolute fährt im offenen Meer. Deckstarts und Fangseillandungen sind noch nicht verfügbar.
 
 
 ## 26.12.2026 · Vom Hangar in den Flug
 
-**F3** oder **Hangar** öffnet die Einsatzvorbereitung. Wähle Central oder West in der Liste oder einen eigenen Platz auf der Karte. Rot kennzeichnet Gegner. Bei Wettersperre ist der Start im Hangar blockiert. Ein Klick auf eine Station schaltet die dort verfügbare Rakete ein oder aus. Luftkampf, Leicht und Leer ändern alle Stationen. Die Tankfüllung wechselt in Viertelschritten, der Flare-Vorrat in Zehnerschritten. Die Werte für Masse und Schub sind Spielparameter. Cargo startet in Central und sperrt die Bewaffnung.
+**F3** oder **Hangar** öffnet die Einsatzvorbereitung. Wähle Central oder West in der Liste oder einen eigenen Platz auf der Karte. Rot kennzeichnet Gegner. Bei Wettersperre ist der Start im Hangar blockiert. Die aktuelle Stationsbelegung ist oben beschrieben. Die Tankfüllung wechselt in Viertelschritten, der Flare-Vorrat in Zehnerschritten. Die Werte für Masse und Schub sind Spielparameter. Cargo startet in Central und sperrt die Bewaffnung.
 
 Wähle Frei, CAP, CAS, Strike, SEAD oder Cargo und bestätige mit Enter. Der direkte Flugstart im Hauptmenü nutzt die Standardbeladung. R wiederholt den Start mit den gewählten Vorgaben und setzt den laufenden Einsatz zurück. Die Bestände der drei Inselplätze gelten für einen Durchgang.
 
 - **X** schaltet die Wetteranzeige auf der rechten Karte um. **Z** löst im Flug einen Täuschkörper aus.
 - **F** startet erst an den Spitzen, dann unter dem Flügel. Die beiden Raketenarten verwenden das Dart-Außenmodell. Ein L im neuen Visier zeigt die Zielerfassung, die Zahl daneben die Entfernung in Kilometern.
 - **Tab** oder Klick in den Einstellungen wechselt zwischen Basis, Grafik, Audio, Flug, Visier, Tasten und Details. Die Einheitenauswahl gilt für Geschwindigkeit, Höhe und Steigrate im neuen HUD. In der imperialen Einstellung sind dies Knoten, Fuß und Fuß pro Minute.
-- **F2** öffnet die Wetterwahl. Hurrikan, Tornado, Sandsturm, Blizzard und Dynamisch ergänzen die fünf bisherigen Vorgaben. Die Wetterdarstellung ist experimentell.
+- **F2** öffnet die Wetterwahl. Hurrikan, Tornado, Sandsturm, Blizzard, Asche und Dynamisch ergänzen die fünf bisherigen Vorgaben. Die Wetterdarstellung ist experimentell.
 
 ![Höhen und Küsten des 80-km-Fluggebiets](Theater.png)
 
@@ -88,7 +97,7 @@ Im Einsatz wählt **T** ein gegnerisches Ziel in Blickrichtung. Das Visier melde
 Im freien Training ohne aktiven Einsatz gilt die folgende Bedienung. Starte und fliege mit freier Sicht geradeaus. **T** setzt eine Übungsdrohne etwa 560 m vor den Jet. Sie fliegt geradeaus. Mit **T** kannst du sie wieder entfernen. Bei blockierter Flugbahn erst steigen oder abdrehen.
 
 - **Linke Maustaste** feuert die Bordkanone. Halten für Dauerfeuer. Die feste Marke im Helmvisier zeigt die Nasenrichtung. Der geflügelte Kreis zeigt die Flugbahn. Bei seitlicher Bewegung vorhalten.
-- **F** startet eine von sechs Dart. Zuerst feuern die Flügelspitzen, dann die äußeren und zuletzt die mittleren Unterflügelträger. Jedes Paar startet links vor rechts. Abgerissene Stationen werden übersprungen. Halte die Drohne kurz im vorderen Sichtfeld. Sobald LOCK erscheint und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
+- **F** startet bei der reinen Luftkampfbelegung eine von sechs Dart. Zuerst feuern die Flügelspitzen, dann die äußeren und zuletzt die mittleren Unterflügelträger. Jedes Paar startet links vor rechts. Abgerissene Stationen werden übersprungen. Halte die Drohne kurz im vorderen Sichtfeld. Sobald LOCK erscheint und der Bestätigungston erklingt, folgt die nächste Rakete dem Ziel. Ohne Erfassung fliegt sie geradeaus.
 - **R** startet den Flug neu und lädt 240 Schuss und die gewählten Raketen nach. Am Boden sind beide Waffen gesperrt.
 
 Nach einem Treffer verschwindet die Drohne. Drücke erneut **T** für das nächste Ziel. Bäume, Gebäude, Boden und Wasser stoppen Geschosse. Die Umgebung bleibt intakt. Unter **Einstellungen → Fluggeräusche** regelst du auch die Waffenlautstärke.

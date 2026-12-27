@@ -1,5 +1,15 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Nächste Prüfungen
+
+- [ ] Die sechs Bereiche in PROJECT_STATUS.md einzeln weiterverfolgen. Zuerst Hangarauswahl, regionale KI und wetterabhängige Anflüge prüfen.
+- [ ] Bei einem später ausdrücklich erlaubten Spielstart Landung, Durchstarten, Service, Waffenwechsel und Wiederstart auf der Resolute aufzeichnen. Alte Startbahn, Cockpit und Raketen im gleichen Durchlauf prüfen.
+- [ ] Sichtwechsel im Hangar, USB-Achsen, WX, Geländekanten, Trichter und Wolken bei niedriger und hoher Qualität messen. 4K getrennt ausweisen.
+
+Die älteren Aufgaben zu Deckbetrieb, Außenlasten und Geländedetails sind teilweise umgesetzt. Der Projektstand oben verlinkt den aktuellen Prüfumfang.
+
+## Ältere Planung
+
 ## 26.12.2026 · Nächste Prüfungen und Erweiterungen
 
 1. Beim nächsten ausdrücklich gewünschten Spieltest HUD, freie Sicht, MFDs, F2, F3, F8, F9, Tastenwechsel, linken Gamepad-Stick, gespeichertes Set und Neustart kontrollieren. Leistung, 4K, Speicher und Kaltstart messen.

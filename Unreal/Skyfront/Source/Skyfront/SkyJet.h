@@ -12,6 +12,7 @@
 #include "WeatherModel.h"
 #include "Operations.h"
 #include "Sortie.h"
+#include "DeckOps.h"
 #include "InputCoreTypes.h"
 #include "SkyJet.generated.h"
 
@@ -24,6 +25,12 @@ public:
     UPROPERTY() TObjectPtr<class UTexture2D> Theater;
     Ops::World Battle;
     RiverOps::Network Network;
+    Naval::Deck Carrier;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> TerrainTiles;
+    UPROPERTY() TObjectPtr<class UMaterialInterface> GroundMaterial;
+    TArray<FVector> TerrainSamples,TerrainNormals;
+    TArray<int> TerrainLevels;
+    void StreamGround(bool Initial);
     SkyfrontSim::Loadout BeforeHangar;
     bool DeploymentReady() const;
     void PrepareNetwork();
@@ -110,6 +117,7 @@ public:
         EKeys::C,EKeys::H,EKeys::F,EKeys::T,EKeys::X,EKeys::Z,EKeys::M,EKeys::V};
     int Detail[6]={2,2,2,1,1,0};
     void LoadoutSlot(bool Write);
+    bool UseHotas=false;
     double StickGain=1.,LastLoad=0.;
     int LastGEffect=-1;
     int Extra[12]={0,0,2,100,100,100,0,0,0,0,1,1};
@@ -128,7 +136,10 @@ public:
     SkyfrontSim::Loadout Sortie;
     bool Hangar=false;
     bool GlassDeck=false, WX=false;
-    int Flares=30;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Stores;
+    int Flares=30,ChaffLeft=0;
+    double ReserveFuel=0.,ChaffTimer=0.;
+    int SelectedRail=0;
     double FlareTime=0;
     struct FShot {
         FVector Position=FVector::ZeroVector, Direction=FVector::ForwardVector;
@@ -146,6 +157,7 @@ public:
         int Samples[Stations]={};
         double BurstLength=0., Fade[Stations]={};
         int Ammo=240, Rockets=Stations, Hits=0, Serial=0, Next=Stations;
+        int Salvo[6]={};
         bool Active=false, TriggerReady=false;
         FVector Target=FVector::ZeroVector, Course=FVector::ForwardVector, Contact=FVector::ZeroVector;
         double Lock=0., GunDelay=0., LaunchDelay=0., Burst=0., Flash=-1., Feedback=0.;

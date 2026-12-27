@@ -1,5 +1,9 @@
 # Projektentscheidungen
 
+## 27.12.2026 · Träger und Welt
+
+Die Resolute verwendet dasselbe Bewegungsmodell für Darstellung, Start und Landung. Der Fangvorgang erfolgt bei ausgefahrenem Fahrwerk automatisch. Gemeinsame Kachelränder erlauben lokale Detailwechsel im Gelände. USB-Steuerung bleibt wegen unterschiedlicher Gerätebelegungen optional.
+
 ## 26.12.2026 · Betrieb der Außenplätze
 
 Die drei bisherigen Plätze behalten ihre Aufträge und KI-Warteschlangen. Sechs weitere Standorte haben eigene Bestände und Besitzverhältnisse innerhalb der laufenden Sitzung. Ein Neustart des Flugs lässt diese Gebietsdaten stehen. Die Gebietsansicht liegt auf F8, damit M im Menü und im Einsatz unverändert bleibt. Die Tastenbelegung und ein Beladungssatz werden in den lokalen Unreal-Benutzereinstellungen abgelegt.

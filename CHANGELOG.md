@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Resolute
+
+Katapult und Fangseile, Anflughilfe, Moduswahl, gemischte Außenlasten, Konvoibegleitung, Geländedetails, Asche, USB-Option sowie ein kurzer Außenimpuls beim Überschallübergang ergänzt. Windows-Build und isolierte Tests erfolgreich.
+
 ## 26.12.2026 · Flugplätze und Nachschub
 
 Sechs weitere Flugplätze, Straßen, drei zerstörbare Brücken, Konvois, Radar, Industrie, Hafen und fahrender Träger. F3 funktioniert auch in der Pause und speichert eine Beladung. F8 öffnet die Gebietsübersicht, F9 die Diagnose. Hinzu kommen Tastenbelegung, Gamepad-Stick, Rollhilfe, Grafikeinstellungen und bewegliche Sturmzentren über der Flussregion.

@@ -128,7 +128,7 @@ void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
         O.bases[K].weatherHold=AtBase.Closed(Ops::Sites[K].x,0.);
         O.bases[K].crosswind=AtBase.Wind();
     }
-    if(FlareTime>.4) for(auto& R:O.rounds) if(R.id==-2 && (R.p-O.pilot).len()<440.) R.life=0.;
+    if(FlareTime>.4 || ChaffTimer>.15) for(auto& R:O.rounds) if(R.id==-2 && (R.p-O.pilot).len()<(ChaffTimer>.15?690.:440.)) R.life=0.;
     while(Dt>0){double StepTime=FMath::Min(.04,Dt);O.step(StepTime);Dt-=StepTime;}
     if(O.hull<=0){Failed=true;HitKind=EHitKind::None;}
     if(O.restock){
@@ -186,7 +186,7 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
         for(int I=0;I<6;I++){
             const auto& Site=RiverOps::Ports[I];
             const auto& S=J.Network.stock[I];
-            const auto Tint=S.owner?Signal:Aqua;
+            const auto Tint=S.owner!=J.Sortie.Team?Signal:Aqua;
             const bool Closed=J.Weather.Closed(Site.x,Site.y) || S.runway<72;
             Marker(Site.x,Site.y,6.,Tint);
             const auto P=PlotArea(Site.x,Site.y);
@@ -206,8 +206,17 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
             Marker(RiverOps::Crossing(I),RiverOps::SpanCentre(I),4.,Open?Paper:Signal);
             Txt(FString::Printf(TEXT("B%d   %s"),I+1,Open?TEXT("OFFEN"):TEXT("DEFEKT")),572+I*133,398,14,Open?Paper:Signal);
         }
+        const auto Vessel=J.Carrier.ship();
+        Marker(Vessel.x,Vessel.y,6.,Aqua);
+        const auto Dock=PlotArea(Vessel.x,Vessel.y);
+        D.Label(TEXT("RESOLUTE"),Dock.X+9,Dock.Y,12,Aqua);
+        Txt(FString::Printf(TEXT("Deck   %03d°    Anflug   %03d°"),(360+FMath::RoundToInt(FMath::RadiansToDegrees(Vessel.yaw)))%360,
+            (369+FMath::RoundToInt(FMath::RadiansToDegrees(Vessel.yaw)))%360),572,485,14,Paper);
         Marker(J.East,J.North,9.,Gold);
-        Txt(FString::Printf(TEXT("Lieferungen   %d"),J.Network.shipments),572,455,16,Aqua);
+        int Held=0;
+        for(auto& Depot:J.Network.stock)Held+=Depot.owner==J.Sortie.Team;
+        Txt(FString::Printf(TEXT("Lieferungen  %d    /    %d von 6    %s"),J.Network.shipments,Held,
+            J.Sortie.Scenario==2?(Held==6?TEXT("SIEG"):Held==0?TEXT("VERLOREN"):TEXT("EROBERUNG")):TEXT("")),572,455,16,Aqua);
         Txt(TEXT("M    Einsätze       V    Funk       F9    Routen"),572,519,14,Dim);
         return true;
     }

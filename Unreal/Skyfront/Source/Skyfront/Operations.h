@@ -69,6 +69,7 @@ struct Flight {
 struct Package {Point p;int base=-1;double units=0;};
 struct World {
     Base bases[3];
+    int difficulty=1;
     int territory[6]={0,0,0,1,1,1};
     bool earlyWarning[6]={true,true,true,true,true,true};
     Flight jets[Count];
@@ -259,7 +260,7 @@ struct World {
     }
     void player(double dt){
         if(warning>0)warning-=dt;
-        if(!ground && hot(pilot,0) && warning<=0){warning=6;hull-=12;say("RWR / Flugabwehr");}
+        if(!ground && hot(pilot,0) && warning<=0){warning=8.-2.*difficulty;hull-=8.+4.*difficulty;say("RWR / Flugabwehr");}
         if(ground && velocity.len()<4){
             for(int b=0;b<2;b++)if(dist(pilot,{Sites[b].x,0,0})<Sites[b].half){
                 auto& f=bases[b];
@@ -284,6 +285,7 @@ struct World {
     void shoot(int i,int id){
         auto& j=jets[i];
         if(!j.ammo || j.delay>0 || !valid(id))return;
+        if(j.side && dist(j.p,pos(id))>900.+300.*difficulty)return;
         if(id<Count && dist(j.p,pos(id))<1540)jets[id].threat=5;
         if(dist(j.p,pos(id))>1200)return;
         j.ammo--;j.delay=6;
@@ -307,9 +309,9 @@ struct World {
         else if(j.order==Join){goal=pilot;}
         else if(j.job==Patrol || j.order==Cover){
             if(foe>=0){goal=jets[foe].p;shoot(i,foe);}
-            else if(j.side && !ground && dist(j.p,pilot)<1500 && j.delay<=0){
+            else if(j.side && !ground && dist(j.p,pilot)<1150.+350.*difficulty && j.delay<=0){
                 rounds[i]={j.p,(pilot-j.p).unit()*480,-2,4};
-                warning=6;j.delay=7;j.ammo--;say("RWR / Abfangjaeger");}
+                warning=6;j.delay=9.-2.*difficulty;j.ammo--;say("RWR / Abfangjaeger");}
             else if(j.phase==Active)goal=goal+Point{850*std::cos(clock*.11+i),850*std::sin(clock*.11+i),0};
         }else if(j.job==Tanker){
             goal=goal+Point{810*std::cos(clock*.067),650*std::sin(clock*.067),0};

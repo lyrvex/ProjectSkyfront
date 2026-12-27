@@ -1,4 +1,21 @@
-# Projektstand · 26. Dezember 2026
+# Projektstand · 27. Dezember 2026
+
+## 27.12.2026 · Resolute und Flussregion
+
+Der Windows-Build für SkyfrontEditor (UE 5.7.4, Development) ist erfolgreich. Das Spiel blieb geschlossen. Die folgenden Punkte unterscheiden implementierte Funktionen von noch ausstehenden Prüfungen.
+
+| Teil | Im Projekt | Noch zu prüfen oder auszubauen |
+|---|---|---|
+| 1 · Cockpit | Lokaler F-16-Import, sechs Anker, HUD-Clipping, drei Anzeigen mit Live-Daten, WX und Trägeranflug | Sitzposition, Lesbarkeit und Glasgrenzen im laufenden Spiel. Eigenes Naval-E-Cockpit als Rückfall |
+| 2 · Waffen und Ton | Sofortstart an der Spitze, verzögerte Zündung unter dem Flügel, 100 Schuss/s, vier weitere Außenlasten, synthetischer Außenknall und Kondensation | Sicht und Klang in Bewegung, Hitzeflimmern und Rauch. Keine gemessene Übereinstimmung mit den Videos |
+| 3 · Einsätze | Drei Kernplätze mit Funk, KI-Flügen und Fracht. Sechs weitere Plätze mit eigener Versorgung und Eroberung. Spielerbetrieb auf der Resolute | Regionale KI-Flüge und KI-Trägerbetrieb fehlen. Übergänge zwischen Insel und Tal prüfen |
+| 4 · Welt | 80 × 80 km plus Rand, 400 Geländekacheln mit drei Detailstufen, drei Brücken, Konvois, Tanker, Begleitschutz und Feldzentralen | Höhenraster verbleiben im Speicher. Sichtbare Übergänge, Bodenkontakt, Bahnverkehr und Bildzeiten prüfen |
+| 5 · Menü | Vier Modi, Fraktion im Tal, Schwierigkeit, drehbare Vorschau, sechs Stationen, fünf Belegungsvorschläge, Gamepad und optionale USB-Achsen | Geräteprofile, Eingaben, Bildschirmgrößen und tatsächlicher Start aus der Karte im Spiel prüfen |
+| 6 · Wetter | Elf Vorgaben, Aschebelastung, Vereisung, Staubfront, Sprühwasser, WX, Startverbote und Einfluss auf Konvois | Wellen, Wolken und Trichter sind Näherungen. Keine 4K-Leistungsmessung oder fotorealistische Abnahme |
+
+**Prüflauf** mit Tools/VerifySortie.cmd einschließlich 20 eigenständiger C++-Programme, 14 KI-Umläufen, einem Frachtflug, zwei Umleitungen und beiden Geometrieprüfungen erfolgreich. Darunter 24 Schiffskurse, 72 Fangmanöver, 5.184 Belegungen sowie die Belastung und Erholung in der Aschewolke. Der Audiotest misst beim Druckimpuls ausschließlich außen eine Signaländerung. Blender hat die vier Außenlasten separat gerendert. Bedienung und Abbildungen stehen im [Flughandbuch](Documentation/Flughandbuch.md).
+
+## Frühere Projektstände
 
 ## 26.12.2026 · Neun Plätze und Nachschub
 

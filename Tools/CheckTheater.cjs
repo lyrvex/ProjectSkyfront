@@ -4,10 +4,10 @@ const load=ext=>fs.readFileSync(path.join(__dirname,'..','Unreal/Skyfront/Conten
 const data=load('bin'),count=data.readUInt32LE(0)
 assert(count>0 && count<=128)
 let offset=4
-const bounds=Array.from({length:10},()=>({lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]}))
+const bounds=Array.from({length:18},()=>({lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]}))
 for(let section=0;section<count;section++){
   const id=data.readUInt32LE(offset),size=data.readUInt32LE(offset+4)
-  assert(id<10 && size>0 && size<=200000 && size%3===0)
+  assert(id<18 && size>0 && size<=200000 && size%3===0)
   for(let c=0;c<3;c++){
     const tint=data.readFloatLE(offset+8+4*c)
     assert(tint>=0 && tint<=1)
