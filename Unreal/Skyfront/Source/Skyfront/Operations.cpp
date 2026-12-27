@@ -126,17 +126,36 @@ void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
     if(Cockpit && Key(EKeys::F8)){RegionMap=!RegionMap;O.map=O.radio=false;}
     if(!Cockpit)O.map=O.radio=false;
     if(Cockpit && Key(Controls[14])){O.map=!O.map;O.radio=false;if(O.map)O.choice=O.mission>=0?O.mission:O.recommend();}
-    if(Cockpit && Key(Controls[15])){O.radio=!O.radio;O.map=false;}
+    if(Cockpit && Key(Controls[15])){
+        O.radio=!O.radio;O.map=false;RegionMap=false;
+        if(O.radio && Regional.com2 && !Regional.eligible(Regional.selected))Regional.selectNext();
+    }
     const FKey Numbers[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
     if(O.map){
         for(int K=0;K<8;K++)if(Key(Numbers[K]))O.choice=K;
         if(Key(EKeys::Enter)){O.accept(O.choice);WeaponCues|=16;}
     }else if(O.radio && O.enabled){
-        if(Key(EKeys::Tab))O.wing=(O.wing+1)%4;
-        if(Key(EKeys::Y))O.formation=(O.formation+1)%5;
-        for(int K=0;K<5;K++)if(Key(Numbers[K])){
-            O.command(Ops::Order(K+1),Arms.Lock>=.55?O.target:-1);
-            WeaponCues|=16;
+        if(Key(EKeys::Six)){
+            Regional.com2=!Regional.com2;
+            if(Regional.com2 && !Regional.eligible(Regional.selected))Regional.selectNext();
+        }
+        if(Regional.com2){
+            if(Key(EKeys::Tab))Regional.selectNext();
+            if(Key(EKeys::Y)){
+                Regional.pattern=(Regional.pattern+1)%5;
+                for(auto& Unit:Regional.flights)if(Unit.side==Sortie.Team && Unit.order!=Ops::Auto)Unit.form=Regional.pattern;
+            }
+            for(int K=0;K<5;K++)if(Key(Numbers[K])){
+                Regional.request(Ops::Order(K+1),Network);
+                WeaponCues|=16;
+            }
+        }else{
+            if(Key(EKeys::Tab))O.wing=(O.wing+1)%4;
+            if(Key(EKeys::Y))O.formation=(O.formation+1)%5;
+            for(int K=0;K<5;K++)if(Key(Numbers[K])){
+                O.command(Ops::Order(K+1),Arms.Lock>=.55?O.target:-1);
+                WeaponCues|=16;
+            }
         }
     }
     if(OpsFrame){
@@ -373,7 +392,26 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
         return true;
     }
     if(!O.enabled && !O.radio)return false;
-    if(O.radio){
+    if(O.radio && O.enabled && J.Regional.com2){
+        const auto& R=J.Regional;
+        D.Fill(X+612,Y+50,383,312,Panel);
+        const int Id=R.selected;
+        const bool Valid=Id>=0 && Id<RiverOps::PortCount && R.flights[Id].side==J.Sortie.Team && R.flights[Id].visible();
+        Txt(FString::Printf(TEXT("COM 2    /    TAL      %hs"),RiverOps::RiverFlights::call(Valid?Id:-1)),630,76,18,Aqua);
+        if(Valid){
+            const auto& Unit=R.flights[Id];
+            const double Range=Ops::dist(O.pilot,Unit.p);
+            Txt(FString::Printf(TEXT("%.1f km   F %.0f%%   A %d   ETA %.0fs"),Range*.001,100.*Unit.fuel/65.,Unit.ammo,Range/Unit.speed()),630,104,15,Mist);
+            const TCHAR* Orders[]={TEXT("FREI"),TEXT("FORMATION"),TEXT("DECKUNG"),TEXT("ANGRIFF")};
+            Txt(FString::Printf(TEXT("%hs   /   %s   /   %.0f%%"),RiverOps::legName(Unit.leg),Unit.evasion>0.?TEXT("AUSWEICHEN"):Orders[int(Unit.order)],Unit.hp),630,129,14,Aqua);
+        }else Txt(TEXT("TAB sucht Piloten im Flug"),630,105,15,Mist);
+        Txt(FString::Printf(TEXT("1   Aufschließen   /   %hs"),Ops::Patterns[R.pattern]),630,162,16,Paper);
+        Txt(TEXT("2   Deckung        3   Luftziel"),630,191,16,Paper);
+        Txt(TEXT("4   Rückkehr       5   Freigabe"),630,220,16,Paper);
+        Txt(TEXT("6   Inseln     TAB   Pilot     Y   Formation"),630,255,14,Dim);
+        Txt(R.time<R.contactUntil && R.track(R.contact,J.Sortie.Team)?FString::Printf(TEXT("Ziel %d   /   %.0f s"),R.contact,R.contactUntil-R.time):FString(TEXT("Kein übergebenes Luftziel")),630,283,14,Mist);
+        Txt(UTF8_TO_TCHAR(R.message),630,329,15,Gold);
+    }else if(O.radio){
         D.Fill(X+650,Y+50,345,258,Panel);
         auto& A=O.jets[O.wing];double R=dist(O.pilot,A.p);
         Txt(FString::Printf(TEXT("COM 1    /    %hs      %hs"),Ops::Calls[O.wing],Ops::Stages[A.phase]),668,77,18,Aqua);
@@ -381,7 +419,7 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
         Txt(FString::Printf(TEXT("1   Aufschließen    /    %hs"),Ops::Patterns[O.formation]),668,146,16,Paper);
         Txt(TEXT("2   Deckung          3   Angriff"),668,180,16,Paper);
         Txt(TEXT("4   Rückkehr         5   Freigabe"),668,214,16,Paper);
-        Txt(TEXT("TAB   Pilot     Y   Formation     V   Ende"),668,254,14,Dim);
+        Txt(TEXT("TAB   Pilot    Y   Formation    6   Tal"),668,254,14,Dim);
         if(J.Extra[10])Txt(O.enabled?UTF8_TO_TCHAR(O.reply):TEXT("Zuerst mit M Einsatz starten"),668,284,15,Gold);
     }
     if(O.enabled){

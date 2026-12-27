@@ -266,6 +266,11 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             Battle.target=Best;A.Lock=0.;++A.Serial;
         }
         A.Active=Battle.target>=100?ResolveContact(Battle.target,A.Target):Battle.valid(Battle.target);
+        if(A.Active && A.Lock>=LockTime && Regional.track(Battle.target,Sortie.Team)){
+            Regional.flights[Battle.target-RiverOps::FirstTrack].evasion=3.;
+            Regional.contact=Battle.target;
+            Regional.contactUntil=Regional.time+8.;
+        }else if(!Battle.radio && Battle.target!=Regional.contact)Regional.contact=-1;
         if(A.Active && Battle.target<Ops::Count && A.Lock>=LockTime)
             Battle.jets[Battle.target].threat=3.;
         if(A.Active && Battle.target<100){

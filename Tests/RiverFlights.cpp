@@ -145,7 +145,91 @@ static void run(int mode,double frame,int seconds){
         for(auto phase:{Leg::Check,Leg::Taxi,Leg::Roll,Leg::Climb,Leg::Transit,Leg::Patrol,Leg::Inbound,Leg::Final,Leg::Brake,Leg::Park})assert(seen[int(phase)]>0);
     }
 }
+static void formationFlight(){
+    for(int pattern=0;pattern<5;pattern++){
+        RiverFlights r;Network net;Conditions weather;
+        r.onGround=false;r.pattern=pattern;
+        for(auto& jet:r.flights)jet.delay=1000.;
+        r.leader={9000.,12000.,1800.};r.leaderV={0.,120.,0.};
+        for(int i=0;i<3;i++){
+            auto& j=r.flights[i];j.leg=Leg::Transit;j.base=i;
+            j.ammo=4;j.fuel=65.;j.p=r.leader+Point{200.*(i+1),-500.,120.};j.v=r.leaderV;
+            r.selectNext();assert(r.selected==i);
+            assert(r.request(Ops::Join,net));
+            for(int k=0;k<65;k++){
+                r.leader=r.leader+r.leaderV*.05;r.step(.05,-1,net,weather);
+            }
+        }
+        // Three independent followers through a sustained turn and one breakaway.
+        for(int k=0;k<2400;k++){
+            const double a=k*.05*.018;
+            r.leaderV={-120.*std::sin(a),120.*std::cos(a),0.};
+            r.leader=r.leader+r.leaderV*.05;
+            if(k==900)r.damage(1,8.);
+            r.step(.05,-1,net,weather);
+            if(k<600 || (k>=900 && k<1500))continue;
+            for(int i=0;i<3;i++){
+                auto& j=r.flights[i];
+                assert(j.order==Ops::Join && Ops::dist(j.p,j.goal)<30.);
+                for(int l=0;l<i;l++)assert(Ops::dist(j.p,r.flights[l].p)>60.);
+            }
+        }
+        r.onGround=true;r.step(.05,-1,net,weather);
+        for(int i=0;i<3;i++)assert(r.flights[i].leg==Leg::Inbound);
+    }
+    puts("COM2: three followers, five 120 s turns, split, rejoin and group RTB OK");
+}
+static void radio(){
+    RiverFlights live;Network field;Conditions air;
+    live.selectNext();assert(live.selected==-1);
+    live.step(160.,-1,field,air);live.selectNext();
+    assert(live.eligible(live.selected));
+    live.onGround=false;assert(live.request(Ops::Join,field));
+    for(int team=0;team<2;team++)for(int pattern=0;pattern<5;pattern++){
+        RiverFlights r;Network net;
+        r.team=team;r.pattern=pattern;r.leader={1200.,12000.,800.};r.leaderV={120.,0,0};
+        for(auto& u:r.flights)u.delay=1000.;
+        const int id=3*team,enemy=3-id;
+        auto& j=r.flights[id];
+        j.p={100.,12000.,800.};j.v=r.leaderV;j.leg=Leg::Transit;j.base=id;j.ammo=4;j.fuel=60.;
+        auto& other=r.flights[enemy];
+        other.p={18000.,12000.,800.};other.leg=Leg::Patrol;other.base=enemy;other.ammo=4;other.fuel=65.;
+        r.selectNext();assert(r.selected==id);
+        assert(!r.request(Ops::Join,net));r.onGround=false;
+        j.hp=30.;assert(!r.request(Ops::Join,net));j.hp=100.;
+        j.fuel=20.;assert(!r.request(Ops::Cover,net));j.fuel=65.;
+        j.ammo=0;assert(!r.request(Ops::Join,net));j.ammo=4;
+        assert(!r.request(Ops::Attack,net));
+        assert(r.request(Ops::Join,net));
+        assert(!r.request(Ops::Cover,net));
+        for(int k=0;k<400;k++){
+            r.leader=r.leader+r.leaderV*.05;r.step(.05,-1,net,air);
+        }
+        assert(Ops::dist(j.p,r.leader+Ops::Slots[pattern][0])<15.);
+        j.evasion=2.;r.step(.05,-1,net,air);
+        assert(j.order==Ops::Join && j.goal.z>j.p.z+100.);
+        r.step(2.1,-1,net,air);assert(j.evasion==0. && j.goal.z<900.);
+        assert(r.request(Ops::Cover,net));r.step(3.1,-1,net,air);
+        r.contact=FirstTrack+id;r.contactUntil=r.time+8.;assert(!r.request(Ops::Attack,net));
+        r.contact=FirstTrack+enemy;r.contactUntil=r.time;assert(!r.request(Ops::Attack,net));
+        r.contactUntil=r.time+8.;assert(r.request(Ops::Attack,net));
+        other.p=j.p+Point{850,0,0};other.cool=5.;j.cool=0.;const int rounds=j.ammo;
+        r.step(.05,-1,net,air);assert(j.ammo==rounds-1 && other.hp<100.);
+        // A threatened wingman must break off even with a valid order and a ready weapon.
+        j.cool=0.;r.damage(id,5.);const int held=j.ammo;
+        r.step(.05,-1,net,air);assert(j.evasion>0. && j.ammo==held);
+        r.retire(enemy,180.);r.step(.05,-1,net,air);assert(j.order==Ops::Cover);
+        assert(r.request(Ops::Release,net));assert(j.order==Ops::Auto);
+        assert(r.request(Ops::Abort,net));assert(j.leg==Leg::Inbound);
+        r.resetRadio();assert(!r.com2 && r.selected==-1 && r.contact==-1);
+    }
+    auto& wing=live.flights[live.selected];
+    wing.fuel=23.;live.step(.05,-1,field,air);
+    assert(wing.leg==Leg::Inbound && wing.order==Ops::Auto);
+    puts("COM2: both teams, 5 patterns, cooldown, refusals, contact expiry, rejoin and RTB OK");
+}
 int main(){
+    radio();formationFlight();
     setvbuf(stdout,nullptr,_IONBF,0);
     logistics();diversion();interruptions();changingFront();
     run(0,.05,1200);run(0,1./60.,1200);

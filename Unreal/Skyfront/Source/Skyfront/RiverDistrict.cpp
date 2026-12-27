@@ -172,6 +172,10 @@ void ASkyJet::UpdateNetwork(double Dt)
                 if(std::abs(East-RunwaySite.x)<RunwaySite.half()+2100. && std::abs(North-RunwaySite.y)<100.)Occupied=K;
             }
         }
+        Regional.team=Sortie.Team;Regional.onGround=Flight.Grounded || Failed;
+        Regional.leader={East,North,Flight.Height};
+        const auto Direction=GetActorForwardVector();
+        Regional.leaderV={Direction.X*Flight.Speed,Direction.Y*Flight.Speed,Flight.Climb};
         Regional.step(Dt,Occupied,Network,Weather);
         DrawRiverTraffic();
     }

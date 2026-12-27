@@ -612,8 +612,8 @@ void ASkyJet::Tick(float Dt)
         if(VisualFrame==6 && GShaderCompilingManager)GShaderCompilingManager->FinishAllCompilation();
 #endif
         const int Pass=(VisualFrame-1)/30;
-        if(Pass>=9){FPlatformMisc::RequestExit(false);return;}
-        const bool InStation=Pass==3 || Pass==4 || Pass==7;
+        if(Pass>=10 || (Pass==9 && !FParse::Param(FCommandLine::Get(),TEXT("SkyRadioTest")))){FPlatformMisc::RequestExit(false);return;}
+        const bool InStation=Pass==3 || Pass==4 || Pass==7 || Pass==9;
         if(VisualFrame%30==1){
             Screen=Pass==5 || Pass==6 || Pass==8?Start:Flying;
             Hangar=Pass==6 || Pass==8;
@@ -629,6 +629,14 @@ void ASkyJet::Tick(float Dt)
             const auto& Summit=RiverOps::Summits[3];
             East=Pass==0?-17400.:Pass==1?1200.:Pass==2?Summit.x:0.;
             North=Pass<2?12000.:Pass==2?Summit.y:0.;
+            if(Pass==9){
+                Regional.step(160.,-1,Network,Weather);
+                Regional.team=0;Regional.onGround=false;Regional.leader={0.,12000.,800.};
+                Regional.selectNext();Regional.com2=true;Battle.radio=true;
+                const bool Accepted=Regional.request(Ops::Join,Network);
+                UE_LOG(LogTemp,Display,TEXT("SKYRADIO selected=%d accepted=%d"),Regional.selected,int(Accepted));
+                Flight.Height=800.;Flight.Grounded=false;
+            }
             if(Pass==7){
                 Flight={};
                 SkyfrontSim::DampedStick TestStick;
@@ -659,7 +667,7 @@ void ASkyJet::Tick(float Dt)
         UpdateNetwork(1./30.);
         PlaceWeather();
         if(VisualFrame%30==26){
-            const TCHAR* Names[]={TEXT("Apron"),TEXT("Forward"),TEXT("Summit"),TEXT("Cockpit"),TEXT("Map"),TEXT("Start"),TEXT("Hangar"),TEXT("Airborne"),TEXT("Deployment")};
+            const TCHAR* Names[]={TEXT("Apron"),TEXT("Forward"),TEXT("Summit"),TEXT("Cockpit"),TEXT("Map"),TEXT("Start"),TEXT("Hangar"),TEXT("Airborne"),TEXT("Deployment"),TEXT("Radio")};
             const FString Label=FString(TEXT("District-"))+Names[Pass]+TEXT(".png");
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../Builds")/Label),false,false);
             UE_LOG(LogTemp,Display,TEXT("SKYBASE frame=%s installations=%d traffic=%d radar=%d"),*Label,Installations.Num(),RiverTraffic.Num(),RadarMode);
@@ -788,7 +796,7 @@ void ASkyJet::Tick(float Dt)
         if(!ImpactTest) SetCockpit(true);
         HitKind=EHitKind::None;
         RestartFromMenu=false;
-        Battle=Ops::World{};Battle.difficulty=Sortie.Difficulty;
+        Regional.resetRadio();Battle=Ops::World{};Battle.difficulty=Sortie.Difficulty;
         for(auto& Mesh:Traffic)Mesh->SetVisibility(false);
         for(auto& Mesh:RiverTraffic)Mesh->SetVisibility(false);
         for(auto& Missile:Interceptors)Missile->SetVisibility(false);

@@ -1,5 +1,11 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Funk im Tal
+
+COM 2 verwendet die bestehenden Instanzen von RiverFlights. Aufträge erhalten nur eigene Jets in Transit oder Patrol. Rückflug, Anflug und Bahnfreigabe bleiben in der vorhandenen Zustandsmaschine. Das Führungsflugzeug liefert Position und Geschwindigkeit. Die Begleiter steuern mit gedämpfter Geschwindigkeitskorrektur auf versetzte Positionen. Höhenabstand und Ausweichbewegung haben Vorrang. Beim Einsatzneustart werden Kanal, Auswahl, Ziel, Auftrag und Funkpause zurückgesetzt.
+
+Die Zielübergabe speichert die Nummer eines erfassten regionalen Luftkontakts bis acht Sekunden nach der letzten vollständigen Erfassung. Die Zuordnung wird vor Annahme und während der Verfolgung gegen Team und Flugzustand geprüft. Der bestehende Patrouillenkampf bleibt eine abstrakte Simulation. Die Bodenmissionen des Inselverbands bleiben auf COM 1.
+
 ## 27.12.2026 · Schnellstart und Startplatzwahl
 
 StartGame.ps1 verhindert parallele Aufrufe über einen benannten Mutex und prüft die Prozesspfade. GameStamp.ps1 prüft Dateinamen, Länge und Änderungszeit von Projekt, Source, Config, Content, optionalem Cockpit, EXE und Paketdateien. Der Vergleich dient der schnellen Änderungserkennung. Bei einem fehlenden oder veralteten Paket bleibt der bisherige Unreal-Spielmodus verfügbar. Das Spiel nutzt die bisherige GameUserSettings.ini. Der lokale Cockpitexport wird nur in die private Spielkopie übernommen.

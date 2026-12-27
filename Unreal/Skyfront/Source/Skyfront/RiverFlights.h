@@ -52,6 +52,8 @@ struct Airframe {
     Point p,v,goal;
     int side=0,base=0,destination=0,waypoint=0,ammo=0;
     bool cargo=false,loaded=false;
+    Ops::Order order=Ops::Auto;
+    int form=2,focus=-1;
     double hp=100.,fuel=0.,timer=0.,delay=0.,yaw=0.,bank=0.,gear=1.,cool=0.,evasion=0.;
     double speed()const{return cargo?112.:165.;}
     double rotate()const{return cargo?48.:72.;}
@@ -76,6 +78,82 @@ struct RiverFlights {
     Approach approach[PortCount];
     double time=0.,sampleTimer=0.,accumulator=0.;
     int mode=-1,cycles=0,deliveries=0,diversions=0,missed=0,losses=0;
+    // COM 2 operates on live regional sorties, never on a transport or a parked spare.
+    Point leader{},leaderV{};
+    bool onGround=true,com2=false;
+    int team=0,selected=-1,pattern=2;
+    const char* message="TAB: Pilot waehlen";
+    int contact=-1;
+    double nextCall=0.,contactUntil=0.;
+    static const char* call(int i){
+        constexpr const char* names[]={"FALKE 1","FALKE 2","FALKE 3","LUCHS 1","LUCHS 2","LUCHS 3"};
+        return i>=0 && i<PortCount?names[i]:"KEIN PILOT";
+    }
+    bool eligible(int i)const{
+        return i>=0 && i<PortCount && flights[i].side==team && !flights[i].cargo &&
+            (flights[i].leg==Leg::Transit || flights[i].leg==Leg::Patrol);
+    }
+    void selectNext(){
+        for(int k=1;k<=PortCount;k++){
+            const int i=(selected+k)%PortCount;
+            if(eligible(i)){selected=i;message="Empfang bereit";return;}
+        }
+        selected=-1;message="Keine freie Patrouille";
+    }
+    void resetRadio(){
+        selected=-1;com2=false;nextCall=0.;contact=-1;contactUntil=0.;message="TAB: Pilot waehlen";
+        for(auto& j:flights){j.order=Ops::Auto;j.focus=-1;}
+    }
+    bool request(Ops::Order order,Network& net){
+        const int lock=time<contactUntil?contact:-1;
+        auto reject=[&](const char* reason){message=reason;return false;};
+        if(!eligible(selected))return reject("Kein Pilot im Einsatz");
+        auto& j=flights[selected];
+        if(order==Ops::Abort){
+            routeHome(selected,net);message="Rueckflug bestaetigt";return true;
+        }
+        if(order==Ops::Release){
+            j.order=Ops::Auto;j.focus=-1;j.timer=0.;message="Zurueck zur Patrouille";return true;
+        }
+        if(time<nextCall)return reject("Funk belegt");
+        if(onGround)return reject("Erst abheben");
+        if(j.hp<45.)return reject("Schaden - nicht bereit");
+        if(j.fuel<28.)return reject("Zu wenig Treibstoff");
+        if(!j.ammo)return reject("Keine Munition");
+        if(order==Ops::Attack && !track(lock,team))return reject("Regionales Luftziel erfassen");
+        j.order=order;j.focus=order==Ops::Attack?lock:-1;
+        j.form=pattern;j.enter(Leg::Patrol);nextCall=time+3.;
+        message="Auftrag angenommen";return true;
+    }
+    void escort(int i,double dt){
+        auto& j=flights[i];
+        if(j.order==Ops::Attack && !track(j.focus,j.side)){
+            j.order=Ops::Cover;j.focus=-1;
+            if(i==selected)message="Ziel weg - gebe Deckung";
+        }
+        const auto f=std::hypot(leaderV.x,leaderV.y)>1.?Point{leaderV.x,leaderV.y,0}.unit():Point{1,0,0};
+        const Point right{-f.y,f.x,0};
+        int rank=0;
+        for(int k=0;k<i;k++)if(flights[k].side==j.side && flights[k].order!=Ops::Auto)++rank;
+        const auto offset=Ops::Slots[j.form][rank%3];
+        Point feed=leaderV;
+        Point goal=leader+f*(offset.x-420.*(rank/3))+right*offset.y+Point{0,0,offset.z};
+        if(j.order==Ops::Cover)goal=goal-f*350.+Point{0,0,130.};
+        if(j.order==Ops::Attack){
+            const auto& other=flights[j.focus-FirstTrack];
+            feed=other.v;goal=other.p-f*(450.+rank*90.)+Point{0,0,80.};
+        }
+        if(j.evasion>0.){
+            goal=j.p+right*(i%2?750.:-750.)+Point{0,0,260.};
+            feed={};
+        }
+        goal.z=std::max(240.,goal.z);j.goal=goal;
+        Point desired=feed+(goal-j.p)*.55;
+        if(desired.len()>225.)desired=desired.unit()*225.;
+        const Point delta=desired-j.v;
+        j.v=j.v+delta*std::min(dt*1.35,dt*62./std::max(.01,delta.len()));
+        j.p=j.p+j.v*dt;
+    }
     RiverFlights(){
         for(int i=0;i<AirCount;i++){
             auto& j=flights[i];
@@ -86,13 +164,13 @@ struct RiverFlights {
     }
     void release(int i){for(auto& id:slot)if(id==i)id=-1;}
     void retire(int i,double delay){
-        auto& j=flights[i];release(i);j.enter(Leg::Stand);j.delay=delay;j.loaded=false;j.v={};
+        auto& j=flights[i];release(i);j.order=Ops::Auto;j.focus=-1;j.enter(Leg::Stand);j.delay=delay;j.loaded=false;j.v={};
     }
     int active()const{int n=0;for(auto& j:flights)n+=j.visible();return n;}
-    bool track(int id,int team)const{
+    bool track(int id,int observingSide)const{
         if(id<FirstTrack || id>=FirstTrack+AirCount)return false;
         const auto& j=flights[id-FirstTrack];
-        return j.side!=team && j.airborne();
+        return j.side!=observingSide && j.airborne();
     }
     void damage(int i,double amount){
         if(i<0 || i>=AirCount || !flights[i].visible())return;
@@ -172,7 +250,7 @@ struct RiverFlights {
             const int other=alternate(net,j);
             if(other>=0 && other!=j.base){j.base=other;++diversions;}
         }
-        j.enter(Leg::Inbound);
+        j.order=Ops::Auto;j.focus=-1;j.enter(Leg::Inbound);
     }
     bool requestArrival(int b)const{
         for(auto& j:flights)if(j.base==b && (j.leg==Leg::Inbound || j.leg==Leg::Hold) && Ops::dist(gate(b),j.p)<4600.)return true;
@@ -239,11 +317,18 @@ struct RiverFlights {
             const double wide=j.evasion>0.?680.:0.;
             const Point target{Crossing(b%3)+1600.*std::sin(angle),
                 SpanCentre(b%3)+(j.side?1.:-1.)*(1250.+950.*std::sin(angle*.5)+wide),800.+90.*b+wide*.28};
-            j.move(target,j.speed(),dt);
+            if(j.order!=Ops::Auto){
+                if(onGround || j.side!=team || j.fuel<24. || j.hp<40. || !j.ammo || net.stock[b].owner!=j.side){
+                    if(i==selected)message="Abbruch - Rueckflug";
+                    routeHome(i,net);break;
+                }
+                escort(i,dt);
+            }else j.move(target,j.speed(),dt);
             // Patrols contest the river, spending their depot's ammunition.
             if(j.cool<=0. && j.ammo>0 && j.evasion<=0.){
                 int rival=-1;double closest=2100.;
                 for(int k=0;k<AirCount;k++){
+                    if(j.order==Ops::Attack && k+FirstTrack!=j.focus)continue;
                     const auto& other=flights[k];
                     if(other.side==j.side || !other.airborne())continue;
                     const double range=Ops::dist(j.p,other.p);
@@ -251,7 +336,7 @@ struct RiverFlights {
                 }
                 if(rival>=0){--j.ammo;j.cool=16.;damage(rival,21.);}
             }
-            if(j.timer>86. || j.fuel<24. || j.hp<40. || !j.ammo || net.stock[b].owner!=j.side)routeHome(i,net);
+            if((j.order==Ops::Auto && j.timer>86.) || j.fuel<24. || j.hp<40. || !j.ammo || net.stock[b].owner!=j.side)routeHome(i,net);
             break;}
         case Leg::Inbound:case Leg::Hold:{
             const auto entry=gate(b);

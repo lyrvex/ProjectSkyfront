@@ -1,4 +1,4 @@
-param([switch]$EditorGame,[switch]$Intro,[switch]$NavalDeck,[switch]$District,[int]$TimeoutSeconds=240)
+param([switch]$EditorGame,[switch]$Intro,[switch]$NavalDeck,[switch]$District,[switch]$Radio,[int]$TimeoutSeconds=240)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $project=Join-Path $root 'Unreal\Skyfront'
@@ -19,6 +19,7 @@ if($EditorGame){
 }else{
     $flags+=('-GameUserSettingsINI="'+$project+'\Saved\Config\WindowsEditor\GameUserSettings.ini"')
 }
+if($Radio){$District=$true;$flags+="-SkyRadioTest";$kind+="Radio"}
 if($District){$flags+=@('-SkyDistrictTest','-SkyHUDTest');$kind+='District'}
 else{$flags+='-SkyStartupTest';if(!$Intro){$flags+='-SkyDirectMenu'}}
 if($NavalDeck){$flags+='-NavalDeck'}
@@ -46,6 +47,11 @@ $world=Measure-SkyPhase 'SKYFRONT READY'
 $engine=Measure-SkyPhase 'Engine is initialized'
 $menu=Measure-SkyPhase 'SKYSTART menu ready'
 if($District){
-    if(($lines -match 'SKYBASE frame=').Count -ne 9 -or !($lines -match 'SKYBASE lift=532.3') -or !($lines -match 'District-Map.png .*radar=5')){throw 'Flugprobe fehlgeschlagen'}
+    $expected=9
+    if($Radio){
+        $expected=10
+        if(!($lines -match 'SKYRADIO selected=[0-5] accepted=1') -or !($lines -match 'frame=District-Radio.png')){throw 'Funkauftrag fehlt'}
+    }
+    if(($lines -match 'SKYBASE frame=').Count -ne $expected -or !($lines -match 'SKYBASE lift=532.3') -or !($lines -match 'District-Map.png .*radar=5')){throw 'Flugprobe fehlgeschlagen'}
 }
 [pscustomobject]@{Mode=$kind;WorldSeconds=$world;EngineSeconds=$engine;MenuSeconds=$menu;Log=$log}
