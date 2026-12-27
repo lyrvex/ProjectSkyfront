@@ -4,17 +4,27 @@
 #include "Misc/FileHelper.h"
 #include "Serialization/MemoryReader.h"
 
+const TCHAR* ASkyJet::BaseBlock(int Id) const
+{
+    if(Id<0 || Id>8)return TEXT("GESPERRT");
+    if(Id<2)return Weather.Closed(Ops::Sites[Id].x,0.)?TEXT("WETTER"):nullptr;
+    if(RiverModels.Num()!=40)return TEXT("LÄDT");
+    if(Id==8){
+        const auto Vessel=Carrier.ship();
+        if(Weather.Closed(Vessel.x,Vessel.y))return TEXT("WETTER");
+        return Carrier.supply.launch(Sortie.Fuel,Sortie.Count())?nullptr:TEXT("VORRAT");
+    }
+    const int Port=Id-2;
+    const auto& Depot=Network.stock[Port];
+    if(Depot.owner!=Sortie.Team)return TEXT("GEGNER");
+    if(Depot.runway<72)return TEXT("BAHN");
+    if(!Depot.launch(Sortie.Fuel,Sortie.Count()))return TEXT("VORRAT");
+    return RiverOps::launchAllowed(Port,Sortie.Team,Network,Weather)?nullptr:TEXT("WETTER");
+}
+
 bool ASkyJet::DeploymentReady() const
 {
-    if(!Sortie.Valid())return false;
-    if(Sortie.Base<2)return !Weather.Closed(Ops::Sites[Sortie.Base].x,0.);
-    if(Sortie.Base==8){
-        const auto Vessel=Carrier.ship();
-        return RiverModels.Num()==40 && Carrier.supply.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Vessel.x,Vessel.y);
-    }
-    const int Id=Sortie.Base-2;
-    const auto& Depot=Network.stock[Id];
-    return RiverModels.Num()==40 && Depot.launch(Sortie.Fuel,Sortie.Count()) && RiverOps::launchAllowed(Id,Sortie.Team,Network,Weather);
+    return Sortie.Valid() && !BaseBlock(Sortie.Base);
 }
 
 void ASkyJet::PrepareNetwork()
@@ -39,6 +49,7 @@ void ASkyJet::PrepareNetwork()
         File<<Tag<<Size<<Shade.R<<Shade.G<<Shade.B;
         if(File.IsError() || Tag>=ModuleCount || !Size || Size>200000 || Size%3 || File.TotalSize()-File.Tell()<Size*24)return;
         auto& Section=Library[Tag].AddDefaulted_GetRef();
+        Section.P.Reserve(Size);Section.N.Reserve(Size);Section.I.Reserve(Size);
         for(uint32 K=0;K<Size;K++){
             float X,Y,Z,A,B,C;File<<X<<Y<<Z<<A<<B<<C;
             Section.P.Emplace(X,Y,Z);Section.N.Emplace(A,B,C);Section.I.Add(K);

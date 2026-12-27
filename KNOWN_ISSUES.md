@@ -1,5 +1,9 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+Ein veraltetes oder fehlendes Spielpaket führt weiterhin zum langsameren Start über den Editor. Bei einem Wechsel des Spielcodes auch das Editor-Modul neu bauen. Eine laufende Instanz wird nicht gewaltsam beendet. Die Ursache des früher beobachteten Hängers nach dem Schließen ist offen. Die Messungen ohne Ton decken keine Probleme bei der Initialisierung von Audiogeräten ab.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 Die frühere Auswertung akzeptierte nur 18 Modelle. Mit dem größeren Paket musste auch der Lader auf 31 Module erweitert werden. Ein älterer Test für Reed nahm einen hohen Tank an. Er prüft nun sowohl das Passieren in acht Metern Höhe als auch den Treffer auf den flachen Behälter. Die höheren Hauptplatztanks bleiben in acht Metern Höhe erreichbar.

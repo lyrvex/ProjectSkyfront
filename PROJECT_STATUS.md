@@ -1,5 +1,13 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+Der Desktop-Starter Skyfront.cmd öffnet jetzt die geprüfte Windows-Version ohne Editor und ohne vorgeschaltete Kamerafahrt. Im Vergleich auf demselben PC mit HDD brauchte der bisherige Weg über den Editor mit Intro 181,321 s. Die drei direkten Läufe brauchten 5,297 s, 4,849 s und 4,822 s. Gemessen wurde vom Aufruf des Starters bis zum ersten Zeichnen des Hauptmenüs, mit sichtbarem Fenster und ohne Ton. Die Messreihe hatte keinen Neustart des PCs zwischen den Läufen. Caches und Plattenlast beeinflussen die Ergebnisse. Beide Wege verwendeten die neue Geländeberechnung.
+
+Windows-Spiel und Editor wurden gebaut. Die 29 C++-Programme, Einsatzsimulation und Exportprüfungen liefen durch. Beim Versuch eines zweiten Starts erkannte der Starter die laufende Instanz. Im Paket bestanden alle neun Waffentests. Die Flugprobe erzeugte für beide Cockpits je neun Ansichten, darunter die [Startplatzkarte](Documentation/Startplatzwahl.png). Das simulierte Abheben blieb bei 532,3 m.
+
+Bei der Ausgabe in Full HD wurden im Wettertest 48,4 FPS gemessen, mit dem optionalen Profil 58,6 FPS. Bei 3.840 × 2.160 waren es 15,2 bzw. 36,4 FPS. Das Profil verwendet 75 % der horizontalen und vertikalen 3D-Auflösung und reduziert Schatten- und Wolkendetails. Gemessen wurden kurze Renderabschnitte auf der GTX 1070 unter DirectX 11 ohne Ton und ohne sichtbares Fenster. Die Werte sind keine Garantie für längere Einsätze.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 Die vier großen Talbasen haben jetzt je acht offene Hallen und Schutzbauten. Auf Reed und Slate stehen kleinere Feldwerkstätten, Funkcontainer, Zelte, ein Radarwagen und niedrige Treibstoffbehälter. Umspannwerk, Führung, Munitionslager, Flugabwehr und Radar sind einzeln ansprechbar. Ausfälle wirken sich auf die Einsatzbereitschaft und die Dauer des Bodenservice aus. In der Eroberung zeigt F8 zusätzlich vier Höhenstationen mit Reichweitenringen.

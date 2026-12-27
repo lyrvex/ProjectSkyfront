@@ -148,7 +148,8 @@ public:
     TSharedPtr<struct FSkyAudioState,ESPMode::ThreadSafe> AudioState;
     UPROPERTY() TObjectPtr<class UAudioComponent> AudioPlayer;
     SkyfrontSim::Loadout Sortie;
-    bool Hangar=false;
+    bool Hangar=false,BaseChart=false;
+    const TCHAR* BaseBlock(int Id) const;
     bool GlassDeck=false, WX=false;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Stores;
     int Flares=30,ChaffLeft=0;

@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+Nach weiteren Code- oder Inhaltsänderungen beide Windows-Builds erneuern. Einen Kaltstart nach dem nächsten regulären Neustart messen. Längere Flüge mit wechselndem Wetter und aktivem Funk prüfen. Offen bleiben unter anderem Schienenverbindungen, weitere Wolkenschichten, Abgasbrechung und der Klangvergleich.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 Die automatischen Prüfungen decken Gelände, Kontaktvolumen, Versorgung und beide Seiten ab. Noch offen sind lange Flüge bei wechselndem Wetter und Last, die Sicht in beiden Cockpitvarianten bei verschiedenen Auflösungen und ein Hörvergleich. Die 4K-Bildzeit, die tatsächlichen Wolkenschichten, optische Brechung am Abgasstrahl, feinere Straßenkurven und ein durchgehender Schienenbetrieb sind weiterzuentwickeln.

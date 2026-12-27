@@ -2,11 +2,35 @@
 #include "../Unreal/Skyfront/Source/Skyfront/Sortie.h"
 #include "../Unreal/Skyfront/Source/Skyfront/Operations.h"
 #include "../Unreal/Skyfront/Source/Skyfront/WeatherModel.h"
+#include "../Unreal/Skyfront/Source/Skyfront/DeploymentMap.h"
 #include <cassert>
 #include <cstdio>
 using namespace RiverOps;
 using namespace SkyfrontSim;
 int main(){
+    namespace Map=SkyfrontSim::DeploymentMap;
+    for(int id=0;id<Map::Count;id++){
+        auto marker=Map::marker(id,-6000,-21800);
+        assert(Map::hit(marker.x,marker.y,-6000,-21800)==id);
+        assert(Map::hit(Map::RowX+20,Map::RowY+id*Map::Step+16,-6000,-21800)==id);
+    }
+    assert(Map::hit(488,128,-6000,-21800)==-1);
+    assert(Map::hit(32,40,-6000,-21800)==-1);
+    constexpr int width=GridRadius*2+1;
+    auto read=[=](int index){
+        assert(index>=0 && index<width*width);
+        const double z=Elevation(1200.+Grid(index/width-GridRadius),Grid(index%width-GridRadius));
+        return z*100.*.01;
+    };
+    for(int k=-GridRadius;k<=GridRadius;++k)assert(GridIndex(Grid(k))==k+GridRadius);
+    auto compare=[&](double x,double y){
+        assert(std::abs(GroundFromGrid(x,y,read)-GroundAt(x,y))<1.e-8);
+    };
+    for(double a:{-60000.,-30000.,-15000.,0.,15000.,30000.,60000.})
+        for(double b:{-60000.,-30000.,-15000.,0.,15000.,30000.,60000.})
+            for(double d:{-.001,0.,.001})compare(1200.+a+d,b-d);
+    for(int k=0;k<20000;k++)compare(1200.+((k*7919)%120000)-59999.7,((k*5471)%120000)-59999.3);
+    std::puts("terrain placement: 801 nodes and 20147 probes OK");
     for(int i=0;i<6;i++){
         auto& p=Ports[i];
         Loadout kit;kit.Base=i+2;assert(kit.Valid());

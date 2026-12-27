@@ -1,5 +1,11 @@
 # Entwicklung und Tests
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+Auf Windows zuerst Tools/BuildEditor.ps1 ausführen. Nach Änderungen an Spielcode, Inhalten oder Konfiguration mit Tools/BuildGame.ps1 das lokale Paket unter Builds/FastGame aktualisieren. Unreal bereitet beim Bauen die Shader vor. Der erste Paketbau dauerte rund elf Minuten. Das Paket bleibt privat. Es enthält auf diesem PC auch die separat bezogene lokale Cockpitvariante.
+
+Mit `Skyfront.cmd -CheckOnly` den gewählten Programmweg ausgeben. `Skyfront.cmd -EditorGame` verwendet den bisherigen Spielmodus. `Skyfront.cmd -MeasureStart` startet stumm mit sichtbarem Fenster, schreibt die Markierung SKYSTART menu ready und beendet sich nach 90 Menübildern. Tools/TestStartup.ps1 misst ab dem Prozessaufruf. Optionen sind -EditorGame, -Intro und -NavalDeck. Der separate Lauf mit -District prüft Gebäude, Wetterkarte, Hangar, Abheben und Startplatzwahl. Tools/TestGameWeather.ps1 -Height 2160 zeichnet die neun Wetterszenen und ihre Renderzeiten lokal auf.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 Blender/Scripts/theater.py baut die bearbeitbare Quelle und Theater.bin gemeinsam. Tools/BakeChart.cmd aktualisiert die Reliefkarte. Nach Tools/VerifySortie.cmd aktualisiert Tools/PreviewRadar.ps1 die zwei zugehörigen Abbildungen. Der vollständige Prüflauf endet mit SKYFRONT VERIFY COMPLETE. Tools/BuildEditor.ps1 kompiliert das Projekt. Tools/TestDistrict.ps1 startet für die Sichtprobe einen eigenen stummen Spielprozess und legt die Ergebnisse nur lokal unter Builds ab. Bei einer offenen Unreal-Sitzung wird diese Probe übersprungen und das Skript meldet den Grund.

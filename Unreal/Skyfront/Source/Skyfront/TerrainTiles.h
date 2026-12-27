@@ -8,9 +8,12 @@ inline int desired(int i,int j,double x,double y,double z,int last){
     const auto coord=[](int n){return SkyfrontSim::Grid(n*Side-SkyfrontSim::GridRadius);};
     const double dx=std::max({coord(i)-x+1200.,x-1200.-coord(i+1),0.});
     const double dy=std::max({coord(j)-y,y-coord(j+1),0.});
-    const double r=std::hypot(dx,dy,std::max(0.,z-2000.));
-    if(r<(last==1?6800.:5500.))return 1;
-    return r<(last<=2?19800.:18000.)?2:4;
+    const double dz=std::max(0.,z-2000.);
+    const double distance2=dx*dx+dy*dy+dz*dz;
+    const double nearLimit=last==1?6800.:5500.;
+    const double farLimit=last<=2?19800.:18000.;
+    if(distance2<nearLimit*nearLimit)return 1;
+    return distance2<farLimit*farLimit?2:4;
 }
 // Preserve all four boundary polylines, even when the adjacent tile is finer.
 // Never split a high-detail cell on a different diagonal from GroundAt.

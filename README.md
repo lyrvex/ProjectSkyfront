@@ -1,5 +1,7 @@
 # Project Skyfront · 0.3
 
+**27.12.2026** · Windows startet über **Skyfront.cmd** direkt ins Menü, wenn das geprüfte Spielpaket bereitsteht. **Skyfront-Performance.cmd** reduziert bei Bedarf die interne 3D-Auflösung sowie Schatten- und Wolkendetails für diese Sitzung. Im Hangar öffnet **F8** die [große Startplatzkarte](Documentation/Flughandbuch.md).
+
 **27.12.2026** · [Hangar, Außenlasten und Trägerbetrieb](Documentation/Flughandbuch.md) sowie [Prüfstand der sechs Bereiche](PROJECT_STATUS.md).
 
 **26.12.2026** · Skyfront.cmd startet die kombinierte lokale Version. M wechselt im Menü den Flugmodus und öffnet im Cockpit die Einsatzkarte. F2 öffnet das Wetter, F3 den [Hangar](Documentation/Flughandbuch.md). Die optionale Cockpitvariante und die lokale Installation sind im [technischen Aufbau](TECHNICAL_DESIGN.md) beschrieben.
@@ -26,7 +28,8 @@ cd ProjectSkyfront
 
 1. Installiere Unreal Engine 5.7.4, Visual Studio 2022 mit C++-Buildtools und das Windows SDK. Die Skripte erwarten Unreal unter `D:\GameDev\UnrealEngine\UE_5.7`.
 2. Führe im Projektordner in PowerShell `.\Tools\BuildEditor.ps1` aus. Wiederhole den Build nach Änderungen am C++-Code.
-3. Doppelklicke auf **Skyfront.cmd**. Beim ersten Start kann der Aufbau der Shader einige Minuten dauern. Wähle im Hauptmenü oder in der Pause **Einstellungen** für Fenstergröße, randloses Vollbild und die [3D-Auflösung](Documentation/Flughandbuch.md).
+3. Für den Schnellstart einmal im Projektordner in PowerShell `.\Tools\BuildGame.ps1` ausführen. Nach Änderungen am Spiel das Paket erneut bauen. Die Vorbereitung der Shader kann mehrere Minuten dauern.
+4. Doppelklicke auf **Skyfront.cmd**. Bei fehlendem oder veraltetem Paket verwendet der Starter den bisherigen Unreal-Spielmodus. Mit `Skyfront.cmd -Intro` bleibt die Kamerafahrt verfügbar. Wähle im Hauptmenü oder in der Pause **Einstellungen** für Fenstergröße, randloses Vollbild und die [3D-Auflösung](Documentation/Flughandbuch.md).
 
 ### macOS · noch in Erprobung
 

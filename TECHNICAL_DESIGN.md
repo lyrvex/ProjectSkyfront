@@ -1,5 +1,28 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+StartGame.ps1 verhindert parallele Aufrufe über einen benannten Mutex und prüft die Prozesspfade. GameStamp.ps1 prüft Dateinamen, Länge und Änderungszeit von Projekt, Source, Config, Content, optionalem Cockpit, EXE und Paketdateien. Der Vergleich dient der schnellen Änderungserkennung. Bei einem fehlenden oder veralteten Paket bleibt der bisherige Unreal-Spielmodus verfügbar. Das Spiel nutzt die bisherige GameUserSettings.ini. Der lokale Cockpitexport wird nur in die private Spielkopie übernommen.
+
+Die 801 Geländezeilen werden parallel erzeugt. Normalen werden in derselben Reihenfolge wie bisher addiert. Bewuchs verwendet dieselben Dreiecke anhand der bereits berechneten Höhen. Außerhalb des Gitters bleibt die ursprüngliche Abfrage aktiv. 801 Achsenpositionen und 20.147 Höhenproben einschließlich der Rasterübergänge wurden geprüft. Die Tiefen für das Meer stammen aus dem vorhandenen Höhenfeld. Temporäre Wasser- und Indexdaten werden vor der Bepflanzung freigegeben. Baumgruppen verwenden hierarchische Instanzen. Für den Detailwechsel der Geländeabschnitte werden Entfernungsquadrate verglichen und temporäre Listen wiederverwendet.
+
+### Bildrate in den neun Wetteransichten
+
+Gesamtwert je Lauf aus der Zahl der gemessenen Bilder geteilt durch die Summe der Messzeiten. Jede Spalte enthält einen Durchlauf. Die Ausgabegröße bleibt auch bei verringerter interner Auflösung gleich.
+
+| Szene | 1080p | 1080p Profil | 2160p | 2160p Profil |
+| --- | ---: | ---: | ---: | ---: |
+| Dawn | 56,4 | 68,8 | 14,9 | 40,6 |
+| Sunset | 57,6 | 69,3 | 15,3 | 41,0 |
+| Overcast | 47,2 | 57,9 | 14,1 | 35,7 |
+| Fog | 46,0 | 55,5 | 13,8 | 35,0 |
+| Rain | 47,3 | 56,5 | 16,0 | 36,9 |
+| Storm | 46,8 | 53,5 | 13,9 | 35,5 |
+| Night | 51,0 | 59,5 | 14,8 | 37,5 |
+| FlyRain | 41,1 | 52,5 | 14,0 | 31,1 |
+| SideRain | 46,3 | 58,2 | 24,2 | 36,3 |
+| Gesamt (FPS) | 48,4 | 58,6 | 15,2 | 36,4 |
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 Die Module 18 bis 30 in Blender/Scripts/theater.py ergänzen die regionale Bibliothek. Der Lader prüft jeden Abschnitt und hält Antennen und Unterbauten getrennt. Bei den Gipfeln und beim Radarwagen drehen sich nur die Antennen. Das Netz verknüpft Darstellung, Kontakt, Zielauswahl und Betriebszustand über gemeinsame Nummern. Zerstörte Anlagen sperren den Raum nicht weiter. Bei den offenen Hangars bleiben Einfahrt und Innenraum frei.

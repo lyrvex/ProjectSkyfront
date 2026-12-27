@@ -1,5 +1,9 @@
 # Asset-Register
 
+## 27.12.2026 · Schnellstart und Startplatzwahl
+
+Documentation/Startplatzwahl.png zeigt die eigene Einsatzkarte im Windows-Spiel. Die separat bezogenen Cockpitdaten verbleiben lokal im Projekt und in der privaten Spielkopie. Der Ordner Builds ist kein Distributionspaket.
+
 ## 27.12.2026 · Flugplätze, Versorgung und Höhenradar
 
 Die 13 zusätzlichen Module der bearbeitbaren Blender/Environment/Theater.blend stammen aus dem eigenen Skript Blender/Scripts/theater.py. Die drei Ansichten Apron.png, Outpost.png und Summit.png entstanden mit Blender/Scripts/airfield_view.py aus eigenen Modellen. Die Ansicht des Vorfelds enthält auch den bestehenden Naval E und den Kontrollturm. Die beiden anderen Bilder zeigen die Teile für den Größenvergleich enger zusammengestellt. Das Gelände wird auf diesen Studioansichten durch eine Ebene ersetzt.
