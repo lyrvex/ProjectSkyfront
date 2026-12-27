@@ -1,5 +1,13 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+**Links** stehen F für den restlichen Treibstoff in Prozent, die Geschwindigkeit und die G-Belastung. **Rechts** stehen T für den Schubhebel, die Höhe über Grund und die Steig- oder Sinkrate. Die kleine Spitze unter dem Kursband weist zum nächsten Platz. Das Visier bleibt beim freien Blick am Glas.
+
+**T** vor der Entfernung bedeutet Zielkontakt, **L** bestätigt die Erfassung. Der Kreis mit den kurzen Flügeln zeigt die Bewegungsrichtung. Die Raute hilft beim Anflug. **DN** zeigt das ausgefahrene Fahrwerk. Im Reiter Flug lassen sich Knoten und Fuß wählen. Die bisherige große Anzeige ist über den optionalen Startparameter `-LegacyVisor` weiter erreichbar.
+
+![Vergrößerte Vektorprobe mit simulierten Daten für Zielverfolgung und Endanflug](Glass.png)
+
 ## 27.12.2026 · Luftverkehr im Flusstal
 
 Im laufenden Einsatz zeigt **F8** den Verkehr über dem Tal. Kleine Kreise mit Richtungstrich stehen für Patrouillen, größere für Transporter. Bei belegten Bahnen steht der Flugabschnitt unter dem Platznamen. „Anflug gesperrt“ lässt Starts zu. Ein naher Spieler im Landeanflug mit ausgefahrenem Fahrwerk bekommt Vorrang. Bei einem neuen Einsatz gibt die KI den gewählten Platz frei.

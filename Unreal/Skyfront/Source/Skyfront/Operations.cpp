@@ -344,14 +344,14 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
         if(O.mission>=0){
             auto Goal=O.mission==Ops::Tanker?O.jets[5].p:O.objective(Ops::Task(O.mission),0);
             auto P=Project(Metres(Goal)*100.);
-            if(!J.GlassDeck && P.Z>0 && P.Y/D.S<D.H*.46 && !O.radio && J.VisorMode!=2)
+            if(FParse::Param(FCommandLine::Get(),TEXT("LegacyVisor")) && P.Z>0 && P.Y/D.S<D.H*.46 && !O.radio && J.VisorMode!=2)
                 D.Ring(P.X/D.S,P.Y/D.S,13,Gold,1.4);
             auto Delta=Goal-O.pilot;
             int Brg=(360+FMath::RoundToInt(FMath::RadiansToDegrees(std::atan2(-Delta.y,Delta.x))))%360;
             Task=FString::Printf(TEXT("%hs    %03d°    %.1f KM    /    %.0f%%"),Ops::Names[O.mission],Brg,Delta.len()*.001,O.hull);
         }
-        if(!J.GlassDeck && J.VisorMode!=2 && J.LookPitch>=-9.)D.Label(Task,D.W*.5,D.H*.117,15,Aqua,true,TEXT("Bold"),true);
-        if(J.Extra[10] && !J.GlassDeck && O.notice>0 && !O.radio)D.Label(UTF8_TO_TCHAR(O.reply),D.W*.5,D.H*.157,15,Gold,true,TEXT("Bold"),true);
+        if(FParse::Param(FCommandLine::Get(),TEXT("LegacyVisor")) && J.VisorMode!=2 && J.LookPitch>=-9.)D.Label(Task,D.W*.5,D.H*.117,15,Aqua,true,TEXT("Bold"),true);
+        if(J.Extra[10] && FParse::Param(FCommandLine::Get(),TEXT("LegacyVisor")) && O.notice>0 && !O.radio)D.Label(UTF8_TO_TCHAR(O.reply),D.W*.5,D.H*.157,15,Gold,true,TEXT("Bold"),true);
     }
     return false;
 }

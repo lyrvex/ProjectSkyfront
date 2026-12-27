@@ -1,6 +1,8 @@
 #include "SkyJet.h"
+#include "Combiner.h"
 #include "TerrainTiles.h"
 #include "Engine/Texture2D.h"
+#include "TextureResource.h"
 #include "Components/StaticMeshComponent.h"
 #include "Misc/ConfigCacheIni.h"
 #include "FlightUI.h"
@@ -1545,23 +1547,26 @@ void ASkyHUD::DrawHUD()
     if(Jet->VisualFrame==1031 && FParse::Param(FCommandLine::Get(),TEXT("SkyHUDTest")))
         UE_LOG(LogTemp,Display,TEXT("SKYHUD low_warning=%d"),int(Low && !Jet->Failed && !F.Stall));
     if(Jet->Cockpit){
-        auto Caption=[&](const FString& T,float X,float Y,float Size,FLinearColor C,bool Centre){
-            UI.Label(T,X/S,Y/S+7*Size,13*Size,C,Centre,TEXT("Bold"),true);
-        };
         // Project each instrument to its Blender bezel, including during free look.
         const FLinearColor Dim(.045f,.38f,.25f);
         auto Screen=[&](double Side,double Vertical){
             return Project(Jet->GetActorTransform().TransformPosition({522.,Side,129.43-Vertical}));
         };
-        auto Label=[&](FString T,float A,float B,float Size,FLinearColor Tint){
-            const auto Q=Screen(A,B);
-            if(Q.Z<=0 || Q.X<0 || Q.X>W || Q.Y<0 || Q.Y>H) return;
-            const float Scale=FMath::Clamp(float(Screen(A+1,B).X-Q.X)/(8.1f*S),.55f,1.35f);
-            Caption(T,Q.X,Q.Y,Size*Scale,Tint,true);
-        };
+
         auto Stroke=[&](double A,double B,double D,double E,FLinearColor Tint,float Width=1.f){
             const auto Q=Screen(A,B),R=Screen(D,E);
             if(Q.Z>0 && R.Z>0) DrawLine(Q.X,Q.Y,R.X,R.Y,Tint,S*Width);
+        };
+        // Draw in bezel coordinates so text follows the panel even in a side view.
+        auto Label=[&](const FString& TextValue,float CentreX,float Baseline,float Size,FLinearColor Tint){
+            const auto Q=Screen(CentreX,Baseline);
+            if(Q.Z<=0 || Q.X<0 || Q.X>W || Q.Y<0 || Q.Y>H)return;
+            const double Width=Baseline>11.f && CentreX!=0.f?5.85:Baseline<0 && FMath::Abs(CentreX)<8.f?2.75:14.25;
+            const double FontSize=std::min(double(Size),Width/std::max(1.,TextValue.Len()-.333));
+            const auto Ascii=StringCast<ANSICHAR>(*TextValue);
+            SkyGlass::lettering(Ascii.Get(),CentreX,Baseline+Size*.78,FontSize,[&](double X1,double Y1,double X2,double Y2){
+                Stroke(X1,Y1,X2,Y2,Tint,.76f);
+            });
         };
         // Left DDI: attitude and energy. Right DDI: bearing to the runway centre.
         const double A=std::atan2(-Jet->GetActorRightVector().Z,Jet->GetActorUpVector().Z);
@@ -1570,7 +1575,7 @@ void ASkyHUD::DrawHUD()
         const float Tilt=FMath::Clamp(float(NoseHeight*5.),-2.9f,2.9f);
         const float Left=-20.58f,Right=20.58f;
         // The map shares the runway reference and heading convention of the HUD.
-        const FLinearColor Lime(.28f,.97f,.61f),Pale(.12f,.61f,.41f);
+        const FLinearColor Lime=FLinearColor::FromSRGBColor(FColor(77,255,145)),Pale(.12f,.61f,.41f);
         for(int J=0;J<60;++J){
             const double T=J*PI/30.;
             const double R=4.7;
@@ -1610,9 +1615,28 @@ void ASkyHUD::DrawHUD()
         const FLinearColor Relief[]={{0,0,0},{.017f,.125f,.115f},{.025f,.24f,.16f},{.16f,.38f,.19f}};
         const float Pen=FMath::Clamp(float(Screen(Right+1,0).X-Screen(Right,0).X)*.18f/S,.7f,3.f);
         const auto Upper=Screen(Right-5.31,-5.31),Lower=Screen(Right+5.31,5.31);
-        if(Jet->Theater && !Jet->FreeLook && Upper.Z>0 && Lower.Z>0)
-            Canvas->K2_DrawTexture(Jet->Theater,FVector2D(Upper.X,Upper.Y),FVector2D(Lower.X-Upper.X,Lower.Y-Upper.Y),
-                FVector2D(0,0),FVector2D(1,1),FLinearColor::White);
+        if(Jet->Theater && Jet->Theater->GetResource() && Upper.Z>0 && Lower.Z>0){
+            // Project a small grid so the texture stays in the bezel when the head turns.
+            auto Tile=[&](double U,double V){
+                const auto Q=Screen(Right+(U-.5)*10.62,(V-.5)*10.62);
+                return FVector2D(Q.X,Q.Y);
+            };
+            FCanvasTriangleItem MapTiles(FVector2D::ZeroVector,FVector2D::ZeroVector,FVector2D::ZeroVector,Jet->Theater->GetResource());
+            MapTiles.TriangleList.Reset(32);
+            MapTiles.BlendMode=SE_BLEND_Opaque;
+            auto Triangle=[&](FVector2D P0,FVector2D P1,FVector2D P2){
+                auto& Tri=MapTiles.TriangleList.AddDefaulted_GetRef();
+                Tri.V0_Pos=Tile(P0.X,P0.Y);Tri.V1_Pos=Tile(P1.X,P1.Y);Tri.V2_Pos=Tile(P2.X,P2.Y);
+                Tri.V0_UV=P0;Tri.V1_UV=P1;Tri.V2_UV=P2;
+                Tri.V0_Color=Tri.V1_Color=Tri.V2_Color=FLinearColor::White;
+            };
+            for(int Row=0;Row<4;Row++)for(int Col=0;Col<4;Col++){
+                const FVector2D UV(Col*.25,Row*.25),EastUV(.25,0),SouthUV(0,.25);
+                Triangle(UV,UV+EastUV,UV+SouthUV);
+                Triangle(UV+EastUV,UV+EastUV+SouthUV,UV+SouthUV);
+            }
+            Canvas->DrawItem(MapTiles);
+        }
         else for(const auto& Line:Chart) Stroke(Right+Line.X,Line.Y,Right+Line.End,Line.Y,Relief[Line.Band],Pen);
         for(int J=-1;J<=1;++J){
             Stroke(Right+J*5.31,-5.31,Right+J*5.31,5.31,Dim,.6f);
@@ -1652,14 +1676,14 @@ void ASkyHUD::DrawHUD()
         Stroke(MX,MY,MX+DX*1.35,MY+DY*1.35,Paper,1.2f);
         for(double K:{-.45,.45})
             Stroke(MX+DX*.66,MY+DY*.66,MX-DX*.42+DY*K,MY-DY*.42-DX*K,Paper,2.f);
-        Label(FString::Printf(TEXT("SPD  %03d     %+.1f G"),FMath::RoundToInt(std::hypot(F.Speed,F.Climb)*3.6),F.Load),Left,-7.42,.85f,Lime);
-        Label(FString::Printf(TEXT("THR %.0f     %.0f M"),100*Jet->Systems.Available(Jet->Power),Altitude),Left,5.43,.83f,Lime);
-        Label(FString::Printf(TEXT("%s    %03d°"),Jet->WX && Jet->Extra[11]?TEXT("WX"):TEXT("80 KM"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
-        Label(FString::Printf(TEXT("RWY   %.1f KM"),Distance/1000),Right,5.64,.82f,Lime);
+        Label(FString::Printf(TEXT("%03d %s   %+.1fG"),FMath::RoundToInt(std::hypot(F.Speed,F.Climb)*(Jet->Extra[7]?1.943844:3.6)),Jet->Extra[7]?TEXT("KTS"):TEXT("KM/H"),F.Load),Left,-7.42,.85f,Lime);
+        Label(FString::Printf(TEXT("T%.0f%%  %.0f %s"),100*Jet->Systems.Available(Jet->Power),Altitude*(Jet->Extra[7]?3.28084:1.),Jet->Extra[7]?TEXT("FT"):TEXT("M")),Left,5.43,.83f,Lime);
+        Label(FString::Printf(TEXT("%s  HDG %03d"),Jet->WX && Jet->Extra[11]?TEXT("WX"):TEXT("80 KM"),Wrap(FMath::RoundToInt(Heading))),Right,-7.43,.88f,Lime);
+        Label(FString::Printf(TEXT("RWY %.1f %s"),Distance/(Jet->Extra[7]?1852.:1000.),Jet->Extra[7]?TEXT("NM"):TEXT("KM")),Right,5.64,.82f,Lime);
         int Tips=0,Inner=0;
         for(int K=0;K<6;++K) if(Jet->Arms.Mounted[K] && Jet->Sortie.type(K)==0 && !Jet->Battle.transport) (K<2?Tips:Inner)++;
-        Label(FString::Printf(TEXT("AIM-9X %d     AIM-120 %d"),Tips,Inner),Left,6.52,.68f,Lime);
-        Label(FString::Printf(TEXT("GUN %03d  FLARE %02d C%02d"),Jet->Arms.Ammo,Jet->Flares,Jet->ChaffLeft),Right,6.52,.68f,Lime);
+        Label(FString::Printf(TEXT("AIM-9X %d  AIM-120 %d"),Tips,Inner),Left,6.52,.68f,Lime);
+        Label(FString::Printf(TEXT("GUN %03d FLARE %02d C%02d"),Jet->Arms.Ammo,Jet->Flares,Jet->ChaffLeft),Right,6.52,.68f,Lime);
         const TCHAR* Keys[]={TEXT("1"),TEXT("2"),TEXT("3"),TEXT("NAV"),TEXT("4"),TEXT("5"),TEXT("6"),TEXT("T/R"),TEXT("7"),TEXT("8"),TEXT("9"),TEXT("COM"),TEXT("CLR"),TEXT("0"),TEXT("ENT"),TEXT("ADF")};
         for(int J=0;J<16;++J){
             const double X=(J%4-1.5)*3.32,Y=-9.2+(J/4)*2.65;
@@ -1691,11 +1715,12 @@ void ASkyHUD::DrawHUD()
     }
     // Projected instruments stay visible even when the visor is stowed.
     if(Jet->Cockpit && DrawOperations(*Jet))return;
-    if(!Jet->Cockpit || Jet->VisorMode==2 || Jet->LookPitch < -9.) return;
-    if(Jet->GlassDeck){
+    if(!Jet->Cockpit || Jet->VisorMode==2) return;
+    if(!FParse::Param(FCommandLine::Get(),TEXT("LegacyVisor"))){
 #include "GlassHUD.inl"
         return;
     }
+    if(Jet->LookPitch < -9.)return;
     const bool Full=Jet->VisorMode==0 && !Jet->FreeLook;
     const float Gain=.10f*Jet->VisorGain;
     const FLinearColor Phos(.18f*Gain,Gain,.52f*Gain,.97f);

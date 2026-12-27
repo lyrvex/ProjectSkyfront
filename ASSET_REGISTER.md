@@ -1,5 +1,9 @@
 # Asset-Register
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+Die Linienzeichen in Combiner.h sind im Projekt gezeichnet. Glass.png zeigt zwei Simulationen des C++-Zeichenstroms. Sie enthält weder Modellgeometrie noch Videomaterial.
+
 ## 27.12.2026 · Außenlasten und Fahrzeuge
 
 Theater.blend enthält zusätzlich Kite, Stone, Cluster, Ferry, Begleitfahrzeug, Tankwagen, Schutzstellung und Feldzentrale. Eigene Blender-Modelle aus theater.py. Der Export enthält insgesamt 18 Module, 96 Abschnitte und 35.252 Dreiecke. Stations.png zeigt vier davon als separate Blender-Studie.

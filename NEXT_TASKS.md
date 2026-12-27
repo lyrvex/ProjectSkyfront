@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+Für beide Cockpits liegt eine automatische Prüfung der HUD-Projektion vor. Beim erlaubten Sichttest die unvergrößerte Darstellung in 960 × 540, Full HD und 4K gegen hellen Himmel prüfen. Die perspektivische MFD-Karte bei schrägem Blick und die Bildzeit der Vektorschrift messen. Als Nächstes Rauch, Zündblitz und Kondensation zeitlich untersuchen.
+
 ## 27.12.2026 · Luftverkehr im Flusstal
 
 Für die sechs Plätze sind regionale KI-Flüge, Nachschub, Wetter und Belegung jetzt simuliert. Beim ersten genehmigten Sichttest zeitgleich auf F8 und im Außenblick vergleichen. Im Cockpit als Nächstes Neigung, sichtbare Glasgrenzen und Sensoranzeigen gegen den tatsächlichen Blickwinkel prüfen.

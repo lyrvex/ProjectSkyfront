@@ -1,5 +1,9 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Visier und Cockpitinstrumente
+
+Die alte Neigungsleiter wandelte den bereits im Bogenmaß vorliegenden Winkel nochmals ins Bogenmaß um. Die korrigierte Umrechnung wird bei ±30 und ±90 Grad geprüft. Die erste Sichtbarkeitsgrenze blendete das Naval-E-Visier bei 960 × 540 vollständig aus. Die Grenze wurde korrigiert und der Frontalblick aller sechs Testformate geprüft. Unreal verwendet nun StringCast für die Vektorschrift. Ein vorheriger Build scheiterte am nicht vorhandenen Typ FTCHARToANSI. Die reale Lesbarkeit und die Kosten der zusätzlichen Striche sind offen.
+
 ## 27.12.2026 · Luftverkehr im Flusstal
 
 Die regionale KI hat einen eigenen Flugplan. Funkpartner im Inselverband verwenden weiterhin die drei Kernplätze. Patrouillen im Tal lösen kurze Begegnungen über simulierte Treffer auf. Transit, Kurven und Rückkehr folgen vereinfachten Wegpunkten. Die Stichproben zu Bodenabstand und Bahnvorrang garantieren keine Kollisionsfreiheit in allen Spielsituationen.
