@@ -1,5 +1,11 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Kacheln und Flugdeck
+
+TerrainTiles verarbeitet 20 × 20 Kacheln. Jede Stufe teilt dieselben 160 Randsegmente. Die Tests zählen 3.200, 1.032 und 392 Dreiecke pro Kachel. Bis zu drei Wechsel pro Bild begrenzen die Umbauarbeit. DeckOps berechnet Position und Flugzeugkontakt aus derselben Uhr. Die Halteposition bei 8 m führt über 108 m Katapultstrecke zum Abheben. Carrier.cpp prüft zulässige und abgewiesene Kontakte.
+
+Für die Außenlastenansicht nach dem Export im Projektordner `C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/theater_view.py -- --stores` aufrufen. Ohne Zusatz entsteht die Hafenansicht.
+
 ## 26.12.2026 · Flussregion und Prüfung ohne Spielstart
 
 Theater.h enthält die Positionen, Straßen, Geländeeinschnitte, Fahrzeuge und Vorräte. Archipelago.h nutzt dieselben Koordinaten für Höhen, Ballistik und Radkontakt. RiverDistrict.cpp platziert die zehn Blender-Module in Metern, animiert Kolonnen, Radare und Schiff und blendet getroffene Ziele aus. District.inl instanziert die bestehenden Tower, Hallen und Lampen. Die ursprüngliche KI in Operations.h bleibt auf den drei Inselplätzen stationiert.

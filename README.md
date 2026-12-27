@@ -1,5 +1,7 @@
 # Project Skyfront · 0.3
 
+**27.12.2026** · [Hangar, Außenlasten und Trägerbetrieb](Documentation/Flughandbuch.md) sowie [Prüfstand der sechs Bereiche](PROJECT_STATUS.md).
+
 **26.12.2026** · Skyfront.cmd startet die kombinierte lokale Version. M wechselt im Menü den Flugmodus und öffnet im Cockpit die Einsatzkarte. F2 öffnet das Wetter, F3 den [Hangar](Documentation/Flughandbuch.md). Die optionale Cockpitvariante und die lokale Installation sind im [technischen Aufbau](TECHNICAL_DESIGN.md) beschrieben.
 
 

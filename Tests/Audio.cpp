@@ -54,6 +54,19 @@ int main(){
     m.paused=false; m.master=0; m.menu=true;
     assert(play("Mute",2)==0);
     std::fclose(sample);
+    for(bool internal:{false,true}){
+        Synth fast,steady;
+        Mix fly;
+        fly.inside=internal;fly.speed=328.;
+        int16_t first[1024],second[1024];
+        fast.render(fly,first,1024);steady.render(fly,second,1024);
+        fly.speed=344.;fast.render(fly,first,1024);
+        fly.speed=342.;steady.render(fly,second,1024);
+        int delta=0;
+        for(int i=0;i<1024;i++)delta+=std::abs(int(first[i])-second[i]);
+        assert(internal?delta==0:delta>500000);
+        printf("Pressure transient inside %d difference %d\n",int(internal),delta);
+    }
     auto* demo=std::fopen("Builds/Weapons.pcm","wb");
     assert(demo);
     for(bool inside:{false,true}){

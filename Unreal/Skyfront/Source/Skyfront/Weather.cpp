@@ -19,7 +19,7 @@ void ASkyJet::WeatherSettings(bool Save)
         else GConfig->GetInt(Section,Key,Value,GGameUserSettingsIni);
         Value=FMath::Clamp(Value,0,MaxValue);
     };
-    Option(TEXT("Preset"),Weather.Mode,9);
+    Option(TEXT("Preset"),Weather.Mode,10);
     Option(TEXT("Hour"),Weather.Hour,23);
     Option(TEXT("ClockRate"),Weather.Rate,2);
     if(Save) GConfig->Flush(false,GGameUserSettingsIni);
@@ -30,7 +30,7 @@ void ASkyJet::UpdateWeather(double Dt)
 {
     auto& Sky=Weather;
     Sky.Sample(East,North,Flight.Height,Dt);
-    const int Mode=Sky.Mode<5?Sky.Mode:Sky.Local<.18?1:Sky.Mode==7 || Sky.Mode==8?3:4;
+    const int Mode=Sky.Mode<5?Sky.Mode:Sky.Local<.18?1:Sky.Mode==7 || Sky.Mode==8 || Sky.Mode==10?3:4;
     Sky.Advance(Dt,Flight.Height,Screen==Flying);
     if(!LandingBeam){
         LandingBeam=NewObject<USpotLightComponent>(this);
@@ -78,13 +78,14 @@ void ASkyJet::UpdateWeather(double Dt)
     Daylight->SetLightColor(FMath::Lerp(FMath::Lerp(Day,Moon,Dark),FLinearColor(.72f,.81f,1.f),Pulse));
     SkylightFill->SetIntensity((1.05f-.56f*Dark)*(Mode==4?.52f:1.f)+Pulse*.8f);
     if(Changed || Sky.Mode>=5){
+        WeatherCloud->SetViewSampleCountScale(.5f+.5f*Extra[2]);
         WeatherCloud->SetLayerBottomAltitude(CloudBase[Mode]);
         WeatherCloud->SetLayerHeight(Mode==0?2.45f:6.25f);
         WeatherFog->SetFogDensity(Density[Mode]+float(Sky.Mode>=5?.14*Sky.Local:0.));
         WeatherFog->SetFogHeightFalloff(Mode==3?.42f:.085f);
         WeatherFog->SetStartDistance(Mode==0?20000.f:2200.f);
     }
-    const auto MistTint=Sky.Mode==7?FLinearColor(.85,.33,.09):Sky.Mode==8?FLinearColor(.92,.95,1.):FMath::Lerp(FLinearColor(.32f,.42f,.54f),FLinearColor(.68f,.27f,.12f),Warm);
+    const auto MistTint=Sky.Mode==10?FLinearColor(.29,.26,.24):Sky.Mode==7?FLinearColor(.85,.33,.09):Sky.Mode==8?FLinearColor(.92,.95,1.):FMath::Lerp(FLinearColor(.32f,.42f,.54f),FLinearColor(.68f,.27f,.12f),Warm);
     WeatherFog->SetFogInscatteringColor(FMath::Lerp(MistTint*Energy[Mode],Moon*.044f,Dark));
     auto& Grade=View->PostProcessSettings;
     Grade.AutoExposureBias=-.42f-.71f*Dark+.42f*Warm*(1.f-Dark)-.36f*(Mode==4)-.35f*(Mode==2)+.32f*Pulse;
@@ -147,7 +148,9 @@ void ASkyJet::PlaceWeather()
         if(Sky.Mode==2 || Sky.Mode==4) WetSurface->SetScalarParameterValue(TEXT("Seconds"),float(T));
     }
     const bool Stars=Sky.Night>.05 && Sky.Mode==0;
-    WeatherFX->SetVisibility(Wet>0 || Stars || Sky.Flash>0. || Sky.Mode==6 || Sky.Mode==5);
+    bool FirePlume=false;
+    for(const auto& Depot:Network.stock)FirePlume|=!Depot.refinery;
+    WeatherFX->SetVisibility(FirePlume || Sky.Mode==10 || Sky.Mode==7 || Sky.Ice>.02 || Wet>0 || Stars || Sky.Flash>0. || Sky.Mode==6 || Sky.Mode==5);
     if(!WeatherFX->IsVisible()) return;
     TArray<FVector> P;
     TArray<FVector2D> UV,Style;
@@ -175,6 +178,61 @@ void ASkyJet::PlaceWeather()
             const FVector Axis=FVector::CrossProduct(Centre-Eye,FVector::UpVector).GetSafeNormal();
             const double Size=Funnel?2600.+U*5300.:37000.;
             Quad(Centre,Axis*Size,FVector::UpVector*Size*.76,0,Funnel?.095:.074);
+        }
+    }
+    // Condensation, spray and dust share world coordinates with the weather model.
+    if(Sky.Mode==6){
+        const double X=Sky.CentreX(),Y=Sky.CentreY(),Z=SkyfrontSim::GroundAt(X,Y);
+        const bool AtSea=Z<=SkyfrontSim::Sea;
+        for(int I=0;I<(820>>(2-Extra[2]));I++){
+            const double Age=std::fmod(T*.34+Random.FRand(),1.);
+            const double Theta=I*2.39+T*(1.9-Age);
+            const double Radius=(80.+Random.FRand()*185.)*(1.-Age*.65);
+            const FVector At=FVector(X+Radius*cos(Theta),Y+Radius*sin(Theta),Z+Age*(AtSea?160.:78.))*100.;
+            const FVector Axis=FVector::CrossProduct(At-Eye,FVector::UpVector).GetSafeNormal();
+            Quad(At,Axis*(AtSea?370.:120.),FVector::UpVector*(AtSea?1800.:250.),0,.47*(1.-Age));
+        }
+    }
+    if(Sky.Mode==7){
+        for(int I=0;I<(1450>>(2-Extra[2]));I++){
+            const double Y=Eye.Y*.01+Random.FRandRange(-7800,7800);
+            const double Z=Random.FRand()*1450.;
+            const double X=Sky.front(Y)+460.*sin(.004*Z+T*.13)+Random.FRandRange(-550,550);
+            Quad({100.*X,100.*Y,Z*100.},{0.,23000.,0.},{0.,0.,29000.},0,.065);
+        }
+    }
+    auto Plume=[&](double X,double Y,double BaseZ,double Scale){
+        if(std::hypot(X-Eye.X*.01,Y-Eye.Y*.01)>36000.)return;
+        for(int I=0;I<(650>>(2-Extra[2]));I++){
+            const double Age=std::fmod(T*.024+Random.FRand(),1.);
+            const double H=4000.*Age,R=(100.+H*.31)*Random.FRand(),Theta=T*.21+I*2.39;
+            const FVector At=FVector(X+Scale*(.3*H+R*cos(Theta)),Y+Scale*(1.5*H+R*sin(Theta)),BaseZ+Scale*H)*100.;
+            const FVector Axis=FVector::CrossProduct(At-Eye,FVector::UpVector).GetSafeNormal();
+            const double Size=(22000.+H*26.)*Scale;
+            Quad(At,Axis*Size,FVector::UpVector*Size*.85,0,.13*(1.-Age));
+        }
+    };
+    if(Sky.Mode==10)Plume(Sky.VentX,Sky.VentY,SkyfrontSim::GroundAt(Sky.VentX,Sky.VentY),1.);
+    for(int K=0;K<6;K++)if(!Network.stock[K].refinery)
+        Plume(RiverOps::Ports[K].x-340.,RiverOps::Ports[K].y+355.,1.,.17);
+    if(Sky.Mode==5 && Eye.Z<150000. && Sky.Local>.2){
+        const double SeaZ=SkyfrontSim::Sea*100.;
+        for(int I=0;I<(520>>(2-Extra[2]));I++){
+            const double X=Eye.X+Random.FRandRange(-180000,180000);
+            const double Y=Eye.Y+Random.FRandRange(-180000,180000);
+            if(SkyfrontSim::GroundAt(X*.01,Y*.01)>SkyfrontSim::Sea)continue;
+            const double Age=std::fmod(T*.7+Random.FRand(),1.);
+            const double H=Sky.Local*sin(Age*PI);
+            Quad({X,Y+Age*1900.,SeaZ+H*290.},{1600.,0.,0.},{0.,330.,H*400.},0,.6*H);
+        }
+    }
+    if(Cockpit && Sky.Ice>.02){
+        for(int I=0;I<310;I++){
+            const double A=(I%2?1.:-1.)*(1.02-.21*Sky.Ice*Random.FRand());
+            const double B=Random.FRandRange(-.15,.84);
+            const FVector Axis=Airframe.TransformVectorNoScale({-sin(A),cos(A),0.});
+            const FVector Pos=Airframe.TransformPosition({451.+81.*cos(A)*cos(B),81.*sin(A)*cos(B),149.+81.*sin(B)});
+            Quad(Pos,Axis*1.6,Airframe.TransformVectorNoScale(FVector::UpVector)*3.,2,.76*Sky.Ice);
         }
     }
     if(Stars){
@@ -236,7 +294,7 @@ void ASkyJet::PlaceWeather()
                 const double Cycle=T*(.08+Random.FRand()*.22)+Random.FRand();
                 const double Age=Cycle-floor(Cycle);
                 const double Slope=FMath::Clamp(Flight.Speed/80.,0.,1.);
-                const double Tilt=.04+Random.FRand()*.62+(.5-Age)*(.12-.28*Slope);
+                const double Tilt=.04+Random.FRand()*.62+(.5-Age)*(.12-.28*Slope+.018*std::clamp(Flight.Load-1.,-4.,6.));
                 const double Radius=.065+.37*FMath::Square(Random.FRand());
                 const FVector Ray(cos(Azimuth)*cos(Tilt),sin(Azimuth)*cos(Tilt),sin(Tilt));
                 const FVector Side(-sin(Azimuth),cos(Azimuth),0.);
@@ -249,9 +307,10 @@ void ASkyJet::PlaceWeather()
     }
     if(Sky.Flash>0.){
         Random.Initialize(7421+int(T/16.));
-        FVector A(118000,Random.FRandRange(-49000,49000),85000);
+        FVector A(Eye.X+118000,Eye.Y+Random.FRandRange(-49000,49000),FMath::Max(Eye.Z+12000.,85000.));
+        const double Sink=(A.Z-100.*SkyfrontSim::GroundAt(A.X*.01,A.Y*.01))/32.;
         for(int I=0;I<32;++I){
-            const FVector B=A+FVector(Random.FRandRange(-1800,1800),Random.FRandRange(-1700,1700),-2700);
+            const FVector B=A+FVector(Random.FRandRange(-1800,1800),Random.FRandRange(-1700,1700),-Sink);
             Quad((A+B)*.5,{0,940,0},(B-A)*.53,4,Sky.Flash);
             if(I%5==1){
                 FVector Fork=A;

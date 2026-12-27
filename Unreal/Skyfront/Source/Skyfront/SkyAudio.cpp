@@ -65,6 +65,8 @@ void ASkyJet::Settings(bool Save)
             Detail[I]=FMath::Clamp(Detail[I],0,I<3?3:1);
             if(Save)GConfig->SetInt(Section,DetailKeys[I],Detail[I],GGameUserSettingsIni);
         }
+        if(Save)GConfig->SetBool(Section,TEXT("Hotas"),UseHotas,GGameUserSettingsIni);
+        else GConfig->GetBool(Section,TEXT("Hotas"),UseHotas,GGameUserSettingsIni);
         int GainSteps=4;
         if(!Save && GConfig->GetInt(Section,TEXT("Gamepad"),GainSteps,GGameUserSettingsIni))StickGain=GainSteps*.25;
         StickGain=FMath::Clamp(StickGain,.25,2.);
@@ -159,7 +161,7 @@ void ASkyJet::UpdateAudio()
     double Nearest=1500.;
     for(int I=0;I<FArmament::Stations;I++){
         const auto& R=Arms.Shots[I];
-        if(R.Life<3.25)continue;
+        if(R.Life<3.25 || Sortie.type(I)==SkyfrontSim::Loadout::Bomb)continue;
         const FVector Delta=R.Position-GetActorLocation()*.01;
         if(Delta.Size()>=Nearest)continue;
         Nearest=Delta.Size();

@@ -1,5 +1,11 @@
 # Asset-Register
 
+## 27.12.2026 · Außenlasten und Fahrzeuge
+
+Theater.blend enthält zusätzlich Kite, Stone, Cluster, Ferry, Begleitfahrzeug, Tankwagen, Schutzstellung und Feldzentrale. Eigene Blender-Modelle aus theater.py. Der Export enthält insgesamt 18 Module, 96 Abschnitte und 35.252 Dreiecke. Stations.png zeigt vier davon als separate Blender-Studie.
+
+Am 27.12. waren Ausschnitte der drei zuvor gesperrten Referenzen abrufbar. Beim [Start ab 8:06](https://www.youtube.com/watch?v=IG9ZcOvxM_c&t=486s) steigt ein heller Ton im breiten Triebwerksgeräusch an. Das [Nachtkatapult ab 0:09](https://www.youtube.com/watch?v=BjKY9kYL57Y&t=9s) zeigt einen schmalen hellen Kern im warmen Decklicht. Dieser Ausschnitt belegt keinen Raketenstart. Beim [Vorbeiflug ab 0:15](https://www.youtube.com/watch?v=SOJ6yApmujg&t=15s) folgt auf einen kurzen Impuls ein abklingendes Rauschen. Nur als visuelle und akustische Orientierung genutzt. Keine fremden Bild- oder Tonspuren übernommen.
+
 ## 26.12.2026 · Infrastruktur an Fluss und Küste
 
 Eigene Modelle für Skyfront. Blender/Environment/Theater.blend enthält zwei Flugplatzvarianten, Straße, Fachwerkbrücke, Tanklager, Fabrik mit Gleisen, Radar, Lkw, Kai und den Träger Resolute. Die bearbeitbaren Objekte und 59 Farbgruppen in Unreal/Skyfront/Content/FlightData/Theater.bin entstehen mit Blender/Scripts/theater.py. Die [Modellansicht](Documentation/Quay.png) stammt aus theater_view.py. Die [Geländekarte](Documentation/Theater.png) zeigt das Raster mit Straßen und neun Pisten. Die Übersicht und die Modellansicht enthalten keine importierten Cockpitteile.

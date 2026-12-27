@@ -62,6 +62,11 @@ if(!Jet->VisorMode){
     Txt(FString::Printf(TEXT("%+.0f"),F.Climb*(Jet->Extra[7]?196.85:1.)),50,43);
     Txt(FString::Printf(TEXT("AOA %.1f"),FMath::RadiansToDegrees(F.Incidence)),0,84);
 }
+if(!Jet->Battle.transport && Arms.Rockets>0){
+    const TCHAR* Codes[]={TEXT("120"),TEXT("AGM"),TEXT("BMB"),TEXT("POD"),TEXT("EXT")};
+    const int Rail=Jet->SelectedRail;
+    Txt(FString::Printf(TEXT("%s %d"),Rail<2?TEXT("9X"):Codes[Jet->Sortie.type(Rail)],Rail+1),0,65);
+}
 if(Arms.Active){
     const auto Q=Project(Arms.Target*100.);
     const double X=(Q.X-CX0)/SX,Y=(Q.Y-CY0)/SY;
@@ -74,12 +79,16 @@ if(Arms.Active){
             FVector::Dist(Arms.Target,Jet->GetActorLocation()*.01)*.001),X,Y+20);
     }
 }
-const auto Guide=SkyfrontSim::Runway::Approach(Jet->East,Jet->North,F.Height,Jet->Heading);
-if(Guide.Visible && !F.Grounded && !Low){
+auto Guide=SkyfrontSim::Runway::Approach(Jet->East,Jet->North,F.Height,Jet->Heading);
+const auto DeckGuide=Jet->Carrier.guidance(Jet->East,Jet->North,F.Height,Jet->Heading);
+if(DeckGuide.Visible)Guide=DeckGuide;
+if(Guide.Visible && !F.Grounded && (!Low || DeckGuide.Visible)){
     const double X=std::clamp(Guide.AxisRight,-34.,34.),Y=std::clamp(Guide.Above*2.,-34.,34.);
     for(double D:{-1.,1.})for(double E:{-1.,1.})Line(X+D*6,Y,X,Y+E*6);
 }
-const TCHAR* Msg=Low?TEXT("PULL UP"):F.Stall?TEXT("STALL"):Jet->Wheels.Collapsed?TEXT("GEAR FAIL"):
+const TCHAR* Msg=Jet->Weather.Exposure>.55?TEXT("SURGE"):Jet->Weather.Ash>.38?TEXT("ASH"):Jet->Weather.Ice>.72?TEXT("ICE"):Jet->Carrier.phase==Naval::Deck::Caught?TEXT("WIRE"):
+    Jet->Carrier.phase==Naval::Deck::Launch?TEXT("CAT"):
+    Jet->Carrier.phase==Naval::Deck::Hold?(Jet->Weather.Closed(Vessel.x,Vessel.y)?TEXT("HOLD"):TEXT("W  CAT")):Low?TEXT("PULL UP"):F.Stall?TEXT("STALL"):Jet->Wheels.Collapsed?TEXT("GEAR FAIL"):
     Jet->Systems.Unit[0].Fire>0 || Jet->Systems.Unit[1].Fire>0?TEXT("FIRE"):Edge<1800?TEXT("TURN BACK"):
     Jet->Damaged?TEXT("CHECK SYS"):F.Grounded && F.Speed>74 && !Jet->HasFlown?TEXT("ROTATE"):nullptr;
 if(Msg) Txt(Msg,0,-62);

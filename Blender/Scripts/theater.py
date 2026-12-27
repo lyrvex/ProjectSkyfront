@@ -206,6 +206,79 @@ for x in range(-120,86,20):
         paint(x-7,14,.35,7,gold,18.07)
 for k in range(14):paint(100+k*2,0,1,16,white,18.08)
 module(9,'Resolute')
+# Stores use the station origin and face along local X.
+def tube(x0,x1,y,z,r0,r1,color):
+    loft(*[[(x,y+r*cos(k*pi/10),z+r*sin(k*pi/10)) for k in range(20)] for x,r in [(x0,r0),(x1,r1)]],color)
+for tag,l,r,c,name in [(10,3.35,.124,cream,'Kite'),(11,2.38,.165,grass,'Stone'),(12,2.2,.212,lead,'Cluster'),(13,3.71,.265,lead,'Ferry')]:
+    profile=[(-.5,.83),(-.39,1),(.29,1),(.4,.82),(.47,.53),(.51,.09)]
+    if tag==12:profile=[(-.5,.88),(-.44,1),(.42,1),(.5,.91)]
+    if tag==13:profile=[(-.52,.08),(-.39,.62),(-.23,.94),(0,1),(.27,.96),(.4,.71),(.49,.29),(.51,.05)]
+    for (a,b),(u,v) in zip(profile,profile[1:]):tube(a*l,u*l,0,-.08,b*r,v*r,c)
+    tube(-.21*l,-.18*l,0,-.08,r*1.03,r*1.03,gold)
+    if tag==12:
+        for i in range(7):
+            a=i*pi/3
+            tube(.5*l,.502*l,.118*cos(a) if i else 0,-.08+(.118*sin(a) if i else 0),.044,.044,iron)
+    elif tag!=13:
+        for s in (-1,1):
+            box(-.39*l,s*.17,-.08,.38,.28,.018,lead)
+            box(-.39*l,0,-.08+s*.17,.38,.018,.28,lead)
+        if tag==10:
+            tube(.493*l,.512*l,0,-.08,.047,.03,glass)
+            box(.12,0,-.08,.57,.97,.019,lead)
+    module(tag,name)
+# Separately editable convoy, field support and protection modules.
+box(0,0,1.22,6.45,3.15,1.02,grass)
+for y in (-1.38,1.38):
+    box(0,y,.7,6.59,.66,1.19,iron)
+    for k in range(7):
+        x=-2.7+.9*k
+        loft(*[[(x+.41*cos(i*pi/10),y+d,.66+.41*sin(i*pi/10)) for i in range(20)] for d in (.37,-.37)],lead)
+    box(0,y,1.42,6.72,.88,.18,bronze)
+drum(-.42,0,1.71,1.44,1.11,1.02,grass,10)
+drum(-.79,.28,2.7,.45,.45,.14,lead)
+beam((.42,0,2.23),(5.15,0,2.52),.19,grass)
+beam((4.63,0,2.49),(5.25,0,2.54),.25,iron)
+module(14,'ArmouredEscort')
+box(0,0,1.06,9.3,2.55,.62,iron)
+box(3.1,0,2.03,2.55,2.49,2.3,grass)
+box(3.35,0,2.57,2.22,2.52,.83,glass)
+tube(-4.52,1.72,0,2.52,1.08,1.08,cream)
+for x in (-4,-1.45,1.21):tube(x,x+.12,0,2.52,1.12,1.12,rust)
+for s in (-1,1):
+    for x in (-3.55,-2.02,2.89):
+        loft(*[[(x+.66*cos(k*pi/6),s*1.1+j*.2,.68+.66*sin(k*pi/6)) for k in range(12)] for j in (1,-1)],iron)
+    box(4.4,s*.92,1.44,.15,.32,.28,light)
+drum(-1.6,0,3.51,.5,.5,.24,lead)
+module(15,'FuelBowser')
+drum(0,0,-.04,13,13,.26,stone,24)
+for k in range(20):
+    if k%10==0:continue
+    a=k*pi/10
+    for layer in range(3):
+        box(10*cos(a),10*sin(a),.48+.54*layer,1.3,3.09,.55,bronze,k*18)
+box(0,0,.74,7.2,3.6,1.04,grass)
+drum(-.64,0,1.14,1.35,1.17,1.28,lead)
+for y in (-1.,0.,1.):
+    for z in (0.,.84):
+        beam((-2.5,y,2.18+z),(2.92,y,5.21+z),.76,grass)
+        beam((2.84,y,5.16+z),(3.,y,5.26+z),.67,iron)
+module(16,'Revetment')
+for x in (-19,0,19):
+    box(x,0,2.21,16,10,4.52,teal)
+    gable(x,0,4.47,17,11,2.1,lead)
+    for dx in (-5,0,5):box(x+dx,-5.1,2.46,3.1,.2,1.72,glass)
+    box(x+6,5.1,1.6,2.,.2,3.2,wood)
+drum(-34,0,0,.15,.1,12,lead)
+for i in range(5):tube(-34+i*.96,-34+(i+1)*.96,0,11.4,.61-i*.07,.54-i*.07,white if i%2 else red)
+for x in (-23,0,23):
+    box(x,31,.1,20,19,.4,stone)
+    box(x,31,3,12,10,6,lead)
+    for j in range(7):box(x-5+j*1.6,31,3,.44,12,5,iron)
+    for j in (-3,0,3):
+        drum(x+j,31,6,.45,.3,2.8,cream)
+        beam((x+j,31,8.9),(x+j+19,31,8.9),.09,iron)
+module(17,'FieldHQ')
 target=root/'Unreal/Skyfront/Content/FlightData/Theater.bin'
 target.write_bytes(struct.pack('<I',len(groups))+b''.join(groups))
 print('THEATER',len(groups),'groups',target.stat().st_size)

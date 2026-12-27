@@ -1,5 +1,9 @@
 # Entwicklung und Tests
 
+## 27.12.2026 · Windows
+
+SkyfrontEditor erfolgreich gebaut. Alle 20 Einzeltests, der Einsatztest und die Geometrieprüfungen liefen durch. Spiel und Editor blieben auf Nutzerwunsch geschlossen. Die Bedienung der Resolute und der gemischten Außenlasten steht im [Flughandbuch](Flughandbuch.md).
+
 ## 26.12.2026 · Wiederherstellung der kombinierten Fassung
 
 Die versionierte Fassung enthält das ausgebaute Naval-E-Cockpit, die Waffen, den Inselbetrieb und die Flussregion. Für die lokal ergänzten Instrumente den [Blender-Import](../TECHNICAL_DESIGN.md#26122026--flight-deck-lokal-erzeugen) verwenden. Der Stand ist auch ohne diesen Import mit dem bisherigen Cockpit nutzbar. Die lokalen Einstellungen, die erzeugte Variante und Build-Ausgaben sind keine Git-Dateien. Tools/VerifySortie.cmd und Tools/BuildEditor.ps1 prüfen den Stand ohne Spielstart.
