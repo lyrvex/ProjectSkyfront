@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Luftverkehr im Flusstal
+
+Regionalen Luftverkehr, F8-Status, MFD-Flugkontakte und Nachschub ergänzt. Startblockade und falsche Kartenfarben für die Ostseite behoben.
+
 ## 27.12.2026 · Wetter im Anflug und Hangar
 
 Getrennte Freigaben für Start und Anflug, Steigflug nach Abbruch, Auswahl des Flugzeugtyps im Hangar, eindeutige Auftragswechsel und kurzer Menüton.

@@ -1,5 +1,11 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Luftverkehr im Flusstal
+
+Im Einsatz fliegen bis zu sechs Patrouillen und zwei Atlas-Transporter zwischen den sechs Regionalplätzen. Eine eigene Warteschlange koordiniert Start, Endanflug und Rollverkehr je Bahn. Die Transporte belasten den Abflugplatz und bringen Treibstoff, Munition und Teile zu den kurzen Bahnen. Die Ostseite kann auf eigenen Bahnen wieder Schub geben. Das MFD färbt Kontakte und Plätze aus Sicht des gewählten Teams ein.
+
+Der Windows-Build und die 21 eigenständigen Programme einschließlich Einsatz- und Geometrieprüfungen liefen durch. Bei klarem Wetter ergaben 20 simulierte Minuten mit beiden Zeitschritten jeweils 15 Umläufe und zwei Lieferungen. Sechs Läufe mit wechselnden Wetterlagen, Schäden und Besitzwechseln ergaben 38 Umläufe, 55 Umleitungen und 13 abgebrochene Anflüge. 42 Übergaben an den Spieler wurden geprüft. Sichtprüfung bleibt offen.
+
 ## 27.12.2026 · Wetter im Endanflug und Flugzeugwahl
 
 Die KI der drei Inselplätze prüft fünf Punkte im Endanflug. Bei Scherung, starkem Abwind oder einer gesperrten Anflugstrecke hält sie die Anflugfreigabe zurück. Bei einem Abbruch gibt sie die Bahn frei, steigt sechs Sekunden in Bahnrichtung und sucht nach Möglichkeit einen Ausweichplatz. In 5.940 Wetterproben waren 5.199 Anflüge frei, 192 nur für Landungen gesperrt und 549 Plätze insgesamt gesperrt. 36 Anflüge mit zwei Flugzeugtypen, beiden Windrichtungen und drei Zeitschritten erreichten den vorgesehenen Aufsetzpunkt.

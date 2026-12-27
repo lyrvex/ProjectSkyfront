@@ -716,6 +716,7 @@ void ASkyJet::Tick(float Dt)
         RestartFromMenu=false;
         Battle=Ops::World{};Battle.difficulty=Sortie.Difficulty;
         for(auto& Mesh:Traffic)Mesh->SetVisibility(false);
+        for(auto& Mesh:RiverTraffic)Mesh->SetVisibility(false);
         for(auto& Missile:Interceptors)Missile->SetVisibility(false);
         Mouse={};
         Flight={};
@@ -739,6 +740,7 @@ void ASkyJet::Tick(float Dt)
             }else if(Sortie.Base>=2){
                 const auto& Port=RiverOps::Ports[Sortie.Base-2];
                 East=Port.x-Port.half()+75.;North=Port.y;
+                Regional.playerSpawn(Sortie.Base-2,Network);
                 auto& Depot=Network.stock[Sortie.Base-2];
                 Depot.ammo-=Sortie.Count();Depot.fuel-=Sortie.Fuel;--Depot.planes;
             }else{
@@ -1121,8 +1123,7 @@ void ASkyJet::Tick(float Dt)
         }
         if(Flight.Grounded && Flight.Speed<10 && North>9000.){
             const int StripId=RiverOps::Landing(East,North);
-            if(StripId>=0 && (Network.stock[StripId].owner!=0 || Network.stock[StripId].runway<72 ||
-                Weather.Closed(RiverOps::Ports[StripId].x,RiverOps::Ports[StripId].y))){
+            if(StripId>=0 && !RiverOps::launchAllowed(StripId,Sortie.Team,Network,Weather)){
                 Power=0.;Brake=true;Battle.say("Bahn gesperrt");
             }
         }else if(Battle.enabled && Flight.Grounded && Flight.Speed<10 && std::abs(North)<35.){
@@ -1639,8 +1640,13 @@ void ASkyHUD::DrawHUD()
         for(int SiteId=0;SiteId<6;SiteId++){
             const auto& Site=RiverOps::Ports[SiteId];
             const double U=Right+Site.y*5.31/40000.,V0=(1200.-Site.x)*5.31/40000.;
-            const auto Color=Jet->Network.stock[SiteId].owner?Signal:TargetX==Site.x && TargetY==Site.y?Amber:Lime;
+            const auto Color=Jet->Network.stock[SiteId].owner!=Jet->Sortie.Team?Signal:TargetX==Site.x && TargetY==Site.y?Amber:Lime;
             Stroke(U,V0-.19,U,V0+.19,Color,1.8f);
+        }
+        if(Jet->Battle.enabled)for(const auto& Contact:Jet->Regional.flights)if(Contact.airborne()){
+            const double U=Right+Contact.p.y*5.31/40000.,V0=(1200.-Contact.p.x)*5.31/40000.;
+            const auto Mark=Contact.side==Jet->Sortie.Team?Lime:Signal;
+            Stroke(U,V0,U+.27*sin(Contact.yaw),V0-.27*cos(Contact.yaw),Mark,1.45f);
         }
         const double DX=sin(Jet->Heading),DY=-cos(Jet->Heading);
         Stroke(MX,MY,MX+DX*1.35,MY+DY*1.35,Paper,1.2f);

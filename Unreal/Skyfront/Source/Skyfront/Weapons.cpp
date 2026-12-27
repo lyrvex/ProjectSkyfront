@@ -199,7 +199,13 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
     A.Flash-=Dt;
     A.Feedback-=Dt;
     FVector Block;
-    auto Regional=[&](int Id,FVector& At){
+    auto ResolveContact=[&](int Id,FVector& At){
+        if(Id>=RiverOps::FirstTrack){
+            if(!this->Regional.track(Id,Sortie.Team))return false;
+            const auto& P=this->Regional.flights[Id-RiverOps::FirstTrack].p;
+            At={P.x,P.y,P.z};
+            return true;
+        }
         if(Id<100 || Id>=133)return false;
         if(Id>=130){
             const int SpanId=Id-130;
@@ -230,14 +236,22 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             }
             if(Sortie.type(SelectedRail)!=KitType::Air)for(int Id=100;Id<133;Id++){
                 FVector At;
-                if(!Regional(Id,At))continue;
+                if(!ResolveContact(Id,At))continue;
+                const auto D=At-Origin;
+                const double Value=FVector::DotProduct(D.GetSafeNormal(),Forward)-D.Size()*.000021;
+                if(D.Size()<6300 && Value>Score){Best=Id;Score=Value;}
+            }
+            if(Sortie.type(SelectedRail)==KitType::Air)for(int K=0;K<RiverOps::AirCount;K++){
+                const int Id=RiverOps::FirstTrack+K;
+                FVector At;
+                if(!ResolveContact(Id,At))continue;
                 const auto D=At-Origin;
                 const double Value=FVector::DotProduct(D.GetSafeNormal(),Forward)-D.Size()*.000021;
                 if(D.Size()<6300 && Value>Score){Best=Id;Score=Value;}
             }
             Battle.target=Best;A.Lock=0.;++A.Serial;
         }
-        A.Active=Battle.target>=100?Regional(Battle.target,A.Target):Battle.valid(Battle.target);
+        A.Active=Battle.target>=100?ResolveContact(Battle.target,A.Target):Battle.valid(Battle.target);
         if(A.Active && Battle.target<Ops::Count && A.Lock>=LockTime)
             Battle.jets[Battle.target].threat=3.;
         if(A.Active && Battle.target<100){
@@ -344,9 +358,13 @@ void ASkyJet::UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target)
             }
         }
         const FVector End=Hit?Block:Next;
-        const bool Kill=A.Active && Battle.target<100 && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);
+        const bool RiverContact=Battle.enabled && Battle.target>=RiverOps::FirstTrack;
+        const bool Kill=A.Active && (Battle.target<100 || RiverContact) && FMath::PointDistToSegment(A.Target,Shot.Position,End)<(Rocket?9.:4.9);
         if(Kill || Hit){
-            if(Kill && Battle.enabled){
+            if(Kill && RiverContact){
+                Regional.damage(Battle.target-RiverOps::FirstTrack,Rocket?100.:22.);
+                if(!Regional.track(Battle.target,Sortie.Team))Battle.target=-1;
+            }else if(Kill && Battle.enabled){
                 int Id=Battle.target;
                 Battle.hit(Id,Rocket?100.:22.);
                 bool Done=!Battle.valid(Id);

@@ -630,7 +630,7 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
             if(Kit.Base==K+2){
                 UI.Ring(MX,MY,7,White,1.);
                 T(FString::Printf(TEXT("%hs"),Site.name),227,287,15);
-                T(S.owner!=Kit.Team?TEXT("GEGNER"):J.Weather.Closed(Site.x,Site.y)?TEXT("WETTER"):TEXT("VERBÜNDET"),227,309,12);
+                T(S.owner!=Kit.Team?TEXT("GEGNER"):RiverOps::stripClosed(K,J.Weather)?TEXT("WETTER"):TEXT("VERBÜNDET"),227,309,12);
                 T(FString::Printf(TEXT("RWY %d %%"),S.runway),227,333,14);
                 T(FString::Printf(TEXT("F %d   A %d"),S.fuel,S.ammo),227,355,14);
                 T(FString::Printf(TEXT("JET %d"),S.planes),227,377,14);

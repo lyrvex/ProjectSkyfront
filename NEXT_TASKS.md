@@ -1,5 +1,9 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Luftverkehr im Flusstal
+
+Für die sechs Plätze sind regionale KI-Flüge, Nachschub, Wetter und Belegung jetzt simuliert. Beim ersten genehmigten Sichttest zeitgleich auf F8 und im Außenblick vergleichen. Im Cockpit als Nächstes Neigung, sichtbare Glasgrenzen und Sensoranzeigen gegen den tatsächlichen Blickwinkel prüfen.
+
 ## 27.12.2026 · Nach den Anflugtests
 
 Die KI der drei Kernplätze berücksichtigt nun auch den Wind zwischen Einflugpunkt und Bahn. Als Nächstes regionale Flüge samt Platzbelegung, Wetter und Nachschub prüfen. Im späteren Sichttest zusätzlich den Wechsel zwischen Eroberung und Cargo, die kurzen Menütöne und das Durchstarten beobachten.
