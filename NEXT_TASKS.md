@@ -1,29 +1,51 @@
 # Nächste Aufgaben
 
-## Zuerst am Windows-PC
+## 26.12.2026 · Nächste Prüfungen und Erweiterungen
 
-Vor weiteren Features [Spielkopie aktualisieren und Start prüfen](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc). Der neue Starter muss einmal in die bestehende Kopie gelangen. Danach den tatsächlich gebauten Commit, den Start über die Verknüpfung und das Ergebnis der Tests dokumentieren.
+1. Beim nächsten ausdrücklich gewünschten Spieltest HUD, freie Sicht, MFDs, F2, F3, F8, F9, Tastenwechsel, linken Gamepad-Stick, gespeichertes Set und Neustart kontrollieren. Leistung, 4K, Speicher und Kaltstart messen.
+2. Anfluglichter, Sichtlinien, Kontaktflächen, Dienst am Boden und Sperren im Spiel prüfen. Den laufenden Inselbetrieb mit den sechs zusätzlichen Standorten verbinden. Verkehr, Schaden und Konvois im Langzeittest prüfen.
+3. Vollständige Fraktionswahl und Kampagne, Trägerbetrieb, weitere Flugzeugtypen, Außenlasten und HOTAS ergänzen. Dynamisches Laden der Geländeteile, verzweigte Straßen, Bahnverkehr und ausgedehnte Infrastruktur weiterentwickeln.
+4. Wetterfronten, Sturmflut, Schnee, Wassersäulen, Vulkane, Sensoren, Staub, Trümmer und Hitzeflimmern weiterentwickeln. Originale Tonreferenzen und Rechte der lokalen Instrumentenvariante vor Auslieferung klären.
+
+## 26.12.2026 · Nach der Zusammenführung
+
+Beim nächsten gewünschten Spieltest Cockpit, sechs Waffenstationen, Bordkanone, Einsatzkarte und Funk gemeinsam mit dem neuen Menü, Wetter, Start und beiden Trainingsanflügen prüfen. Auf allen drei Bahnen Asphalt und Gras vergleichen.
+
+
+## Einsätze und Verkehr
+
+Mit echter Eingabe auf Central abheben und West anfliegen. Tab und Y im Funk prüfen. Den Transporter mit voller und abgeworfener Ladung vergleichen. Bei Platzsperre Warteschlange, Ausweichflug und Spieler auf der Bahn gemeinsam prüfen. Zeit bis zur ersten KI-Begegnung und Ladepause beim Aktivieren messen. Verkehrskonflikte auch abseits der Bahn lösen. Spielertransporter mit eigenem Cockpit, Flugmodell und Kollisionshülle ausstatten. Die beschädigte Westbahn durch eine eigene kurze Piste ergänzen. Funktexte einsprechen, Missionsfortschritt speichern und Bodenverbände ausbauen.
+
+## Cockpit und Helmvisier
+
+H und Bild auf/ab im Flug prüfen. Gespeicherte Werte nach einem Neustart kontrollieren. Bei schrägem Blick, Dämmerung und hellem Himmel den Kontrast der Beschriftungen beurteilen. An einer echten Platzrunde die Sicht über die Instrumentenhaube prüfen.
+
+## Waffentraining
+
+Nachbrenner in der Dämmerung und bei schnellen Schubwechseln mit freiem Blick und in der Außenansicht kontrollieren. Bei einer Kurve prüfen, wie die Spur nach der Zündung steht. Bei Dämmerung auf die Helligkeit des Mündungsfeuers achten. Im freien Flug mit echter Maus und Tastatur die Zielverfolgung im Helmvisier, sechs Starts, den Wechsel zur HUD-freien Außenansicht sowie das Verhältnis von Flug- und Waffengeräuschen prüfen.
+
+## Kartenausbau prüfen
+
+Die 36 Feldgruppen im freien Tiefflug bei verschiedenen Tageszeiten prüfen. Dabei das Ein- und Ausblenden der Halme sowie die Sicht auf Felder, Landstraßen und Waldränder kontrollieren. Anschließend die Straßenverläufe und die Unterschiede zwischen Stadtvierteln ausarbeiten.
+
+West und Ost mit dem Naval E manuell aus beiden Richtungen anfliegen. Prüfen, wie sich die automatische Wahl der nächsten Bahn bei einer Platzrunde verhält. Die neuen Blender-Häuserzeilen bei Nacht, aus dem Cockpit und im Tiefflug prüfen. Auf das Ausblenden von Details achten. Bei der nächsten manuellen Platzrunde die Übergänge an den drei Abzweigungen und die Leistung im Tiefflug prüfen. Beim Ergänzen von Straßen und Rollwegen Gelände, Fahrflächen und Randstreifen gemeinsam planen.
 
 ## Als Nächstes testen
 
-Nach dem Windows-Build das Spiel schließen und `.\Tools\TestFlight.ps1` ausführen. Sieben erfolgreiche Bahn- und Geländetests sowie die abschließende Landung im Protokoll prüfen.
+Bei Regen und Dunkelheit eine Platzrunde mit Seitenwind fliegen. Den Übergang von Abend zu Nacht bei 120× beobachten. Menü mit Maus und Tastatur bedienen und gespeicherte Startzeit nach Neustart kontrollieren.
 
-**Landetraining** – Bei `Tools/TestMenu.ps1` auch die neuen Aufnahmen `Practice`, `Approach000`, `Approach180` und `RunwayReset` prüfen. Beide Richtungen mit echter Maus fliegen. Nach dem Start und nach R müssen Kamera und Kurs zur Bahn zeigen. Auf Asphalt und auf Gras aufsetzen, mit Esc die Auswertung prüfen und nach R kontrollieren, dass die Werte gelöscht sind. In der Pause mit M wechseln, einmal mit Esc abbrechen, dann mit „Neu starten“ bestätigen. Den freien Flug wieder auf der Bahn beginnen.
+Im Cockpit beide Tankanzeigen und die Warnungen beim einmotorigen Rückflug ablesen. Steuerknüppel und Schubhebel mit freiem Blick bei Leerlauf und Vollgas prüfen. Karte bei der Rückkehr zur Bahn in beiden Flugrichtungen vergleichen.
 
-**Bahnende und Graslandung** – Mit neutraler Maus und Nachbrenner über beide Bahnenden rollen. Bremsen und spätes Abheben getrennt prüfen. Auf einer freien Grasfläche bei 3 und 5 m/s Sinkgeschwindigkeit aufsetzen. Prüfen, ob beim zweiten Versuch das Fahrwerk einknickt, der Jet ausrutscht und nach R wieder bereit ist. Auf der Bahn müssen 5 m/s ohne Schaden bleiben.
-
-**Manueller Start und Anflug** – Im Unreal-Editor mit echter Maus ab 270 km/h ziehen, einen zweiten Start später einleiten und einen Start mit Leertaste und B abbrechen. Im Cockpit und von außen prüfen, ob das Bugrad zuerst abhebt und die Nase beim Übergang ruhig bleibt. Beide Bahnenden mit Kurs 000° und 180° anfliegen. Raute und Meterwerte oberhalb, unterhalb und seitlich des Gleitpfads in 720p und Full HD prüfen. Freier Blick und Bodenwarnung sollen die Anzeige ausblenden.
-
-1. **Menü** – `Tools/TestMenu.ps1` in 720p und Full HD ausführen. Die Vorschaubilder mit den echten Aufnahmen vergleichen. Im Hauptmenü mit der linken Maustaste um den Jet drehen, mit dem Mausrad zoomen und per Mittelklick zurücksetzen. Prüfen, dass Ziehen über die Schaltflächen keine Aktion auslöst und beim Flugstart die normale Farbdarstellung zurückkehrt. Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch die Balken per Klick verstellen und die freie Kamera nach einem Absturz aus dem Cockpit prüfen.
-2. **Ton und Einstellungen** – Zwischen Cockpit und Außenansicht wechseln. Nachbrenner, Bodenwarnung und Landung anhören. Lautstärke, Maustempo und Renderauflösung ändern und nach einem Neustart kontrollieren.
+1. **Menü** – Mit echter Maus und Tastatur das Intro überspringen, die Hilfe öffnen, den Fensterfokus wechseln, pausieren, fortsetzen, neu starten und beenden. Auch die Balken per Klick verstellen und die freie Kamera nach einem Absturz aus dem Cockpit prüfen.
+2. **Ton und Einstellungen** – Zwischen Cockpit und Außenansicht wechseln. Nachbrenner, Bodenwarnung und Landung anhören. Lautstärke, Maustempo, Fenstergröße und 3D-Auflösung ändern und nach einem Neustart kontrollieren.
 3. **Platzrunde** – Start, Kurve und Landung in einer Sitzung fliegen. Die Ablesbarkeit der neuen Skalen bei tief stehender Sonne und beim Rollen prüfen. Kleine Ausschläge, den Wechsel in die Rückenlage, den freien Blick und das Abfangen bei geringer Geschwindigkeit beurteilen. Bei Änderungen am Nickverhalten die Szenen `BankEntry` bis `BankRecover` vergleichen.
 4. **macOS** – Den aktuellen Stand von `main` mit Xcode und UE 5.7.4 kompilieren. Shader, Spielstart und Eingaben prüfen. Ergebnis in [Issue #1](https://github.com/lyrvex/ProjectSkyfront/issues/1) dokumentieren. Die DMG für 0.3 separat aus einer beschreibbaren Kopie testen.
 
 ## Danach
 
 - Bei einer manuellen Platzrunde Klappenbewegung und Seitenruder mit freiem Blick prüfen. Cockpitbeschriftung, Flügelansätze und die Sichtbarkeit des Rettungspfeils prüfen.
-- Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Gegensteuern nach einseitigem Flügelverlust erproben, getrennte Triebwerksschäden und Bruchflächen ergänzen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
-- Bei stabilem Flug eine erste KI-Platzrunde und eine Trainingsmission erproben.
+- Streifkontakte an Baumkronen, Hangardächern und Tower manuell prüfen. Trümmer bei schrägem Einschlag, an Hängen und im Wasser prüfen. Mit einem Triebwerk den gesamten Rückflug, Gegensteuern, Abfangen und Ausrollen von Hand testen. Beide Flügelseiten vergleichen. Brand, Bruchflächen und Lesbarkeit der Schadenzeilen im Cockpit und von außen prüfen. Leistung beim ersten Start und in einem längeren Flug mit HUD messen.
+- Eine KI-Maschine vom Rollen bis zum Abstellen im Spiel verfolgen. Ausweichflug und Tankertreffen bei schlechter Sicht prüfen.
 - Vor einer Veröffentlichung beide Flugdatendateien und dynamisch geladene Materialien im Paket testen. Die offenen Rechte im [Asset-Register](ASSET_REGISTER.md) klären.
 
 [Prüfbefehle](Documentation/Projektuebergabe.md) · [Roadmap](ROADMAP.md)

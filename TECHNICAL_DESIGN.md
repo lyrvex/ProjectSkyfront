@@ -1,5 +1,38 @@
 # Technischer Aufbau
 
+## 26.12.2026 · Flussregion und Prüfung ohne Spielstart
+
+Theater.h enthält die Positionen, Straßen, Geländeeinschnitte, Fahrzeuge und Vorräte. Archipelago.h nutzt dieselben Koordinaten für Höhen, Ballistik und Radkontakt. RiverDistrict.cpp platziert die zehn Blender-Module in Metern, animiert Kolonnen, Radare und Schiff und blendet getroffene Ziele aus. District.inl instanziert die bestehenden Tower, Hallen und Lampen. Die ursprüngliche KI in Operations.h bleibt auf den drei Inselplätzen stationiert.
+
+Die beiden Blender-Skripte erzeugen die Modelle und danach eine separate Ansicht. Vor einer Neuerzeugung manuelle Änderungen an der Blend-Datei sichern. Die Laufzeitdaten liegen bereits im Repository. Für die automatisierten Prüfungen reicht der letzte Befehl.
+
+~~~powershell
+C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/theater.py
+C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/theater_view.py
+.\Tools\BakeChart.cmd
+.\Tools\VerifySortie.cmd
+~~~
+
+VerifySortie läuft mit Visual Studio 2022 und Node.js. Die Tests schreiben nach Builds. Der Test für die optionale Cockpitvariante läuft bei vorhandener lokaler Station.bin mit. Das Spiel bleibt geschlossen.
+
+
+## 26.12.2026 · Flight Deck lokal erzeugen
+
+Vom Projektordner aus mit Blender 5.2.3 im Hintergrund ausführen. Die Konvertierung legt die F-16-Teile und Lizenztexte lokal ab. Sie ersetzt die lokalen Ausgaben Falcon.blend, FlightDeck.glb und Saved/Falcon/Station.bin. Manuelle Bearbeitungen vorher separat speichern.
+
+~~~powershell
+C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/falcon.py
+.\Tools\BakeChart.cmd
+node Tools/CheckFlightDeck.cjs
+~~~
+
+Das Skript verwendet Augenkoordinaten in Metern. CanopyFrame und MainPanel sind die Wurzeln. MainPanel hat die Kinder LeftMFD_Screen, CenterMFD_Screen, RightMFD_Screen und HUD_CombinerGlass. Für Unreal wird die Y-Achse gespiegelt. Das stationäre Innenmodell und zwei bewegliche Gruppen werden wie bisher in Zentimetern gelesen. Die Glasfläche im Blender-Modell ist im Spiel eine freie Projektionsöffnung. GlassHUD.inl begrenzt Linien im projizierten Rechteck und lässt Text mit zu wenig Rand weg. Bei freiem Blick erlischt das HUD. Der Unreal-Parameter -NavalDeck lädt die bisherigen Instrumente mit Helmvisier.
+
+Die Höhenfunktion in Archipelago.h nutzt double und dieselben Dreiecke für Darstellung und Kontakt. Achsenabstände von 75, 150 und 300 m verbinden das Zentrum mit dem äußeren Gelände. Die spielbare Grenze liegt 40 km vom Zentrum, die Geländegrenze bei 60 km. Das Raster ist statisch. BakeChart.cpp erzeugt 2048 × 2048 BGRA-Pixel für Hangar, Einsatzkarte und MFD sowie vorzeichenbehaftete Höhen in Dezimetern unter Builds/Theater.r16. Nach Höhenänderungen neu erzeugen.
+
+Die Zeitsteuerung von Kanone und Raketen steht in ReleaseTiming.h. WeatherModel.h berechnet gemeinsame Wetterwerte für Drift, Vereisung, Sicht, Zielsuchweite und Bahnsperren. Der Wetterstatus einer Bahn ist vom dauerhaften Schaden getrennt. Das Menü simuliert den Verkehr als Vorschau. Beim Übergang in den Flug beginnt eine neue Simulation.
+
+
 Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start lädt Unreal die Karte `/Engine/Maps/Entry`. Der Spielmodus `SkyMode` und der Jet erzeugen die Szene zur Laufzeit. Der [C++-Quellcode](Unreal/Skyfront/Source/Skyfront) enthält Simulation, Darstellung und Eingabe.
 
 ## Vom Mauszeiger zum Flugzeug
@@ -7,7 +40,7 @@ Das Unreal-Projekt liegt unter [Unreal/Skyfront](Unreal/Skyfront). Beim Start l�
 1. **Eingabe** – `MouseStick.h` sammelt die Mausbewegung. `DampedStick` nähert sich dem Ziel mit maximal 7,5 Radien pro Sekunde und einer Zeitkonstante von 55 ms. HUD und Flugsteuerung lesen dieselbe Position. Zentrieren löscht Ziel und Ausschlag sofort.
 2. **Simulation** – `SkyJet.cpp` integriert mit 120 Hz. `Pilot.h` verwendet am Boden und bei langsamen, flachen Anflügen unter 26 m das Auftriebsmodell aus `FlightState.h` mit `Assist.h`. Im freien Flug bestimmen Nick- und Gierrate die Flugbahn. Last, Rollen und Seitenruder erhöhen den Widerstand.
 3. **Fluglage** – `FlightAxes` führt das Bezugssystem der Flugbahn als Quaternion mit. Der Jet kombiniert Flugbahn, freie Rollbewegung und lokalen Anstellwinkel. `RollStep` begrenzt die Drehgeschwindigkeit abhängig vom Tempo. Die Verfolgerkamera folgt gedämpft, die Cockpitkamera folgt der Rumpflage.
-4. **Bodenkontakt** – `SkyJet.cpp` prüft Bahn, Gelände, Flügelhöhe und Sinkrate. `LandingGear.h` steuert das animierte Fahrwerk. Die Ausfahrzeit beträgt zwei Sekunden. Beim Ziehen am Boden dreht sich das sichtbare Modell um die Hauptfahrwerksachse. Nach dem Abheben ersetzt der steigende Flugbahnwinkel den zusätzlichen Nickwinkel. Die Kollisionsformen folgen weiterhin der simulierten Flugbahn. `Runway.h` definiert die Bahngrenzen und berechnet die Anflugabweichungen relativ zur jeweiligen Schwelle in Metern.
+4. **Bodenkontakt** – `SkyJet.cpp` prüft Bahn, Gelände, Flügelhöhe und Sinkrate. `LandingGear.h` steuert das animierte Fahrwerk. Die Ausfahrzeit beträgt zwei Sekunden.
 
 ## Hindernisse und Absturz
 
@@ -19,6 +52,12 @@ Beim Aufbau der Karte trägt SkyJet die sechs Hangars, den Tower und die tatsäc
 
 `Debris.cpp` übernimmt die Geschwindigkeit vor dem Kontakt. Jedes Teil hat eine eigene Rotation, Schwerkraft, Luftwiderstand und Gleitreibung. Stützpunkte aus 26 Richtungen liefern die Ausdehnung für den Bodenkontakt und die Kollision mit Gebäudequadern. Die Kontaktantwort entfernt die Geschwindigkeit in die Wand oder den Boden. `Impact.cpp` steuert Glut, Licht und Rauch. Die Kamera behält Position, Orientierung und Bildwinkel beim Aufprall bei. `FlyCamera` verarbeitet freie Bewegung und richtet die Kamera nur auf Tastendruck zum gewichteten Mittelpunkt der Trümmer aus. Beim Neustart verschwinden die Bruchstücke und das unbeschädigte Modell wird wieder sichtbar. Die Explosion nutzt `M_SF_Impact`. Bei Änderungen an `Assets/Materials/Impact.ush` das Material über `Tools/CreateImpact.ps1` neu erzeugen.
 
+## Systeme bei Flügelverlust
+
+`JetSystems.h` verwaltet zwei unabhängige Seiten. Ab 4,2 m verbleibender Halbspannweite oder weniger verliert der betroffene Tank 1,2 Prozentpunkte pro Sekunde zusätzlich zum normalen Verbrauch. Bei 3,6 m sinkt die Steuerwirkung um 24 Prozentpunkte pro beschädigter Seite. Bei 3 m fällt das Triebwerk aus. Resttreibstoff ermöglicht einen maximal zwölf Sekunden langen Brand mit dem vorhandenen Aufprallmaterial. Die Werte sind Spielparameter.
+
+Die Simulation berücksichtigt den verfügbaren Schub und ein Giermoment. Das Rollmoment bleibt auf 72 % der verbliebenen Steuerwirkung begrenzt. Düse, Schubanzeige und Ton folgen dem Ausfall. WingWeb schließt die Schnittsegmente auf beiden Seiten mit einem vertieften Steg entlang des Blender-Flügelprofils. Die Bruchflächen nutzen das kalte Wrackmaterial.
+
 ## Modell und Cockpit
 
 `Unreal/Skyfront/Content/FlightData` enthält zwei Dateien. `DefaultGame.ini` schließt den Ordner beim Verpacken als UFS ein.
@@ -26,7 +65,7 @@ Beim Aufbau der Karte trägt SkyJet die sechs Hangars, den Tower und die tatsäc
 | Datei | Inhalt und Abhängigkeiten |
 | --- | --- |
 | `NavalPaint.bin` | Außenmodell mit 24 Gruppen. `SkyJet.cpp` liest Position, Normale und V-Koordinate je Eckpunkt. Kennungen 3 und 4 steuern Querruder und Vorflügel, 5 und 6 die Landeklappen und Seitenruder. Die Scharnierachsen in `PoseLandingSurfaces` sind in Zentimetern angegeben. Die optischen Ausschläge ändern die Kräfte des Flugmodells nicht. Bei Änderungen an `naval_wing.py` auch die Drehachsen prüfen. |
-| `Station.bin` | Neun Materialgruppen für die Pilotensicht. `Cockpit.cpp` lädt die Geometrie. Nach Änderungen an den Displayflächen die Projektion der drei Anzeigen in `ASkyHUD` prüfen. |
+| `Station.bin` | Format 0x53463333 mit neun Oberflächen und drei Baugruppen für Instrumententräger, Knüppel und Schubhebel. Der Export enthält 19 Abschnitte. `Cockpit.cpp` lädt die Geometrie. Nach Änderungen an den Displayflächen die Projektion der drei Anzeigen in `ASkyHUD` prüfen. |
 
 Vor dem Export Unreal schließen und bearbeitete Modelle sichern. Die Skripte ersetzen die Zieldateien. Im Projektordner mit Blender im Suchpfad ausführen.
 
@@ -38,11 +77,35 @@ blender -b Blender/Aircraft/Naval_E.blend --python-exit-code 1 -P Blender/Script
 
 `naval_station.py` verwendet Teile von `station.py`. Ein direkter Aufruf des älteren Skripts überschreibt die Pilotensicht mit der SF-22-Version.
 
+## Cockpit im Betrieb
+
+Cockpit.cpp befestigt Steuerknüppel, Schubhebel und Instrumentenlicht am Innenmodell. Die Hebel folgen den Eingaben vor der Schadensberechnung. Das untere Display liest beide Seiten aus JetSystems. Die rote Beleuchtung bleibt aktiv, solange mindestens ein Brand läuft. Die Schalter im Blender-Modell sind rein optisch.
+
+Die rechte Anzeige zeichnet ein einmalig berechnetes Raster mit 64 × 64 Höhenproben aus Archipelago.h. Die Karte ist auf die Bahnmitte zentriert. Die positive X-Achse des Spiels zeigt nach oben, die positive Y-Achse nach rechts. Die Projektion folgt während des freien Blicks dem Display.
+
+## Insel und Flugplätze
+
+Archipelago.h definiert drei parallele Bahnen, zwei Orte und die Geländeanpassung. Die Längsachse der Bahnen ist X. NearestField vergleicht die Entfernung zur Bahnmitte, OnRunway prüft die tatsächlichen Abmessungen. Die zusätzlichen Bahnen teilen sich das dynamische Regenmaterial der Basis. District.inl platziert die Blender-Modelle als Instanzen mit separaten Kollisionsboxen. Die Landebahnen nutzen einzelne Mesh-Komponenten mit dem dynamischen Regenmaterial. Die Landstraßen, Ortsstraßen, Zufahrten und Bankette folgen Weltkoordinaten in Ground.ush. Bei Änderungen die Positionen in Archipelago.h, SkyJet.cpp und Ground.ush gemeinsam prüfen.
+
+### Stadt und Flugbetriebsflächen aus Blender
+
+Neue Modelle immer in Blender erstellen. Die bearbeitbare Sammlung liegt unter Blender/Environment/District.blend. Für eine vollständige Neuerzeugung aus dem Skript zuerst manuelle Änderungen an der Sammlung sichern. Im Projektordner mit `C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/district.py` die Sammlung und 32 FBX-Dateien exportieren. Bei geschlossenem Unreal mit `.\Tools\CreateDistrict.ps1 -RefreshDistrict` reimportieren. UV0 dient den Tangenten, UV1 bis UV4 tragen lineare RGB-Werte und den Oberflächentyp. Das Material M_District verwendet die eigene 4K-Maske T_SF_Works4K. Der Bodentest erfasst auch Tower, Hangar, Schwelle und Markt.
+
+### Vegetation und Felder
+
+[meshkit.py](Blender/Scripts/meshkit.py) stellt die gemeinsamen Blender-Funktionen für Stadt und Natur bereit. Bei geschlossenem Unreal mit `C:\blender.exe -b --factory-startup --python-exit-code 1 -P Blender/Scripts/nature.py` die Naturbibliothek und FBX-Dateien erzeugen. Das Skript überschreibt Nature.blend, daher manuelle Änderungen vorher sichern. `.\Tools\CreateDistrict.ps1 -Nature -RefreshDistrict` erzeugt M_Nature und importiert die 15 Modelle neu.
+
+Nature.inl verteilt hierarchisch instanzierte Modelle mit festen Zufallswerten. Bäume und Felsen haben vereinfachte Trefferbereiche. Gras, Getreide und Büsche sind weich und lösen keine Treffer aus. Die 4K-Maske aus Tools/BakeStems.py erzeugt mit Pillow die feinen Halme, Helligkeitsunterschiede und Ähren auf gekreuzten Blender-Flächen. Die vierte zusätzliche UV-Ebene trägt die Biegung für eine zeitabhängige Windbewegung. Die maximale Sichtweite beträgt 88 m für Gras und 123 m für Weizen. FarmPlots.inl enthält die festen Positionen, Richtungen, halben Seitenlängen und Kulturen von 113 Parzellen. Der Lageplan entstand durch zufällige Auswahl von 36 Gruppen auf flachen, unbebauten Flächen. In jedem Viertel um die Basis liegen neun Gruppen. Nature.inl und der Bodenshader verwenden dieselben lokalen Achsen für Fahrspuren und Weizen. Nach Änderungen des Lageplans Tools/CreateDetail.ps1 -HillsOnly und Tools/BuildEditor.ps1 ausführen. Tests/Farms.cpp prüft die Verteilung sowie Abstände zu Verkehrsflächen, Bebauung und anderen Parzellen.
+
 ## Gelände und Materialien
 
-`Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. `Runway::Surface` unterscheidet beim Bodenkontakt zwischen Rollen und Aufsetzen. Beim Rollen folgt der Jet der Oberfläche. Auf festem Boden neben der Bahn wirkt zusätzlicher Rollwiderstand. Beim Aufsetzen zählt die Sinkgeschwindigkeit relativ zum Gelände. Der Höhenversatz am Asphaltrand geht nicht in diese Berechnung ein. Das Fahrwerk knickt über 4 m/s im Gelände und über 6 m/s auf der Bahn ein. Der Zustand bleibt beim Wechsel des Untergrunds bis zum Neustart erhalten. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.
+`Archipelago.h` liefert das Höhenfeld mit 75 m Rasterweite. `GroundAt` interpoliert die Dreiecke des Geländes. Die Bahn liegt auf 0 m, der Meeresspiegel auf −22 m. Die Wassertiefe steuert die Brandung. Fichten und Tannen sind instanzierte Meshes.
 
 Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen. Nach Änderungen die erzeugten Unreal-Assets mitprüfen.
+
+Die 20 Spielmaterialien kombinieren prozedurale Shader mit zwei linearen 4K-Maskentexturen. Jeder Farbkanal enthält eine eigene Struktur. [Ground.ush](Assets/Materials/Ground.ush) mischt fünf 4K-Farbkarten in Weltkoordinaten. Zwei passende 4K-Normalenkarten liefern das Relief für Gras und Asphalt. Die Materialgrenzen folgen der Entfernung zu den Fahrbahnrändern. Die Abmessungen der Rechtecke in Ground.ush beim Ausbau mit den Boxen in SkyJet.cpp synchron halten. Das Gelände am Flugplatz liegt 12 mm unter der Bahn und geht zum Talboden über. Vorfeld und Rollwege schließen bündig an die Bahn an. Die Schotterstreifen selbst sind optisch. Metallflächen erhalten zusätzliche Oberflächennormalen aus benachbarten Texeln. Bewegliche Teile nutzen lokale Koordinaten, animierte Effekte eigene UVs. Die separate 4K-Lackierung bleibt erhalten. Die Bildschirmauflösung lässt sich unabhängig davon einstellen.
+
+Nach jedem Neuaufbau eines Grundmaterials abschließend bei geschlossenem Unreal **Tools/CreateDetail.ps1** ausführen. Der Schritt überspringt Materialien, die die Detailstufe bereits enthalten. Für eine Änderung an einem Profil das zugehörige Grundmaterial zuerst neu erzeugen. Die fertigen Texturen liegen als Unreal-Assets im Repository. Nur für die Rekonstruktion fehlender Masken mit Python, NumPy und Pillow **python Tools/BakeDetail.py** ausführen. Die PNGs entstehen lokal unter Builds/Detail. Die sieben Originaldateien der Bodentexturen lassen sich mit **python Tools/FetchGround.py** abrufen. Vorhandene Unreal-Texturen werden beim Import übersprungen. Für Änderungen an Ground.ush zuerst CreateSurfaces.ps1 -GroundOnly und CreateWeather.ps1 ausführen, anschließend CreateDetail.ps1 und TestVisual.ps1 -Ground -Height 2160. Der Test zeigt Bahnschulter, Abzweigung, Landstraße, Wiese, alle drei Plätze und beide Orte sowie vier Nahansichten.
 
 | Werkzeug | Aufgabe |
 | --- | --- |
@@ -51,15 +114,13 @@ Die [Shaderquellen](Assets/Materials) und [Generatoren](Tools) gehören zusammen
 | `CreateExhaust.ps1` | Düsenmaterial mit den Parametern `Power` und `Boost` erstellen. |
 | `CreateForest.ps1` | Fehlende FBX-Meshes aus `conifers.py` importieren und das Waldmaterial aktualisieren. Geänderte vorhandene Meshes im Editor neu importieren. |
 
-## Landetraining
+## Wetter und Licht
 
-`LandingPractice.h` setzt beim Neustart nach dem Zurücksetzen von Jet, Fahrwerk und Kamera die Anfangsbedingungen. Die Höhe für den Anflug und die vorhandene Raute kommt aus `Runway::GlideHeight`. Danach läuft dieselbe Simulation mit 120 Hz wie im freien Flug. `SelectedMode` ist die Vorauswahl im Menü. `ActiveMode` bleibt bis zum Start oder bestätigten Neustart bestehen. R verwendet immer den aktiven Modus.
-
-Beim Übergang von der Luft zum Boden zeichnet `Touchdown::Capture` nach Auswertung von Untergrund und Kollisionen den letzten überstandenen Kontakt auf. Die Strecke wird vom gewählten Bahnende gemessen. Die Auswertung bleibt beim Ausrollen erhalten und wird beim Neustart gelöscht. `Tests/LandingPractice.cpp` prüft beide Richtungen mit und ohne Steuereingaben.
+WeatherModel.h berechnet Uhrzeit, Sonnenstand, Niederschlag, Seitenversatz und Böen. Weather.cpp verbindet sie mit Lichtquellen, Wolkenschicht, Höhennebel und Kamerabelichtung. Zwei mit der Kamera wandernde Volumen umschließen weltfest verteilte Tropfen. PlaceWeather bewegt sie mit Fallgeschwindigkeit und Seitenwind. Der relative Fahrtwind bestimmt Länge und Richtung der Streifen. Die Tiefenprüfung verdeckt Niederschlag hinter dem Flugzeug. Die Tropfen auf der Kanzel liegen auf einer am Flugzeug befestigten Kugelkappe. Auf der Bahn zeichnet M_SF_WetRunway nasse Zonen, niedrigere Rauheit und animierte Wellenringe. M_SF_Precip nutzt lokale UV-Koordinaten der einzelnen Flächen. Mit Tools/CreateWeather.ps1 beide Materialien neu erzeugen. SkySound.h erzeugt Regenrauschen und verzögerten Donner. Skyfront.Weather speichert Wetterlage, Startstunde und Zeitfaktor lokal.
 
 ## Menü und Ton
 
-`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `MenuLayout.h` stellt gemeinsame Koordinaten für Anzeige und Maus bereit. `MenuArt.h` zeichnet das Zeichen, die Mausgesten und eine beim ersten Aufruf berechnete Karte aus dem Höhenfeld. Ein logischer Pixel entspricht 146 m. Die Kamerawerte des Hauptmenüs bleiben von der Flugsteuerung getrennt. `SkyAudio.cpp` speichert die fünf Optionen unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
+`FlightUI.h` zeichnet Formen und skalierbare Schrift auf dem Unreal Canvas. Das Layout verwendet 1280 × 720 als Bezugsgröße. `FlightMenu.cpp` steuert Intro, Startmenü, Hilfe, Einstellungen und Pause. `SkyAudio.cpp` speichert die sechs Optionen einschließlich Ausgabemodus und Renderfaktor unter `Skyfront.Options` in der lokalen Unreal-Konfiguration. Der Menütest überspringt das Lesen und Schreiben dieser Werte.
 
 Der Audiothread erzeugt die Samples mit `SkySound.h` aus einer Kopie des Flugzustands. Der Startparameter `-NoSound` überspringt die Audioinitialisierung.
 
@@ -68,3 +129,27 @@ Der Audiothread erzeugt die Samples mit `SkySound.h` aus einer Kopie des Flugzus
 Die [Testanleitung](Documentation/Projektuebergabe.md) listet die Aufrufe. `Flyby` nutzt die Flugphysik mit fester Schrittweite. `Orbit` gibt die Flugbahn vor und misst nach einer Aufwärmphase 60 Sekunden lang Spiel- und Renderthread. `SKYRENDER` beschreibt die Zeit zwischen Renderframes. Die tatsächliche Bildausgabe am Monitor ist damit nicht gemessen.
 
 Im HUD-Test prüfen `BankEntry` bis `BankRecover` die Nickbewegung in der Steilkurve bei 50 % Empfindlichkeit. Die Messung vergleicht Nasenspitze und Heck in Bildschirmkoordinaten, normiert auf 720 Zeilen.
+
+## Übungswaffen
+
+Weapons.cpp verwaltet sechs Raketen, 24 wiederverwendbare Leuchtspuren und eine Drohne in Metern. Die Zielnummer verhindert, dass eine Rakete nach einem Zielwechsel einer neuen Drohne folgt. Segmente werden gegen die Kollisionszellen und das Geländedreiecksnetz geprüft. Das HUD projiziert die Schussrichtung und die Drohne getrennt. SkyAudio.cpp übergibt die Ereignisse unter der vorhandenen Audiosperre an SkySound.h. Tests/Audio.cpp prüft die vier Signale einschließlich Abklingen und stummgeschalteter Effekte.
+
+Die sechs Schienen haben unabhängige Belegungszustände. Beim Verlust einer Spitze bleibt eine bereits gestartete Dart im Flug. Die ersten 0,1 s verlaufen ohne Zielkorrektur. Pro Rakete stehen 24 wiederverwendete Rauchflächen in Abständen von 1,25 m zur Verfügung. Impact.ush unterscheidet den hellen Abgasstrahl (Heat 6) und die durchscheinende graue Spur (Heat 5) vom Feuer der Treffer. Beim Start mischt SkySound einen kurzen mechanischen Impuls mit ansteigendem, dann zunehmend gedämpftem Rauschen. Die elfsekündige Probe wiederholt dieselbe Sequenz nach 5,5 Sekunden im Cockpit. Die UV0-Koordinaten des zylindrischen Mantels liegen in der dritten U-Kachel und aktivieren den Schriftzug. Andere Flächen behalten lokale UVs für stabile Tangenten.
+
+## Nachbrenner am 22. Dezember 2026
+
+Die bestehende Düsengeometrie bleibt erhalten. UV1 trägt den radialen Richtungsvektor. Der zweite Motor erhält über einen Versatz in UV0 seine eigene zeitliche Phase. Exhaust.ush zeichnet Glühringe, Helligkeitsverlauf und ein mit der Schubstufe wachsendes Muster von Verdichtungen. Der Audiosynthesizer mischt tief gefiltertes Rauschen, Druckanstieg und kurze Spitzen zum Triebwerksgeräusch. Das ist eine grafische und akustische Annäherung. Es gibt keine Strömungsberechnung.
+
+## Helmvisier und Pilotensitz am 22. Dezember 2026
+
+naval_station.py lädt naval_controls.py und naval_pack.py. Die drei Gruppen teilen ein lokales Koordinatensystem in Zentimetern. Drehpunkte relativ zum Auge sind (33, 0, −68) und (36, −23, −39). Das Material M_SF_Cockpit liest Position und Oberflächennummer aus zwei UV-Kanälen. Die Neigung der Kamera beträgt im Geradeausblick −5° bei 90° Sichtfeld. Im Visier verwenden Kurs, Fluglage und Waffen dieselbe logische Bildfläche. H schaltet zwischen drei Stufen, Bild auf und Bild ab regeln die Helligkeit. Die Werte werden im Abschnitt Skyfront.Options gespeichert. Die Außenkamera zeigt im Flug keine Einblendungen. Nach dem Absturz bleibt die Bedienhilfe verfügbar.
+
+Die sechs Stationen liegen paarweise bei 6,918, 5,263 und 3,86 m seitlichem Abstand zur Mitte. Die äußeren beiden Unterflügelpaare tragen Dart, die inneren Pylone bleiben frei. Die Restspannweite entscheidet je Seite, welche Stationen noch verfügbar sind.
+
+## Einsatzbetrieb am 23. Dezember 2026
+
+`Operations.h` enthält den von Unreal unabhängigen Simulationskern. Koordinaten in Metern, Geschwindigkeiten in m/s und Zeit in Sekunden. Sites definiert Schwellen, Richtung, Aufsetzpunkt, Ausfahrt und Vorfeld. Type, Slots, Calls und Task bilden die Datenbasis. Das westliche Feld wird nach Westen angeflogen, damit der Endanflug im flachen Korridor bleibt. Eine Reservierung je Feld umfasst Rollweg und Bahn. Anflüge erhalten einen Zeitbonus, Rückflüge ohne Freigabe warten beim Anflugpunkt. Die Vergabe erfolgt vor den einzelnen Flugschritten. Bei einer Sperre im Endanflug wird der Platz freigegeben.
+
+World::dispatch teilt die KI ein, World::recommend schlägt dem Spieler einen Auftrag vor. Die neun Flugzeuge nutzen unabhängige Zustände und Vorräte. Die Basis zieht bei Einsatzbeginn ein Flugzeug, Treibstoff und Waffen ab. Bei Rückkehr werden Restbestände gutgeschrieben und Reparaturen bezahlt. Transporter beladen auf Central. Ein Abwurf bringt weniger Vorrat ein und wirkt erst nach dem Aufsetzen der Last. Die Inventare verwenden vereinfachte Spielwerte.
+
+`Operations.cpp` übersetzt die Simulation in Unreal-Komponenten, Eingaben, Karte und Funk. Die Zeitschritte der Einsatzsimulation sind im Spiel auf 40 ms begrenzt. Die KI-Flugzeuge verwenden kopierte Mesh-Abschnitte des Naval E oder das Blender-Modell Lift. Die Schüsse der KI verwenden ein eigenes Projektil pro Flugzeug und das vorhandene Dart-Modell. Spielerwaffen verwenden die bestehende Flugbahn und ein im Einsatz ausgewähltes Ziel. Die Waffenlogik im Training bleibt separat. Der Audiothread liest den kurzen Funkton aus einem unveränderlichen PCM-Puffer.

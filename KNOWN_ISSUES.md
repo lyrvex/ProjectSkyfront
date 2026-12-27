@@ -1,17 +1,45 @@
 # Bekannte Probleme
 
+## 26.12.2026 · Regionale Simulation
+
+Die sechs neuen Plätze haben eigene Bestände und vereinfachte Besitzwechsel. KI-Flugpläne, Funkziele und Frachtaufträge verwenden weiterhin die drei Inselplätze. Die Kolonnen folgen festen Straßen mit rechtwinkligen Abzweigungen. Schäden an einer Kolonne betreffen alle drei Fahrzeuge. Bei Neustart ohne ausreichenden Bestand am gewählten Außenplatz erfolgt der Rückfall auf Central. Die Karte M zeigt nur den Kernbereich, F8 zeigt die Region.
+
+Träger und Hafen sind sichtbare Modelle. Deckbetrieb, alle Kollisionsflächen an den neuen Industriebauten und eine durchgehende Bahnlogistik fehlen. Die Gruppe mit 16 frei belegbaren Buchstabentasten und der linke Gamepad-Stick decken noch keine vollständige HOTAS-Steuerung ab. Das Wetter, die Auflösung und die Sichtbarkeit im Cockpit sind im Spiel ungeprüft.
+
+
+## 26.12.2026 · Ungeprüfte Darstellung und Grenzen
+
+Keine Spiel- oder Unreal-Bildtests nach dem Umbau. Sicht durch die HUD-Öffnung, Ablesbarkeit der kleinen Ziffern, Abdeckung durch die Blenden und Anzeigen im freien Blick kontrollieren. Die Arbeitsansicht in Blender zeigt keine Live-Instrumente. Keine Messung der 4K-Leistung oder der Ladezeit. 80 km bezeichnet den nutzbaren Raum. Die Hauptorte bleiben auf der Zentralinsel.
+
+Die Wettermodelle nutzen parametrisierte Zellen, bestehende Unreal-Wolken, Nebel und Partikel. Tornadoschaden, Flugabwehr, Flares, Munitionsarten und akustische Annäherungen sind vereinfachte Spielregeln. Das Youtube-Material war für die Analyse nicht erreichbar. Kein Abgleich mit realen Tonspuren. Die erste Konvertierung und der Betrieb der Fremdmodelle bleiben lokal.
+
+
+## Einsatzmodus am 23. Dezember
+
+- Die KI verwendet vereinfachte Flugbahnen und Schadenswerte. Je Flugplatz erhält eine KI exklusiven Zugang zur Bahn. Es gibt keine allgemeine Kollisionsphysik zwischen Flugzeugen. Die Warteschlange berücksichtigt den Spieler am Boden bei der Vergabe, kann einen laufenden Anflug beim Einrollen aber nicht absichern.
+- Die Funkantworten sind Text mit Quittungston. Die Karte zeigt die nächste Flugstrecke und begrenzt die Position am Rand. Die Missionsziele sind vorgegeben. Verbrauch und Reparaturen gelten für den laufenden Einsatz.
+- Atlas und Texaco verwenden das neue Transportmodell. Der Spieler verwendet bei Lieferungen dasselbe Transporter-Außenmodell, aber weiter das Cockpit, Flugmodell und Kollisionsmodell des Naval E mit reduziertem Schub und ohne Nachbrenner oder Waffen. Die Frachtmissionen verwenden keine eigene Frachtflugphysik. STOL verwendet die beschädigte Westbahn. Es gibt keine gesonderte Schotterpiste, keine Beladungsanimation und keine Schlauchsimulation. Bodenfahrzeuge und Radar stehen stellvertretend für größere Verbände. Gebäudeschäden und dauerhafte Krater fehlen.
+
 ## Im Flug
+
+- Waffentraining mit einer geradeaus fliegenden Drohne. Gegner-KI ist nur im Einsatzmodus aktiv. Die Kulisse bleibt intakt. Die Waffengeräusche sind synthetisch und bleiben trotz Cockpitfilter mono. Die Salve fasst schnelle Einzelimpulse akustisch zusammen. Der Zähler folgt den simulierten Schüssen. Rauch und Funken sind kurze grafische Effekte. Seitenwind verfrachtet den Rauch noch nicht. Nach dem Materialwechsel fehlten beim ersten Grafiklauf vorübergehend Start- und Trefferwolke. Mit warmem Cache waren beide sichtbar. Der zusätzliche Zündkern ist in der letzten Aufnahme schon an der Schiene sichtbar. Der durchscheinende Dunst kann verzögert einsetzen. Kaltstart an einem anderen PC prüfen.
 
 - Die freie Kamera nach dem Absturz prüft die Geländehöhe. Sie kann durch Gebäude und Trümmer fliegen. Aus dem Cockpit kann der erste Blick durch Rauch verdeckt sein. Mit S zurückfliegen und die Leertaste drücken, um das Wrack wieder anzuvisieren.
 
 - Beim ersten Grafiktest nach der Materialerstellung fehlte der frühe Feuerball. Beim zweiten Durchlauf war er sichtbar. Beim ersten Start auf einem anderen Rechner erneut prüfen.
 
-- Die Kollisionsformen für Bäume, Hangars und Tower sind vereinfacht. Einzelne Äste und kleine Gebäudedetails können vom sichtbaren Umriss abweichen. Der Flügelschnitt hängt vom Treffer ab. Bei vollständigem Zerfall sind die Schnitte vorgegeben. Trümmer reagieren auf Gelände und Gebäude, können sich aber gegenseitig und Baumstämme durchdringen. An Hängen kann ein Teil über dem Boden schweben oder darin versinken. Die Auswirkungen auf die Flugeigenschaften sind angenähert. Der Schnitt am Flügel ist offen. Der Rumpf hat noch keine getrennten Systeme für Triebwerke, Tanks und Hydraulik. Beim Übergang zum Totalschaden verschwinden bereits abgetrennte lose Teile. Außerhalb der Bahn gilt für festen Boden ein vereinfachtes Grasmodell. Das Fahrwerk federt nur als Einheit. Die einzelnen Räder folgen Unebenheiten nicht separat. Wasser, heftige Bodenaufpralle und das Verlassen der Karte beenden den Versuch. Mit **R** neu starten.
+- Die Kollisionsformen für Bäume, Hangars und Tower sind vereinfacht. Einzelne Äste und kleine Gebäudedetails können vom sichtbaren Umriss abweichen. Der Flügelschnitt hängt vom Treffer ab. Bei vollständigem Zerfall sind die Schnitte vorgegeben. Trümmer reagieren auf Gelände und Gebäude, können sich aber gegenseitig und Baumstämme durchdringen. An Hängen kann ein Teil über dem Boden schweben oder darin versinken. Die Auswirkungen auf die Flugeigenschaften sind angenähert. Die Bruchflächen am Flügel sind vereinfachte Stege. Spalten und Überlappungen an Scharnieren sind möglich. Die Restspannweite bestimmt Leck, Hydraulikschaden und Triebwerksausfall. Direkte Rumpftreffer führen weiter zum Totalschaden. Der Brand klingt von selbst ab. Eine Treibstoffleitung zwischen den beiden Seiten, eine Löschanlage und ein separates Hydrauliknetz fehlen. Bei einem Triebwerk ist der Nachbrenner gesperrt. Beim Übergang zum Totalschaden verschwinden bereits abgetrennte lose Teile. Graslandungen sind möglich. Auf Gras kann das Fahrwerk bereits über 4 m/s Sinkrate einknicken, auf Asphalt über 6 m/s. Mit **R** neu starten.
 - Die Flughilfe fängt den Jet vor dem Gelände nicht ab. Beim Wechsel durch die Senkrechte kann die Kursanzeige um 180° springen.
-- Die Anflughilfe zeigt nur den geraden Endanflug. Sie prüft keine Hindernisse. Weiter als 3,5 km vor der Schwelle können Berge über den verlängerten Gleitpfad hinausragen.
-- Cockpitschalter und Spiegel sind Attrappen. Bei schrägem Blick kann der projizierte Text auf den Anzeigen verzerrt wirken.
+- Die Peilung zeigt zur Bahnmitte. Für eine Landung muss der Jet von Hand entlang der Bahn ausgerichtet werden.
+- Beim Grafiktest mit Bildaufnahme am 22.12. erreichte PanelHUD auf der GTX 1070 zweimal mehr als 33 ms pro Bild, maximal 426,70 ms in 39 Frames. Im freien Flug ohne Aufnahmen nachmessen.
+
+- Der Pilot im Außenmodell hat eine feste Sitzhaltung. Hände und Kopf sind nicht animiert. Bei der ersten Einblendung des Cockpits erschien im Grafiktest kurz ein graues Ersatzmaterial. Beim Test wird die Sicht jetzt früher aktiviert. Den ersten Sichtwechsel auf weiterer Hardware prüfen.
+
+- Die Karte im Cockpit zeigt eine vereinfachte Geländeübersicht. Kleine Hindernisse sind darauf nicht erkennbar. Schalter und Tasten sind bewusst ohne Funktion. Die Spiegel bleiben Attrappen. Bei schrägem Blick kann der projizierte Text auf den Anzeigen verzerrt wirken.
 
 ## Grenzen des Prototyps
+
+- Wetter ist eine vereinfachte Simulation. Seitenwind verschiebt die Flugbahn, Böen verändern die Steiggeschwindigkeit. Regentropfen, Sterne und Blitz bestehen aus Geometrie im Spielraum. Die Regentropfen sind keine vollständige Flüssigkeitssimulation. Es gibt keine Einzelkollision für jeden Tropfen. Die Spritzer werden auf der Bahn erzeugt und die Tropfen auf der Kanzel folgen einer vereinfachten gewölbten Fläche. Die Bahn hat keine eigene Nassreibung.
 
 - Das Flugmodell ist vereinfacht. Der Übergang vom freien Flug zum bodennahen Anflug braucht weitere Tests. Fahrwerk und Steuerflächen haben keine eigene Kraftberechnung.
 - Beim Laden trat vor dem ersten Spielton einmal ein leerer Audiopuffer auf. Im restlichen Testprotokoll trat der Fehler nicht erneut auf.
@@ -20,6 +48,8 @@
 - Nach Materialänderungen waren beim ersten Laden vorübergehend Ersatzmaterialien sichtbar. Der Grafiktest wartet auf die Shader. Der normale Kaltstart ist noch zu prüfen.
 
 ## Ausstehende Prüfungen
+
+Am 20.12. um 19.05 Uhr vor dem Systemumbau protokollierte Unreal eine SharedPointer-Assertion im Engine- und Slate-Aufrufpfad. Auslöser ungeklärt. Bei weiteren manuellen Menü- und Fensterwechseltests auf Wiederholung achten.
 
 Die bisherigen Tests belegen keine dauerhaft stabilen 60 FPS im normalen Spiel. Die Menütests simulieren die Auswahl und schreiben keine Einstellungen auf die Festplatte. Ein echter Mac-Test und die Prüfung eines gepackten Builds stehen aus.
 

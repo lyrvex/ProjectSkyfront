@@ -8,6 +8,11 @@
 #include "LandingPractice.h"
 #include "MouseStick.h"
 #include "ProceduralMeshComponent.h"
+#include "JetSystems.h"
+#include "WeatherModel.h"
+#include "Operations.h"
+#include "Sortie.h"
+#include "InputCoreTypes.h"
 #include "SkyJet.generated.h"
 
 UCLASS()
@@ -16,7 +21,22 @@ class ASkyJet : public APawn
     GENERATED_BODY()
 public:
     ASkyJet();
-    enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary };
+    UPROPERTY() TObjectPtr<class UTexture2D> Theater;
+    Ops::World Battle;
+    RiverOps::Network Network;
+    SkyfrontSim::Loadout BeforeHangar;
+    bool DeploymentReady() const;
+    void PrepareNetwork();
+    void UpdateNetwork(double Dt);
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> RiverModels;
+    double GroundService=0.;
+    bool Served=true,ShowRoutes=false,RegionMap=false;
+    int OpsFrame=0;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Traffic;
+    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> Interceptors;
+    void PrepareTraffic();
+    void UpdateTraffic(double Dt,APlayerController* PC);
+    enum class EHitKind { None, Hangar, Tower, Tree, Ground, Water, Boundary, Building };
     struct FObstacle { FBox Bounds; EHitKind Kind; };
     TMap<FIntPoint,TArray<FObstacle>> Obstacles;
     void RegisterObstacle(FVector Centre,FVector HalfSize,EHitKind Kind);
@@ -27,6 +47,9 @@ public:
     bool LostFin[2]={}, LostTail[2]={};
     int LooseStart=0;
     bool Damaged=false;
+    SkyfrontSim::JetSystems Systems;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Nozzles;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Flames;
     void RepairJet();
     bool Strike(FVector Local,EHitKind Kind,FQuat Pose);
     void CutPart(int Side,int Region,double Limit,FQuat Pose);
@@ -63,18 +86,81 @@ public:
     ScreenState Screen=Intro;
     bool Help=false, MenuInitialized=false, RestartFromMenu=false;
     float MenuTime=0, LastX=-1, LastY=-1;
+    int Selection=0, MenuFrame=0;
+    bool OptionsOpen=false, WeatherOpen=false;
+    SkyfrontSim::Conditions Weather;
+    UPROPERTY() TObjectPtr<class UDirectionalLightComponent> Daylight;
+    UPROPERTY() TObjectPtr<class USkyLightComponent> SkylightFill;
+    UPROPERTY() TObjectPtr<class UExponentialHeightFogComponent> WeatherFog;
+    UPROPERTY() TObjectPtr<class UVolumetricCloudComponent> WeatherCloud;
+    UPROPERTY() TArray<TObjectPtr<class UPointLightComponent>> PositionLights;
+    UPROPERTY() TObjectPtr<class USpotLightComponent> LandingBeam;
+    int WeatherFrame=0, LastSky=-1;
+    double LastClock=-1., LastFlash=-1.;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> WeatherFX;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> WetSurface;
+    void PlaceWeather();
+    void UpdateWeather(double Dt);
+    void WeatherTrial();
+    void WeatherSettings(bool Save);
+    TArray<FIntPoint> DisplayModes;
+    int SettingsTab=0;
+    int Listening=-1;
+    FKey Controls[16]={EKeys::W,EKeys::S,EKeys::A,EKeys::D,EKeys::Q,EKeys::E,EKeys::B,EKeys::G,
+        EKeys::C,EKeys::H,EKeys::F,EKeys::T,EKeys::X,EKeys::Z,EKeys::M,EKeys::V};
+    int Detail[6]={2,2,2,1,1,0};
+    void LoadoutSlot(bool Write);
+    double StickGain=1.,LastLoad=0.;
+    int LastGEffect=-1;
+    int Extra[12]={0,0,2,100,100,100,0,0,0,0,1,1};
+    int Options[6]={65,55,85,100,100,1};
     SkyfrontSim::FlightMode ActiveMode=SkyfrontSim::FlightMode::Free;
     SkyfrontSim::FlightMode SelectedMode=SkyfrontSim::FlightMode::Free;
     SkyfrontSim::Touchdown LastLanding;
-    int Selection=0, MenuFrame=0, DragSetting=-1;
-    bool OptionsOpen=false, MenuOrbit=false;
+    int DragSetting=-1;
+    bool MenuOrbit=false;
     float MenuYaw=0, MenuHeight=235, MenuFov=54;
-    int Options[5]={65,55,85,100,100};
     static int MinSetting(int I){return I==3?30:I==4?60:0;}
-    static int MaxSetting(int I){return I==3?200:100;}
+    int MaxSetting(int I) const {return I==5?DisplayModes.Num()-1:(I==3 || I==4)?200:100;}
     void Settings(bool Save);
     TSharedPtr<struct FSkyAudioState,ESPMode::ThreadSafe> AudioState;
     UPROPERTY() TObjectPtr<class UAudioComponent> AudioPlayer;
+    SkyfrontSim::Loadout Sortie;
+    bool Hangar=false;
+    bool GlassDeck=false, WX=false;
+    int Flares=30;
+    double FlareTime=0;
+    struct FShot {
+        FVector Position=FVector::ZeroVector, Direction=FVector::ForwardVector;
+        double Life=0., Speed=0.;
+        int Target=0;
+        bool Tracer=false;
+        double FirstStep=-1.;
+    };
+    struct FArmament {
+        static constexpr int Stations=6, Slots=Stations+160;
+        FShot Shots[Slots];
+        bool Mounted[Stations]={true,true,true,true,true,true};
+        static constexpr int Trails=24;
+        FVector Wake[Stations][Trails]{};
+        int Samples[Stations]={};
+        double BurstLength=0., Fade[Stations]={};
+        int Ammo=240, Rockets=Stations, Hits=0, Serial=0, Next=Stations;
+        bool Active=false, TriggerReady=false;
+        FVector Target=FVector::ZeroVector, Course=FVector::ForwardVector, Contact=FVector::ZeroVector;
+        double Lock=0., GunDelay=0., LaunchDelay=0., Burst=0., Flash=-1., Feedback=0.;
+        bool Kill=false;
+    } Arms;
+    UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> WeaponParts;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> GunLight;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> IgnitionLight;
+    double IgnitionTime=0.;
+    int WeaponFrame=0, WeaponCues=0;
+    void PrepareWeapons();
+    void ResetWeapons();
+    void WeaponTrial();
+    bool ShotBlocked(FVector A,FVector B,FVector& At) const;
+    void UpdateWeapons(double Dt,bool Gun,bool Launch,bool Target);
     void StartAudio();
     void UpdateAudio();
     void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -87,9 +173,14 @@ public:
     double BankVelocity=0, CameraHeading=0, CameraBank=0;
     FQuat FollowAttitude=FQuat::Identity;
     bool Cockpit=false;
+    int VisorMode=0, VisorGain=8;
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Interior;
     double LookYaw=0, LookPitch=0, OrbitZoom=1;
     bool FreeLook=false;
+    UPROPERTY() TObjectPtr<USceneComponent> ControlColumn;
+    UPROPERTY() TObjectPtr<USceneComponent> ThrottleLever;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> PanelLight;
+    void AnimateControls(double RollCommand);
     void SetCockpit(bool Enabled);
     void BuildCockpit(UMaterialInterface* Base);
     double Ground=0, Sensitivity=1;
@@ -126,6 +217,9 @@ class ASkyHUD : public AHUD
 {
     GENERATED_BODY()
 public:
+
+    bool DrawOperations(const ASkyJet& J);
+    void DrawWeapons(const ASkyJet& J);
     void DrawMenu(const ASkyJet& J);
     void DrawHUD() override;
 };

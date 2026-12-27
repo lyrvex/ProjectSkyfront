@@ -13,15 +13,17 @@ m.set_editor_property("shading_model",ue.MaterialShadingModel.MSM_UNLIT)
 m.set_editor_property("two_sided",True)
 custom=lib.create_material_expression(m,ue.MaterialExpressionCustom,-450,0)
 pins=[]
-for label in ("Profile","Boost","Power","Clock","Rim"):
+for label in ("Profile","Boost","Power","Clock","Eye","Radial","NormalWS"):
     pin=ue.CustomInput()
     pin.set_editor_property("input_name",label)
     pins.append(pin)
 custom.set_editor_property("inputs",pins)
 custom.set_editor_property("output_type",ue.CustomMaterialOutputType.CMOT_FLOAT3)
 custom.set_editor_property("code",(src/"Exhaust.ush").read_text())
-for i,(label,kind) in enumerate([("Profile",ue.MaterialExpressionTextureCoordinate),("Boost",ue.MaterialExpressionScalarParameter),("Power",ue.MaterialExpressionScalarParameter),("Clock",ue.MaterialExpressionTime),("Rim",ue.MaterialExpressionFresnel)]):
+for i,(label,kind) in enumerate([("Profile",ue.MaterialExpressionTextureCoordinate),("Boost",ue.MaterialExpressionScalarParameter),("Power",ue.MaterialExpressionScalarParameter),("Clock",ue.MaterialExpressionTime),("Eye",ue.MaterialExpressionCameraVectorWS),("Radial",ue.MaterialExpressionTextureCoordinate),("NormalWS",ue.MaterialExpressionPixelNormalWS)]):
     node=lib.create_material_expression(m,kind,-900,i*165)
+    if label=="Radial":
+        node.set_editor_property("coordinate_index",1)
     if i in (1,2):
         node.set_editor_property("parameter_name",label)
     assert lib.connect_material_expressions(node,"",custom,label)

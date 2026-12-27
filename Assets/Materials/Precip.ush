@@ -1,0 +1,26 @@
+// UV0 is local to each physical quad. UV1 stores class and brightness.
+float2 q=2*LocalUV-1;
+float r=length(q);
+float fade=Style.y;
+float type=Style.x;
+if(type<.5){
+    float strand=exp(-5*q.x*q.x)*saturate(1-q.y*q.y);
+    float edge=smoothstep(.03,.52,abs(q.x));
+    return float4(lerp(float3(.77,.87,.96),float3(.025,.046,.069),edge),strand*fade);
+}
+if(type<1.5){
+    float rim=1-smoothstep(.04,.18,abs(r-.76));
+    float lobe=exp(-17*dot(q-float2(-.28,.39),q-float2(-.28,.39)));
+    return float4(float3(.52,.72,.91),(.57*rim+.25*lobe)*fade);
+}
+if(type<2.5){
+    float bead=1-smoothstep(.83,1,r);
+    float3 normal=float3(q,sqrt(saturate(1-r*r)));
+    float shine=pow(saturate(dot(normal,normalize(float3(-.43,-.58,.72)))),32);
+    float caustic=exp(-32*dot(q-float2(.12,.61),q-float2(.12,.61)));
+    return float4(float3(.53,.73,.96)*(.012+.025*r+2.9*shine+.94*caustic),
+        bead*saturate(.16+.55*r*r+shine+caustic)*fade);
+}
+if(type<3.5) return float4(float3(3.2,3.8,5.1),fade*saturate(1-r));
+float core=exp(-180*q.x*q.x);
+return float4(float3(.75,.86,1.)*(1+core*12),fade*(core+.34*exp(-5*q.x*q.x)));

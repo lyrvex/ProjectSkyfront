@@ -12,7 +12,7 @@ inline bool Contains(double East,double North){
 struct Surface {
     bool Paved;
     double Height;
-    Surface(double East,double North):Paved(Contains(East,North)),Height(Paved?0.:GroundAt(East,North)){}
+    Surface(double East,double North):Paved(OnRunway(East,North)),Height(Paved?0.:GroundAt(East,North)){}
 
     // Resolve the new wheel position after the pilot step. Only a transition
     // from air to ground is a landing. Crossing the asphalt edge is not.
@@ -54,6 +54,12 @@ struct Guidance {
 };
 
 inline Guidance Approach(double East,double North,double Height,double HeadingRad){
+    for(auto& P:RiverOps::Ports){
+        if(std::abs(North-P.y)>200.)continue;
+        const double D=East<P.x?1.:-1.,R=std::abs(East-P.x)-P.half();
+        if(R>=0. && R<=3500. && D*std::cos(HeadingRad)>=std::cos(30.*Degree))
+            return {true,R,D*(P.y-North),Height-GlideHeight(R)};
+    }
     const double Direction=East<=Start?1.:-1.;
     const double Distance=Direction>0.?Start-East:East-End;
     // The ridges outside the final approach corridor rise above a 3 degree path.

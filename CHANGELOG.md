@@ -1,17 +1,58 @@
 # Änderungen
 
-## In Entwicklung
+## 26.12.2026 · Flugplätze und Nachschub
 
-- Im Landetraining kannst du beide Bahnenden mit Kurs 000° oder 180° anfliegen. M wechselt den Modus im Menü, R wiederholt den Anflug. Die Pause zeigt Sinkrate, Aufsetzpunkt und Fahrwerkszustand.
+Sechs weitere Flugplätze, Straßen, drei zerstörbare Brücken, Konvois, Radar, Industrie, Hafen und fahrender Träger. F3 funktioniert auch in der Pause und speichert eine Beladung. F8 öffnet die Gebietsübersicht, F9 die Diagnose. Hinzu kommen Tastenbelegung, Gamepad-Stick, Rollhilfe, Grafikeinstellungen und bewegliche Sturmzentren über der Flussregion.
 
-- Das neue Hauptmenü zeigt den Naval E über die volle Breite. Ziehen, Mausrad und Mittelklick steuern die Kamera. Oben liegt die Navigation, unten die Geländekarte und der Start. Intro, Pause, zweispaltige Hilfe und ziehbare Einstellungsregler verwenden das neue Design. Das Flug-HUD bleibt unverändert.
-- Der Windows-Flugtest prüft beide Bahnenden mit Bremsen und spätem Abheben, Landungen auf Gras und Asphalt sowie den Neustart nach einem Fahrwerksschaden.
-- Unter Windows sucht `Skyfront.cmd` vor dem Spielstart im sauberen offiziellen Git-Klon nach neuen Ständen von `main` und startet den Unreal-Build. Mit `--local` entfällt der Abruf.
-- Der Jet kann über das Bahnende und die Seitenränder rollen, bremsen und wieder abheben. Auf ebenem Gras sind Landungen bis 4 m/s Sinkgeschwindigkeit mit intaktem Fahrwerk möglich. Auf der Bahn bleibt die Grenze bei 6 m/s.
-- Zum Abheben muss der Pilot ziehen, auch mit vollem Nachbrenner. Die Nase dreht sich um die Hauptfahrwerksachse und geht beim Abheben fließend in die Fluglage über.
-- Eine Raute im HUD zeigt beim Anflug auf beide Bahnenden die Abweichung von der Mittellinie und vom 3°-Gleitpfad. Der Pilot steuert weiterhin selbst.
+
+## 26.12.2026 · Flight Deck
+
+F3 öffnet die Einsatzvorbereitung mit Central und West. Zusätzliche Einstellungsseiten, Wetterradar, Flares, F-16-Instrumente als lokale Option, 80-km-Gelände und Kartenexport ergänzt. Die Flugplatz-KI prüft das Wetter und bricht einen Endanflug bei belegter Bahn ab. Die Kanone simuliert 100 Schuss pro Sekunde, jede fünfte Patrone hat eine Leuchtspur. Unterflügelstationen zünden 120 ms nach dem Auslösen. Win64 und Simulationen bestanden. Kein Spielstart.
+
+
+## 26.12.2026 · Gemeinsame Windows-Version
+
+Der lokale Stand b6d0be3 mit Cockpitausbau, sechs Dart, Bordkanone, Wetter und Einsatzbetrieb enthält jetzt auch die Änderungen aus GitHub 8899e99 für das Hauptmenü, den manuellen Start und das Landetraining.
+
+
+## 23. Dezember 2026
+
+- Die Instrumentenhaube hat ein durchgehendes Profil. Seitenkonsolen, Bedieneinheiten und Displayrahmen wurden in Blender neu geformt.
+- Optionale Einsätze mit drei Flugplätzen, KI-Verkehr, Funk, Luftkampf und Nachschub ergänzt. Der freie Trainingsflug bleibt separat.
+
+## 22. Dezember 2026
+
+- Cockpit als Startansicht mit einstellbarem Helmvisier, Außenansicht ohne Flug-HUD. Blender-Instrumente, Steuerknüppel, Schubhebel, Pilot und Träger überarbeitet. Vier zusätzliche Dart unter den Flügeln ergänzt.
+
+- Die beiden Nachbrenner zeigen getrenntes Flackern, Glühringe und einen schubabhängigen Verlauf. Tiefes Rauschen und ein kurzer Druckanstieg ergänzen den Klang.
+
+- Dart in Blender neu modelliert und mit eigener Beschriftung an die Flügelenden gesetzt. Verlust einer Spitze entfernt die dort verbliebene Rakete.
+- Kanonenöffnung, Lichtblitz und Rauch auf dem Nasenrücken ergänzt. Der Raketenstart zeigt Beschleunigung, flackernden Abgasstrahl und eine abklingende Spur. Treffer werfen Funken und Rauch auf.
+- Kanonensalven, Zündung und Antriebsgeräusch mit eigenem Cockpitfilter neu synthetisiert.
+
+## 21. Dezember 2026
+
+- Bordkanone, zwei Raketen, Übungsdrohne und vier synthetisierte Waffengeräusche ergänzt.
+
+- Die gerade Feldreihe durch 36 verstreute Gruppen mit insgesamt 113 unterschiedlich großen und gedrehten Parzellen ersetzt. Das alte Feldraster aus der Grundfarbe der Wiesen entfernt.
+
+- Gemischte Waldränder, Büsche, Felsgruppen, bewegte Grashalme und 40 Acker- und Weideparzellen südlich der Bahnen ergänzt.
+
+- Stadtviertel mit geschlossenen Straßenfronten, Innenhöfen und Markt. Neue Blender-Modelle für Gebäude, Straßenmöbel, Autos, Bäume, Tower, Hangars und Landebahnen.
+
+- Zwei zusätzliche Flugplätze, zwei Orte, Zufahrten und Baumreihen auf der Insel. Die Cockpitkarte zeigt drei Bahnen. Die Flugführung markiert die nächste Bahnmitte.
+
+- Neue 4K-Fototexturen für Asphalt, Gras, Erde und Fels. Die Randstreifen der Landstraßen, Rollwege und Startbahn gehen über Schotter und Erde in die Wiesen über.
+- Zwei kachelbare 4K-Texturen mit sechs Detailkanälen für die Insel, den Flugplatz, den Jet und die Effekte ergänzt. Die Karte behält ihre Größe.
+
+- Räumlicher Niederschlag mit zwei Tiefenbereichen, Wasserperlen an der Kanzel und nassem Asphalt. Fenstergröße, Vollbild und 3D-Auflösung bis 200 % im Einstellungsmenü. Die Startdatei hat keine Auflösungsparameter mehr.
+- Wetter und Tageszeit vor dem Start und in der Pause wählbar. Seitenwind, Böen, Niederschlag und Gewitter mit Donner ergänzt. Positionslichter, Landescheinwerfer und zusätzliche Bahnbefeuerung helfen im Dunkeln.
 
 ## 20. Dezember 2026
+
+- Cockpit des Naval E mit Geländekarte, getrennten Tank- und Triebwerksanzeigen, Hydraulik- und Feuerwarnungen, automatischer Beleuchtung sowie beweglichem Steuerknüppel und Schubhebel. Der freie Blick reicht weiter nach unten. Die Cockpittasten bleiben ohne Funktion.
+
+- Tiefe Flügeltreffer können Tanks, Hydraulik und einzelne Triebwerke beschädigen. Das HUD zeigt die betroffene Seite und den Restvorrat. An den Schnittkanten sind innere Stege sichtbar.
 
 - Lokale Schäden an Tragflächen und Leitwerken mit Folgen für Steuerung und Geschwindigkeit. Bei harten Landungen kann das Fahrwerk brechen.
 - Freie Kamera nach dem Absturz mit Maus, WASD, Q/E und Mausrad. Die Leertaste richtet die Sicht auf das Wrack. Neue Gestaltung für Intro, Menüs und Fluganzeigen mit anklickbaren Einstellbalken.

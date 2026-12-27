@@ -1,0 +1,61 @@
+#include "../Unreal/Skyfront/Source/Skyfront/Runway.h"
+#include "../Unreal/Skyfront/Source/Skyfront/Sortie.h"
+#include "../Unreal/Skyfront/Source/Skyfront/Operations.h"
+#include "../Unreal/Skyfront/Source/Skyfront/WeatherModel.h"
+#include <cassert>
+#include <cstdio>
+using namespace RiverOps;
+using namespace SkyfrontSim;
+int main(){
+    for(int i=0;i<6;i++){
+        auto& p=Ports[i];
+        Loadout kit;kit.Base=i+2;assert(kit.Valid());
+        for(double x=-p.half();x<=p.half();x+=5)for(double y:{-p.width()+.01,0.,p.width()-.01}){
+            assert(Landing(p.x+x,p.y+y)==i && Runway::Surface(p.x+x,p.y+y).Paved);
+            assert(std::abs(GroundAt(p.x+x,p.y+y)+.012)<1.e-6);
+        }
+        for(double d=25;d<=3000;d+=25)for(double dir:{-1.,1.}){
+            double x=p.x+(p.half()+d)*dir;
+            assert(GroundAt(x,p.y)<Runway::GlideHeight(d)-10);
+            auto g=Runway::Approach(x,p.y,Runway::GlideHeight(d),dir>0?180*Runway::Degree:0.);
+            assert(g.Visible && g.Distance==d && g.Above==0);
+        }
+    }
+    for(int k=0;k<3;k++){
+        for(double y=South;y<=North;y+=5){
+            auto h=GroundAt(Crossing(k),y);
+            if(std::abs(y-SpanCentre(k))>=450)assert(std::abs(h+.012)<.00001);
+            if(std::abs(y-SpanCentre(k))<=150)assert(h==Sea);
+        }
+        Network n;
+        assert(n.strike(Crossing(k),SpanCentre(k),0));
+        for(int t=0;t<5000;t++)n.step(.1);
+        assert(n.trucks[k].halt && n.trucks[k+3].halt);
+        assert(n.strike(n.lane(k),n.trucks[k].y,2) && !n.trucks[k].alive);
+    }
+    Network travel;
+    for(int tick=0;tick<8000;tick++){
+        travel.step(.1);
+        for(int i=0;i<6;i++)for(int slot=0;slot<3;slot++){
+            auto p=travel.vehicle(i,slot);
+            assert(Highway(p.x,p.y));
+            if(tick%20==0 && std::abs(p.y-SpanCentre(i%3))>450)
+                assert(std::abs(GroundAt(p.x,p.y)+.012)<.00001);
+        }
+    }
+    Ops::World combat;
+    assert(combat.hot({1200,27000,350},0));
+    combat.earlyWarning[4]=false;
+    assert(!combat.hot({1200,27000,350},0));
+    Conditions storm;storm.Mode=6;storm.Seconds=1040;
+    assert(storm.CentreY()>24000 && storm.Closed(storm.CentreX(),storm.CentreY()));
+    Network n;
+    assert(n.strike(1200,12000,0) && !n.stock[1].launch(100,6));
+    for(int t=0;t<1300;t++)n.step(.1);
+    assert(n.stock[1].launch(100,6));
+    n.stock[3].parts=0;
+    for(int t=0;t<14000;t++)n.step(.1);
+    assert(n.stock[3].owner==0 && n.shipments);
+    assert(n.strike(Ports[1].x-340,Ports[1].y+355,8) && !n.stock[1].refinery);
+    puts("6 fields / 12 approaches / 3 crossings / interdiction / repair / capture OK");
+}

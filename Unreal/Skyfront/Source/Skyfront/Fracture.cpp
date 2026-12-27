@@ -32,6 +32,30 @@ void StorePanel(FProcMeshSection& Out,const FPanel& Poly)
         Out.ProcIndexBuffer.Append({uint32(Base),uint32(Base+I-1),uint32(Base+I)});
 }
 
+// Close both skins against a recessed web. Match the dihedral stations in naval_wing.py.
+void WingWeb(FProcMeshSection& Out,FProcMeshVertex A,FProcMeshVertex B,double Side)
+{
+    auto Inner=[Side](FProcMeshVertex V){
+        const double Y=FMath::Abs(V.Position.Y);
+        V.Position.Z=Y<456.?43.7-(Y-196.)*15.3/260.:28.4-(Y-456.)*13.8/212.1;
+        V.Position.Z+=3.*sin(V.Position.X*.27);
+        // Leave raised stiffeners between the recessed panels.
+        V.Position.Y-=Side*(1.+4.*FMath::Abs(sin(V.Position.X*.078)));
+        V.UV3={.25,.78};
+        return V;
+    };
+    A.Normal=B.Normal=FVector(.038,Side,0.).GetSafeNormal();
+    A.UV3=B.UV3=FVector2D(1.,.2);
+    const auto C=Inner(B),D=Inner(A);
+    FPanel Quad;
+    Quad.Append({A,B,C,D});
+    StorePanel(Out,Quad);
+    // Upper and lower contour edges may be wound in either direction.
+    Quad.Reset();
+    Quad.Append({D,C,B,A});
+    StorePanel(Out,Quad);
+}
+
 void FracturePanel(TMap<int,FProcMeshSection>& Out,const FPanel& Poly,int Step=0,int Key=0)
 {
     for(;Step<UE_ARRAY_COUNT(Cuts);++Step){
@@ -92,6 +116,7 @@ void ASkyJet::PrepareWreck()
 {
     auto* Skin=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skyfront/Materials/M_SF_Wreck.M_SF_Wreck"));
     Burn=UMaterialInstanceDynamic::Create(Skin?Skin:Body->GetMaterial(0),this);
+    Burn->SetScalarParameterValue(TEXT("Cooling"),0.f);
     TMap<int,FProcMeshSection> Pieces;
     auto CutMesh=[&](UProceduralMeshComponent* Mesh,int Independent){
         for(int S=0;S<Mesh->GetNumSections();++S){
@@ -159,9 +184,15 @@ void ASkyJet::ClearShards()
 
 void ASkyJet::RepairJet()
 {
+    Systems={};
+    for(int K=0;K<2;++K) Nozzles->SetMeshSectionVisible(K,true);
+    for(auto& Fire:Flames) Fire->SetVisibility(false);
     if(!Damaged) return;
     ClearShards();
-    for(auto& S:SavedSkin) S.Mesh->SetProcMeshSection(S.Index,S.Original);
+    for(auto& S:SavedSkin){
+        if(S.Original.ProcIndexBuffer.IsEmpty()) S.Mesh->ClearMeshSection(S.Index);
+        else S.Mesh->SetProcMeshSection(S.Index,S.Original);
+    }
     SavedSkin.Reset();
     for(int K=0;K<2;++K){
         SpanLeft[K]=6.85;
@@ -179,6 +210,7 @@ void ASkyJet::CutPart(int Side,int Region,double Limit,FQuat Pose)
     Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     FBox Box(ForceInit);
     auto Split=[&](UProceduralMeshComponent* Mesh){
+        FProcMeshSection RootWeb,TipWeb;
         for(int I=0;I<Mesh->GetNumSections();++I){
             auto* Src=Mesh->GetProcMeshSection(I);
             if(!Src || Src->ProcIndexBuffer.IsEmpty()) continue;
@@ -190,7 +222,7 @@ void ASkyJet::CutPart(int Side,int Region,double Limit,FQuat Pose)
             };
             for(int T=0;T<Src->ProcIndexBuffer.Num();T+=3){
                 auto V=[&](int J)->const FProcMeshVertex& {return Src->ProcVertexBuffer[Src->ProcIndexBuffer[T+J]];};
-                FPanel A,B;
+                FPanel A,B,Edges;
                 const double X=(V(0).Position.X+V(1).Position.X+V(2).Position.X)/3.;
                 if(Mesh==Body && (Region==1?X> -340.:X< -400.)){
                     A.Append({V(0),V(1),V(2)});
@@ -201,9 +233,13 @@ void ASkyJet::CutPart(int Side,int Region,double Limit,FQuat Pose)
                     if((U>0)!=(W>0)){
                         auto Edge=SplitEdge(Prev,Cur,U/(U-W));
                         Edge.Position.Z+=3.*sin(Edge.Position.X*.27);
-                        A.Add(Edge); B.Add(Edge);
+                        A.Add(Edge); B.Add(Edge); Edges.Add(Edge);
                     }
                     (W>0?B:A).Add(Cur);
+                }
+                if(Region==0 && Edges.Num()==2 && Mesh->GetMaterial(I)!=Burn.Get()){
+                    WingWeb(RootWeb,Edges[0],Edges[1],Sign);
+                    WingWeb(TipWeb,Edges[0],Edges[1],-Sign);
                 }
                 if(A.Num()>=3) StorePanel(Kept,A);
                 if(B.Num()>=3) StorePanel(Lost,B);
@@ -221,6 +257,26 @@ void ASkyJet::CutPart(int Side,int Region,double Limit,FQuat Pose)
             const int N=Piece->GetNumSections();
             Piece->SetProcMeshSection(N,Lost);
             Piece->SetMaterial(N,Mesh->GetMaterial(I));
+        }
+        if(!RootWeb.ProcIndexBuffer.IsEmpty()){
+            int Slot=0;
+            while(Slot<Mesh->GetNumSections()){
+                auto* Saved=SavedSkin.FindByPredicate([&](const FSavedSkin& S){return S.Mesh==Mesh && S.Index==Slot;});
+                if(Mesh->GetProcMeshSection(Slot)->ProcIndexBuffer.IsEmpty() && (!Saved || Saved->Original.ProcIndexBuffer.IsEmpty())) break;
+                ++Slot;
+            }
+            if(!SavedSkin.ContainsByPredicate([&](const FSavedSkin& S){return S.Mesh==Mesh && S.Index==Slot;}))
+                SavedSkin.Add(FSavedSkin{Mesh,Slot,{}});
+            for(auto& V:RootWeb.ProcVertexBuffer) RootWeb.SectionLocalBox+=V.Position;
+            Mesh->SetProcMeshSection(Slot,RootWeb);
+            Mesh->SetMaterial(Slot,Burn);
+            if(Mesh!=Body) for(auto& V:TipWeb.ProcVertexBuffer)
+                V.Position=Mesh->GetRelativeTransform().TransformPosition(V.Position);
+            const int N=Piece->GetNumSections();
+            Piece->SetProcMeshSection(N,TipWeb);
+            Piece->SetMaterial(N,Burn);
+            if(ImpactTest && Mesh==Body)
+                UE_LOG(LogTemp,Display,TEXT("SKYIMPACT wing web vertices=%d"),RootWeb.ProcVertexBuffer.Num());
         }
     };
     if(Region!=2) Split(Body);
@@ -268,6 +324,7 @@ bool ASkyJet::Strike(FVector Local,EHitKind Kind,FQuat Pose)
         if(Span<1.95 && Kind!=EHitKind::Tree) return true;
         if(Limit>=SpanLeft[K]-.01) return false;
         SpanLeft[K]=Limit;
+        Systems.WingHit(K,Limit);
         CutPart(K,0,Limit,Pose);
     }
     Damaged=true;

@@ -1,41 +1,52 @@
-# Projektstand · 20. Dezember 2026
+# Projektstand · 26. Dezember 2026
 
-**Skyfront 0.3** ist unter Windows als Unreal-Editor-Build spielbar. Auf der Inselkarte kann der Naval E starten, frei rollen, Loopings fliegen und landen. Über das Start- und Pausenmenü lassen sich Ton, Maus und Renderauflösung einstellen.
+## 26.12.2026 · Neun Plätze und Nachschub
+
+Der lokale Windows-Stand enthält GitHub main 8899e99 und den zuvor gesicherten Ausbau mit Cockpit, Waffen und Funk. Hinzu kommen nach 7af4f20 vier Hauptbahnen, zwei kurze Pisten, ein Straßennetz mit drei zerstörbaren Brücken, sechs Kolonnen, regionale Bestände, Industrie, ein Hafen und ein fahrender Träger. F3 erlaubt den Wiedereinstieg aus der Pause, F8 zeigt die Region. Tasten, eine Beladung und weitere Optionen sind speicherbar. [Flughandbuch](Documentation/Flughandbuch.md) und [Grenzen](KNOWN_ISSUES.md).
+
+Win64 Development unter Unreal 5.7.4 gebaut. Beim zweiten Durchgang meldete der Compiler einen Namenskonflikt im Testkameracode von Weapons.cpp. Nach Umbenennung erfolgreich kompiliert und verlinkt. Tools/VerifySortie.cmd bestand mit 17 C++-Tests und der Einsatzsimulation. Getestet wurden unter anderem zwölf Anflugrichtungen, 144.000 Fahrzeugpositionen, alle drei Sperren, Reparatur, Einnahme, Nachschub und verringerte Radarreichweite. Der Blender-Export hat zehn Module, 59 Farbgruppen und 28.208 Dreiecke. Alle neun Pistenmarkierungen sind in der Karte vorhanden. Keine Ausführung des Spiels. Die F-16-Konvertierung bleibt lokal und ist über das versionierte Skript reproduzierbar.
+
+
+## 26.12.2026 · Flight Deck, erster Ausbau
+
+Lokale F-16-Instrumente auf dem Naval E, projiziertes HUD, WX-Anzeige, Hangar und weitere Einstellungen, zwei Startsequenzen, neue Wettervorgaben und [80-km-Karte](Documentation/Theater.png). Die drei bestehenden Flugplätze und die bisherigen Modelle bleiben erhalten. Siehe [Bedienung](Documentation/Flughandbuch.md), [Quellen](ASSET_REGISTER.md) und [offene Aufgaben](NEXT_TASKS.md).
+
+Win64 Development mit Unreal 5.7 erfolgreich kompiliert und abschließend als aktuell bestätigt. Das Spiel blieb geschlossen. 16 eigenständige C++-Tests und die Einsatzsimulation bestanden. Dazu gehörten 160.800 Höhenproben (höchster Messpunkt 2.688,1 m), 256 Beladungen, fünf Tonsignale, acht Bildraten für die Startsequenzen und die Trennung von Wettersperre und Bahnschaden. Die Wasserprobe bei 13/13 km schlug zunächst fehl und bestand nach dem Einbau der Bucht. Der Auslöseton war zunächst zu kurz und bestand nach längerer Abklingzeit.
+
+Blender 5.2.3 hat das Cockpit geladen und als Arbeitsansicht gerendert. Sechs Anker, GLB-Datei, 19 Laufzeitabschnitte mit 218.989 Dreiecken sowie die Karte sind geprüft. Bild, Ton, tatsächliche FPS und Bedienung im Spiel bleiben offen. Die drei Videoverweise waren nicht zugänglich.
+
+
+## 26.12.2026 · Gemeinsame Windows-Version
+
+Der lokale Stand b6d0be3 mit Cockpitausbau, sechs Dart, Bordkanone, Wetter und Einsatzbetrieb enthält jetzt auch die Änderungen aus GitHub 8899e99 für das Hauptmenü, den manuellen Start und das Landetraining. Win64 Development erfolgreich gebaut. Der separate Einsatztest meldete OPS OK. Spielstart auf Wunsch beendet. Die gemeinsame Version wurde im Spiel noch nicht geprüft.
+
+
+**Skyfront 0.3** ist unter Windows als Unreal-Editor-Build spielbar. Auf der Inselkarte kann der Naval E starten, frei rollen, Loopings fliegen und landen. Über das Start- und Pausenmenü lassen sich Wetter, Uhrzeit, Ton, Maus, Ausgabemodus und 3D-Auflösung einstellen.
 
 [Startanleitung](README.md) · [Flughandbuch](Documentation/Flughandbuch.md) · [Nächste Aufgaben](NEXT_TASKS.md)
 
-## Übergabe an den Windows-PC
+Die Insel, der Flugplatz und das Flugzeug verwenden jetzt [4K-Oberflächen](Documentation/Flughandbuch.md#boden-und-straßen). Das ursprüngliche 30 × 30 km große Kerngebiet enthält drei Flugplätze, zwei Orte mit zusammen 348 Häusern, Markthallen, Innenhöfen und Baumreihen. Cockpitkarte und Helmvisier führen zur nächstgelegenen Bahnmitte.
 
-Die Flugänderungen aus [PR #17](https://github.com/lyrvex/ProjectSkyfront/pull/17) sind seit `11bea7b` in `main`. Der neue Windows-Starter prüft vor dem Start auf Updates und ruft den Unreal-Build auf. Der Git-Abgleich wurde mit lokalen Testkopien unter Linux geprüft, einschließlich Offlinebetrieb, eigenen Dateien, abweichenden Commits und anderen Branches. Die installierte Windows-Kopie und ihre Verknüpfung sind aus der Cloud nicht erreichbar. **Zuerst am PC** die [PC-Übergabe](Documentation/Projektuebergabe.md#erste-aufgabe-am-windows-pc) durchführen. Ein Windows-Build der Änderungen ist noch offen.
+Die Landschaft enthält jetzt Mischwald an den Waldrändern, 113 Weizen- und Weideparzellen in 36 Gruppen auf beiden Seiten der Bahnen, Hecken, bewegte Gräser und Felsgruppen.
 
-## Landetraining
-
-[Anleitung](Documentation/Flughandbuch.md#landetraining) · [Menüentwurf](Documentation/PracticePreview.png)
-
-Im Start- und Pausenmenü lassen sich freier Flug und zwei manuelle Endanflüge auswählen. R wiederholt den aktiven Modus. Die Auswertung erscheint nur in der Pause. Das Flug-HUD ist unverändert.
-
-Unter Linux bestanden alle 14 portablen C++-Tests. Bei je drei simulierten Anflügen pro Richtung mit vorgegebenen Mausbewegungen setzte der Jet 192 bis 681 m hinter der Schwelle mit 2,54 bis 2,56 m/s auf und bremste auf der Bahn bis zum Stillstand. Ohne Eingabe überflog er die Schwelle in beiden Richtungen. Der Menütest mit nachgebildeten Unreal-Schnittstellen lief über 800 Frames einschließlich beider Anflüge und Wechsel zurück zum freien Flug. Klick, M, Bestätigen und Abbrechen wurden separat geprüft. Kamera, Kollisionen und tatsächliche Spielbarkeit im Windows-Build sind noch offen.
-
-## Hauptmenü und Pause
-
-[Hauptmenü](Documentation/MenuPreview.png) · [Einstellungen](Documentation/SettingsPreview.png) · [Steuerung](Documentation/ControlsPreview.png)
-
-Die Vorschaubilder zeigen das Menülayout mit Ersatzschrift und dem in Blender gerenderten Projektmodell in einer Beispielumgebung. Die neue Kamera lässt sich vor dem Flug drehen und zoomen. Die Menükamera wurde mit simulierten Mausgesten geprüft. Der Layouttest deckt 960 × 540, 1280 × 720, 1280 × 1024, 1920 × 1080 und 3440 × 1440 ab. Der tatsächliche Unreal-Build, die Darstellung und der Test mit echter Maus sind noch offen.
-
-## Prüfungen für den Windows-Build
-
-Die sieben Szenarien aus `RunwayChecks.h` wurden mit dem Flugmodell durchgerechnet. PowerShell 7 akzeptierte ein simuliertes vollständiges Testprotokoll und lehnte ein Protokoll ohne den weichen Grasaufsetzer ab. Der tatsächliche Unreal-Durchlauf mit Hindernissen und Neustarts steht aus.
-
-## Manueller Start und Anflug im Quellcode
-
-Alle elf plattformunabhängigen C++-Tests liefen unter Linux mit GCC erfolgreich durch. Der Jet überrollte beide Bahnenden mit rund 229 m/s ohne Schaden. Beim Ziehen 250 m hinter der Bahn hob er nach weiteren 3,3 m ab. Beim Bremsen direkt nach dem Bahnende kam er nach rund 2.029 m zum Stehen. Bei 2,57 m/s Sinkgeschwindigkeit blieb das Fahrwerk auf beiden Oberflächen intakt, bei 5,06 m/s nur auf der Bahn und bei 8,06 m/s knickte es auf beiden ein.
-
-Die Starttests nutzen simulierte Mausbewegungen. Mit simuliertem Ziehen ab 270 bzw. 324 km/h hob der Jet nach 379,8 bzw. 532,3 m ab. Ohne Ziehen blieb er auch mit Nachbrenner bis zum Bahnende am Boden. Der Startabbruch wurde ebenfalls geprüft. Für beide Anflugrichtungen lag der 3°-Gleitpfad an insgesamt 28.782 Geländestichproben mindestens 15,15 m über dem Boden. Unreal-Build, Bildprüfung und manuelle Eingaben für diese Änderungen stehen noch aus.
+Mit **M** öffnet sich die [Einsatzkarte](Documentation/Flughandbuch.md#einsatzkarte-und-funk). Nach Annahme eines Auftrags beginnen die Flüge von Central, West und East. **V** ruft den Funk auf. **R** kehrt zum freien Training zurück. Das neue Blender-Cockpit hat eine durchgehend geschwungene Haube und geformte Konsolen.
 
 ## Zuletzt geprüfte Spielstände
 
 | Stand | Ergebnis |
 | --- | --- |
+| 22.12. · Helmvisier und sechs Dart | Win64, neun Waffentests mit 21 Bildern und 25 Bilder im Flugtest mit DX11 in Full HD. Unterflügelstart, Verlust mehrerer Stationen, sechs Starts, Reset und alle Visierstufen geprüft. Bei PanelHUD zwei lange Frames. |
+| 22.12. · Nachbrenner und Zündkern | Abschließender Win64-Build und acht Spieltests bestanden. 13 DX11-Bilder in 1920 × 1080, darunter fünf Düsenansichten. Zündkern direkt an der Schiene sichtbar. Audiotest mit 6,5 s Nachbrennerprobe und 11 s Waffenprobe bestanden. |
+| 22.12. · Waffentraining | Win64 und acht DX11-Prüfungen mit acht Bildern in Full HD bestanden. Schienenausfall, Boden- und Hindernissperre, Erfassung, beide Treffer, leerer Vorrat und Reset geprüft. Helle Düse und graue Spur beim Abflug sichtbar, direkt beim Ablösen teils noch ausgeblendet. Vier Audiosignale und 11 s Hörvergleich geprüft. |
+| 21.12. · Verteilte Felder | Win64, 614.629 Positionsproben und 18 DX11-Aufnahmen in 3840 × 2160 bestanden. Keine Rasterreste in der Draufsicht. Verlegte Tiefflugkamera 25,0 FPS über 82 Intervalle auf der GTX 1070. |
+| 21.12. · Natur im Tal | Win64-Build und 17 DX11-Ansichten bei 3840 × 2160 bestanden. GTX 1070 im kurzen Tiefflug 29,7 FPS. Übergang zum flachen Weizen noch sichtbar. Kollision und automatische Landung (2,54 m/s nach 1.832 m) vor letzter Licht-, Reichweiten- und Ausrichtungsänderung geprüft. |
+| 21.12. · Blender-Stadt und Flugplätze | Blender 5.2.3 erzeugte 32 Module. Win64-Build und 13 Ansichten bei 3840 × 2160 bestanden. Unreal meldet 348 Häuser in zwei Orten. Sechs Kollisionsproben, Schadensablauf und Neustart bestanden. Automatische Landung auf der Basis mit 2,54 m/s nach 1.832 m. Ein manueller Nachtflug und längere Leistungsmessungen stehen aus. |
+| 21.12. · Insel und Flugplätze | Win64-Build und neun 4K-Ansichten erfolgreich. Unreal meldet drei Plätze, zwei Orte, 120 Wohnhäuser und 54.538 Bäume. Flight02 simulierte sechs Endanflüge ab 3 m Höhe und 80 m/s aus beiden Richtungen mit 2,05 m/s beim Aufsetzen und Stillstand nach 711,7 m. Automatische Unreal-Landung auf der Basis mit 2,54 m/s nach 1.832 m. Manuelle Landungen an den Nebenplätzen bleiben offen. |
+| 21.12. · 4K-Oberflächen | Win64-Build und Prüfung der 20 Materialausgänge bestanden. Flight02 prüft fünf Längsschnitte am Flugplatz. Automatische Landung mit 2,54 m/s nach 1.832 m. Sieben Außenansichten vor der letzten Farbkorrektur, abschließend fünf Bodenansichten und neun Wetterszenen bei 3840 × 2160. Im Renderthread über je 87 Intervalle 38,6 FPS bei Regen am Boden, 35,0 im Gewitter und 29,8 beim Regenflug. Keine Langzeitmessung. |
+| 21.12. · Grafikeinstellungen | Win64-Build und zwei Menüdurchläufe mit je sieben Bildern bestanden. Wechsel von 1600 × 900 auf 1280 × 720 im Flug und nach der Pause bestätigt. Automatische Landung mit 2,54 m/s nach 1.832 m. Der Menütest lässt die persönlichen Einstellungen unangetastet. Laden nach einem Neustart und 200 % im Vollbild sind noch manuell zu prüfen. |
+| 21.12. · Wetter und UHD | Win64-Build, acht eigenständige C++-Tests und neun Bilder bei 3840 × 2160 mit 100 % Renderauflösung bestanden. Regenflug 32,8 FPS, seitlicher Cockpitblick 36,5 FPS im Renderthread über je 87 Intervalle. Automatische Landung bei ruhigem Wetter mit 2,54 m/s nach 1.832 m. Die manuelle Platzrunde mit Seitenwind und eine längere Leistungsmessung bleiben offen. |
+| 20.12. · Cockpit | Win64-Build und DX11-Grafiktest mit 25 Aufnahmen bei 1280 × 720 bestanden. Archiv `Builds/Visual/20261220-193609`. [Karte und Systemanzeigen](Documentation/Flughandbuch.md) im Bild geprüft. Simulierter rechter Brand mit 62 % Tankinhalt, 35 % Gesamtschub und 5,9° seitlichem Knüppelausschlag. Automatische Landung mit 2,54 m/s nach 1.832 m bestanden. |
+| 20.12. · Systeme | Sieben C++-Tests, Win64-Build und DX11-Kollisionstest bestanden. Nach zwei Treffern blieben rechts 2,67 m. [Triebwerksbrand](Documentation/EngineFire.png), Leck und Hydraulikschaden bei 35 % Restschub im Bild geprüft. Mit den Schäden aus dem Test aus 18 cm Höhe auf der Bahn aufgesetzt (2,85 m/s). Reparatur und normaler Landetest (2,54 m/s, 1.832 m) bestanden. Vollständiger einmotoriger Rückflug und Nahansicht der Stege offen. |
 | 20.12. · Bedienung | Sieben Menüaufnahmen, 20 HUD-Szenen und drei Heckansichten bei 1280 × 720 bestanden. Archiv `Builds/Visual/20261220-190211`. Normale Landung mit 2,54 m/s nach 1.832 m bestätigt. |
 | 20.12. · Teilverlust | Win64-Build und DX11-Test bestanden. Zwei simulierte Baumkontakte verkürzten die rechte Halbspannweite von 6,85 auf 4,67 und 2,68 m. Rechts riss auch das Höhenruder ab. Der Jet blieb im Flug. Harte Landung, Hangartreffer, freie Kamera, Neustart und Sturzflug bestanden. |
 | 20.12. · Zerstörung | Win64-Build und sechs Kollisionsproben bestanden. Beim Hangartreffer kamen alle 50 Teile zur Ruhe. Neustart und anschließender Sturzflug auf die Bahn bestanden. Der gewichtete Mittelpunkt der Trümmer bewegte sich 14,33 m vorwärts. Landetest mit 2,54 m/s und 1.832 m bestanden. |

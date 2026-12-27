@@ -11,6 +11,21 @@ for(int j=0;j<5;j++){
     uv=mul(float2x2(1.63,-1.23,1.23,1.63),uv)+7;
     amp*=.49;
 }
+// The exhaust and condensation are independent of the impact fire ramp.
+if(Heat>4.5){
+    float r=length(p);
+    float turbulence=(n-.47);
+    if(Heat<5.5){
+        float fog=1.-smoothstep(.06,.97,r+.32*turbulence);
+        float falloff=1.-smoothstep(.72,1.,r);
+        return float4(float3(.71,.76,.81)*(.78+.36*n),
+            fog*falloff*PuffAlpha*saturate(.31+1.14*n));
+    }
+    float core=exp(-6.5*r*r);
+    float edge=1.-smoothstep(.06,.98,r+turbulence*.24);
+    float3 glow=lerp(float3(1.7,1.35,.96),float3(13.,12.,10.),core);
+    return float4(glow,edge*PuffAlpha*(.58+.42*core));
+}
 // The same noise drives deposits at ground contact and short incandescent streaks.
 if(Heat<-.5){
     float r=length(p);

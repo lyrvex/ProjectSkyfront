@@ -1,0 +1,14 @@
+@echo off
+setlocal
+cd /d "%~dp0.." || exit /b 1
+call D:\GameDev\Tools\VS2022\VC\Auxiliary\Build\vcvars64.bat >nul || exit /b 1
+if not exist Builds mkdir Builds
+for %%i in (Theater ReleaseTiming FlightDeck Takeoff LandingPractice FieldLanding RunwayChecks MenuLayout Approach Audio Flight02 Flight Assist Mouse Pilot Overrun LandingGear) do (
+    cl /std:c++17 /utf-8 /EHsc /O2 /nologo /FoBuilds\%%i.obj /FeBuilds\%%i.exe Tests\%%i.cpp || exit /b 1
+    Builds\%%i.exe || exit /b 1
+    echo %%i OK
+)
+call Tools\TestOperations.cmd || exit /b 1
+node Tools\CheckTheater.cjs || exit /b 1
+if exist Unreal\Skyfront\Saved\Falcon\Station.bin node Tools\CheckFlightDeck.cjs
+exit /b %errorlevel%

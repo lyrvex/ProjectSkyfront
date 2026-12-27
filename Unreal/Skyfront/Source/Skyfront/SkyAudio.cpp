@@ -1,4 +1,7 @@
 #include "SkyJet.h"
+#include "Misc/FileHelper.h"
+#include "Engine/Engine.h"
+#include "GameFramework/GameUserSettings.h"
 #include "SkySound.h"
 #include "Misc/CommandLine.h"
 #include "Sound/SoundWaveProcedural.h"
@@ -11,6 +14,8 @@ struct FSkyAudioState {
     FCriticalSection Guard;
     SkySound::Mix Mix;
     SkySound::Synth Synth;
+    TArray<uint8> Radio;
+    int32 Cursor=-1;
     bool Started=false;
     int TornParts=0;
 };
@@ -18,17 +23,78 @@ struct FSkyAudioState {
 void ASkyJet::Settings(bool Save)
 {
     const TCHAR* Section=TEXT("Skyfront.Options");
-    const TCHAR* Keys[]={TEXT("Master"),TEXT("Music"),TEXT("Effects"),TEXT("Mouse"),TEXT("ResolutionScale")};
+    const TCHAR* Keys[]={TEXT("Master"),TEXT("Music"),TEXT("Effects"),TEXT("Mouse"),TEXT("ResolutionScale"),TEXT("DisplayMode")};
     const bool Test=FParse::Param(FCommandLine::Get(),TEXT("SkyMenuTest"));
-    if(!Test){
-        for(int I=0;I<5;I++){
+    if(DisplayModes.IsEmpty()){
+        FIntPoint Desktop=GEngine->GetGameUserSettings()->GetDesktopResolution();
+        if(Desktop.X<=0 || Desktop.Y<=0) Desktop=FIntPoint(1920,1080);
+        for(int Height:{720,1080,1440,2160}){
+            const int Width=Height*16/9;
+            if(Width<Desktop.X && Height<Desktop.Y) DisplayModes.Emplace(Width,Height);
+        }
+        DisplayModes.Add(Desktop);
+    }
+    const bool Benchmark=ImpactTest || FParse::Param(FCommandLine::Get(),TEXT("SkyWeatherTest"));
+    if(!Test && !Benchmark){
+        if(!Save){
+            GConfig->GetInt(Section,TEXT("VisorMode"),VisorMode,GGameUserSettingsIni);
+            GConfig->GetInt(Section,TEXT("VisorGain"),VisorGain,GGameUserSettingsIni);
+            VisorMode=FMath::Clamp(VisorMode,0,2);
+            VisorGain=FMath::Clamp(VisorGain,2,10);
+        }
+        for(int I=0;I<UE_ARRAY_COUNT(Keys);I++){
             if(Save) GConfig->SetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
             else GConfig->GetInt(Section,Keys[I],Options[I],GGameUserSettingsIni);
         }
         if(Save) GConfig->Flush(false,GGameUserSettingsIni);
     }
-    for(int I=0;I<5;I++) Options[I]=FMath::Clamp(Options[I],MinSetting(I),MaxSetting(I));
+    for(int I=0;I<UE_ARRAY_COUNT(Keys);I++) Options[I]=FMath::Clamp(Options[I],MinSetting(I),MaxSetting(I));
+    const TCHAR* ExtraKeys[]={TEXT("VSync"),TEXT("FrameLimit"),TEXT("Precipitation"),TEXT("Jet"),TEXT("Weapons"),TEXT("Comms"),
+        TEXT("InvertPitch"),TEXT("Imperial"),TEXT("StickDeadzone"),TEXT("Amber"),TEXT("RadioCaptions"),TEXT("StormOverlay")};
+    const int Limits[]={1,3,2,100,100,100,1,1,2,1,1,1};
+    if(!Test && !Benchmark){
+        for(int I=0;I<12;I++){
+            if(!Save) GConfig->GetInt(Section,ExtraKeys[I],Extra[I],GGameUserSettingsIni);
+            Extra[I]=FMath::Clamp(Extra[I],0,Limits[I]);
+            if(Save) GConfig->SetInt(Section,ExtraKeys[I],Extra[I],GGameUserSettingsIni);
+        }
+        if(Save) GConfig->Flush(false,GGameUserSettingsIni);
+        const TCHAR* DetailKeys[]={TEXT("TerrainRange"),TEXT("Shadows"),TEXT("AA"),TEXT("Shake"),TEXT("GEffects"),TEXT("RollAssist")};
+        for(int I=0;I<6;++I){
+            if(!Save)GConfig->GetInt(Section,DetailKeys[I],Detail[I],GGameUserSettingsIni);
+            Detail[I]=FMath::Clamp(Detail[I],0,I<3?3:1);
+            if(Save)GConfig->SetInt(Section,DetailKeys[I],Detail[I],GGameUserSettingsIni);
+        }
+        int GainSteps=4;
+        if(!Save && GConfig->GetInt(Section,TEXT("Gamepad"),GainSteps,GGameUserSettingsIni))StickGain=GainSteps*.25;
+        StickGain=FMath::Clamp(StickGain,.25,2.);
+        if(Save)GConfig->SetInt(Section,TEXT("Gamepad"),FMath::RoundToInt(StickGain*4.),GGameUserSettingsIni);
+        for(int I=0;I<16;++I){
+            const auto BindName=FString::Printf(TEXT("Bind%d"),I);
+            if(Save)GConfig->SetString(Section,*BindName,*Controls[I].ToString(),GGameUserSettingsIni);
+            else{
+                FString Value;
+                if(GConfig->GetString(Section,*BindName,Value,GGameUserSettingsIni) && Value.Len()==1 && Value[0]>='A' && Value[0]<='Z' && Value!=TEXT("R") && Value!=TEXT("Y")){
+                    FKey Candidate{FName(*Value)};
+                    if(Candidate.IsValid())Controls[I]=Candidate;
+                }
+            }
+        }
+        if(Save)GConfig->Flush(false,GGameUserSettingsIni);
+        if(auto* Range=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ViewDistanceScale")))Range->Set(.5f+.25f*Detail[0],ECVF_SetByGameSetting);
+        if(auto* Shadows=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ShadowQuality")))Shadows->Set(Detail[1],ECVF_SetByGameSetting);
+        if(auto* AA=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.AntiAliasingQuality")))AA->Set(Detail[2],ECVF_SetByGameSetting);
+        if(auto* CloudSteps=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud.ViewRaySampleMaxCount")))CloudSteps->Set(64<<Extra[2],ECVF_SetByGameSetting);
+        if(auto* Sync=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync")))Sync->Set(Extra[0],ECVF_SetByGameSetting);
+        if(auto* Cap=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))Cap->Set(Extra[1]*30.f,ECVF_SetByGameSetting);
+    }
     Sensitivity=Options[3]*.01;
+    if(Benchmark) return;
+    if(!Test || Save){
+        const FIntPoint Size=DisplayModes[Options[5]];
+        const auto Mode=Size==DisplayModes.Last()?EWindowMode::WindowedFullscreen:EWindowMode::Windowed;
+        UGameUserSettings::RequestResolutionChange(Size.X,Size.Y,Mode,false);
+    }
     if(auto* CVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
         CVar->Set(float(Options[4]),ECVF_SetByCode);
 }
@@ -38,6 +104,7 @@ void ASkyJet::StartAudio()
     if(FParse::Param(FCommandLine::Get(),TEXT("NoSound"))) return;
     AudioState=MakeShared<FSkyAudioState,ESPMode::ThreadSafe>();
     UpdateAudio();
+    FFileHelper::LoadFileToArray(AudioState->Radio,*(FPaths::ProjectContentDir()/TEXT("FlightData/Radio.wav")));
     auto* Wave=NewObject<USoundWaveProcedural>(this);
     Wave->SetSampleRate(SkySound::Rate);
     Wave->NumChannels=1;
@@ -49,6 +116,7 @@ void ASkyJet::StartAudio()
         {
             FScopeLock Scope(&State->Guard);
             Snapshot=State->Mix;
+            State->Mix.cues=0;
             State->Mix.latch=false;
             State->Mix.blast=false;
             State->Mix.landing=0.;
@@ -56,6 +124,15 @@ void ASkyJet::StartAudio()
         TArray<int16,TInlineAllocator<4096>> Samples;
         Samples.SetNumUninitialized(Count);
         State->Synth.render(Snapshot,Samples.GetData(),Count);
+        if(Snapshot.cues&16)State->Cursor=0;
+        // Fixed 48 kHz stereo PCM asset, mixed into the 32 kHz mono engine stream.
+        for(int I=0;State->Cursor>=0 && I<Count;I++){
+            const int Offset=44+4*(State->Cursor*3/2);
+            if(Offset+4>State->Radio.Num()){State->Cursor=-1;break;}
+            int16 Pair[2];FMemory::Memcpy(Pair,State->Radio.GetData()+Offset,4);
+            Samples[I]=int16(FMath::Clamp(Samples[I]+(Pair[0]+Pair[1])*.42*Snapshot.master*Snapshot.effects*Snapshot.radioLevel,-32767.,32767.));
+            ++State->Cursor;
+        }
         Stream->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Count*sizeof(int16));
         if(!State->Started){
             State->Started=true;
@@ -70,12 +147,29 @@ void ASkyJet::UpdateAudio()
     if(!AudioState) return;
     FScopeLock Scope(&AudioState->Guard);
     auto& M=AudioState->Mix;
+    M.jetLevel=.01*Extra[3];M.weaponLevel=.01*Extra[4];M.radioLevel=.01*Extra[5];
+    M.cues|=WeaponCues;
+    WeaponCues=0;
     M.master=.01*Options[0]; M.music=.01*Options[1]; M.effects=.01*Options[2];
     M.menu=Screen==Intro || Screen==Start;
     M.paused=Screen==Paused;
     M.inside=Cockpit;
+    M.rain=Weather.Rain;
+    M.shift=1.;
+    double Nearest=1500.;
+    for(int I=0;I<FArmament::Stations;I++){
+        const auto& R=Arms.Shots[I];
+        if(R.Life<3.25)continue;
+        const FVector Delta=R.Position-GetActorLocation()*.01;
+        if(Delta.Size()>=Nearest)continue;
+        Nearest=Delta.Size();
+        const double Recede=FVector::DotProduct(R.Direction*R.Speed-GetActorForwardVector()*Flight.Speed,Delta.GetSafeNormal());
+        M.shift=343./(343.+std::clamp(Recede,-90.,420.));
+    }
+    const double Delay=Weather.BoltAge()-1.6;
+    M.thunder=(Weather.Mode==4 || ((Weather.Mode==6 || Weather.Mode==9) && Weather.Local>.5)) && Delay>0.?std::min(1.,Delay*18.)*std::exp(-Delay):0.;
     M.speed=Failed?0.:std::hypot(Flight.Speed,Flight.Climb);
-    M.power=Failed?0.:Power;
+    M.power=Failed?0.:Systems.Available(Power);
     M.boost=Failed?0.:Flight.Boost;
     M.warning=Failed || Flight.Grounded?0:Flight.Stall?2:(Flight.Height-Ground<65 && Flight.Climb< -6.)?1:0;
     const bool Moving=Wheels.Extension>0. && Wheels.Extension<1.;

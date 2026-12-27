@@ -1,5 +1,10 @@
 # Entwicklung und Tests
 
+## 26.12.2026 · Wiederherstellung der kombinierten Fassung
+
+Die versionierte Fassung enthält das ausgebaute Naval-E-Cockpit, die Waffen, den Inselbetrieb und die Flussregion. Für die lokal ergänzten Instrumente den [Blender-Import](../TECHNICAL_DESIGN.md#26122026--flight-deck-lokal-erzeugen) verwenden. Der Stand ist auch ohne diesen Import mit dem bisherigen Cockpit nutzbar. Die lokalen Einstellungen, die erzeugte Variante und Build-Ausgaben sind keine Git-Dateien. Tools/VerifySortie.cmd und Tools/BuildEditor.ps1 prüfen den Stand ohne Spielstart.
+
+
 Zuerst den [Projektstand](../PROJECT_STATUS.md), die [nächsten Aufgaben](../NEXT_TASKS.md) und die [bekannten Probleme](../KNOWN_ISSUES.md) lesen. Für die Mitarbeit gelten die [Arbeitsregeln](../AGENTS.md).
 
 | Frage | Dokument |
@@ -9,24 +14,9 @@ Zuerst den [Projektstand](../PROJECT_STATUS.md), die [nächsten Aufgaben](../NEX
 | Woher stammen die Modelle und Materialien? | [Asset-Register](../ASSET_REGISTER.md) |
 | Was hat sich geändert? | [Änderungsprotokoll](../CHANGELOG.md) |
 
-## Erste Aufgabe am Windows-PC
-
-1. Prüfe den Zielpfad der verwendeten Skyfront-Verknüpfung und suche den Projektordner mit `Skyfront.cmd` und `Unreal\Skyfront\Skyfront.uproject`. Der Starter führt das Spiel über Unreal Editor aus. Eine andere Kopie oder ein separat gepacktes Spiel bekommt dadurch kein Update. Sicherstellen, dass Skyfront und der zugehörige Editor geschlossen sind. Keine laufende Arbeit beenden.
-2. Prüfe in diesem Ordner `git remote -v`, `git status -sb` und `git branch --show-current`. Beim offiziellen Klon `git fetch origin main` ausführen und die aktuellen `AGENTS.md`, `PROJECT_STATUS.md` und `NEXT_TASKS.md` auf `origin/main` lesen. Bei sauberem `main` mit `git merge --ff-only --no-overwrite-ignore origin/main` aktualisieren. Vergleiche `git rev-parse HEAD` und `git rev-parse origin/main`. Bei lokalen Arbeiten, eigener Historie oder fehlendem Git-Klon die bestehende Kopie behalten und den offiziellen Stand separat in einen freien Ordner klonen. Keine lokalen Dateien verwerfen.
-3. Auf einem neuen PC Git for Windows, UE 5.7.4, Visual Studio 2022 mit C++ und Windows SDK prüfen. Bei abweichendem Engine-Pfad `UE_ROOT` für die Sitzung setzen. Über `.\Skyfront.cmd` aktualisieren, bauen und starten. Falls die bestehende Verknüpfung den Starter umgeht, eine neue, eindeutig benannte Verknüpfung zum richtigen `Skyfront.cmd` anlegen und das Original erhalten.
-4. Überprüfe, dass das Spielmenü wirklich erscheint. Nach dem Schließen über die Verknüpfung erneut testen. Die [Testliste](../NEXT_TASKS.md) enthält manuellen Start mit der Maus, beide Bahnenden, Graslandungen und Anflughilfe. Keine Pfeiltasten zur Flugsteuerung hinzufügen. Windows-Build, Start, geprüften Commit und verbleibende Punkte im Projektstand festhalten. Keine persönlichen Pfade veröffentlichen.
-
-## Update beim Start
-
-`Skyfront.cmd` nutzt die mit Git for Windows gelieferte Shell für `Tools/SyncMain.sh`. Ein unveränderter offizieller Klon auf `main` holt den Stand von GitHub per HTTPS vor dem Build. Der Abgleich ist nur als Fast-Forward möglich. Offline, bei lokalen Änderungen, auf Arbeitsbranches oder ohne Git bleibt der lokale Quellstand erhalten. Bei einem fehlgeschlagenen Merge oder Build stoppt der Starter. `Skyfront.cmd --local` überspringt den Netzwerkabruf. Zum Prüfen des Abgleichs ohne Zugriff auf GitHub in Git Bash `bash Tests/SyncMain.sh` ausführen.
-
 ## Änderungen vorbereiten
 
 Eine Aufgabe im Team abstimmen und von einem aktuellen `main` abzweigen. Vor Änderungen an Blender- und Unreal-Dateien klären, wer daran arbeitet. Änderungen samt Testnotiz als Pull Request einreichen. Git verwaltet die Binärdateien direkt.
-
-## Simulation ohne Unreal testen
-
-Unter Linux oder macOS im Projektordner mit Bash und einem C++17-Compiler `bash Tools/TestSim.sh` ausführen. Die Tests laufen in einem temporären Verzeichnis. Nur `Smoke.cpp` benötigt Windows und wird übersprungen. `Takeoff.cpp` prüft die manuelle Rotation beim Start. `Approach.cpp` vergleicht den Gleitpfad mit dem Geländeraster und prüft die Richtung der Hinweise. `Overrun.cpp` prüft das Überrollen beider Bahnenden, Bremsen und spätes Abheben. `FieldLanding.cpp` prüft die Schadensgrenzen auf Gras und Asphalt sowie den Wechsel des Untergrunds. Für die Anzeige und die echte Mauseingabe bleibt ein Test im Spiel erforderlich.
 
 ## Unter Windows testen
 
@@ -37,16 +27,28 @@ Unreal vor dem Build und den Tests schließen. Die folgenden Befehle im Projekto
 | Befehl | Prüfung und Ausgabe |
 | --- | --- |
 | `.\Tools\BuildEditor.ps1` | Kompiliert SkyfrontEditor für Win64. |
-| `.\Tools\TestFlight.ps1` | Ohne Grafik beide Bahnenden mit Bremsen und spätem Ziehen, Gras mit 3 und 5 m/s, Asphalt mit 5 m/s sowie den bisherigen Start mit Landung prüfen. In `Builds/skytest.log` müssen die sieben `SKYSURFACE`-Fälle 0 bis 6 mit `pass=1` und danach `SKYTEST landed=1` stehen. |
-| `.\Tools\TestImpact.ps1` | Sechs Kollisionsproben, zwei Treffer am selben Flügel, Bauchlandung, Hangartreffer, freie Kamera mit Fokus auf das Wrack, Neustart und steiler Aufprall auf die Bahn. Feuer, Rauch und das ausgebrannte Wrack in den Bildern unter `Builds/Impact` auch visuell prüfen. |
-| `.\Tools\TestMenu.ps1` | Prüft die Menüfolge einschließlich Einstellungen, beider Anflüge und Rückkehr zur Bahn. Elf Bilder unter `Builds/Menu`. |
-| `.\Tools\TestAudio.ps1` | Erzeugt in der Developer PowerShell von Visual Studio eine 23-sekündige Hörprobe unter `Builds/Skyfront-Audio.wav`. |
-| `.\Tools\TestVisual.ps1` | Sieben Außenansichten in 1280 × 720. Bilder und Messdaten unter `Builds/Visual`. |
-| `.\Tools\TestVisual.ps1 -Hud -Height 1080` | 20 Szenen mit simulierten Eingaben, Cockpit, Fluglage, Warnungen und Fahrwerk sowie drei Heckansichten für Landeklappen und Seitenruder. |
+| `.\Tools\TestFlight.ps1` | Automatischer Start und Landung ohne Grafik. In `Builds/skytest.log` muss `SKYTEST landed=1` stehen. |
+| `.\Tools\TestWeapons.ps1` | Übungsflug mit Bodensperre, Kollision, Zielerfassung, Raketen- und Kanonentreffer, leerem Vorrat und Neustart. Zusätzlich Ausfall einer Schiene und 21 Bilder unter Builds/Weapons, davon fünf zum Nachbrenner sowie Pilot, Cockpit, Träger und Unterflügelstart. Sein Material mit Tools/CreateExhaust.ps1 neu aufbauen. Zuerst mit Python und Pillow Tools/PaintDart.py starten, dann Blender/Scripts/weapons.py in Blender ausführen und mit Tools/CreateDistrict.ps1 -Weapons -RefreshDistrict importieren. Tools/CreateImpact.ps1 baut auch das Material für Düsenglanz und Kondensspur. Die Mündung gehört zum Flugzeugexport aus Blender/Scripts/naval_e.py. |
+| `.\Tools\TestImpact.ps1` | Sechs Kollisionsproben, zwei Treffer am selben Flügel, Bruchflächen, Systemausfall, vorbereitetes Aufsetzen mit einem Triebwerk, Reparatur, Bauchlandung, Hangartreffer, freie Kamera mit Fokus auf das Wrack, Neustart und steiler Aufprall auf die Bahn. Feuer, Rauch und das ausgebrannte Wrack in den Bildern unter `Builds/Impact` auch visuell prüfen. |
+| `.\Tools\TestWeather.ps1` | Neun Aufnahmen in 3840 × 2160 mit Wetter, Tageszeiten, Regenflug und Seitenblick. Mit `-Height 1080` für Full HD. Bilder unter `Builds/Weather`. Kurze Renderthread-Messungen im Weather.log. |
+| `.\Tools\TestMenu.ps1` | Prüft die Menüfolge einschließlich Einstellungen. Sieben Bilder unter `Builds/Menu`. |
+| `.\Tools\TestAudio.ps1` | Erzeugt in der Developer PowerShell von Visual Studio eine 23-sekündige Hörprobe unter `Builds/Skyfront-Audio.wav` sowie `Builds/Weapons.wav` (11 s) und `Builds/Burner.wav` (6,5 s). |
+| `.\Tools\TestVisual.ps1` | Sieben Außenansichten in 1280 × 720, mit `-Height 2160` in 3840 × 2160. Mit `-Ground -Height 2160` 18 Bodenansichten einschließlich der Luftaufnahme Farmland prüfen. Nach einem Materialneuaufbau vor dem Test `.\Tools\CreateDetail.ps1` ausführen. Bilder und Messdaten unter `Builds/Visual`. |
+| `.\Tools\TestVisual.ps1 -Hud -Height 1080` | 20 Szenen mit simulierten Eingaben, Cockpit, Fluglage, Warnungen und Fahrwerk sowie drei Heckansichten für Landeklappen und Seitenruder sowie zwei Cockpitbilder mit simuliertem Systemausfall und Hebelbewegung. |
 | `.\Tools\TestVisual.ps1 -Orbit -Height 1080` | 60 Sekunden auf einer vorgegebenen Kreisbahn. Getrennt vom HUD-Test ausführen. |
 
 Für eine Roll- oder Kurvensequenz `-RollMovie` oder `-BankMovie` einzeln an `TestVisual.ps1` übergeben. Jeder Lauf erzeugt 180 Bilder im entsprechenden Unterordner von `Builds`. Mit dem Startparameter `-SkyQuickStart` überspringt Unreal Intro und Menü.
 
+Der eigenständige Test `Tests/JetSystems.cpp` prüft beide Seiten, Gegensteuern, Verbrauch bei einem Leck, Branddauer und doppelten Triebwerksausfall. In der Developer PowerShell mit `cl /EHsc /std:c++17 /FoBuilds/JetSystems.obj /FeBuilds/JetSystems.exe Tests/JetSystems.cpp` kompilieren und `.\Builds\JetSystems.exe` ausführen.
+
 ## Stand wiederherstellen
 
 Mit `git log --oneline` den gewünschten Commit suchen. In einem freien Ordner mit `git worktree add --detach ..\SkyfrontRestore <Commit-ID>` auschecken und dort neu kompilieren. Die laufende Arbeitskopie bleibt erhalten. Externe Sicherungen getrennt aufbewahren.
+
+Cockpit nach Änderungen mit Blender/Scripts/naval_station.py und Tools/CreateCockpit.ps1 erzeugen. Das Außenmodell einschließlich Pilot und Träger mit Blender/Scripts/naval_e.py neu exportieren. Station.bin und den passenden C++-Leser gemeinsam aktualisieren.
+
+## Einsatzbetrieb wiederherstellen
+
+1. In Blender 5.2 `Blender/Scripts/naval_station.py` und `Blender/Scripts/operations.py` ausführen. Die Skripte speichern die bearbeitbaren Szenen und erzeugen Station.bin sowie Operations.bin. Radio.wav im Ordner FlightData erhalten.
+2. Unter Windows `.\Tools\TestOperations.cmd` ausführen. Der Test nutzt den VS-2022-Compiler und prüft unabhängig von Unreal einen 20-Minuten-Lauf sowie einzelne Sonderfälle.
+3. Bei geschlossenem Editor `.\Tools\BuildEditor.ps1` und danach `.\Tools\TestTraffic.ps1` starten. Die Bilder OpsMap, OpsRadio und OpsTransport sowie Operations.log stehen in Builds. Erst nach Ende des Prozesses `.\Tools\TestWeapons.ps1` aufrufen. Beide Grafiktests lesen das gleiche Unreal-Log.

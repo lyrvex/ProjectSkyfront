@@ -199,7 +199,7 @@ void ASkyJet::AnimateImpact(double Dt)
             const FVector P=D.Position;
             const double Floor=100.*SkyfrontSim::GroundAt(P.X*.01,P.Y*.01);
             const bool Apron=P.X>=3000 && P.X<=73000 && P.Y>=6200 && P.Y<=21400;
-            const bool Strip=P.X>=-5000 && P.X<=245000 && FMath::Abs(P.Y)<3000;
+            const bool Strip=SkyfrontSim::OnRunway(P.X*.01,P.Y*.01);
             const double Z=(Apron || Strip)?5.:Floor+3.;
             if(Water || !D.Settled || P.Z>Z+D.Radius+10.){C->SetVisibility(false);continue;}
             C->SetVisibility(true);
