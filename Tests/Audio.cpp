@@ -115,6 +115,22 @@ int main(){
     synth.render(m,pcm.data(),Rate);
     assert(energy(Rate*7/8)==0);
     std::puts("Impact decay passed");
+    for(int state:{0,1,2,3}){
+        Mix ui;ui.menu=state==0 || state==3;ui.paused=state==1;
+        if(state==3)ui.effects=0.;
+        Synth quiet,tick;
+        std::vector<int16_t> reference(Rate);
+        quiet.render(ui,reference.data(),Rate);
+        ui.cues=MenuTick;
+        tick.render(ui,pcm.data(),Rate);
+        int delta=0;
+        for(int i=0;i<Rate;i++){
+            delta+=std::abs(int(pcm[i])-int(reference[i]));
+            if(i>=Rate/32)assert(pcm[i]==reference[i]);
+        }
+        assert((delta>0)==(state<2));
+    }
+    puts("Menu tick isolated, muted and decay verified");
     for(int cue:{Cannon,Launch,Hit,Acquire,Release}){
         Synth voice, baseline;
         Mix mix;

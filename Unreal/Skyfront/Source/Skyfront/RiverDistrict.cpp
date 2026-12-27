@@ -15,7 +15,7 @@ bool ASkyJet::DeploymentReady() const
     const int Id=Sortie.Base-2;
     const auto& Field=RiverOps::Ports[Id];
     const auto& Depot=Network.stock[Id];
-    return Depot.owner==Sortie.Team && Depot.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Field.x,Field.y);
+    return RiverModels.Num()==40 && Depot.owner==Sortie.Team && Depot.launch(Sortie.Fuel,Sortie.Count()) && !Weather.Closed(Field.x,Field.y);
 }
 
 void ASkyJet::PrepareNetwork()

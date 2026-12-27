@@ -1,5 +1,11 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Geprüfte Übergänge
+
+Der Hangar konnte einen Inselauftrag in der Eroberung markieren, ohne ihn zu starten. Die Auswahl wechselt nun ausdrücklich den Modus. Ein fehlender regionaler Modellexport sperrt den entsprechenden Start. Der KI-Anflug benutzt ein vereinfachtes Höhenprofil. Nach dem geraden Steigflug bleibt die Rückkehr zum Einflugpunkt kinematisch.
+
+Der erste Build des neuen Menüs scheiterte mit C2065 an einer außerhalb des Hangars definierten Mausabfrage. Die Positionsabfrage sitzt jetzt direkt neben der Hangarbedienung.
+
 ## 27.12.2026 · Grenzen des geprüften Stands
 
 Der Träger benutzt eine ebene Deckfläche mit automatischer Seilerkennung und ohne animierten Fanghaken. Schiffsgang bei hohem Seegang fehlt. Die regionale Eroberung und die drei Inselplätze haben getrennte Einsatzlogik. USB erfordert passende Achsen und wurde ohne angeschlossene Hardware gebaut. Wolkenbedeckung wird nach einem ungültigen Wurzelwert im Wettertest begrenzt. Alle elf Vorgaben bestehen den Wiederholungstest. Der Windows-Build belegt weder Bildqualität noch Eingabeverhalten.

@@ -1,5 +1,18 @@
 # Nächste Aufgaben
 
+## 27.12.2026 · Nach den Anflugtests
+
+Die KI der drei Kernplätze berücksichtigt nun auch den Wind zwischen Einflugpunkt und Bahn. Als Nächstes regionale Flüge samt Platzbelegung, Wetter und Nachschub prüfen. Im späteren Sichttest zusätzlich den Wechsel zwischen Eroberung und Cargo, die kurzen Menütöne und das Durchstarten beobachten.
+
+Weitere Arbeit nach Bereichen
+
+1. Anker und HUD-Projektion über mehrere Bildformate automatisiert vermessen. Prüfen, ob Zentrierung und Schriftgröße bei Kopfbewegungen stabil bleiben.
+2. Startblitz, Rauchverlauf, Rückstoß und Kondensationsdauer zeitlich vergleichen. Die Referenzen sind im Asset-Register dokumentiert.
+3. Regionale Starts, Platzrunden und Nachschub mit unabhängigen Tests für beschädigte Plätze und Wetter sperren oder umleiten.
+4. Verkehrswege und Schienenanschlüsse bis zu Hafen und Werken auf Lücken und Bodenkontakt prüfen. Vegetation von Straßen und Bahnen freihalten.
+5. Kartenansicht im Hangar, Flugzeugdaten und Geräteprofile verfeinern.
+6. Wolkenschichten, Wasserbewegung und Wetterradar entlang der Sensorstrecke abgleichen. Messungen im Spiel erst bei erlaubtem Start.
+
 ## 27.12.2026 · Nächste Prüfungen
 
 - [ ] Die sechs Bereiche in PROJECT_STATUS.md einzeln weiterverfolgen. Zuerst Hangarauswahl, regionale KI und wetterabhängige Anflüge prüfen.

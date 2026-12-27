@@ -1,5 +1,9 @@
 # Projektentscheidungen
 
+## 27.12.2026 · Eroberung
+
+Die Eroberung ist ein eigener Modus. Ein Inselauftrag beendet ihn ausdrücklich. Die Atlas ist in Central wählbar. Cargo bleibt der direkte Weg zum Transportflug.
+
 ## 27.12.2026 · Träger und Welt
 
 Die Resolute verwendet dasselbe Bewegungsmodell für Darstellung, Start und Landung. Der Fangvorgang erfolgt bei ausgefahrenem Fahrwerk automatisch. Gemeinsame Kachelränder erlauben lokale Detailwechsel im Gelände. USB-Steuerung bleibt wegen unterschiedlicher Gerätebelegungen optional.

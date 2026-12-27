@@ -1,5 +1,11 @@
 # Projektstand · 27. Dezember 2026
 
+## 27.12.2026 · Wetter im Endanflug und Flugzeugwahl
+
+Die KI der drei Inselplätze prüft fünf Punkte im Endanflug. Bei Scherung, starkem Abwind oder einer gesperrten Anflugstrecke hält sie die Anflugfreigabe zurück. Bei einem Abbruch gibt sie die Bahn frei, steigt sechs Sekunden in Bahnrichtung und sucht nach Möglichkeit einen Ausweichplatz. In 5.940 Wetterproben waren 5.199 Anflüge frei, 192 nur für Landungen gesperrt und 549 Plätze insgesamt gesperrt. 36 Anflüge mit zwei Flugzeugtypen, beiden Windrichtungen und drei Zeitschritten erreichten den vorgesehenen Aufsetzpunkt.
+
+Im Hangar gibt es eine direkte Flugzeugwahl. Die Eroberung zeigt keinen inaktiven Inselauftrag mehr. Geprüft wurden 36 Platz- und Flugzeugwahlen, 216 Auftragswechsel und die Dauer und Stummschaltung des kurzen Menütons. Der Windows-Build und die unabhängigen Tests liefen erfolgreich. Eine Prüfung von Bild und Ton im Spiel steht weiterhin aus.
+
 ## 27.12.2026 · Resolute und Flussregion
 
 Der Windows-Build für SkyfrontEditor (UE 5.7.4, Development) ist erfolgreich. Das Spiel blieb geschlossen. Die folgenden Punkte unterscheiden implementierte Funktionen von noch ausstehenden Prüfungen.

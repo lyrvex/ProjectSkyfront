@@ -2,7 +2,54 @@
 #include <cassert>
 #include <cstdio>
 using namespace Ops;
+struct Front {
+    double sink=0.,shear=0.,Down=0.,wind=0.;
+    bool Closed(double,double)const{return false;}
+    void Sample(double x,double,double,double){
+        const double t=(Sites[0].touch().x-x)/2150.;
+        Down=std::abs(t-.5)<.01?sink:0.;
+        wind=3.+t*shear;
+    }
+    double Wind()const{return wind;}
+};
+static void arrivals(){
+    for(bool alternate:{false,true}){
+        World w;w.ground=false;
+        auto& b=w.bases[0];auto& j=w.jets[0];
+        b.owner=0;j.base=0;j.side=0;j.p=Sites[0].gate();j.enter(Final);
+        w.bases[1].weatherHold=!alternate;
+        b.sampleApproach(Sites[0],Front{0.,19.});
+        assert(!b.canLand() && b.open());
+        b.sampleApproach(Sites[0],Front{7.,0.});
+        assert(!b.canLand() && b.downburst==7.);
+        const auto initial=j.p;
+        for(int k=0;k<120;++k)w.stepJet(0,.05);
+        assert(j.phase==Return && j.p.z>initial.z+140 && j.p.x>initial.x);
+        assert(b.owner==-1 && j.base==int(alternate) && w.diverts==int(alternate));
+        if(!alternate){
+            j.p=Sites[0].gate();j.missedClimb=0.;w.traffic();assert(b.owner==-1);
+            b.sampleApproach(Sites[0],Front{});w.traffic();assert(b.owner==0);
+        }
+    }
+    int n=0;
+    for(int field:{0,1,2})for(auto task:{Patrol,Supply})for(double wind:{-12.,12.})for(double dt:{.01,.04,.05}){
+        World w;w.ground=false;
+        auto& b=w.bases[field];auto& j=w.jets[0];const auto& site=Sites[field];
+        b.owner=0;b.gateWind=wind;b.crosswind=wind*.5;b.downburst=4.;
+        j.job=task;j.side=site.side;j.base=field;j.p=site.gate();j.enter(Final);
+        for(int k=0;k<6000 && j.phase==Final;k++){
+            const double last=j.p.z;
+            w.stepJet(0,dt);
+            assert(j.p.z<=last+.0001 && j.p.z>=1.6);
+            if(k==0)assert(std::sin(j.yaw)*wind<0.);
+        }
+        assert(j.phase==Brake && dist(j.p,site.touch())<.01 && std::abs(std::sin(j.yaw))<.001);
+        ++n;
+    }
+    std::printf("%d wind approaches, shear, missed approaches and recovery OK\n",n);
+}
 int main(){
+    arrivals();
     setvbuf(stdout,nullptr,_IONBF,0);World w;w.enabled=true;
     int seen[12]={};
     for(int k=0;k<24000;k++){
