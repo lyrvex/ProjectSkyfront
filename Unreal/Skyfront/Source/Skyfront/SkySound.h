@@ -6,7 +6,7 @@
 namespace SkySound {
 constexpr int Rate=32000;
 constexpr double Tau=6.283185307179586;
-enum Cue { Cannon=1, Launch=2, Hit=4, Acquire=8, Release=32 };
+enum Cue { Cannon=1, Launch=2, Hit=4, Acquire=8, Release=32, MenuTick=64 };
 struct Mix {
     int cues=0;
     double master=.65, music=.55, effects=.85;
@@ -25,7 +25,7 @@ class Synth {
     double boom=0, impact=0, lock=0, alarm=0, tone=0, cab=0;
     double gun=0, plume=0, hit=0, ping=0, whizz=0, knock=0, jetBass=0, jetBand=0, flutter=0, hitPitch=0;
     double rumble=0, turbine=0, surge=0;
-    int frontTick=Rate;
+    int frontTick=Rate,menuTick=Rate;
     bool subsonic=true;
     double rotor=0, crack=0, drive=0, ring=0, launchKick=0, cabinFilter=0;
     int beat=0, alarmTick=0, warning=0;
@@ -64,6 +64,7 @@ public:
             if(!m.inside && !m.menu && !m.wreck)frontTick=0;
         }
         if(m.menu || m.wreck || m.inside)frontTick=Rate;
+        if((m.menu || m.paused) && (m.cues&MenuTick))menuTick=0;
         if(m.cues&Cannon) {if(gun<.25) rotor=.999; gun=1.;}
         if(m.cues&Release) {launchKick=1.;whizz=0.;}
         if(m.cues&Launch) plume=1.;
@@ -162,7 +163,12 @@ public:
             glide(alarm,pulse?.10:0.,.009);
             fx+=m.radioLevel*alarm*sine(double(alarmTick)*(warning==2?880:640)/Rate);
             alarmTick=(alarmTick+1)%Rate;
-            const double mix=master*(effects*fx+(music>.00001?music*score():0.));
+            double ui=0.;
+            if(menuTick<Rate/32){
+                const double t=double(menuTick++)/Rate;
+                ui=.058*m.effects*sine(t*1175.)*std::sin(t*32.*Tau*.5)*std::exp(-t*82.);
+            }
+            const double mix=master*(ui+effects*fx+(music>.00001?music*score():0.));
             out[i]=static_cast<int16_t>(31000*std::tanh(mix));
         }
     }

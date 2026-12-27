@@ -1,5 +1,9 @@
 # Technischer Aufbau
 
+## 27.12.2026 · Anflugfreigabe
+
+Base::sampleApproach liest fünf Proben gleichmäßig über 2.150 m. Ein Abwindwert über 6 oder ein Windunterschied über 18 zwischen Anfang und Ende sperrt den Anflug. Das sind Spielparameter. Der mittlere Abwind erhöht die Anflughöhe zwischen den festen Endpunkten. Die Seitenwindkorrektur geht über den letzten zwölf Höhenmetern auf null zurück. Die Tests trennen Wetterdaten, definierte Testfronten und vollständige KI-Umläufe. HangarSelection.h kapselt die Wechsel zwischen Basis, Jet, Transporter und Auftrag.
+
 ## 27.12.2026 · Kacheln und Flugdeck
 
 TerrainTiles verarbeitet 20 × 20 Kacheln. Jede Stufe teilt dieselben 160 Randsegmente. Die Tests zählen 3.200, 1.032 und 392 Dreiecke pro Kachel. Bis zu drei Wechsel pro Bild begrenzen die Umbauarbeit. DeckOps berechnet Position und Flugzeugkontakt aus derselben Uhr. Die Halteposition bei 8 m führt über 108 m Katapultstrecke zum Abheben. Carrier.cpp prüft zulässige und abgewiesene Kontakte.

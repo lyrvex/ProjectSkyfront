@@ -123,10 +123,7 @@ void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
     if(Traffic.IsEmpty())PrepareTraffic();
     if(Traffic.Num()!=32)return;
     for(int K=0;K<3;++K){
-        auto AtBase=Weather;
-        AtBase.Sample(Ops::Sites[K].x,0.,0.,0.);
-        O.bases[K].weatherHold=AtBase.Closed(Ops::Sites[K].x,0.);
-        O.bases[K].crosswind=AtBase.Wind();
+        O.bases[K].sampleApproach(Ops::Sites[K],Weather);
     }
     if(FlareTime>.4 || ChaffTimer>.15) for(auto& R:O.rounds) if(R.id==-2 && (R.p-O.pilot).len()<(ChaffTimer>.15?690.:440.)) R.life=0.;
     while(Dt>0){double StepTime=FMath::Min(.04,Dt);O.step(StepTime);Dt-=StepTime;}

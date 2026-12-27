@@ -1,3 +1,4 @@
+#include "../Unreal/Skyfront/Source/Skyfront/HangarSelection.h"
 #include "../Unreal/Skyfront/Source/Skyfront/DeckOps.h"
 #include "../Unreal/Skyfront/Source/Skyfront/Sortie.h"
 #include "../Unreal/Skyfront/Source/Skyfront/Pilot.h"
@@ -41,6 +42,25 @@ int main(){
             assert(d.speed==0. && f.Grounded && d.wait>.5);
         }
     }
+    namespace Select=SkyfrontSim::HangarSelection;
+    for(int mode=0;mode<4;mode++)for(int base=0;base<=8;base++){
+        Loadout kit;
+        Select::mode(kit,mode);
+        if(mode==2)kit.Team=1;
+        Select::field(kit,base);
+        const auto initial=kit;
+        Select::aircraft(kit,true);
+        assert(kit.Valid() && (kit.Job==4)==(base==0));
+        Select::aircraft(kit,false);
+        assert(kit.Valid() && kit.Job!=4);
+        for(int job=-1;job<=4;job++){
+            auto next=initial;
+            Select::mission(next,job);
+            assert(next.Valid() && next.Job==job && next.Team==0);
+            assert(next.Scenario==(job==4?3:job<0?0:1));
+        }
+    }
+    puts("36 base and aircraft selections, 216 mission transitions OK");
     Loadout k;k.Base=8;assert(k.Valid());k.Job=4;assert(!k.Valid());k.Job=0;
     for(int i=0;i<5;i++){
         k.preset(i);assert(k.Valid());

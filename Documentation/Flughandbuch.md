@@ -1,5 +1,11 @@
 # Flughandbuch für den Naval E
 
+## Flugzeug und Auftrag wählen
+
+Wähle in **F3** zuerst den Startplatz und dann oben links **Naval E** oder in Central auch **Atlas**. Atlas aktiviert Logistik, Cargo wechselt direkt nach Central. Die Jet-Belegung bleibt erhalten. In der Eroberung gibt es keinen vorausgewählten Inselauftrag. Ein Klick auf Frei oder einen konkreten Auftrag verlässt die Eroberung. Bei einem Wechsel von der Ostseite führt diese Auswahl zurück nach Central.
+
+Bei schlechtem Wetter kann ein KI-Flug durchstarten, obwohl die Bahn für Starts frei bleibt. Im Endanflug gleicht die KI Seitenwind aus und richtet die Nase vor dem Aufsetzen wieder in Bahnrichtung aus.
+
 ## 27.12.2026 · Einsatz vorbereiten
 
 **F3** öffnet den Hangar. Oben zwischen Freiflug, Gefecht, Eroberung und Logistik wechseln und die Schwierigkeit wählen. Für die Eroberung West oder Ost bestimmen. Die Frachtmission startet mit der unbewaffneten Atlas in Central. Im Startmenü die rechte Maustaste für die drehbare Vorschau halten. Wetter und Zeit vorher über **F2** wählen. Asche kann die Triebwerksleistung senken. Verlasse die Wolke, damit sich die Triebwerke erholen.

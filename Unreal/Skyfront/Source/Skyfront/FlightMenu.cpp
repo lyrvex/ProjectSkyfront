@@ -1,3 +1,5 @@
+#include "SkySound.h"
+#include "HangarSelection.h"
 #include "SkyJet.h"
 #include "Engine/Texture2D.h"
 #include "MenuArt.h"
@@ -200,10 +202,11 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
         int VW,VH;PC->GetViewportSize(VW,VH);
         const float Zoom=FlightUI::Scale(VW,VH);
         float PX=0,PY=0;
-        const bool Pick=Click && PC->GetMousePosition(PX,PY);
+        const bool HasPointer=PC->GetMousePosition(PX,PY);
+        const bool Pick=Click && HasPointer;
         PX/=Zoom;PY/=Zoom;
         if(!Hangar && (Press(EKeys::F3) || (!Pause && Pick && Rect{504,17,173,54}.Has(PX,PY)))){
-            BeforeHangar=Sortie;Hangar=true;MenuOrbit=false;return true;
+            BeforeHangar=Sortie;LastX=-1;Hangar=true;MenuOrbit=false;return true;
         }
         if(Hangar){
             if(!Pause){
@@ -230,42 +233,44 @@ bool ASkyJet::HandleMenu(APlayerController* PC,float Dt)
             }
             const float X0=VW/Zoom*.5f-470,Y0=VH/Zoom*.5f-252;
             PX-=X0;PY-=Y0;
-            auto Chosen=[&](float X,float Y,float Span){return Pick && Rect{X,Y,Span,42}.Has(PX,PY);};
+            const float PrevX=LastX,PrevY=LastY;
+            LastX=HasPointer?PX:-1;LastY=PY;
+            auto Chosen=[&](float X,float Y,float Span){
+                const Rect Box{X,Y,Span,42};
+                const bool Over=HasPointer && Box.Has(PX,PY);
+                if(Over && PrevX>=0 && !Box.Has(PrevX,PrevY))WeaponCues|=SkySound::MenuTick;
+                return Pick && Over;
+            };
             if(Escape || Press(EKeys::F3) || Chosen(27,436,165)){Sortie=BeforeHangar;Hangar=false;return true;}
-            if(Chosen(360,17,175)){
-                Sortie.Scenario=(Sortie.Scenario+1)%4;
-                Sortie.Job=Sortie.Scenario==0?-1:Sortie.Scenario==3?4:0;
-                Sortie.Team=0;Sortie.Base=Sortie.Scenario==2?2:0;
-            }
+            namespace SelectKit=SkyfrontSim::HangarSelection;
+            if(Chosen(28,17,148))SelectKit::aircraft(Sortie,false);
+            if(SelectKit::atlasAvailable(Sortie) && Chosen(184,17,148))SelectKit::aircraft(Sortie,true);
+            if(Chosen(360,17,175))SelectKit::mode(Sortie,(Sortie.Scenario+1)%4);
             if(Chosen(542,17,175) && Sortie.Scenario==2){
                 Sortie.Team=1-Sortie.Team;
                 Sortie.Base=2+3*Sortie.Team;
             }
             if(Chosen(724,17,185))Sortie.Difficulty=(Sortie.Difficulty+1)%3;
             for(int K=0;K<2;K++) if(Chosen(28,114+54*K,304) || (Pick && FMath::Abs(PX-122)<8 && FMath::Abs(PY-318-(1200.-Ops::Sites[K].x)*188./80000.)<4.5)){
-                Sortie.Team=0;Sortie.Base=K;if(K && Sortie.Job==4){Sortie.Job=-1;Sortie.Scenario=0;}
+                SelectKit::field(Sortie,K);
             }
             const auto Vessel=Carrier.ship();
             if(Pick && std::hypot(PX-122-Vessel.y*188./80000.,PY-318-(1200.-Vessel.x)*188./80000.)<11.){
-                Sortie.Team=0;Sortie.Base=8;if(Sortie.Job==4){Sortie.Job=-1;Sortie.Scenario=0;}
+                SelectKit::field(Sortie,8);
             }
             if(Pick)for(int K=0;K<6;K++){
                 const auto& Site=RiverOps::Ports[K];
                 if(std::hypot(PX-122-Site.y*188./80000.,PY-318-(1200.-Site.x)*188./80000.)<10.){
-                    Sortie.Base=K+2;if(Sortie.Job==4){Sortie.Job=-1;Sortie.Scenario=0;}
+                    SelectKit::field(Sortie,K+2);
                 }
             }
             for(int K=0;K<6;K++){
                 if(Sortie.Job!=4 && Chosen(362+K*91,114,84)) Sortie.cycle(K);
-                if(Chosen(362+K*91,311,84)){
-                    Sortie.Job=K-1;
-                    if(K==5){Sortie.Base=0;Sortie.Team=0;Sortie.Scenario=3;}
-                    else if(Sortie.Scenario!=2)Sortie.Scenario=K?1:0;
-                }
+                if(Chosen(362+K*91,311,84))SelectKit::mission(Sortie,K-1);
             }
             if(Chosen(230,436,172))LoadoutSlot(true);
             if(Chosen(412,436,172))LoadoutSlot(false);
-            for(int K=0;K<5;K++)if(Chosen(362+K*110,176,103))Sortie.preset(K);
+            if(Sortie.Job!=4)for(int K=0;K<5;K++)if(Chosen(362+K*110,176,103))Sortie.preset(K);
             if(Chosen(362,236,178))Sortie.Fuel=Sortie.Fuel==100?25:Sortie.Fuel+25;
             if(Chosen(548,236,170))Sortie.Decoys=(Sortie.Decoys+10)%40;
             if(Chosen(726,236,176))Sortie.Chaff=(Sortie.Chaff+10)%40;
@@ -593,12 +598,15 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         UI.Fill(X0,Y0,940,504,Alpha(Ink,.96f));
         auto T=[&](FString Label,float X,float Y,int Size=15){UI.Label(Label,X0+X,Y0+Y,Size,White);};
         auto Button=[&](FString Label,float X,float Y,float Span,bool Active){
-            UI.Fill(X0+X,Y0+Y,Span,42,Active?Lime:Alpha(Mist,.15));
+            const bool Over=J.LastX>=X && J.LastX<X+Span && J.LastY>=Y && J.LastY<Y+42;
+            UI.Fill(X0+X,Y0+Y,Span,42,Active?Lime:Alpha(Mist,Over?.33:.15));
             UI.Label(Label,X0+X+Span*.5,Y0+Y+21,14,Active?Ink:White,true);
         };
         const TCHAR* Modes[]={TEXT("FREIFLUG"),TEXT("GEFECHT"),TEXT("EROBERUNG"),TEXT("LOGISTIK")};
         const TCHAR* Levels[]={TEXT("KI   LEICHT"),TEXT("KI   NORMAL"),TEXT("KI   SCHWER")};
-        T(Kit.Job==4?TEXT("HANGAR   /   ATLAS"):TEXT("HANGAR   /   NAVAL E"),28,40,24);
+        Button(TEXT("NAVAL E"),28,17,148,Kit.Job!=4);
+        if(SkyfrontSim::HangarSelection::atlasAvailable(Kit))Button(TEXT("ATLAS"),184,17,148,Kit.Job==4);
+        else T(TEXT("ATLAS IN CENTRAL"),194,38,13);
         Button(Modes[Kit.Scenario],360,17,175,true);
         Button(Kit.Scenario==2?(Kit.Team?TEXT("TAL   OST"):TEXT("TAL   WEST")):TEXT("INSELVERBAND"),542,17,175,Kit.Scenario==2);
         Button(Levels[Kit.Difficulty],724,17,185,false);
@@ -646,10 +654,12 @@ void ASkyHUD::DrawMenu(const ASkyJet& J)
         for(int K=0;K<6;K++){
             const TCHAR* Types[]={TEXT("120"),TEXT("AGM"),TEXT("BOMBE"),TEXT("POD"),TEXT("TANK")};
             Button(FString::Printf(TEXT("%d  %s"),K+1,Kit.Job==4?TEXT("–"):!Kit.Loaded(K)?TEXT("–"):K<2?TEXT("9X"):Types[Kit.type(K)]),362+K*91,114,84,Kit.Job!=4 && Kit.Loaded(K));
-            Button(Jobs[K],362+K*91,311,84,Kit.Job==K-1);
+            Button(Jobs[K],362+K*91,311,84,Kit.Scenario!=2 && Kit.Job==K-1);
         }
         const TCHAR* Presets[]={TEXT("LUFT"),TEXT("BODEN"),TEXT("SEAD"),TEXT("FÄHRE"),TEXT("LEER")};
-        for(int K=0;K<5;K++)Button(Presets[K],362+K*110,176,103,false);
+        if(Kit.Job==4)T(TEXT("ATLAS     /     60 EINHEITEN FRACHT"),362,196,16);
+        else for(int K=0;K<5;K++)Button(Presets[K],362+K*110,176,103,false);
+        if(Kit.Scenario==2)T(TEXT("AUFTRAG WÄHLEN BEENDET EROBERUNG"),362,295,12);
         Button(FString::Printf(TEXT("TREIBSTOFF   %d %%"),Kit.Fuel),362,236,178,false);
         Button(FString::Printf(TEXT("FLARE   %02d   +"),Kit.Decoys),548,236,170,false);
         Button(FString::Printf(TEXT("CHAFF   %02d   +"),Kit.Chaff),726,236,176,false);

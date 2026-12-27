@@ -1,5 +1,9 @@
 # Änderungen
 
+## 27.12.2026 · Wetter im Anflug und Hangar
+
+Getrennte Freigaben für Start und Anflug, Steigflug nach Abbruch, Auswahl des Flugzeugtyps im Hangar, eindeutige Auftragswechsel und kurzer Menüton.
+
 ## 27.12.2026 · Resolute
 
 Katapult und Fangseile, Anflughilfe, Moduswahl, gemischte Außenlasten, Konvoibegleitung, Geländedetails, Asche, USB-Option sowie ein kurzer Außenimpuls beim Überschallübergang ergänzt. Windows-Build und isolierte Tests erfolgreich.

@@ -44,10 +44,27 @@ struct Base {
     int planes=5,ammo=36,owner=-1;
     double fuel=480,parts=70,health=100,alert=0;
     bool crew=true,sam=true,convoy=true;
-    double crosswind=0.;
+    double crosswind=0.,gateWind=0.,downburst=0.;
+    bool approachHold=false;
     bool weatherHold=false;
     bool intact()const{return health>=72 && alert<=0;}
     bool open()const{return !weatherHold && intact();}
+    bool canLand()const{return open() && !approachHold;}
+    template<class WeatherState>
+    void sampleApproach(const Field& site,WeatherState air){
+        weatherHold=air.Closed(site.x,0.);
+        approachHold=false;
+        downburst=0.;
+        for(int k=0;k<=4;k++){
+            const Point p=site.touch()+(site.gate()-site.touch())*(k*.25);
+            air.Sample(p.x,p.y,p.z,0.);
+            if(k==0)crosswind=air.Wind();
+            if(k==4)gateWind=air.Wind();
+            downburst=std::max(downburst,air.Down);
+            approachHold|=air.Closed(p.x,p.y);
+        }
+        approachHold|=downburst>6. || std::abs(gateWind-crosswind)>18.;
+    }
     bool ready()const{return open() && ammo>=6 && fuel>=80;}
     void damage(){health=std::max(0.,health-55);alert=24;}
     void supply(double n){fuel+=n*3;parts+=n;ammo+=int(n*.4);crew=true;}
@@ -62,6 +79,7 @@ struct Flight {
     Order order=Auto;
     double fuel=100,hp=100,time=0,delay=0,threat=0,cool=0,gear=1,queue=0,yaw=0;
     bool carrying=false;
+    double missedClimb=0.;
     const Type& type()const{return job>=Supply?Transport:Fighter;}
     bool flying()const{return phase>=Climb && phase!=Brake && phase!=Park;}
     void enter(Phase next){phase=next;time=0;}
@@ -136,7 +154,7 @@ struct World {
     }
     int alternate(const Flight& j)const{
         double best=1e8;int found=-1;
-        for(int b=0;b<3;b++)if(Sites[b].side==j.side && bases[b].open()){
+        for(int b=0;b<3;b++)if(Sites[b].side==j.side && bases[b].canLand()){
             const double d=dist(j.p,Sites[b].gate());
             if(d<best){best=d;found=b;}
         }
@@ -160,7 +178,7 @@ struct World {
         if(i==4 && (b.parts<20 || b.ammo<12 || b.fuel<160))return;
         if(i==4){b.parts-=20;b.ammo-=12;b.fuel-=60;}
         j.carrying=i==4;
-        j.job=task;j.base=j.home;j.p=Sites[j.home].pad(i);j.v={};j.yaw=-1.57;
+        j.missedClimb=0.;j.job=task;j.base=j.home;j.p=Sites[j.home].pad(i);j.v={};j.yaw=-1.57;
         j.ammo=spec.rounds;j.fuel=j.hp=100;j.gear=1;j.order=Auto;j.mark=j.follow=-1;j.threat=0;j.cool=0;j.lead=-1;
         j.enter(Preflight);j.queue=clock;
         b.planes--;b.fuel-=100;b.ammo-=spec.rounds;
@@ -245,7 +263,7 @@ struct World {
             for(int i=0;i<Count;i++){
                 auto& j=jets[i];
                 if(j.base!=b || (j.phase!=Preflight && j.phase!=Return))continue;
-                if(j.phase==Return && dist(j.p,Sites[b].gate())>240)continue;
+                if(j.phase==Return && (!field.canLand() || j.missedClimb>0 || dist(j.p,Sites[b].gate())>240))continue;
                 if(ground && std::abs(pilot.x-Sites[b].x)<Sites[b].half && std::abs(pilot.y)<35)continue;
                 if(j.phase==Preflight && j.time<2)continue;
                 double key=j.queue-(j.phase==Return?30:0);
@@ -379,11 +397,23 @@ struct World {
             }
         }
         const bool occupied=ground && std::abs(pilot.x-Sites[j.base].x)<Sites[j.base].half && std::abs(pilot.y)<35;
-        if(j.phase==Final && occupied){back(i);j.v.z=32;return;}
-        if((j.phase==Return || j.phase==Final) && !bases[j.base].open()){
+        const bool unsafe=!bases[j.base].canLand();
+        if(j.phase==Final && (occupied || unsafe)){
+            const auto dir=Sites[j.base].dir;
+            back(i);
+            j.missedClimb=6.;
+            j.v={dir*j.type().rotate,0,24};
+        }
+        if(j.phase==Return && unsafe){
+            freeSlot(i);
             int other=alternate(j);
-            if(j.phase==Final){back(i);j.v.z=32;}
             if(other>=0){j.base=other;diverts++;}
+        }
+        if(j.phase==Return && j.missedClimb>0.){
+            j.p=j.p+j.v*dt;
+            j.missedClimb=std::max(0.,j.missedClimb-dt);
+            j.yaw=std::atan2(j.v.y,j.v.x);
+            return;
         }
         auto& b=bases[j.base];const auto& a=Sites[j.base];
         const Type& spec=j.type();
@@ -424,7 +454,7 @@ struct World {
         case Return:{
             if(!j.queue)j.queue=clock;
             Point g=a.gate();
-            if(b.owner==i && b.open() && dist(j.p,g)<5){j.enter(Final);break;}
+            if(b.owner==i && b.canLand() && dist(j.p,g)<5){j.enter(Final);break;}
             if(dist(j.p,g)<220 && b.owner!=i)g=g+Point{100*std::sin(clock*.5+i),105*std::cos(clock*.5+i),i*13.};
             move(g,135);break;}
         case Final:{
@@ -432,7 +462,14 @@ struct World {
             auto touchdown=a.touch();
             const double remain=dist(j.p,touchdown);
             if(move(touchdown,spec.rotate*.94+std::min(25.,remain*.012))){j.enter(Brake);j.v={a.dir*spec.rotate*.94,0,0};}
-            else j.p.z=1.6+146.4*std::pow(std::abs(j.p.x-touchdown.x)/2150.,1.24+std::min(.15,std::abs(b.crosswind)*.006));
+            else {
+                const double fraction=std::clamp(std::abs(j.p.x-touchdown.x)/2150.,0.,1.);
+                const double flare=1.24+std::min(.15,std::abs(b.crosswind)*.006);
+                // Keep extra clearance in moderate downdrafts, taper to zero at both endpoints.
+                const double height=1.6+148.*std::pow(fraction,flare)+b.downburst*6.*fraction*(1.-fraction);
+                if(dt>0.)j.v.z=(height-(j.p.z-j.v.z*dt))/dt;
+                j.p.z=height;
+            }
             break;}
         case Brake:{
             Point exit={a.exitX,0,1.6};
@@ -457,7 +494,9 @@ struct World {
             j.p.z=std::max(j.p.z, (j.job==Drop?52.:111.)+std::max(SkyfrontSim::GroundAt(j.p.x,j.p.y),SkyfrontSim::GroundAt(next.x,next.y)));
         }
         if(j.v.len()>1){
-            const double crab=j.phase==Final?b.crosswind*std::clamp((j.p.z-1.6)/12.,0.,1.):0.;
+            const double along=std::clamp(std::abs(j.p.x-a.touch().x)/2150.,0.,1.);
+            const double wind=b.crosswind+(b.gateWind-b.crosswind)*along;
+            const double crab=j.phase==Final?wind*std::clamp((j.p.z-1.6)/12.,0.,1.):0.;
             j.yaw=std::atan2(j.v.y-crab,j.v.x);
         }
     }

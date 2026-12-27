@@ -17,7 +17,7 @@ struct FSkyAudioState {
     TArray<uint8> Radio;
     int32 Cursor=-1;
     bool Started=false;
-    int TornParts=0;
+    int TornParts=0,LastSelection=-1;
 };
 
 void ASkyJet::Settings(bool Save)
@@ -150,6 +150,9 @@ void ASkyJet::UpdateAudio()
     FScopeLock Scope(&AudioState->Guard);
     auto& M=AudioState->Mix;
     M.jetLevel=.01*Extra[3];M.weaponLevel=.01*Extra[4];M.radioLevel=.01*Extra[5];
+    const int Current=(Screen==Start || Screen==Paused) && !Hangar?Selection:-1;
+    if(Current>=0 && AudioState->LastSelection>=0 && Current!=AudioState->LastSelection)M.cues|=SkySound::MenuTick;
+    AudioState->LastSelection=Current;
     M.cues|=WeaponCues;
     WeaponCues=0;
     M.master=.01*Options[0]; M.music=.01*Options[1]; M.effects=.01*Options[2];
