@@ -1,5 +1,9 @@
 # Asset-Register
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+Documentation/Radar.png stammt aus den vier eigenen Testrasterbildern von Tests/WeatherRadar.cpp und der Geländekarte Theater.bgra. Tools/PreviewRadar.ps1 setzt diese Daten zu einem Diagramm zusammen. Die Ausschnitte unten zeigen jeweils 18 × 10 km.
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 Die Stereo-Hörprobe entsteht aus der eigenen Synthese in SkySound.h mit Tests/FlightEffects.cpp. Es wurden keine Ausschnitte der Referenzvideos oder fremden Tonaufnahmen übernommen. Die WAV-Datei ist ein lokales Testergebnis.

@@ -1,5 +1,13 @@
 # Flughandbuch für den Naval E
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+**X** schaltet die Wetterlage auf dem rechten Bildschirm und auf **F8** ein. Die Taste ist unter Steuerung als Wetterradar änderbar. In den Einstellungen muss das Wetterradar verfügbar sein. Grün, Gelb, Rot und Magenta stehen für zunehmende Intensität. Das dunkle Auge im Hurrikan kann ruhig sein, die gegenüberliegende Wand bleibt gefährlich. ROT steht am Drehzentrum des Tornados. ASH markiert die Quelle der Aschefahne.
+
+Bei ausgewähltem Ziel zeigt WX unten den Verlust der optischen Reichweite (IR) und den Anteil von Radarstörungen (CLT) in Prozent. Ein Gewitter zwischen zwei Flugzeugen kann einen Kontakt unterbrechen, auch wenn am eigenen Flugzeug gerade gute Sicht herrscht. Bei dichtem Staub bleibt das Radar verfügbar.
+
+![Vier Wetterlagen der Simulation mit vergrößerten Ausschnitten](Radar.png)
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 Außen ist der Abgang links oder rechts am besten zu hören. An der Spitze zündet der Motor sofort, unter dem Flügel folgt er dem Trennimpuls nach 0,12 Sekunden. Im Cockpit klingt die Folge gedämpfter. Der Regler für Waffen beeinflusst beide Ereignisse. Beim Dauerfeuer ist jeder fünfte Schuss als Leuchtspur sichtbar.

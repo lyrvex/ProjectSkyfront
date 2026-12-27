@@ -1,5 +1,11 @@
 # Bekannte Probleme
 
+## 27.12.2026 · Wetterradar und Sichtlinien
+
+Die bisherige 25 × 25-Abtastung konnte den kompletten Tornadokern zwischen zwei Punkten verlieren. Das neue Raster erfasste in 64 Durchläufen jedes Zentrum. Die Ascheberechnung nahm 1.800 m an. Die Höhe am tatsächlichen Austritt beträgt 2.364,2 m. Das erste Kompilieren stieß auf einen verdeckten Variablennamen und sechs Testaufrufe ohne Wetterdaten. Beides korrigiert und erneut geprüft.
+
+WX ist eine Wettersimulation mit vereinfachter Rückstreuung. Die farbige Karte zeigt die ganze Luftsäule. Eine Wolke weit über dem Flugzeug kann danach auf der Karte sichtbar sein und die aktuelle Sichtlinie frei lassen. Die Wolkenschicht der Engine, die Laufzeit des Render-Uploads und die Wirkung bei 4K sind im Spiel noch nicht abgenommen.
+
 ## 27.12.2026 · Rauchspur, Mündungsfeuer und Stereoton
 
 Die Spur nutzt gestaffelte transparente Flächen und eine Näherung für Sonnenlicht. Die Flamme hat einen flackernden Rand. Die optische Brechung des dahinterliegenden Bildes und ein volumetrischer Abgasstrahl sind noch offen. Das Spektrum der eigenen Synthese wurde separat gemessen. Aus den Referenzvideos ist keine Übereinstimmung der Lautstärke oder des Klangs ableitbar.

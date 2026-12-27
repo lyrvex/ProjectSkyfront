@@ -179,7 +179,7 @@ struct RiverFlights {
         return false;
     }
     // Gate and touchdown use the same local datum as the Blender paving.
-    void advance(int i,double dt,int occupied,Network& net){
+    void advance(int i,double dt,int occupied,Network& net,const SkyfrontSim::Conditions& air){
         auto& j=flights[i];
         if(!j.visible())return;
         j.timer+=dt;
@@ -247,7 +247,7 @@ struct RiverFlights {
                     const auto& other=flights[k];
                     if(other.side==j.side || !other.airborne())continue;
                     const double range=Ops::dist(j.p,other.p);
-                    if(range<closest){rival=k;closest=range;}
+                    if(range<closest && Ops::trackable(air,j.p,other.p,2100.,true)){rival=k;closest=range;}
                 }
                 if(rival>=0){--j.ammo;j.cool=16.;damage(rival,21.);}
             }
@@ -341,7 +341,7 @@ struct RiverFlights {
                 sampleTimer=.45;mode=air.Mode;
             }
             // Inbound aircraft have priority over new departures.
-            for(int i=0;i<AirCount;i++)advance(i,tick,occupied,net);
+            for(int i=0;i<AirCount;i++)advance(i,tick,occupied,net,air);
             for(int i=0;i<AirCount;i++){
                 auto& j=flights[i];
                 if(j.visible())continue;

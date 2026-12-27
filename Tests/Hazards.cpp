@@ -8,8 +8,8 @@ int main(){
     Conditions w;
     w.Mode=10;
     for(int tick=0;tick<600;tick++){
-        w.Sample(w.VentX+300,w.VentY+1500,2800,1./60.);
-        w.Advance(1./60.,2800);
+        w.Sample(w.VentX+300,w.VentY+1500,w.ventAltitude()+1000.,1./60.);
+        w.Advance(1./60.,w.ventAltitude()+1000.);
     }
     assert(w.Ash>.95 && w.Exposure>.95 && w.Rain==0);
     assert(w.CellAt(w.VentX+300,w.VentY+1500)>.9);

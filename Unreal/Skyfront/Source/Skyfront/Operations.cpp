@@ -117,6 +117,7 @@ void ASkyJet::DrawRiverTraffic()
 void ASkyJet::UpdateTraffic(double Dt,APlayerController* PC)
 {
     auto& O=Battle;
+    O.weather=Weather;
     O.pilot=Coords(GetActorLocation()*.01);
     O.velocity=Coords(GetActorForwardVector()*Flight.Speed);O.velocity.z=Flight.Climb;
     O.ground=Flight.Grounded;
@@ -213,11 +214,33 @@ bool ASkyHUD::DrawOperations(const ASkyJet& J){
         D.Fill(X,Y,996,568,Panel);
         Canvas->K2_DrawTexture(J.Theater,FVector2D((X+22)*D.S,(Y+22)*D.S),FVector2D(524*D.S,524*D.S),
             FVector2D(0,0),FVector2D(1,1),FLinearColor::White);
+        const bool Forecast=J.WX && J.Extra[11];
+        if(Forecast && J.RadarOverlay && J.RadarMode==J.Weather.Mode)
+            Canvas->K2_DrawTexture(J.RadarOverlay,FVector2D((X+22)*D.S,(Y+22)*D.S),FVector2D(524*D.S,524*D.S),
+                FVector2D(0,0),FVector2D(1,1),FLinearColor::White,BLEND_Translucent);
         auto PlotArea=[&](double A,double B){return FVector2D(X+284+B*.00655,Y+284+(1200.-A)*.00655);};
         auto Marker=[&](double A,double B,double R,FLinearColor C){
             const auto P=PlotArea(A,B);D.Ring(P.X,P.Y,R,C,1.8);
         };
         Txt(TEXT("F8     /     TAL UND KÜSTE"),572,43,20,Paper);
+        if(Forecast){
+            const auto& Air=J.Weather;
+            if(Air.Mode==5 || Air.Mode==6){
+                const auto Centre=PlotArea(Air.CentreX(),Air.CentreY());
+                D.Ring(Centre.X,Centre.Y,Air.Mode==5?9.:7.,Paper,1.3);
+                D.Label(Air.Mode==5?TEXT("EYE"):TEXT("ROT"),Centre.X+10,Centre.Y-9,11,Paper);
+            }
+            if(Air.Mode==10){
+                const auto Vent=PlotArea(Air.VentX,Air.VentY);
+                D.Label(TEXT("ASH"),Vent.X-26,Vent.Y-6,12,Paper);
+            }
+            const double Levels[]={.32,.56,.78,.95};
+            for(int K=0;K<4;K++){
+                const auto Shade=SkyfrontSim::WX::swatch(Levels[K]);
+                D.Fill(X+896+K*17,Y+39,15,7,FLinearColor::FromSRGBColor(FColor(Shade.r,Shade.g,Shade.b)));
+            }
+            Txt(TEXT("WX"),861,43,13,Aqua);
+        }
         Txt(TEXT("PLATZ              BAHN    FUEL    AMMO    JETS"),572,86,14,Dim);
         for(int I=0;I<6;I++){
             const auto& Site=RiverOps::Ports[I];
